@@ -9,7 +9,8 @@ Interactive web checklist and standalone Markdown guide synthesized from the [Id
 You can use the checklist offline in any modern browser:
 
 1. **Direct file open:** Open `index.html` directly in your browser (it loads `data/progression.js` via `window.IOM_DATA`, so no server is required).
-2. **Local HTTP server (optional):**
+2. **Mobile / Home Screen:** Layout is optimized for phones (`360px–430px`) with swipeable tabs/chips, sticky tab navigation, and bottom-sheet save import — open [https://pierrer22.github.io/obelisk/](https://pierrer22.github.io/obelisk/) and use **Add to Home Screen** if desired.
+3. **Local HTTP server (optional):**
    ```bash
    python3 -m http.server 8000
    ```

@@ -1873,3 +1873,279 @@ select {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+/* ========================================================================= */
+/* Mobile & Touch Optimization (360px–680px viewports, iOS/Android)          */
+/* ========================================================================= */
+
+html,
+body,
+.app-shell {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.advisor-card,
+.hero-title-group,
+.hero-panel,
+.do-next-content,
+.plat-meantime-main,
+.guide-card,
+.phase-card,
+.item-main {
+  min-width: 0;
+}
+
+.ranked-stars-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+@media (max-width: 680px) {
+  /* Release sticky header so it doesn't eat vertical space on phones */
+  .top-bar {
+    position: static;
+  }
+
+  .top-bar-inner {
+    padding: 0.6rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  /* Single-line swipeable top action rail */
+  .top-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .top-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .top-actions > * {
+    flex-shrink: 0;
+  }
+
+  .btn-sm {
+    min-height: 38px;
+    padding: 0.42rem 0.72rem;
+  }
+
+  .btn-primary {
+    min-height: 42px;
+  }
+
+  .main-content {
+    padding: 0.75rem 0.75rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Sticky thumb-friendly tab bar */
+  .tab-nav {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: var(--bg-app);
+    margin: 0 -0.75rem 0.85rem;
+    padding: 0.25rem 0.75rem 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tab-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.86rem;
+    gap: 0.35rem;
+  }
+
+  /* Swipeable category chip rail */
+  .category-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.2rem;
+  }
+
+  .category-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-pill {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0.3rem 0.72rem;
+  }
+
+  .filter-row-top {
+    gap: 0.5rem;
+  }
+
+  .search-wrap {
+    flex: 1 1 100%;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focused form inputs */
+  .search-input,
+  .select-input,
+  .obelisk-number-input,
+  .plat-ctrl-field input,
+  .plat-ctrl-field select,
+  .import-textarea {
+    font-size: 16px;
+    min-height: 42px;
+  }
+
+  /* Larger touch slider */
+  .obelisk-slider {
+    height: 8px;
+  }
+
+  .obelisk-slider::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .obelisk-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Larger tap checkboxes & rows */
+  .arch-check-row {
+    min-height: 40px;
+    padding: 0.25rem 0;
+    gap: 0.55rem;
+  }
+
+  .arch-check-row input,
+  .focus-item input[type="checkbox"],
+  .checklist-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .hero-card,
+  .advisor-card,
+  .phase-card {
+    padding: 0.85rem;
+  }
+
+  .ranked-stars-table th,
+  .ranked-stars-table td {
+    padding: 0.35rem 0.42rem;
+    font-size: 0.74rem;
+  }
+
+  /* Bottom-sheet Import Modal */
+  .modal-backdrop {
+    padding: 0.4rem;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    max-width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+  }
+
+  .modal-body {
+    padding: 0.9rem 0.95rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .import-textarea {
+    min-height: 130px;
+  }
+
+  .modal-actions-primary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .modal-actions-primary .btn-primary {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .modal-actions-samples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .modal-samples-label {
+    grid-column: 1 / -1;
+  }
+
+  .toast {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    text-align: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-subtitle {
+    display: none;
+  }
+
+  .do-next-banner {
+    padding: 0.8rem 0.85rem;
+    gap: 0.65rem;
+  }
+
+  .do-next-actions,
+  .do-next-actions .btn {
+    width: 100%;
+  }
+
+  .save-status-bar,
+  .advisor-cta-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  .save-status-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .advisor-cta-bar .btn {
+    width: 100%;
+  }
+
+  .advisor-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .plat-meantime-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plat-meantime-item .btn {
+    width: 100%;
+    min-height: 38px;
+  }
+}
