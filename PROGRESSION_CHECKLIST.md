@@ -1,0 +1,445 @@
+# Idle Obelisk Miner — Progression Checklist
+
+> Generated from [Idle Obelisk Miner Wiki Guides](https://shminer.miraheze.org/wiki/Guides) (`2026-12-10`, up to **OB 70+**).
+
+## Quick-Jump Table of Contents
+
+| Obelisk | World | Phase |
+| :--- | :--- | :--- |
+| **OB 0–9** | World 1 | [Early Foundation & Bomb Capacity](#ob-09-early-foundation--bomb-capacity) |
+| **OB 10–18** | World 1 | [Challenges, Cards, Pets & Drone Fuel](#ob-1018-challenges-cards-pets--drone-fuel) |
+| **OB 19–22** | World 1 | [OB19 Wall, Construct & World 2 Prep](#ob-1922-ob19-wall-construct--world-2-prep) |
+| **OB 23–29** | World 2 | [World 2 Statues, Stargazing & Polychrome Unlock](#ob-2329-world-2-statues-stargazing--polychrome-unlock) |
+| **OB 30–34** | World 2 | [Archaeology Unlock & Plat Strat Preparation](#ob-3034-archaeology-unlock--plat-strat-preparation) |
+| **OB 35–41** | World 2 | [Plat Strat (W1) & Fishing Unlock](#ob-3541-plat-strat-w1--fishing-unlock) |
+| **OB 42–59** | World 3 | [World 3 Parallelization: Lootbugs, Fishing & Stargazing](#ob-4259-world-3-parallelization-lootbugs-fishing--stargazing) |
+| **OB 60–65** | World 3 | [W3 Statues, 4th Drone, Gen 30 & W4 Prep](#ob-6065-w3-statues-4th-drone-gen-30--w4-prep) |
+| **OB 66–69** | World 4 | [Arch Ascension, World 4 Quests & The First Wall](#ob-6669-arch-ascension-world-4-quests--the-first-wall) |
+| **OB 70** | World 4 | [Arcanist (OB70), D20 Cherry & Arch Ascension 2](#ob-70-arcanist-ob70-d20-cherry--arch-ascension-2) |
+| **All** | Reference | [Strategy Reference Appendix](#strategy-reference-appendix) |
+
+## OB 0–9: Early Foundation & Bomb Capacity
+
+*World 1* — Secure your save, unlock core bombs and early gem-economy skills, and stack Bomb Capacity via Cherry + Battery Bomb.
+
+**Focus Now:**
+- Link Cloud Save (Checkbox Account) and redeem all active Wiki Codes.
+- Claim Freebie Packs constantly and buy the Banked Freebie Cap increase in Store.
+- Buy Permanent Drone (250 gems), Pickaxe Damage Lv 10 (2,000 gems), and Battery/Transmuter/Megabombs.
+- Fire Cherry Bomb then spend all Cherry charges on Battery Bomb to grow Bomb Capacity.
+
+**Avoid / Common Traps:**
+- Do not buy non-economy side skills in the Skill-Tree (OB4+); follow Gem Spending milestone skills.
+- Do not open saved Chests early — save most Chests until Items in Chests x13 (OB30+).
+
+**Checklist:**
+- [ ] **[Core | OB 0–9]** Enable Cloud Save and redeem all Wiki Codes — Tap 4-dots → Cloud icon and sign into Checkbox Account. Enter all Codes (gifts scale with OB level; Stickers unlock at OB3, Star buffs at OB30). Join Official Discord for OB-channel pins. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Gems | OB 0–9]** Claim Freebie Packs and buy Banked Freebie Cap — Freebie Packs are your largest early-game gem source. Buy the banked freebie cap increase in the Store. Later with Treasure Hunter, Freebies become the main source of Relic Chests. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Gems | OB 1–9]** Buy Permanent Drone, Pickaxe Lv 10, and core Bombs — Exact Gem Spending order: (1) Permanent Drone (250 gems), (2) Pickaxe Damage → Lv 10 (2,000 gems), (3) Battery Bomb (1,000 gems), (4) Transmuter Bomb (750 gems), (5) Megabomb (500 gems, needed for Challenge 6). ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Bombs | OB 1–9]** Spend all Cherry Bomb charges on Battery Bomb — Unlock Cherry Bomb in Workshop (OB1) and Battery Bomb in Store. Fire Cherry Bomb, then spend charges on Battery Bomb (+0.1% chance for +1 Bomb Capacity and recharges 2 random bombs). Keep doing this until ~100k+ Bomb Cap. ([Cherry Bomb Guide](https://shminer.miraheze.org/wiki/Guides/Cherry_Bomb_Guide))
+- [ ] **[Drones | OB 4–9]** Unlock Tier 1 Skill-Tree economy & Auto-Bomber nodes — After OB4 Skill-Tree unlock, buy in order: Gems & Chests (250 + 750 prereqs), Easy Progressor (375), Just Wait Faster (500), Chronokeeper (650 + 1,125), Auto-Bomber (1,250 + 750), Free? That's A Great Price! (1,500 + 1,500), Gem Bomb (625 + 375). Combine 10 Freebie Skill Bits = 1 SP or buy 1 SP = 125 gems. ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Drones | OB 2–9]** Unlock early Drone Suits and Tier 2 Artifacts — Key OB unlocks: OB2 Drones (Bomb Bear Suit), OB4 Chain Bomber Suit, OB6 Craft All Bars + Midas Suit, OB8 Frogger Suit + Tier 2 Artifacts. ([Obelisk Unlocks](https://shminer.miraheze.org/wiki/Obelisk#Unlocks))
+
+## OB 10–18: Challenges, Cards, Pets & Drone Fuel
+
+*World 1* — Push Challenges and Contracts, grab immediate secret Misc Cards at OB15, unlock Pets at OB17, and max coal upgrades before fueling Drones at OB18.
+
+**Focus Now:**
+- Unlock Challenges (OB10) and always buy the bottom upgrade in the list first.
+- Unlock Stonks (2,750 + 7,125 prereqs) and Treasure Hunter (875) skills; gild Freebie & Stonks cards at OB15.
+- Buy Pets at OB17 and level Crab using the Bomb Bear drone suit.
+- At OB18, max all coal upgrades (target Generator Lv 16 + Gasoline Guzzler) before fueling drones.
+
+**Avoid / Common Traps:**
+- Do not gild most Ore/Bar cards before OB19 — they take too long right now.
+- Do not fuel drones before buying coal upgrades.
+- Do not buy Axolotl pet unless World 2 is already unlocked.
+- Do not buy non-economy side skills when stuck before OB17/OB19.
+
+**Checklist:**
+- [ ] **[Core | OB 10–18]** Push Challenges and buy the bottom upgrade first — Challenges unlock at OB10 (Contracts at OB12, Tier 3 Artifacts at OB14). Always buy the bottom upgrade first to reach the strongest bonuses. Get +1 bonus gem for Freebie Pack (min Challenge 24; Challenge 20 RNG needs Crab Lv 3). If stuck, progress elsewhere and return. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Gems | OB 10–18]** Unlock Stonks and Treasure Hunter skills — Stonks (OB17, 2,750 + 7,125 prereqs) and Treasure Hunter (875 gems) turn Freebie Packs into your main Relic Chest source. Also consider Lootbug 2x Speed (15 gems base, -2 Whale Skin, -1 Saving for a Rainy Day, -1 >=6 Miner Skins). ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Cards | OB 15–18]** Collect secret Misc Cards and gild Freebie & Stonks — At OB15 (Cards), get easy early cards with bombs and grab secret Misc Cards: Alex (Credits → tap Alex), FrozenAra (Floors 31-36 → tap Relic Chest icon), Celio's Hat (Floors 37-42 → tap hat top-right, disable drones/bombs), Julk (Cards → tap Hide Maxed Cards), Tellacon (pin Stats → tap Stats), Pet Pet (disable Free Roam → tap Pets), Code (enter code CODE), Yummy Pizza (tap Blue Cow card), Relic (open until exactly 69 → Open All), Store (pin Store → tap Store). Gild Freebie & Stonks ASAP; hold other gilds. ([Cards Guide](https://shminer.miraheze.org/wiki/Guides/Cards))
+- [ ] **[Pets | OB 17–18]** Buy available Pets and level Crab with Bomb Bear — OB17 unlocks Pets (~7,851 gems; 9,601 with Axolotl — skip Axolotl until W2). Equip Bomb Bear drone suit to level Crab easily. Total Pet Level unlocks later pets. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Drones | OB 18]** Buy coal upgrades before fueling Drones & prep OB19 — OB18 unlocks Drone Fuel & Gasoline Guzzler. Buy all coal upgrades before fueling drones (target Generator Lv 16, 4,885 gems, can pause at Lv 11-13). Fuel Chain Drone & Midas for Gold (Chain Grade 5 needed for Challenge 40). Also max Transmuter Bomb in Workshop for Grainbow efficiency. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Core | OB 17–18]** Clear the pre-OB19 damage & armor wall — If stuck before OB19: (1) Max Pickaxe Damage in Store, (2) Level Dwarf Pet, (3) Max Obelisk Armor Reduction in Prestige Tier 3, (4) Get Obelisk Armor Reduction from Challenges, (5) Buy Upgrades and run Contracts. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Events | OB 10–18]** Run active Events with low-budget Gem Bars & Boons — Post-V2.2.61 Events: target Wave 50 (Miner + Lootbug Skins) and Wave 100 (Bag Skin, unlocks Corruption prestige). Spend planned gems early: Coin Income (495) + 5 Boons (1,500) on low budget (base Wave 100 refunds 1,350 gems). Snowflake Auto-Catch, Gem Bars, and Gem Bar Upgrades persist through Corruption. ([Events Guide](https://shminer.miraheze.org/wiki/Guides/Events_Guide))
+
+## OB 19–22: OB19 Wall, Construct & World 2 Prep
+
+*World 1* — Shift from pushing Obelisks to filling out Construct, Veins, Grainbow bar farming, all 9 World 1 Statues, and Challenge 39 before entering World 2.
+
+**Focus Now:**
+- Unlock Stone Vein in Construct Research first to reveal the other 2 Construct tabs.
+- Use Grainbow Strategy (OB19 Rainbow Floor Divine Relic) to farm bars and gold rapidly.
+- Build all 9 World 1 Statues (8,100 gems) and reach Challenge 39 before World 2.
+- Gild Gem, Cherry, Battery, and D20 Bomb cards (1,250 gems) plus Ore cards if bar-bottlenecked.
+
+**Avoid / Common Traps:**
+- Do not rush World 2 Monument early — W2 is much harder and early entry only doubles most event rewards and unlocks bomb/vein contracts.
+- Do not forget to turn off Autobomb when running Grainbow auto-pause.
+
+**Checklist:**
+- [ ] **[Statues | OB 19–22]** Unlock Stone Veins first and build all 9 W1 Statues — Unlock Stone Vein in Construct Research first to reveal the remaining Construct tabs. Alternate Statue → Vein → Statue. Best Statue order: Middle, Bottom-Left, Bottom-Middle, Middle-Right, Top-Left (total 8,100 gems for all 9 Statues). ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Grainbow | OB 19–22]** Run Grainbow Strategy for bars and gold — OB19 rewards the Rainbow Floor Chance Divine Relic (hard prereq). Setup: Enable 'Make Transmuter Bomb Do No Damage', disable 'Chain Bomb Ignores Floor Pauses', fuel Chain Drone, set auto-pause on Golden Rainbow Floor, disable Autobomb. On pause: throw 1x Transmuter → 1x Bomb of Plenty → clean up (>30-60 min offline farm per floor). ([Grainbow Strategy](https://shminer.miraheze.org/wiki/Guides/Grainbow_Strategy))
+- [ ] **[Cards | OB 19–22]** Gild Bomb cards (Gem/Cherry/Battery/D20) and Ore cards — Gild Gem, Cherry, Battery, and D20 Bomb cards (1,250 gems total). If waiting on bars longer than gems, gild Ore cards first (boosts gold + needed for a challenge), then Bar cards. Boost bars with Penguin Pet, Treasure Hunter Relic Chests, and Transmuter + BoP buffs. ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Core | OB 19–22]** Stop at Challenge 39 and max coal upgrades — Complete up to Challenge 39 (Chain Drone Grade 5 required for Challenge 40). Ensure all coal upgrades are maxed before moving to World 2. Buy 2x Vein Spawn Rate research only if vein-bottlenecked. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Core | OB 19–22]** Build World 2 Monument (2,000 Gems + 2k Veins) — After all 9 W1 Statues and 39 Challenges, build World 2 Monument (2,000 gems + 2k Stone, 2k Magma, 2k Virtual Veins). Unlocks Floors 43-72, cheaper W2 Contracts, Workshop, and Upgrades. ([Construct Monuments](https://shminer.miraheze.org/wiki/Construct#Monuments))
+
+## OB 23–29: World 2 Statues, Stargazing & Polychrome Unlock
+
+*World 2* — Gild all 9 World 1 Statues, launch Stargazing toward the 12th Star and Leprechaun Pet, and unlock Polychrome Cards and the 3rd Drone slot.
+
+**Focus Now:**
+- Gild all 9 World 1 Statues (14,400 gems) for Vein Spawn Rate and Extreme Challenge 6.
+- Start Stargazing (OB23): unlock Taurus & Gemini (1,250 gems), then Virgo & Scorpio up to 12th Star.
+- Buy Veinmorpher (11,250 gems) and Ctrl+F Stars (15,000 gems) for automated star switching.
+- At OB26, unlock This Is Gonna Take A While.. (5,000 gems) and Three's A Crowd (5,000 gems).
+
+**Avoid / Common Traps:**
+- Do not spend Super Stars in the Super Stars tab until you have bought all Upgrades that require Super Stars.
+- Do not start Stargazing heavily before gilding your 9 Statues (Statue of Randomness + Prestige Tier 4 boost Vein Spawn Rate).
+
+**Checklist:**
+- [ ] **[Statues | OB 23–29]** Gild all 9 World 1 Statues (14,400 Gems) — All 9 W1 Statues must be gilded before any can be platinized (also needed for Extreme Challenge 6). W2 contracts/upgrades make vein farming much faster than in W1. ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Stargazing | OB 23–29]** Unlock Stargazing, Telescope, and priority Stars (1-12) — Upgrade Telescope, then unlock Taurus & Gemini (1,250 gems) and stars 4-12 (18,000 gems; prioritize Taurus, Gemini, Virgo, Scorpio, plus Cancer, Libra, Sagittarius). Stars move at :00 and :30. Prioritize Auto-Catch and Star Spawn Rate upgrades; save Super Stars for Upgrades first. Main goal: 12th Star to unlock Pet 10 (Leprechaun). ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Drones | OB 23–29]** Buy Veinmorpher, Ctrl+F Stars, and finish Generator Lv 16 — Buy Veinmorpher (11,250 gems) and Ctrl+F Stars (15,000 gems) for offline floor switching every 30 min. Finish Generator Lv 16 (4,885 gems), buy all available Pets (4,750 gems, incl. Axolotl), and gild Elixir Drone card (1,000 gems). ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Drones | OB 26–29]** Unlock Polychrome Cards and 3rd Drone slot (OB26) — At OB26, buy Tons of Damage (+ prereq, 8,700 gems), 'This Is Gonna Take A While..' (5,000 gems / 40 SP for Polychrome Cards), 'Three's A Crowd' (5,000 gems for 3rd Drone), and Polychrome Power (6,250 gems). ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+
+## OB 30–34: Archaeology Unlock & Plat Strat Preparation
+
+*World 2* — Unlock Archaeology (OB30) just enough for Minos Lv 5 and Chests x13, then finish every prerequisite for Platinizing World 1 Statues.
+
+**Focus Now:**
+- In Archaeology (OB30), put Strength to 90 dmg (1-hit Dirt) + Agility, and buy Upgrades before Idols.
+- Reach Arch Floor ~12 and Minos Lv 5, then buy Items in Chests x13 (7,800 gems) and open saved Chests.
+- Gild all Ore and Bar cards up to Floor 60 (17,860 gems total).
+- Unlock Leprechaun Pet (via 12th Star) and save >10,000 gems for Plat Strat.
+
+**Avoid / Common Traps:**
+- Do not spend heavy gems on Archaeology yet (~78k Arch gem upgrades wait until after Plat Strat).
+- Do not start Plat Strat without gilded Floor 1-60 Ore & Bar cards — un-gilded cards cannot drop Polychrome Shards.
+
+**Checklist:**
+- [ ] **[Archaeology | OB 30–34]** Start Archaeology (OB30) and reach Minos Lv 5 for Chests x13 — Do not spend heavy gems in Arch yet. Put Strength to 90 dmg (1-shots Tier 1 Dirt) and remaining points in Agility to reach ~Floor 12. Buy Upgrades before Idols; level Minos to Lv 5, then max Items Contained in Chests to x13 (7,800 gems) and open saved Chests. ([Archaeology Guide](https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide))
+- [ ] **[Cards | OB 30–34]** Gild all Ore & Bar cards up to Floor 60 (17,860 Gems) — Mandatory before Plat Strat: gild all Ore cards (8,930 gems) and Bar cards (8,930 gems) up to Floor 60. Optionally gild Fuel (+5% duration), Void, W1, W2, Yummy Pizza, Penguin, Axolotl, and Leprechaun cards + buy Axolotl skin (+10% fuel duration). ([Platinize Statues Guide](https://shminer.miraheze.org/wiki/Guides/Platinize_Statues))
+- [ ] **[Statues | OB 30–34]** Unlock Void Drone (Lv 10), Leprechaun Pet & bank >10k Gems — Before OB35 Plat Strat: get Void Drone (pref Lv 10), unlock Leprechaun Pet (via 12th Star; or slow Happy-Bot), ensure 'This Is Gonna Take A While..' + 'Three's A Crowd' are unlocked, and save >10,000 gems (total Plat cost is 31,500-32,500 gems). ([Platinize Statues Guide](https://shminer.miraheze.org/wiki/Guides/Platinize_Statues))
+
+## OB 35–41: Plat Strat (W1) & Fishing Unlock
+
+*World 2* — Execute the World 1 Platinize Statues loop (Floor 60 down to Floor 1) and launch Fishing (OB37) through Tier 1 Docks.
+
+**Focus Now:**
+- Pre/Post Plat: Gild Void, W1, W2, Penguin, Axolotl, Leprechaun (+ Leprechaun Skin) & unlock Polychrome Power.
+- Run Plat Strat: Void + Chain + Elixir drones on Floor 60 → Floor 1; max BoP Ore & Transmuter Bar Multi on Hygiene Plat.
+- OB37–42 Gem Sprint: Enable Arch Seconds from Lootbugs, fuel Bear+Frogger+Elixir, buy Whale Quest/Skin & gild Whale/Duck/Lootbug/Freebie/Relic/Store + Leprechaun's Legacy.
+- At OB37 (Fishing): Follow Let's Go Fishing sheet (upgrades only, no gems/notices yet); save Arch seconds while maxing Fragment → Stamina → XP.
+
+**Avoid / Common Traps:**
+- Do not hoard bars for all 9 statues at once — upgrade each statue as soon as you can afford it.
+- Do not use the 'Slow' Poly Guppy method unless Poseidon Idol is already maxed.
+
+**Checklist:**
+- [ ] **[Cards | OB 35–37]** Pre/Post Plat Gilds (Void, W1, W2, Penguin, Axolotl, Leprechaun) & Polychrome Power — Gild Void, World 1, and World 2 Misc cards, plus Penguin, Axolotl, and Leprechaun Pet cards; buy Leprechaun Skin (+1% Rainbow Floor Chance) and optional Penguin Quest; unlock Skill: Polychrome Power (+0.03x Pickaxe Dmg, Ore Sell Price & XP per Poly card). ([Post OB37 Plat Strat Checklist V1.5](https://shminer.miraheze.org/wiki/Guides/Platinize_Statues))
+- [ ] **[Statues | OB 35–36]** Execute Plat Strat: Void + Chain + Elixir on Floor 60 → Floor 1 — Push Contracts (3x/10x craft, golden/rainbow multis, game speed) then turn off auto-contract completion. Equip & fuel Void + Chain + Elixir (pause drones so BoP hits). Buy 2x Ore Lootbug buff; use Eye of Newt/Lasagna/Rainbow Lollipop/Yummy Pizza. Start on Floor 60, craft bars regularly for Polychrome shards, move down once #7-#9 bars are met, and finish on Floor 1 for 10.00q Tin Bars. Total cost: 31,500 gems (32.5k budget) + 3,425k veins. ([Platinize Statues Guide](https://shminer.miraheze.org/wiki/Guides/Platinize_Statues))
+- [ ] **[Statues | OB 35–36]** Max BoP Ore Multi & Transmuter Bar Multi on Hygiene Plat — Statue of Hygiene (Totefm) grants +4 Workshop Upgrade Cap & +4 Gem Upgrades Cap. The instant it platinizes, buy the newly unlocked Workshop levels for Bomb of Plenty Ore Multi and Transmuter Bar Multi. ([Platinize Statues Guide](https://shminer.miraheze.org/wiki/Guides/Platinize_Statues))
+- [ ] **[Bombs | OB 35–41]** Switch Cherry Bomb charges to Gem Bomb (~100k+ Bomb Cap) — Once Bomb Capacity no longer caps while offline (~100k+ cap), switch Cherry Bomb charges from Battery Bomb to Gem Bomb (3% gem chance, +0.04x dmg/gem) so Gem Bomb overtakes Freebies as primary gem income. ([Cherry Bomb Guide](https://shminer.miraheze.org/wiki/Guides/Cherry_Bomb_Guide))
+- [ ] **[Gems | OB 37–41]** OB 37–42 Gem-Gain Sprint: Whale Quest/Skin, Gem Gilds & Leprechaun's Legacy — Enable Arch Seconds from Lootbugs. Run/fuel Bear + Frogger + Elixir (or Starburst when idle). Finish Minos Lv5 + outstanding Gem Shop upgrades (pickaxe dmg, bomb dmg/cap, freebie cap, items in chest). Buy Whale Quest & Whale Skin (-2 Lootbug gem cost), gild Whale, Duck, Lootbug, Freebie, Relic, and Store cards, and unlock Skill: Leprechaun's Legacy. ([Post OB37 Plat Strat Checklist V1.5](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Cards | OB 37–41]** Gild Remaining Cards (Skip Celio's Hat & Julk) & Pet Skins/Quests — Reset contracts to focus Stargazing, Game Speed, and Pickaxe Damage. Gild remaining Misc (skip Celio's Hat & Julk), Ore, Bar, Bomb, Drone, Pet, Vein, Star, Arch, and Fishing cards. Buy remaining Pet Skins and Pet Quests (except Happy-Bot, Leprechaun, and Starfish). ([Post OB37 Plat Strat Checklist V1.5](https://shminer.miraheze.org/wiki/Guides/Cards))
+- [ ] **[Fishing | OB 37–41]** Start Fishing (OB37): Docks 1-4, Poly Guppy & Fishing Rod Card — Buy all upgrades on Dock 1, gild fish cards, repeat through Dock 4. At Dock 4: if Poseidon Idol is maxed, return to Dock 1 to Polychrome Guppy → max Fishing With Friends (Lv 3) → Dock 4+; otherwise continue Dock 4+ → max 'With This Fish I Summon Two More Fish' (Lv 3) → Poly Guppy by end of Tier 1. Grab Fishing Rod Misc Card at Dock 2 (repeatedly tap Assign Fisher). Turn in Notices for main-game boosts. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Archaeology | OB 37–41]** Post-Plat Arch: Buy Arch Upgrades, then max Dionysus & Minos — Save Arch seconds from Lootbugs while maxing Arch Gem Upgrades (~78,327 gems total: Fragment 20,790 → Stamina 39,320 → XP 18,217). At Lv55 (going for Dionysus Epic Idol, needs Void Drone 15 + Gen Lv20 + Vydn Misc card), switch build to max Luck + max Perception + rest Strength and grab Block Bonker. Once Dionysus Lv5 is maxed, switch to max Luck + 50/50 Str/Agi until Lv60 (do NOT buy Avada — save SP for Fishing). At Lv60, switch to max Luck / max Strength. ([Archaeology Guide](https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide))
+
+## OB 42–59: World 3 Parallelization: Lootbugs, Fishing & Stargazing
+
+*World 3* — Enter World 3 prepared, remove the -30% speed debuff via Fishing Notices, run the 4 Lootbug trades, push Generator Lv 20, and unlock Tier 2 Fishing.
+
+**Focus Now:**
+- OB42+ Quick W3 Dip: Gather 63,663 Jurassic Veins (Veinseeker + Bear w/ Chaos Totems) → Telescope Lv14 → Orion Star (W2 floors 65/69, avoid 67).
+- Buy all 4 Lootbug trades indefinitely: 10x Bomb Recharge, Relic Chests, Fishing Ticks (after 30–50k Fishing gems), Arch Banked Seconds.
+- Fishing Skill Interleaving & ~200k Notice Stimulus: Turn in notices BEFORE buying Token Multiplier → Remove W3 -30% Debuff → T1 Docks 1–5.
+- Push Gen Lv20 + Vydn Misc card + Dionysus Lv5, then push Hercules & Phoenix Stargazing and T2 Boat.
+
+**Avoid / Common Traps:**
+- Do not rush World 3 if early W3 resources take days — the global -30% speed debuff slows Freebies and bombs.
+- Do not buy 'Super Star Supergiant Chance' or 'All Star Multipliers' in W3 Stargazing (too expensive).
+- Do not farm Glacial Shellstealer (Dock 3) early — prioritize Rainbow Trout (D1), Dune's Eelworm (D2), Megalodon (D4), then Cthulhu (D6).
+
+**Checklist:**
+- [ ] **[Core | OB 42–59]** Build World 3 Monument (OB42) & buy Contracts Re-spec — W3 Monument: 7,500 gems + 750k Valley, 750k Jungle, 750k Volcano Veins. Recommended: 9 Plat Statues, 68 Challenges (EC19), Pisces Star 4, Elixir Grade 25, Gen 20. At OB43, buy 'Please Sir Don't Make Me Prestige Again' for Contracts re-spec. ([Construct Monuments](https://shminer.miraheze.org/wiki/Construct#Monuments))
+- [ ] **[Stargazing | OB 42–59]** OB 42+ Quick W3 Dip: 63,663 Jurassic Veins → Telescope 14 → Orion Star — Unlock veins up to Jurassic and gather 63,663 Jurassic Veins (fuel Veinseeker + Bear w/ Chaos Totems) despite the -30% W3 debuff. Upgrade Telescope to Lv 14 and purchase Orion Star access (100x craft & golden ore chance), farmed on W2 floors 65 and 69 (avoid floor 67 bomb recharge penalty). ([Post OB37 Plat Strat Checklist V1.5](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Gems | OB 42–59]** Buy all 4 Lootbug Trades indefinitely — Always buy: (1) 10x Bomb Recharge Rate (gem-positive), (2) Relic Chests (uncapped +3%/+10% Pickaxe damage + Divines), (3) Extra Fishing Ticks (switch to Angler Drone before buying if idling, else Bomb Bear gives more Lootbugs), (4) Extra Arch Banked Seconds (unaffected by game speed). ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Fishing | OB 42–59]** Fishing Gem Sprint (30–50k → 200k), 7+3 Skill Interleaving & Notice Stimulus — After Lv60 Arch, spend 30–50k gems on Fishing → enable Fishing Ticks from Lootbugs. Interleave skills: Let's Pick Up The Pace Lv1 → With This Fish Lv1–3 → Let's Pick Up The Pace Lv2–3 → Fishing With Friends Lv1 → Friendship Ended With T1 Lv1 → Fishing With Friends Lv2–3 → Motley School Lv1–2. At ~200k gems (Minnie DLC on), turn in notices FIRST then buy Token Multiplier (+5%/lvl stimulus) → Remove W3 Debuff → T1 Docks 1–5 → Friendship Ended Lv2–3 → Motley School Lv3 → Completionist Gatekeeper Lv1–3. ([Post OB37 Plat Strat Checklist V1.5](https://shminer.miraheze.org/wiki/Fishing))
+- [ ] **[Fishing | OB 42–59]** Remove W3 -30% speed debuff & unlock Tier 2 Boat (2M Fish) — Farm Mr. Nibbles pet & buy Mr. Nibbles' Quest. Max Angler Drone upgrade & grade. Do Notices ASAP to remove the W3 -30% speed debuff. Reach Rod Lv 50 and invest 100k-800k+ gems using the Fishing Sheet. For Tier 2 Boat (2M Wreckshell Pilferer on Dock 6), use the Notice Lock Trick (lock 2 Notice slots on Wreckshell Pilferer so the 3rd cannot roll it). ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Stargazing | OB 42–59]** Push W3 Stargazing (Orion/Hercules/Phoenix) & Generator Lv 20 — Unlock Orion (3,500 gems; farm on Floor 65 or 69 with Elixir/Frog/Bear). Prioritize Hercules (supernova) & Phoenix (starburst grade). Polychrome Orion, Cetus, and Neon Veins. Upgrade Generator to Lv 20 (18,105 gems) for Nyx Idol & Lv 15 drones. ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Cards | OB 42–59]** Collect World 3 secret Misc Cards (Vydn, Floor 73, Bone) — Vydn: Construct → Statues → 2nd set → select top-left Statue & wait with menu open (~16 min avg). Floor 73: alternate Floor Selection <→ Floor 73. Bone: Floor Selection → Floor 73 → tap Bone on left side. ([Cards Guide](https://shminer.miraheze.org/wiki/Guides/Cards))
+
+## OB 60–65: W3 Statues, 4th Drone, Gen 30 & W4 Prep
+
+*World 3* — Unlock OB60 Infernal nodes, rush Cthulhu T2 for the 4th Drone, push Generator Lv 30, reroll Divines, and meet all World 4 Monument recommendations.
+
+**Focus Now:**
+- Buy Infernal Veins & Infernal Stars at OB60 immediately; power through OB64 (leave OB65-66 for later).
+- Build W3 Statues (54k gems), complete D1T1/T2 + D2T1/T2, then go all-in on Cthulhu (D6T2, ~750k-925k gems) for 4th Drone.
+- Push Fuel Generator Lv 22 → 30 (1,231,615 gems) using Dune's Eelworm 3x Elixir crits.
+- Reach Black Hole Lv 12 (or Storm Serpent D9T1) for Butterfly Pet and complete first 4 Infernal Legendaries (Laviathan T2).
+
+**Avoid / Common Traps:**
+- Do not over-roll Rainbow Floor Chance +1% Divine (keep it as low as possible unless grinding bars).
+- Do not spend Arch seconds right before Glimmering Geoduck (D7T1) — save them for its fragment boost.
+- Do not rush World 4 (-80% game speed debuff) without meeting the in-game recommendations.
+
+**Checklist:**
+- [ ] **[Core | OB 60–65]** Buy Infernal Veins & Stars (OB60) and push to OB64 — At OB60, buy Infernal Veins (needed for W4 Monument) and Infernal Stars (needed for Black Hole) immediately. After OB61-62, Pickaxe Damage dries up — buy Relic Chests from Lootbugs and power through OB64 for Skill-Tree & W4 Monument, leaving OB65-66 for later. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Fishing | OB 60–65]** Build/Gild/Plat W3 Statues & rush Cthulhu T2 (4th Drone) — Build all 9 W3 Statues (54k gems). Then: D1T1 (Rainbow Trout) → D2T1 (Dune's Eelworm) → gild D2/D1 Leg cards → D1T2 → W3 Gilds & 2-4 Plats (295k-470k) → D2T2 (Elixir crits) → ~2M total Fishing → go all-in on Cthulhu D6T1+T2 (~750k-925k gems) for 4th Drone. Alternate W3 Plat 5-9 (700k) with T2 Fishing. ([Gem Spending Guide](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+- [ ] **[Gems | OB 60–65]** Reroll Divine Chests (1/12k-15k) & optimize 10+ Divines — Base Divine rate is 1/25,000. With 100k-200k+ chests, reroll toward 1/12k-15k (use Ultimate Gem Calculator). After 10 Divines, cap Supernova Multipliers (stars) and Rainbow Floor Multi +20% (ore/bar), plus Fishing Ticks; keep Rainbow Floor Chance +1% as low as possible. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Drones | OB 60–65]** Push Generator Lv 30 (1.23M Gems) & unlock Butterfly Pet — Gen 22→30 costs 1,231,615 gems (22→24: 62,555; 24→28: 458,945; 29: 284,045; 30: 426,070); keep D2T2 Elixir active for 3x coal gen. Unlock Black Hole (between 8th Gilded & 3rd Plat W3 Statue) + Lootfrogs. Reach BH12 (Mr. Nibbles Cap +2) or Storm Serpent D9T1 to break the 308/310 Butterfly Pet wall. Star setup: Elixir + Starburst + Midas + Frogger (stack Starfruit, Ice Cream, Cosmic Candy on 3x Super Stars Crit). ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Core | OB 64–65]** Complete W4 Monument prerequisites & first 4 Infernal Legendaries — World 4 Monument (OB64): 1,000,000 gems + 1q Industrial, 1q Warfront, 1q Neon Veins. Recommended: Black Hole 14, Butterfly Pet 5, Fuel Generator 30, First 4 Infernal Legendaries (Laviathan D8T1/D8T2), Tier 2 Tributes: 9. Also prep Infernal Drones (Gen 30 + ~600 Talos). ([Construct Monuments](https://shminer.miraheze.org/wiki/Construct#Monuments))
+
+## OB 66–69: Arch Ascension, World 4 Quests & The First Wall
+
+*World 4* — Finish A0 Archaeology prep before Ascending at OB66, clear World Quests 1-20 while farming Gems/Fish/Stars back in World 3, and break the WQ14/DC13 wall.
+
+**Focus Now:**
+- Finish A0 Arch prep (~600 Talos, Dino Quest Lv 8-10, Arch Lv 90 & Stage 115) before Ascending.
+- Never farm Gems, Fishing, Stargazing, or Arch Lootbugs in W4 — return to W3 (and pause Arch Lootbugs until ~Floor 100 post-Ascension).
+- Push Floor 115 (Eridanus + WQ7 -50% speed) and WQ12 (-40% speed, finish DC10 first if close).
+- Break WQ14 + DC13: Gild/Poly below Sinbadium, 2x Pirate Veins, D11T1 Blackened Basker, then move to Floor 121.
+
+**Avoid / Common Traps:**
+- Do not farm Ores on Floor 118 (has golden floor = 30% debuff; use 121 or 127 instead).
+- Do not waste Frogspawn on WQ18 — save Frogspawn for DC15 (Golden Big Frog, ~1/2000).
+- Do not push past Floor 120 before OB70, except Floor 127 to grab the Cookie Clicker Misc Card.
+
+**Checklist:**
+- [ ] **[Archaeology | OB 66–69]** Complete A0 prep (~600 Talos, Dino Lv 8-10) & Ascend (OB66) — A1 requires Arch Lv 90 + Highest Stage 115. Run Fragment build until ~400 Aphrodite, then Dino Quest build for Dino Lv 8-10; get ~600 Talos (with Gen 30 for Infernal Drones). On A1: Idols/Tokens persist; Upgrades/Gem Upgrades/Stage/Banked Seconds reset. Skip A1 gem upgrades (or 0/10/10); invest Divinity → Strength (~30) → Divinity (Lv 60-70+); push Highest Stage every ~2 levels (no AGI). ([DerSucher Arch Guide](https://shminer.miraheze.org/wiki/Guides/DerSucher_Noob_Arch_Guide))
+- [ ] **[Core | OB 66–69]** Clear WQ1-WQ13 (-40% speed) while farming in World 3 — W4 starts at -80% speed (-70% fast). Return to W3 for Gems, Stargazing, Fishing, and Arch Lootbugs. Move to Floor 115 at WQ4-5, wish-lock Eridanus, unlock Pirate Veins ASAP, gild Eridanus on 115 (WQ7 → -50% speed), reach Butterfly Lv 5 (WQ11), finish DC10 if close then WQ12 (-40% speed). Keep Frogger active for Butterfly Lv 20. ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Core | OB 66–69]** Break WQ14 & DC13 wall and transition to Floor 121 — WQ14: Gild & Polychrome all Ore/Bar cards below Sinbadium, buy 2x Pirate Veins. Pair with DC13 (12,500 Radiant Supernova Supergiant Eridanus Stars): buy Super Stars upgrade + Infernal Starfish Pet Card + D11T1 (Blackened Basker, needs Arabian Veins). After Arabian Veins, move from Floor 115 to Floor 121 once one-shotting (avoid Floor 118 for ores). ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Cards | OB 66–69]** Complete Basker/Cheese Tributes, Hades & Secret Infernals — Last 4 Fish Tributes order: Cheese T1 (Melting Gibbous) → Basker T1 → Basker T2 (skip Cheese T2 initially). Basker T2 + Cheese T2 unlock Hades Idol; bank Arch seconds for Arch Infernal cards before A2. Once Hestia unlocks Misc Infernals, grab 6 Secret Misc Infernals (Alex, FrozenAra, Pet Pet, Fishing Rod, Relic, Store) + Floor 127 Cookie Clicker Misc Card. ([Cards Guide](https://shminer.miraheze.org/wiki/Guides/Cards))
+- [ ] **[Pets | OB 66–69]** Finish WQ15-WQ20 and save Frogspawn for DC15 — Use Lumpy Returns (Rainbow Void Portal on Prismatic floor + Golden Ore + all drones) + offline time for late W4 bars. On WQ18 (Big Frog), save Frogspawn for DC15 (Golden Big Frog, ~1/2000). Farm Statues 5-6 & 5t Eridanus on Floor 115 for WQ20 (poly Eridanus, jumps to Statue #9). ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+
+## OB 70: Arcanist (OB70), D20 Cherry & Arch Ascension 2
+
+*World 4* — Enter Arcanist (Floors 121-132) at OB70 with Bear Drone Infernal, transition Cherry Bomb to D20, and push Archaeology Ascension 2.
+
+**Focus Now:**
+- Ensure Bear Drone Infernal Card (mandatory), BH18 (Hyperion) / BH19, DC13, and Rhino Pet are ready for OB70.
+- Switch Cherry Bomb charges to D20 Bomb after Obelisk Mincer + W4 Nature Statue + max Workshop upgrades.
+- Get Tier 3 Legendary Arch Infernal Card, then immediately Ascend to Archaeology Ascension 2.
+- In A2, spend Gems as needed, use Corruption + Luck/Perception builds, and stop at Stage +150 hard breakpoint.
+
+**Avoid / Common Traps:**
+- Do not farm 1,500 Hestia before A2 — obsolete post-Patch 2.2; ascend immediately after T3 Legendary Arch Infernal.
+- In A2, do not max Gleaming Floor Multi, Loot Mod Gain, Super Crit Damage, or Max Stamina past Lv 15, and do not overshoot Stage +150.
+
+**Checklist:**
+- [ ] **[Core | OB 70]** Unlock Arcanist (OB70) with Bear Infernal, BH19 & Rhino Pet — OB70 unlocks Arcanist (Floors 121-132), Minotaur Suit, and Improved Gift Loot. Requirements: Bear Drone Infernal Card (mandatory; ideally all Drone Infernals), Black Hole 18 (Hyperion Idol) & BH19 (first Arcanist BH upgrade), DC13 + DC16, and Rhino Pet (max Butterfly +5 Dwarf levels from DC13, or +5 Butterfly from WQ19). ([Progression Guide](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+- [ ] **[Bombs | OB 70]** Transition Cherry Bomb charges to D20 Bomb — After buying Obelisk Mincer skill, building W4 Nature Statue, and maxing Free Bomb Chance, Triple Cherry Chance, and D20 Charges in Workshop, switch Cherry charges to D20 Bomb (5% chance to refill 20+ random bombs; yields slightly more gems than Gem Bomb). ([Cherry Bomb Guide](https://shminer.miraheze.org/wiki/Guides/Cherry_Bomb_Guide))
+- [ ] **[Archaeology | OB 70]** Get T3 Legendary Arch Infernal & push Arch Ascension 2 — Ascend to A2 immediately after getting Tier 3 Legendary Arch Infernal Card (T1-T3 Divine Poly is nice, not required; 1,500 Hestia is obsolete post-Patch 2.2). In A2 (50x gem costs): Gems are required; frag build = Max Luck & Max Corruption / Max Perception / rest Strength; aim for Stage +100 to +150 hard breakpoint (focus Infernals); leave Gleaming Floor Multi, Loot Mod Gain, Super Crit Dmg, and Max Stamina at Lv 15. ([DerSucher Arch Guide](https://shminer.miraheze.org/wiki/Guides/DerSucher_Noob_Arch_Guide))
+
+---
+
+## Strategy Reference Appendix
+
+### Progression Guide (OB 0 to OB 70+)
+
+*Core* — End-to-end roadmap across Worlds 1-4, Obelisk unlocks, Monument requirements, and wall-breaking checklists. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+
+#### World Monument Thresholds & In-Game Recommendations (OB 0 → 64+)
+
+- World 1 (Floors 1-42, OB0): Build all 9 Statues, complete 39 Challenges, max coal upgrades before W2.
+- World 2 (Floors 43-72, OB19): 2,000 Gems + 2k Stone/Magma/Virtual Veins. Do not rush.
+- World 3 (Floors 73-102, OB42): 7,500 Gems + 750k Valley/Jungle/Volcano Veins. Rec: 9 Plat Statues, 68 Challenges (EC19), Pisces 4, Elixir 25, Gen 20. Applies -30% speed debuff until Fishing Notices remove it.
+- World 4 (Floors 103-132, OB64): 1,000,000 Gems + 1q Industrial/Warfront/Neon Veins. Rec: BH14, Butterfly 5, Gen 30, First 4 Infernal Legendaries (Laviathan T2), Tier 2 Tributes: 9. Starts at -80% speed debuff; farm Gems/Fish/Stars back in W3.
+
+#### World 4 Walls & Arcanist (OB70) (OB 66 → 70)
+
+- WQ7 (gild Eridanus on Floor 115) drops W4 speed to -50%; WQ12 drops it to -40%.
+- WQ14 + DC13: Gild/Poly below Sinbadium, 2x Pirate Veins, D11T1 Blackened Basker, then transition from Floor 115 to Floor 121 (never farm ores on Floor 118).
+- OB70 (Arcanist, Floors 121-132): Requires Bear Drone Infernal Card, BH18 (Hyperion) / BH19, DC13/DC16, and Rhino Pet.
+
+### Gem Spending Guide (Tier 1 to Tier 5)
+
+*Gems* — Exact priority order for spending Gems from Obelisk 0 through Obelisk 65 without hitting economy traps. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide))
+
+#### Tier 1 & Tier 2 (OB 0-29) (OB 0-29)
+
+- Tier 1 (OB 0-17): Permanent Drone (250) → Pickaxe Lv 10 (2,000) → Battery (1,000) → Transmuter (750) → Megabomb (500) → Gems & Chests → Easy Progressor → Just Wait Faster → Chronokeeper → Auto-Bomber → Free? → Gem Bomb → Stonks → Treasure Hunter.
+- Tier 2 (OB 17-29): Pets (7,851; skip Axolotl until W2) → Bomb Card Gilds (1,250) → Gen Lv 16 (4,885) → Stone Veins → 9 W1 Statues (8,100) → W2 Monument (2,000).
+
+#### Tier 3, 4 & 5 (OB 30-65) (OB 30-65)
+
+- Tier 3 (OB 30-36): Gild 9 Statues (14,400) → Taurus/Gemini (1,250) → Veinmorpher (11,250) → Ctrl+F (15,000) → Stars 4-12 (18,000) → Chests x13 (7,800) → Tons of Damage (8,700) → Poly Cards (5,000) → Floor 60 Ore/Bar Gilds (17,860) → 3rd Drone (5,000) → Plat Strat (32,500) → Poly Power (6,250).
+- Tier 4 (OB 37-59): 4 Lootbug Trades (10x Bomb, Relics, Fishing, Arch) → Orion (3,500) → Arch Gem Upgrades (~78k, pause ticks) → Gen Lv 20 (18,105) → Fishing Upgrades (100k-800k).
+- Tier 5 (OB 60-65): W3 Statues (54k) → D1T1/D2T1/D1T2 (290k) → W3 Gilds & 2-4 Plats (295k-470k) → D2T2/D5T1 → Fishing Enhance (900k-1.2M) → Cthulhu D6T1+T2 (925k) → W3 Plats 5-9 (700k).
+
+### Cards, Polychrome, Infernals & Secret Misc Cards
+
+*Cards* — Drop mechanics, gild/polychrome/infernal rules, and exact unlock steps for all 14 Secret Misc Cards and 6 Secret Misc Infernal Cards. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Cards))
+
+#### Card Mechanics & Upgrade Tiers (OB 15+)
+
+- Additive rolls per action; offline return does 1 roll at additive odds capped at 1 card/shard drop per offline return.
+- Gilded, Polychrome (needs 'This Is Gonna Take A While..' 40 SP + 10 shards), and Infernal (10 shards after set unlock) each count as separate owned cards.
+- Infernal set unlocks: Ore/Bar (Laviathan T1), Fish/Leg Fish (Laviathan T2), Misc (Hestia Idol), Drone (Coal Upgrade), Pet (Scorchwing Butterfly Skin), Vein (Flaming Veins), Star (Astral Forge), Arch (Hades Idol).
+
+#### 14 Secret Misc Cards & 6 Secret Misc Infernals (OB 15+ / W3 / Hestia)
+
+- Early/Anytime: Alex (Credits → tap Alex), FrozenAra (Floors 31-36 → tap Relic Chest icon), Celio's Hat (Floors 37-42 → tap hat), Julk (tap Hide Maxed Cards), Tellacon (pin & tap Stats), Pet Pet (disable Free Roam → tap Pets), Code (enter CODE), Yummy Pizza (tap Blue Cow), Relic (open to exact 69 → Open All), Store (pin & tap Store).
+- Later Standard: Fishing Rod (OB37+Dock 2 → tap Assign Fisher), Vydn (W3 → 2nd Statue set top-left → wait ~16m), Floor 73 (toggle Floor 73), Bone (Floor 73 → tap Bone).
+- 6 Secret Infernals (needs Hestia + Poly): Alex (Blue Cow in bag + Atomic Zone → tap Alex), FrozenAra (Setup Pins → tap gap between Stats & Options), Pet Pet (Deep Sea → pet Crab, Duck, Penguin, Axolotl, Whale, Starfish, Nibbles in order), Fishing Rod (24 Drones in 2 docks → tap Assign Fisher), Relic (69 Cherry charges + Floor 69 + 69 Relics → Open All), Store (scroll top to bottom repeatedly).
+
+### Platinize Statues ('Plat Strat' — World 1)
+
+*Statues* — Complete prep checklist, Floor 60-to-Floor 1 execution loop, and cost/trigger rules for Platinizing all 9 World 1 Statues. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Platinize_Statues))
+
+#### Prerequisites & Cost Sequence (OB 35+)
+
+- Prereqs: Void Drone (pref Lv 10), 'This Is Gonna Take A While..' (40 SP), 'Three's A Crowd', all Floor 1-60 Ore & Bar cards gilded (17,860 gems), Leprechaun Pet, and >10k gems saved (31,500-32,500 total).
+- Which statue upgrades is random, but resource costs follow #1 (100k Stone, 18t Tin, 2,500 gems) through #9 (850k Valley, 10.00q Tin, 4,500 gems) in strict order.
+- Immediately when Statue of Hygiene (Totefm) platinizes, max the +2 Workshop caps for BoP Ore Multi and Transmuter Bar Multi.
+
+#### Execution Loop (OB 35-36)
+
+- Push Contracts (3x/10x craft, golden/rainbow multis, game speed), then turn off auto-contract completion.
+- Run Void + Chain + Elixir drones (pause drones so BoP hits rocks), buy 2x Ore Lootbug buff, and start on Floor 60 with BoP autofire.
+- Craft bars regularly for Polychrome shards; move down to earlier floors once #7-#9 bars are met, finishing on Floor 1 for 10.00q Tin Bars.
+
+### Cherry Bomb & Bomb Stacking Guide
+
+*Bombs* — Three-stage Cherry Bomb charge priority (Battery → Gem → D20) plus Transmuter/BoP stacking and distribution mechanics. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Cherry_Bomb_Guide))
+
+#### 3-Stage Cherry Charge Priority (OB 1 → 70)
+
+- Stage 1 (Early): Always spend Cherry charges on Battery Bomb (+0.1% for +1 Bomb Capacity + 2 random refills).
+- Stage 2 (~100k+ Bomb Cap): Switch to Gem Bomb once capacity no longer caps offline (3% gem chance, +0.04x dmg/gem).
+- Stage 3 (W4 / OB70): After Obelisk Mincer skill + W4 Nature Statue + maxing Free Bomb, Triple Cherry, and D20 Charges in Workshop, switch to D20 Bomb.
+
+#### Stacking & Offline Rules (All)
+
+- Use Fire Slow (1.25s) on Transmuter Bomb to stack it with Auto-Bomber Bomb of Plenty.
+- W3 Workshop golden ore conversion rolls only on the first BoP hit; Golden BoP doubles ore multi only.
+- Free Bomb Chance does not apply to cherry-fired bombs; MEGABOMB Damage Mark does not work offline.
+
+### Grainbow Strategy (Online Bar & Gold Farming)
+
+*Grainbow* — Active Golden Rainbow Floor auto-pause loop in Worlds 1-2 for massive Bar and Gold bursts. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Grainbow_Strategy))
+
+#### Prerequisites & Settings (OB 18-19+)
+
+- Hard Prereq: OB19 Rainbow Floor Chance Divine Relic. Efficiency Breakpoint: OB18 (maxed Transmuter Bomb + Chain Drone).
+- Gameplay Settings: Enable 'Make Transmuter Bomb Do No Damage', disable 'Chain Bomb Ignores Floor Pauses', set auto-pause on Golden Rainbow Floor (not normal Rainbow), disable Autobomb.
+
+#### Execution & Chain Drone Fuel (OB 18-29)
+
+- On Golden Rainbow Floor pause: throw 1x Transmuter Bomb (skip if farming Gold), throw 1x Bomb of Plenty, then clean up remaining ores (>30-60 min offline value).
+- Strategy A (until Challenge 40): Keep Chain Drone fueled continuously to level Chain Grade and progress Challenge 40. Strategy B (gem-saving): Equip Chain suit only between Transmuter and BoP.
+
+### Archaeology Full Guide (A0, A1 & A2)
+
+*Archaeology* — Complete Archaeology progression, gem upgrade costs, Idol milestones, and skill builds across Ascension 0, 1, and 2. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide))
+
+#### Ascension 0 (A0) Progression (OB 30-65)
+
+- Do not spend heavy gems at OB30; start Arch gem spending after Plat Strat (~78,327 gems: Stamina 39,320, Exp 18,217, Fragments 20,790). Pause Arch ticks while buying upgrades and gilding Arch cards.
+- Buy Upgrades before Idols (exception: ~Lv 55 pause to max Minos & Dionysus). Put Strength to 90 dmg (1-hit Dirt) + Agility early; Lv 35+ alternate Luck/Str & Str/Agi; Lv 50+ Modified Luck; Lv 100 Luck + Perception.
+- A0 takes >=5 months; Stage 100 is a soft cap until ready for Stage 115+ (Dino Pet Quest).
+
+#### Ascension 1 & 2 Rules (OB 66-70)
+
+- A1 requires Arch Lv 90 + Stage 115. Kept on Ascension: Idols & Idol Tokens. Reset: Upgrades (5x cost), Gem Upgrades (25x A1 / 50x A2), Level, Stage, Banked Seconds, Geoduck bonus.
+- Minimize Stamina when farming fragments in A1. Early A1: Divinity → Strength (~30) → Divinity (Lv 60-70+); Push build every ~2 levels: Divinity → Luck → Strength → Perception.
+
+### DerSucher Practical Arch Ascension Guide
+
+*Archaeology* — Streamlined post-Patch 2.2 Ascension 1 & 2 builds, gem advice, and updated A2 readiness checklist. ([Wiki](https://shminer.miraheze.org/wiki/Guides/DerSucher_Noob_Arch_Guide))
+
+#### A1 & A2 Practical Builds (OB 66-70)
+
+- Gems are NOT needed in A1 (spend elsewhere), but ARE required in A2 (cheaper since Patch 2.2).
+- A1: Divinity early → 2/5 Strength → Divinity (Lv 60-70+). Frag build: Max Luck / Max Divinity / Max Perception / rest Strength. Push every 2 levels (no AGI).
+- A2: Frag build = Max Luck & Max Corruption / Max Perception / rest Strength. Aim for Stage +100 to +150 hard breakpoint; cap Gleaming Floor Multi, Loot Mod Gain, Super Crit Dmg, and Max Stamina at Lv 15.
+
+#### Post-Patch 2.2 A2 Checklist (OB 70)
+
+- Tier 3 Legendary Arch Infernal is the #1 requirement — ascend to A2 immediately after obtaining it.
+- T1-T3 Divine Polychrome is nice but optional; 1,500 Hestia is obsolete and no longer required.
+
+### Events Guide (Post-V2.2.61 Rework + Legacy Note)
+
+*Events* — Current V2.2.61+ Event strategy: Corruption persistence, Gem Bar budgets, Boon/Training traps, and Snowflake upgrade order. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Events_Guide))
+
+#### Corruption, Persistence & Gem Budgets (All (Post-V2.2.61))
+
+- Note: Events_Guide_(Legacy) is superseded by Update V2.2.61 and no longer applies.
+- Wave 50 = Miner + Lootbug Skins; Wave 100 = Bag Skin + Corruption prestige (refunds 1,350 gems + Gifts). Snowflake Auto-Catch, Gem Bars, and Gem Bar Upgrades persist through Corruption.
+- Low budget: Coin Income (495 gems) + 5 Boons (1,500 gems); skip Auto-Refining on Run 1 (mandatory on Corrupted Run). First-run max = 1,333 Gem Bars (19,995 gems; monitor AUTO refining).
+
+#### Boon, Training & Snowflake Priorities (All)
+
+- Avoid Boons (Run 1): Miner's Grit, Bellow's Charm, Deep Veins, Titan's Grip. Leave Refinery traps (Bauble, Milk & Cookies, Gingerbread) at Lv 1.
+- Training: Pick Juggernaut (+80 HP) over Golden Touch unless >28M coins; in Corrupted mode pick Executioner over Berserker (0.4s attack cap). Best stats: Dodge (Footwork/Quick Step), Max HP, Regen, Lower Enemy Crit/Dmg. Avoid Miner's Grit, Family Business, Bauble Knuckles.
+- Snowflakes order: Golden Chance x4 → Golden Multi x1 → alternate to 8/5 → add Rainbow Chance to 11/8/3 → add Rainbow Multi to 11/8/5/2 (optional 15/10/10/7).
+
+### How to Play on PC
+
+*Core* — Run Idle Obelisk Miner on Windows or macOS for active Grainbow, Event, and Archaeology sessions. ([Wiki](https://shminer.miraheze.org/wiki/Guides/How_to_play_on_PC))
+
+#### Platform Setup & Save Transfer (All)
+
+- Windows: Use Google Play Games (Beta) (Win 10 v2004+ / Win 11, 10 GB SSD, 8 GB RAM, BIOS virtualization enabled).
+- Apple / macOS: Use BlueStacks (Google Play Games is unavailable on Apple devices).
+- Link your mobile save to your Google account first, then sign into the exact same Google account on PC.
+
+### Working With ExportStats
+
+*Core* — Use the in-game ExportStats JSON clipboard dump with Google Sheets/Excel calculators and simulators. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Working_With_ExportStats))
+
+#### Export Format & Calculator Usage (All (Technical))
+
+- Copies a JSON object with version, time (Excel/Sheets serial days since 1899-12-30), and ~420 stats fields (obelisk_level, black_hole_level, world_4_quest_progress, Idols 0-38, relics_array, Workshop, Pets, Fishing, Skills).
+- Ideal for feeding external Gem Calculators, Arch Simulators, and Sheets (via LET + XLOOKUP) without manual data entry.
+- Caveat: Technical reference; some JSON array indices (e.g., relics_array, Workshop) differ from in-game display order.
+
+### Post-OB37 Plat Strat Roadmap (V1.5)
+
+*Core* — Condensed step-by-step roadmap from Copy of Post OB37 Plat Strat Checklist V1.5 covering Pre/Post Plat gilds, OB37–42 gem-gain sprint, OB42+ W3 dip, Arch Lv55–60, and Fishing. ([Wiki](https://shminer.miraheze.org/wiki/Guides/Progression_Guide))
+
+#### 1. Pre/Post Plat Cleanup & OB37–42 Gem-Gain Sprint (OB 35–42)
+
+- Pre/Post Plat: Gild Void, W1, W2, Penguin, Axolotl, Leprechaun; buy Leprechaun Skin (+1% Rainbow Chance) & optional Penguin Quest; unlock Polychrome Power.
+- OB37+: Start Let's Go Fishing sheet (upgrades only; no gems/notices yet) and enable Arch Seconds from Lootbugs.
+- Run/fuel Bear + Frogger + Elixir (Starburst when idle); buy Minos Lv5 + remaining Pickaxe/Bomb/Freebie/Chest gem upgrades.
+- Gem-gain priority: Whale Quest → Whale Skin → gild Whale, Duck, Lootbug → Leprechaun's Legacy → gild Freebie, Relic, Store → gild remaining cards (skip Celio's Hat & Julk) & Pet Skins/Quests (except Happy-Bot, Leprechaun, Starfish).
+
+#### 2. OB42+ Quick W3 Dip & Archaeology Lv55–60 (OB 42+)
+
+- Quick W3 Dip: Unlock up to Jurassic Veins → gather 63,663 Jurassic Veins (Veinseeker + Bear w/ Chaos Totems) → Telescope Lv14 → Orion Star (farm W2 floors 65/69, avoid 67).
+- Arch Gem Order: Save Arch seconds while maxing Fragment → Stamina → XP; upgrade Generator to Lv20 (~1/day) and grab Vydn Misc card.
+- Arch Builds: Lv55 (Dionysus Epic Idol, Void Drone 15) = max Luck + max Perception + rest Strength + Block Bonker; post-Dionysus to Lv60 = max Luck + 50/50 Str/Agi (skip Avada, save SP for Fishing); Lv60+ = max Luck / max Strength.
+
+#### 3. Fishing Gem Spend & 7+3 Skill-Tree Interleaving (OB 42–59)
+
+- Spend 30–50k gems on Fishing → enable Fishing Ticks from Lootbugs.
+- Phase 1 Skills (7 steps): Let's Pick Up The Pace Lv1 → With This Fish Lv1–3 → Let's Pick Up The Pace Lv2–3 → Fishing With Friends Lv1 → Friendship Ended With T1 Lv1 → Fishing With Friends Lv2–3 → Motley School Lv1–2.
+- At ~200k gems: turn in Notices FIRST, then buy Token Multiplier → Remove W3 -30% Debuff → finish T1 Docks 1–5.
+- Phase 2 Skills (3 steps): Friendship Ended With T1 Lv2–3 → Motley School Lv3 → Completionist Gatekeeper Lv1–3 → max remaining pre-debuff Notice upgrades.
+
+### Let's Go Fishing (Obefish) Dock 1–3 Cadence & Notice Token Trick
+
+*Fishing* — Exact Dock 1–3 fish upgrade cadence and Notice Token Stimulus math from the Let's Go Fishing (Obefish V2.0.6) checklist. ([Wiki](https://shminer.miraheze.org/wiki/Fishing))
+
+#### 1. Dock 1 (Lake) & Fishing Rod Misc Card (OB 37+)
+
+- Rule of thumb: Always check Fishing Rod & Fishing Drone first; spend surplus fish on Tick Speed / Fish Multiplier.
+- Dock 1 Rod & Drones: 22 Guppy (Rod) → 33 Bass (Rod) → 12 Bass (Drone 1) → 14 Guppy / 17 Bass / 21 Guppy (Drones 2–4) → 50 Catfish (Rod) → 26 Catfish / 32 Guppy / 39 Catfish (Drones 5–7) → 76 Golden Trout (Rod).
+- Boat 1 & Card: 15 Golden Trout for 1st Upgrade Boat → grab Fishing Rod Misc Card → 48 Golden Trout (Drone 8). Stay at Dock 1 for Tick Speed (40 Bass → 49 Catfish → 61 Trout) & Fish Multi (55 Guppy → 68 Bass → 85 Catfish → 107 Trout).
+
+#### 2. Dock 2, Dock 1 Dips & Dock 3 Unlock (OB 37–59)
+
+- Dock 2 Rod & Drones: Alternates Sandscale Carp, Armored Roller, Spiny Puffer, Scarabshoe Crab with Dock 1 dips (87 Bass for Drone 11; 130 & 194 Golden Trout for Drones 13 & 15) through Drone 21 (640 Crab), then Tick Speed & Fish Multi.
+- Multipliers before Dock 3: Rod Multi 1–4 (75/97 Carp → 126/164 Roller), Drone Multi 1–4 (95/123 Roller → 160/208 Puffer), Rod Multi 5–6 (214/278 Trout), Dock 1 Tick/Multi, Rod Multi 7–10 (362/470 Carp → 611/795 Roller), Dock 2 Tick Speed, then 45 Scarabshoe Crab for Level 2 Boat (Dock 3).
+
+#### 3. Notice Token Stimulus Trick (~200k Gems) (OB 42–59)
+
+- Turn on Minnie DLC in Let's Go Fishing and switch gem spend to Token Multiplier enhancements (+5% per level, base 10 tokens/notice).
+- Always turn in as many Notices as possible BEFORE buying Token Multiplier upgrades: 50 notices before 1st level = 500 + 50 stimulus = 550 tokens (vs 505 if bought before turning in).

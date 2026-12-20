@@ -1,0 +1,2096 @@
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'iom_checklist_v1';
+  const PRIORITY_ORDER = { critical: 0, high: 1, recommended: 2, optional: 3 };
+  const PRIORITY_LABELS = {
+    critical: 'Critical',
+    high: 'High',
+    recommended: 'Recommended',
+    optional: 'Optional',
+  };
+
+  const state = {
+    data: null,
+    catalog: null,
+    checkedSet: new Set(),
+    obeliskLevel: 0,
+    theme: 'dark',
+    activeTab: 'advisor',
+    exportStats: null,
+    manualState: {
+      ownedGems: {},
+      ownedSkills: {},
+      ownedArchUpgrades: {},
+    },
+    starOptMode: 'balanced',
+    platStrat: {
+      tinRemainingQ: 10,
+      currentGems: 0,
+      claimingMode: 'typical',
+      tinCardTier: 'poly',
+      spendLootbugs: true,
+    },
+
+    // Ephemeral UI state
+    expandedPhases: new Set(),
+    expandedItems: new Set(),
+    expandedGuides: new Set(),
+    filters: {
+      search: '',
+      category: 'all',
+      priority: 'all',
+      hideCompleted: false,
+      currentPhaseOnly: false,
+    },
+    guideFilters: {
+      search: '',
+      category: 'all',
+    },
+  };
+
+  let toastTimer = null;
+
+  // ---------- DOM Helpers ----------
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function el(tag, props = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(props)) {
+      if (val === null || val === undefined || val === false) continue;
+      if (key === 'className') {
+        node.className = val;
+      } else if (key === 'textContent') {
+        node.textContent = val;
+      } else if (key === 'dataset') {
+        for (const [dk, dv] of Object.entries(val)) {
+          node.dataset[dk] = dv;
+        }
+      } else if (key.startsWith('on') && typeof val === 'function') {
+        node.addEventListener(key.slice(2).toLowerCase(), val);
+      } else if (val === true) {
+        node.setAttribute(key, '');
+      } else {
+        node.setAttribute(key, String(val));
+      }
+    }
+    const list = Array.isArray(children) ? children : [children];
+    for (const child of list) {
+      if (child === null || child === undefined || child === false) continue;
+      if (typeof child === 'string' || typeof child === 'number') {
+        node.appendChild(document.createTextNode(String(child)));
+      } else {
+        node.appendChild(child);
+      }
+    }
+    return node;
+  }
+
+  function showToast(message) {
+    const toast = $('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+    }, 2600);
+  }
+
+  // ---------- Persistence ----------
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.checkedIds)) {
+        state.checkedSet = new Set(parsed.checkedIds.filter((x) => typeof x === 'string'));
+      }
+      if (typeof parsed.obeliskLevel === 'number' && Number.isFinite(parsed.obeliskLevel)) {
+        state.obeliskLevel = Math.max(0, Math.floor(parsed.obeliskLevel));
+      }
+      if (parsed.theme === 'light' || parsed.theme === 'dark') {
+        state.theme = parsed.theme;
+      }
+      if (parsed.activeTab === 'advisor' || parsed.activeTab === 'checklist' || parsed.activeTab === 'guides') {
+        state.activeTab = parsed.activeTab;
+      }
+      if (parsed.exportStats && typeof parsed.exportStats === 'object') {
+        state.exportStats = parsed.exportStats;
+      }
+      if (parsed.manualState && typeof parsed.manualState === 'object') {
+        state.manualState = {
+          ownedGems: { ...(parsed.manualState.ownedGems || {}) },
+          ownedSkills: { ...(parsed.manualState.ownedSkills || {}) },
+          ownedArchUpgrades: { ...(parsed.manualState.ownedArchUpgrades || {}) },
+        };
+      }
+      if (
+        parsed.starOptMode === 'balanced' ||
+        parsed.starOptMode === 'star_economy' ||
+        parsed.starOptMode === 'fastest_level'
+      ) {
+        state.starOptMode = parsed.starOptMode;
+      }
+      if (parsed.platStrat && typeof parsed.platStrat === 'object') {
+        state.platStrat = {
+          tinRemainingQ: Math.max(0, Number(parsed.platStrat.tinRemainingQ ?? 10) || 0),
+          currentGems: Math.max(0, Number(parsed.platStrat.currentGems ?? 0) || 0),
+          claimingMode:
+            parsed.platStrat.claimingMode === 'casual' || parsed.platStrat.claimingMode === 'active247'
+              ? parsed.platStrat.claimingMode
+              : 'typical',
+          tinCardTier:
+            parsed.platStrat.tinCardTier === 'gilded' || parsed.platStrat.tinCardTier === 'base'
+              ? parsed.platStrat.tinCardTier
+              : 'poly',
+          spendLootbugs: parsed.platStrat.spendLootbugs !== false,
+        };
+      }
+    } catch {
+      // Ignore malformed localStorage
+    }
+  }
+
+  function saveState() {
+    try {
+      const payload = {
+        checkedIds: Array.from(state.checkedSet),
+        obeliskLevel: state.obeliskLevel,
+        theme: state.theme,
+        activeTab: state.activeTab,
+        exportStats: state.exportStats,
+        manualState: state.manualState,
+        starOptMode: state.starOptMode,
+        platStrat: state.platStrat,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const btn = $('btn-theme');
+    if (btn) {
+      btn.textContent = state.theme === 'dark' ? '☀ Light' : '☾ Dark';
+    }
+  }
+
+  // ---------- Data Loading ----------
+  async function loadProgressionData() {
+    if (window.IOM_DATA && Array.isArray(window.IOM_DATA.phases)) {
+      return window.IOM_DATA;
+    }
+
+    const res = await fetch('data/progression.json', { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} while loading data/progression.json`);
+    }
+    const json = await res.json();
+    if (!json || !Array.isArray(json.phases)) {
+      throw new Error('Invalid progression data schema');
+    }
+    return json;
+  }
+
+  async function loadAdvisorCatalog() {
+    if (window.IOM_ADVISOR_CATALOG && typeof window.IOM_ADVISOR_CATALOG === 'object') {
+      return window.IOM_ADVISOR_CATALOG;
+    }
+
+    const res = await fetch('data/advisor_catalog.json', { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} while loading data/advisor_catalog.json`);
+    }
+    const json = await res.json();
+    if (!json || typeof json !== 'object') {
+      throw new Error('Invalid advisor catalog schema');
+    }
+    return json;
+  }
+
+  function showStatusState(title, message, showRetry = false) {
+    $('workspace').hidden = true;
+    $('status-state').hidden = false;
+    $('status-title').textContent = title;
+    $('status-message').textContent = message;
+    $('btn-retry-load').hidden = !showRetry;
+  }
+
+  // ---------- Domain Helpers ----------
+  function getMaxObelisk() {
+    const max = state.data?.meta?.maxObelisk;
+    const baseMax = typeof max === 'number' && max > 0 ? max : 60;
+    return Math.max(baseMax, state.obeliskLevel || 0);
+  }
+
+  function formatCompactNumber(num) {
+    if (!Number.isFinite(num)) return '0';
+    const abs = Math.abs(num);
+    if (abs < 1000) return Math.round(num).toLocaleString('en-US');
+    const suffixes = [
+      { v: 1e24, s: 'sp' },
+      { v: 1e21, s: 'sx' },
+      { v: 1e18, s: 'qi' },
+      { v: 1e15, s: 'q' },
+      { v: 1e12, s: 't' },
+      { v: 1e9, s: 'b' },
+      { v: 1e6, s: 'm' },
+      { v: 1e3, s: 'k' },
+    ];
+    for (const s of suffixes) {
+      if (abs >= s.v) {
+        const scaled = num / s.v;
+        const decimals = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+        return scaled.toFixed(decimals).replace(/\.0+$/, '') + s.s;
+      }
+    }
+    return String(Math.round(num));
+  }
+
+  function getFreshAgeLabel(snapshot, fallbackLabel) {
+    if (snapshot && snapshot.exportedAtIso) {
+      const ms = Date.parse(snapshot.exportedAtIso);
+      if (Number.isFinite(ms)) {
+        const diff = Date.now() - ms;
+        if (diff < 60000) return 'just now';
+        if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+        if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+        return `${Math.floor(diff / 86400000)}d ago`;
+      }
+    }
+    return fallbackLabel || 'loaded';
+  }
+
+  function computeAdvisorRecs() {
+    if (!window.IOMAdvisor || !state.catalog) return null;
+    return window.IOMAdvisor.computeRecommendations(
+      {
+        obeliskLevel: state.obeliskLevel,
+        checkedSet: state.checkedSet,
+        exportStats: state.exportStats,
+        manualState: state.manualState,
+        starOptMode: state.starOptMode,
+        platStrat: state.platStrat,
+      },
+      state.data,
+      state.catalog
+    );
+  }
+
+  function getSortedPhases() {
+    const phases = state.data?.phases || [];
+    return [...phases].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+
+  function getCategoryMap() {
+    const map = new Map();
+    for (const cat of state.data?.meta?.categories || []) {
+      map.set(cat.id, cat);
+    }
+    return map;
+  }
+
+  function getActivePhase() {
+    const phases = getSortedPhases();
+    if (phases.length === 0) return null;
+    const ob = state.obeliskLevel;
+
+    const exact = phases.find((p) => ob >= (p.obeliskMin ?? 0) && ob <= (p.obeliskMax ?? Infinity));
+    if (exact) return exact;
+
+    let candidate = phases[0];
+    for (const p of phases) {
+      if ((p.obeliskMin ?? 0) <= ob) candidate = p;
+    }
+    return candidate;
+  }
+
+  function formatObeliskRange(range) {
+    if (!Array.isArray(range) || range.length < 2) return 'OB ?';
+    const [min, max] = range;
+    const maxOb = getMaxObelisk();
+    if (min === max) return `OB ${min}`;
+    if (max >= maxOb) return `OB ${min}+`;
+    return `OB ${min}–${max}`;
+  }
+
+  function isItemRelevantToObelisk(item, ob, activePhase, itemPhase) {
+    if (Array.isArray(item.obeliskRange) && item.obeliskRange.length === 2) {
+      return ob >= item.obeliskRange[0] && ob <= item.obeliskRange[1];
+    }
+    return activePhase && itemPhase && itemPhase.id === activePhase.id;
+  }
+
+  function toggleItemChecked(itemId) {
+    if (state.checkedSet.has(itemId)) {
+      state.checkedSet.delete(itemId);
+    } else {
+      state.checkedSet.add(itemId);
+    }
+    saveState();
+    renderAll();
+  }
+
+  function hasActiveChecklistFilters() {
+    const f = state.filters;
+    return Boolean(
+      f.search.trim() ||
+        f.category !== 'all' ||
+        f.priority !== 'all' ||
+        f.hideCompleted ||
+        f.currentPhaseOnly
+    );
+  }
+
+  function itemMatchesFilters(item, phase, activePhase) {
+    const f = state.filters;
+    if (f.currentPhaseOnly && activePhase && phase.id !== activePhase.id) {
+      return false;
+    }
+    if (f.hideCompleted && state.checkedSet.has(item.id)) {
+      return false;
+    }
+    if (f.category !== 'all' && item.category !== f.category) {
+      return false;
+    }
+    if (f.priority !== 'all' && item.priority !== f.priority) {
+      return false;
+    }
+    if (f.search.trim()) {
+      const q = f.search.trim().toLowerCase();
+      const hay = `${item.title || ''} ${item.details || ''} ${item.category || ''} ${item.sourceTitle || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  // ---------- Rendering ----------
+  function renderCategoryBadge(categoryId, catMap) {
+    const cat = catMap.get(categoryId);
+    const label = cat ? cat.label : categoryId;
+    const color = cat ? cat.color : '#94a3b8';
+    return el('span', { className: 'cat-chip' }, [
+      el('span', { className: 'cat-dot', style: `background:${color}` }),
+      label,
+    ]);
+  }
+
+  function renderPriorityBadge(priority) {
+    const p = PRIORITY_LABELS[priority] ? priority : 'optional';
+    return el('span', {
+      className: `badge badge-priority-${p}`,
+      textContent: PRIORITY_LABELS[p],
+    });
+  }
+
+  function renderHero() {
+    const phases = getSortedPhases();
+    const activePhase = getActivePhase();
+    const catMap = getCategoryMap();
+    const maxOb = getMaxObelisk();
+
+    $('obelisk-number').max = String(maxOb);
+    $('obelisk-slider').max = String(maxOb);
+    $('obelisk-max-display').textContent = String(maxOb);
+    $('obelisk-number').value = String(state.obeliskLevel);
+    $('obelisk-slider').value = String(state.obeliskLevel);
+
+    // Overall progress
+    let totalItems = 0;
+    let totalChecked = 0;
+    for (const p of phases) {
+      for (const item of p.items || []) {
+        totalItems += 1;
+        if (state.checkedSet.has(item.id)) totalChecked += 1;
+      }
+    }
+    const pct = totalItems > 0 ? Math.round((totalChecked / totalItems) * 100) : 0;
+    $('hero-overall-progress').textContent = `${totalChecked} / ${totalItems} completed (${pct}%)`;
+    $('tab-checklist-count').textContent = `${totalChecked}/${totalItems}`;
+    $('tab-guides-count').textContent = String((state.data?.guides || []).length);
+
+    if (!activePhase) return;
+
+    $('hero-heading').textContent = `Phase ${activePhase.order}: ${activePhase.title}`;
+    $('hero-world-badge').textContent = activePhase.world || 'World ?';
+    $('hero-ob-range-badge').textContent = formatObeliskRange([
+      activePhase.obeliskMin ?? 0,
+      activePhase.obeliskMax ?? maxOb,
+    ]);
+    $('hero-phase-summary').textContent = activePhase.summary || '';
+
+    // Catch-up alert: earlier phases with unchecked critical items
+    const catchupPhases = phases
+      .filter((p) => (p.order ?? 0) < (activePhase.order ?? 0))
+      .map((p) => ({
+        phase: p,
+        remaining: (p.items || []).filter(
+          (item) => item.priority === 'critical' && !state.checkedSet.has(item.id)
+        ).length,
+      }))
+      .filter((entry) => entry.remaining > 0);
+
+    const catchupAlert = $('catchup-alert');
+    const catchupList = $('catchup-list');
+    catchupList.replaceChildren();
+    if (catchupPhases.length > 0) {
+      catchupAlert.hidden = false;
+      for (const entry of catchupPhases) {
+        const chip = el(
+          'button',
+          {
+            type: 'button',
+            className: 'catchup-chip',
+            onClick: () => jumpToPhase(entry.phase.id),
+          },
+          [
+            `Phase ${entry.phase.order}: ${entry.phase.title}`,
+            el('span', { className: 'catchup-chip-count', textContent: `${entry.remaining} critical` }),
+          ]
+        );
+        catchupList.appendChild(chip);
+      }
+    } else {
+      catchupAlert.hidden = true;
+    }
+
+    // Top 5 unchecked critical/high items for current Obelisk level
+    const focusCandidates = [];
+    for (const p of phases) {
+      for (const item of p.items || []) {
+        if (state.checkedSet.has(item.id)) continue;
+        if (item.priority !== 'critical' && item.priority !== 'high') continue;
+        if (!isItemRelevantToObelisk(item, state.obeliskLevel, activePhase, p)) continue;
+        focusCandidates.push({ item, phase: p });
+      }
+    }
+
+    focusCandidates.sort((a, b) => {
+      const aActive = a.phase.id === activePhase.id ? 0 : 1;
+      const bActive = b.phase.id === activePhase.id ? 0 : 1;
+      if (aActive !== bActive) return aActive - bActive;
+
+      const pa = PRIORITY_ORDER[a.item.priority] ?? 9;
+      const pb = PRIORITY_ORDER[b.item.priority] ?? 9;
+      if (pa !== pb) return pa - pb;
+
+      return (a.phase.order ?? 0) - (b.phase.order ?? 0);
+    });
+
+    const topFocus = focusCandidates.slice(0, 5);
+    const focusList = $('hero-focus-list');
+    focusList.replaceChildren();
+
+    if (topFocus.length === 0) {
+      $('hero-focus-empty').hidden = false;
+      $('focus-count-badge').textContent = '0 left';
+    } else {
+      $('hero-focus-empty').hidden = true;
+      $('focus-count-badge').textContent = `Top ${topFocus.length}`;
+      for (const { item } of topFocus) {
+        const cbId = `focus-cb-${item.id}`;
+        const checkbox = el('input', {
+          type: 'checkbox',
+          id: cbId,
+          className: 'item-checkbox',
+          checked: state.checkedSet.has(item.id),
+          onChange: () => toggleItemChecked(item.id),
+        });
+        const li = el('li', { className: 'focus-item' }, [
+          checkbox,
+          el('div', { className: 'focus-item-body' }, [
+            el('label', { for: cbId, className: 'focus-item-title', textContent: item.title }),
+            el('div', { className: 'focus-item-meta' }, [
+              renderPriorityBadge(item.priority),
+              renderCategoryBadge(item.category, catMap),
+              el('span', { className: 'badge badge-ob', textContent: formatObeliskRange(item.obeliskRange) }),
+            ]),
+          ]),
+        ]);
+        focusList.appendChild(li);
+      }
+    }
+
+    // Skip / Avoid right now
+    const avoidItems = activePhase.avoid || [];
+    const avoidList = $('hero-avoid-list');
+    avoidList.replaceChildren();
+    if (avoidItems.length === 0) {
+      $('hero-avoid-empty').hidden = false;
+    } else {
+      $('hero-avoid-empty').hidden = true;
+      for (const text of avoidItems) {
+        avoidList.appendChild(el('li', { textContent: text }));
+      }
+    }
+  }
+
+  function renderCategoryPills(containerId, activeCategory, onSelect) {
+    const container = $(containerId);
+    container.replaceChildren();
+
+    const allPill = el('button', {
+      type: 'button',
+      className: `cat-pill ${activeCategory === 'all' ? 'is-active' : ''}`,
+      textContent: 'All',
+      onClick: () => onSelect('all'),
+    });
+    container.appendChild(allPill);
+
+    for (const cat of state.data?.meta?.categories || []) {
+      const pill = el(
+        'button',
+        {
+          type: 'button',
+          className: `cat-pill ${activeCategory === cat.id ? 'is-active' : ''}`,
+          onClick: () => onSelect(cat.id),
+        },
+        [
+          el('span', { className: 'cat-dot', style: `background:${cat.color}` }),
+          cat.label,
+        ]
+      );
+      container.appendChild(pill);
+    }
+  }
+
+  function renderChecklistTab() {
+    const phases = getSortedPhases();
+    const activePhase = getActivePhase();
+    const catMap = getCategoryMap();
+
+    $('btn-clear-filters').hidden = !hasActiveChecklistFilters();
+
+    renderCategoryPills('category-pills', state.filters.category, (catId) => {
+      state.filters.category = catId;
+      renderChecklistTab();
+    });
+
+    const container = $('phases-container');
+    container.replaceChildren();
+    let visiblePhaseCount = 0;
+
+    for (const phase of phases) {
+      const allItems = phase.items || [];
+      const matchingItems = allItems.filter((item) => itemMatchesFilters(item, phase, activePhase));
+
+      if (matchingItems.length === 0) continue;
+      visiblePhaseCount += 1;
+
+      const isCurrent = activePhase && phase.id === activePhase.id;
+      const isExpanded = state.expandedPhases.has(phase.id);
+      const doneCount = allItems.filter((i) => state.checkedSet.has(i.id)).length;
+      const pct = allItems.length > 0 ? Math.round((doneCount / allItems.length) * 100) : 0;
+
+      const headerLeft = el('div', { className: 'phase-header-left' }, [
+        el('span', { className: 'phase-chevron', 'aria-hidden': 'true', textContent: '▶' }),
+        el('h3', { className: 'phase-title', textContent: `Phase ${phase.order}: ${phase.title}` }),
+        el('span', { className: 'badge badge-world', textContent: phase.world || '' }),
+        el('span', {
+          className: 'badge badge-ob',
+          textContent: formatObeliskRange([phase.obeliskMin ?? 0, phase.obeliskMax ?? getMaxObelisk()]),
+        }),
+        isCurrent ? el('span', { className: 'badge badge-current', textContent: 'Current Phase' }) : null,
+      ]);
+
+      const headerRight = el('div', { className: 'phase-header-right' }, [
+        el('div', { className: 'phase-progress-wrap' }, [
+          el('div', { className: 'phase-progress-bar', title: `${pct}% complete` }, [
+            el('div', { className: 'phase-progress-fill', style: `width:${pct}%` }),
+          ]),
+          el('span', { className: 'phase-count-badge', textContent: `${doneCount}/${allItems.length}` }),
+        ]),
+      ]);
+
+      const headerBtn = el(
+        'button',
+        {
+          type: 'button',
+          className: 'phase-header',
+          'aria-expanded': String(isExpanded),
+          onClick: () => {
+            if (state.expandedPhases.has(phase.id)) {
+              state.expandedPhases.delete(phase.id);
+            } else {
+              state.expandedPhases.add(phase.id);
+            }
+            renderChecklistTab();
+          },
+        },
+        [headerLeft, headerRight]
+      );
+
+      const listEl = el('ul', { className: 'checklist-list' });
+      for (const item of matchingItems) {
+        const checked = state.checkedSet.has(item.id);
+        const detailsOpen = state.expandedItems.has(item.id);
+        const cbId = `item-cb-${item.id}`;
+
+        const checkbox = el('input', {
+          type: 'checkbox',
+          id: cbId,
+          className: 'item-checkbox',
+          checked,
+          onChange: () => toggleItemChecked(item.id),
+        });
+
+        const detailsBtn = el('button', {
+          type: 'button',
+          className: 'item-details-btn',
+          'aria-expanded': String(detailsOpen),
+          textContent: detailsOpen ? 'Hide' : 'Details',
+          onClick: () => {
+            if (state.expandedItems.has(item.id)) {
+              state.expandedItems.delete(item.id);
+            } else {
+              state.expandedItems.add(item.id);
+            }
+            renderChecklistTab();
+          },
+        });
+
+        const rowMain = el('div', { className: 'checklist-row-main' }, [
+          checkbox,
+          el('div', { className: 'item-content' }, [
+            el('div', { className: 'item-title-line' }, [
+              el('label', { for: cbId, className: 'item-title', textContent: item.title }),
+              detailsBtn,
+            ]),
+            el('div', { className: 'item-badges' }, [
+              renderPriorityBadge(item.priority),
+              renderCategoryBadge(item.category, catMap),
+              el('span', { className: 'badge badge-ob', textContent: formatObeliskRange(item.obeliskRange) }),
+              item.repeatable
+                ? el('span', { className: 'badge badge-repeatable', textContent: '↻ Repeatable' })
+                : null,
+            ]),
+          ]),
+        ]);
+
+        let detailsEl = null;
+        if (detailsOpen) {
+          detailsEl = el('div', { className: 'item-details' }, [
+            item.details ? el('p', { textContent: item.details }) : null,
+            item.sourceUrl
+              ? el('a', {
+                  href: item.sourceUrl,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'item-source-link',
+                  textContent: `${item.sourceTitle || 'Wiki Source'} ↗`,
+                })
+              : null,
+          ]);
+        }
+
+        const row = el(
+          'li',
+          { className: `checklist-row ${checked ? 'is-checked' : ''}` },
+          [rowMain, detailsEl]
+        );
+        listEl.appendChild(row);
+      }
+
+      const bodyEl = isExpanded
+        ? el('div', { className: 'phase-body' }, [
+            phase.summary ? el('p', { className: 'phase-summary', textContent: phase.summary }) : null,
+            listEl,
+          ])
+        : null;
+
+      const card = el(
+        'article',
+        {
+          id: `phase-card-${phase.id}`,
+          className: `phase-card ${isCurrent ? 'is-current-phase' : ''} ${isExpanded ? 'is-expanded' : ''}`,
+        },
+        [headerBtn, bodyEl]
+      );
+      container.appendChild(card);
+    }
+
+    $('checklist-no-results').hidden = visiblePhaseCount > 0;
+  }
+
+  function renderGuidesTab() {
+    const guides = state.data?.guides || [];
+    const catMap = getCategoryMap();
+
+    renderCategoryPills('guide-category-pills', state.guideFilters.category, (catId) => {
+      state.guideFilters.category = catId;
+      renderGuidesTab();
+    });
+
+    const q = state.guideFilters.search.trim().toLowerCase();
+    const filtered = guides.filter((g) => {
+      if (state.guideFilters.category !== 'all' && g.category !== state.guideFilters.category) {
+        return false;
+      }
+      if (!q) return true;
+      const sectionText = (g.sections || [])
+        .map((s) => `${s.heading || ''} ${s.obeliskNote || ''} ${(s.bullets || []).join(' ')}`)
+        .join(' ');
+      const hay = `${g.title || ''} ${g.summary || ''} ${g.category || ''} ${sectionText}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const container = $('guides-container');
+    container.replaceChildren();
+
+    for (const guide of filtered) {
+      const isExpanded = state.expandedGuides.has(guide.id);
+
+      const headerBtn = el(
+        'button',
+        {
+          type: 'button',
+          className: 'guide-header',
+          'aria-expanded': String(isExpanded),
+          onClick: () => {
+            if (state.expandedGuides.has(guide.id)) {
+              state.expandedGuides.delete(guide.id);
+            } else {
+              state.expandedGuides.add(guide.id);
+            }
+            renderGuidesTab();
+          },
+        },
+        [
+          el('div', {}, [
+            el('div', { className: 'guide-title-row' }, [
+              el('span', { className: 'phase-chevron', 'aria-hidden': 'true', textContent: '▶' }),
+              el('h3', { className: 'guide-title', textContent: guide.title }),
+              renderCategoryBadge(guide.category, catMap),
+            ]),
+            guide.summary ? el('p', { className: 'guide-summary', textContent: guide.summary }) : null,
+          ]),
+        ]
+      );
+
+      let bodyEl = null;
+      if (isExpanded) {
+        const sections = (guide.sections || []).map((sec) =>
+          el('div', { className: 'guide-section' }, [
+            el('div', { className: 'guide-section-header' }, [
+              el('h4', { textContent: sec.heading || 'Notes' }),
+              sec.obeliskNote
+                ? el('span', { className: 'badge badge-ob', textContent: sec.obeliskNote })
+                : null,
+            ]),
+            el(
+              'ul',
+              { className: 'guide-bullets' },
+              (sec.bullets || []).map((b) => el('li', { textContent: b }))
+            ),
+          ])
+        );
+
+        bodyEl = el('div', { className: 'guide-body' }, [
+          guide.sourceUrl
+            ? el('div', { className: 'guide-source-bar' }, [
+                el('a', {
+                  href: guide.sourceUrl,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'item-source-link',
+                  textContent: 'Open Wiki Guide ↗',
+                }),
+              ])
+            : null,
+          ...sections,
+        ]);
+      }
+
+      const card = el(
+        'article',
+        { className: `guide-card ${isExpanded ? 'is-expanded' : ''}` },
+        [headerBtn, bodyEl]
+      );
+      container.appendChild(card);
+    }
+
+    $('guides-no-results').hidden = filtered.length > 0;
+  }
+
+  function renderSaveStatusBar(recs) {
+    const bar = $('save-status-bar');
+    if (!bar) return;
+    if (!state.exportStats || !recs || !recs.hasExportStats) {
+      bar.hidden = true;
+      return;
+    }
+    const meta = recs.saveMeta || {};
+    const age = getFreshAgeLabel(state.exportStats.snapshot, meta.ageLabel);
+    const floorPart = meta.currentFloor ? ` • Floor ${meta.currentFloor}` : '';
+    $('save-status-text').textContent =
+      `ExportStats: ${meta.version || 'unknown'} • OB ${meta.obeliskLevel ?? state.obeliskLevel} • World ${meta.world ?? 1}${floorPart} • exported ${age}`;
+    bar.hidden = false;
+  }
+
+  function renderDoThisNext(recs) {
+    const banner = $('do-this-next-banner');
+    if (!banner) return;
+    const h = recs && recs.headlineNextStep;
+    if (!h) {
+      banner.hidden = true;
+      return;
+    }
+    $('do-next-domain-badge').textContent = h.badge || 'Advisor';
+    $('do-next-cost').textContent = h.cost || 'Varies';
+    $('do-next-title').textContent = h.title || '';
+    $('do-next-reason').textContent = h.reason || '';
+    $('btn-do-next-jump').dataset.domain = h.domain || 'gem';
+    banner.hidden = false;
+  }
+
+  function getStarFloorEntries(starIdOrName, fallbackFloors) {
+    if (Array.isArray(fallbackFloors) && fallbackFloors.length > 0) {
+      return fallbackFloors.map((fl) =>
+        typeof fl === 'number' ? { label: `F${fl}`, floor: fl } : { label: `F${fl.floor}`, floor: fl.floor }
+      );
+    }
+    const stars = state.catalog?.stargazing?.stars || [];
+    const found = stars.find((s) => s.id === starIdOrName || s.name === starIdOrName);
+    if (!found || !found.floors) return [];
+    if (Array.isArray(found.floors)) {
+      return found.floors.map((fl) =>
+        typeof fl === 'number' ? { label: `F${fl}`, floor: fl } : { label: `F${fl.floor}`, floor: fl.floor }
+      );
+    }
+    if (typeof found.floors === 'object') {
+      return Object.entries(found.floors).map(([slot, fl]) => ({
+        label: `${slot}: F${fl}`,
+        floor: fl,
+      }));
+    }
+    return [];
+  }
+
+  function toggleManualOwned(bucket, id, label) {
+    if (!id) return;
+    if (!state.manualState[bucket]) state.manualState[bucket] = {};
+    const nextVal = !state.manualState[bucket][id];
+    if (nextVal) {
+      state.manualState[bucket][id] = true;
+    } else {
+      delete state.manualState[bucket][id];
+    }
+    saveState();
+    renderAll();
+    showToast(`${nextVal ? 'Marked owned' : 'Unmarked'}: ${label || id}`);
+  }
+
+  function markSkillOwned(id, targetLevel, label) {
+    if (!id) return;
+    const bucket = state.manualState.ownedSkills || (state.manualState.ownedSkills = {});
+    const desired = typeof targetLevel === 'number' && targetLevel > 1 ? targetLevel : 1;
+    const prev = bucket[id] === true ? 1 : Number(bucket[id]) || 0;
+    bucket[id] = Math.max(prev + 1, desired);
+    saveState();
+    renderAll();
+    const lvSuffix = desired > 1 ? ` (Lv ${bucket[id]})` : '';
+    showToast(`Marked owned: ${label || id}${lvSuffix}`);
+  }
+
+  function renderAdvisorQueueAndFooter(rec) {
+    const queueItems = Array.isArray(rec.queue) ? rec.queue : [];
+    const queueEl =
+      queueItems.length > 0
+        ? el('details', { className: 'advisor-queue-details' }, [
+            el('summary', { textContent: `Next in Queue (${queueItems.length})` }),
+            el(
+              'ul',
+              { className: 'advisor-queue-list' },
+              queueItems.map((q) => {
+                const title = q.title || q.name || 'Step';
+                const cost = q.cost ? ` — ${q.cost}` : '';
+                return el('li', {}, [el('strong', { textContent: title }), cost]);
+              })
+            ),
+          ])
+        : null;
+
+    const footerEl = el('div', { className: 'advisor-card-footer' }, [
+      el('span', { className: 'badge badge-ob', textContent: `Unlocks OB ${rec.unlockObelisk ?? 0}` }),
+      rec.sourceUrl
+        ? el('a', {
+            href: rec.sourceUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'item-source-link',
+            textContent: 'Wiki Guide ↗',
+          })
+        : null,
+    ]);
+
+    return [queueEl, footerEl];
+  }
+
+  function renderExplicitNextBox(action, cost, why) {
+    return el('div', { className: 'explicit-next-box' }, [
+      el('span', { className: 'explicit-next-label', textContent: 'EXPLICIT NEXT STEP' }),
+      el('div', { className: 'explicit-next-action', textContent: action || 'None' }),
+      cost
+        ? el('div', { className: 'explicit-next-meta-row' }, [
+            el('span', { className: 'badge badge-ob', textContent: `Cost: ${cost}` }),
+          ])
+        : null,
+      why ? el('p', { className: 'explicit-next-why', textContent: why }) : null,
+    ]);
+  }
+
+  function updatePlatStratField(key, value) {
+    state.platStrat = { ...state.platStrat, [key]: value };
+    saveState();
+    renderAll();
+  }
+
+  function markPlatMeantimeBought(pick) {
+    if (!pick || !pick.id) return;
+    if (!state.manualState.ownedGems) state.manualState.ownedGems = {};
+    state.manualState.ownedGems[pick.id] = true;
+    if (pick.skillId) {
+      if (!state.manualState.ownedSkills) state.manualState.ownedSkills = {};
+      state.manualState.ownedSkills[pick.skillId] = true;
+    }
+    saveState();
+    renderAll();
+    showToast(`Marked bought: ${pick.title}`);
+  }
+
+  function renderPlatStratBudgetBox(pb) {
+    if (!pb || !pb.active) return null;
+
+    const controls = el('div', { className: 'plat-budget-controls' }, [
+      el('label', { className: 'plat-ctrl-field' }, [
+        el('span', { textContent: 'Tin Left (q)' }),
+        el('input', {
+          type: 'number',
+          id: 'plat-tin-remaining',
+          min: '0',
+          max: '100',
+          step: '0.1',
+          value: String(pb.tinRemainingQ),
+          onChange: (e) => updatePlatStratField('tinRemainingQ', Math.max(0, Number(e.target.value) || 0)),
+        }),
+      ]),
+      el('label', { className: 'plat-ctrl-field' }, [
+        el('span', { textContent: 'Current Gems' }),
+        el('input', {
+          type: 'number',
+          id: 'plat-current-gems',
+          min: '0',
+          step: '50',
+          value: String(pb.currentGems),
+          onChange: (e) => updatePlatStratField('currentGems', Math.max(0, Math.floor(Number(e.target.value) || 0))),
+        }),
+      ]),
+      el('label', { className: 'plat-ctrl-field' }, [
+        el('span', { textContent: 'Claiming' }),
+        el(
+          'select',
+          {
+            id: 'plat-claiming-mode',
+            onChange: (e) => updatePlatStratField('claimingMode', e.target.value),
+          },
+          [
+            el('option', { value: 'casual', textContent: 'Casual (~8h + cap)', selected: pb.claimingMode === 'casual' }),
+            el('option', { value: 'typical', textContent: 'Typical (~14h + cap)', selected: pb.claimingMode === 'typical' }),
+            el('option', { value: 'active247', textContent: '24/7 Active', selected: pb.claimingMode === 'active247' }),
+          ]
+        ),
+      ]),
+      el('label', { className: 'plat-ctrl-field' }, [
+        el('span', { textContent: 'Tin Cards' }),
+        el(
+          'select',
+          {
+            id: 'plat-tin-cards',
+            onChange: (e) => updatePlatStratField('tinCardTier', e.target.value),
+          },
+          [
+            el('option', { value: 'poly', textContent: 'Both Poly (16x)', selected: pb.tinCardTier === 'poly' }),
+            el('option', { value: 'gilded', textContent: 'Both Gilded (4x)', selected: pb.tinCardTier === 'gilded' }),
+            el('option', { value: 'base', textContent: 'Base (1x)', selected: pb.tinCardTier === 'base' }),
+          ]
+        ),
+      ]),
+    ]);
+
+    const metrics = el('div', { className: 'plat-budget-metrics' }, [
+      el('div', { className: 'plat-metric-pill' }, [
+        el('span', { className: 'plat-metric-label', textContent: `Reserve (${pb.platRemaining} left)` }),
+        el('strong', { textContent: `${pb.gemReserve.toLocaleString('en-US')} 💎` }),
+      ]),
+      el('div', { className: 'plat-metric-pill' }, [
+        el('span', {
+          className: 'plat-metric-label',
+          textContent: `Est. Tin ETA (${pb.tinBarsPerHrLabel || ''})`,
+        }),
+        el('strong', { textContent: pb.etaLabel }),
+      ]),
+      el('div', { className: 'plat-metric-pill' }, [
+        el('span', { className: 'plat-metric-label', textContent: `Net (${pb.netGemsPerDay.toLocaleString('en-US')}/d)` }),
+        el('strong', { textContent: `+${pb.netGemsEarned.toLocaleString('en-US')} 💎` }),
+      ]),
+      el('div', { className: 'plat-metric-pill is-highlight' }, [
+        el('span', { className: 'plat-metric-label', textContent: 'Spendable Now' }),
+        el('strong', { textContent: `${pb.spendableNow.toLocaleString('en-US')} 💎` }),
+      ]),
+    ]);
+
+    const picks = Array.isArray(pb.affordablePicks) ? pb.affordablePicks : [];
+    const picksBody =
+      picks.length > 0
+        ? el(
+            'ul',
+            { className: 'plat-meantime-list' },
+            picks.map((pick) =>
+              el('li', { className: 'plat-meantime-item' }, [
+                el('div', { className: 'plat-meantime-main' }, [
+                  el('div', { className: 'plat-meantime-head' }, [
+                    el('span', { className: 'plat-tag', textContent: pick.tag }),
+                    el('strong', { textContent: pick.title }),
+                    el('span', { className: 'badge badge-muted', textContent: pick.costDisplay }),
+                  ]),
+                  pick.reason ? el('p', { className: 'plat-meantime-why', textContent: pick.reason }) : null,
+                ]),
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-secondary btn-sm',
+                  textContent: '✓ Bought',
+                  onClick: () => markPlatMeantimeBought(pick),
+                }),
+              ])
+            )
+          )
+        : el('p', {
+            className: 'plat-hold-note',
+            textContent: `Hold gems — save until your ${pb.gemReserve.toLocaleString('en-US')} Gem Plat Statue reserve is covered.`,
+          });
+
+    const lootbugToggle = el('label', { className: 'arch-check-row', style: 'margin-top: 0.1rem;' }, [
+      el('input', {
+        type: 'checkbox',
+        id: 'plat-spend-lootbugs',
+        checked: pb.spendLootbugs !== false,
+        onChange: (e) => updatePlatStratField('spendLootbugs', e.target.checked),
+      }),
+      el('span', {
+        textContent: `Buy Lootbug 2x Ore + 10x Bomb (−${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')} 💎/d, 10x uptime ${pb.uptime10xPct ?? 0}%)`,
+      }),
+    ]);
+
+    return el('div', { id: 'plat-strat-budget-box', className: 'plat-budget-box' }, [
+      el('div', { className: 'plat-budget-header' }, [
+        el('strong', { textContent: `⏳ Plat Strat Meantime Budget (${pb.platDone}/9 Statues Platinized)` }),
+        el('span', {
+          className: 'badge badge-muted',
+          textContent: `Income ${(pb.freebieGemsPerDay + (pb.freeLbGemsPerDay || 0)).toLocaleString('en-US')}/d − Fuel ${pb.fuelGemsPerDay.toLocaleString('en-US')}/d${pb.spendLootbugs ? ` − LB ${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')}/d` : ''}`,
+        }),
+      ]),
+      controls,
+      lootbugToggle,
+      metrics,
+      el('div', { className: 'plat-meantime-section' }, [
+        el('div', { className: 'plat-meantime-title', textContent: 'Buy in the Meantime (fits inside safe budget):' }),
+        picksBody,
+      ]),
+      el('p', {
+        className: 'plat-budget-footnote',
+        textContent: `Bank fills in ${pb.bankFillLabel}. Includes Freebie + free LB gems minus Fuel${pb.spendLootbugs ? ' & 2x Ore/10x Bomb' : ''}; stop spending ~24h before 10q Tin.`,
+      }),
+    ]);
+  }
+
+  function renderAdvisorTab(recs) {
+    const ctaTitle = $('advisor-cta-title');
+    const ctaSub = $('advisor-cta-subtitle');
+    const ctaBtn = $('btn-advisor-import');
+    if (recs && recs.hasExportStats) {
+      ctaTitle.textContent = `Personalized Advisor Active (OB ${recs.saveMeta.obeliskLevel}, World ${recs.saveMeta.world})`;
+      ctaSub.textContent = 'Recommendations are synced to your imported ExportStats snapshot.';
+      ctaBtn.textContent = 'Re-import Save / JSON';
+    } else {
+      ctaTitle.textContent = 'Personalized Progression Advisor';
+      ctaSub.textContent =
+        'Paste your ExportStats JSON from Options → Export Stats for exact star rates, skill prerequisites, and upgrade priorities.';
+      ctaBtn.textContent = 'Import Save / JSON';
+    }
+
+    const grid = $('advisor-grid');
+    grid.replaceChildren();
+    if (!recs) {
+      grid.appendChild(el('p', { className: 'empty-inline', textContent: 'Advisor engine is loading…' }));
+      return;
+    }
+
+    // 1. Gem Priority Card
+    {
+      const r = recs.gem;
+      const deferredList = Array.isArray(r.deferredSteps) ? r.deferredSteps : [];
+      const deferredEl =
+        deferredList.length > 0
+          ? el(
+              'div',
+              { className: 'gem-deferred-box' },
+              deferredList.map((d) =>
+                el('p', {
+                  className: 'gem-deferred-note',
+                  textContent: `Waiting on pet level: ${d.title} — ${d.note}`,
+                })
+              )
+            )
+          : null;
+
+      const cardGildItems = Array.isArray(r.cardGildChecklist) ? r.cardGildChecklist : [];
+      const gildedCount = cardGildItems.filter((c) => c.owned).length;
+      const cardGildChecklistEl =
+        cardGildItems.length > 0
+          ? el('details', { className: 'arch-checklist-details', id: 'gem-card-gild-checklist' }, [
+              el('summary', { textContent: `Priority Card Gilds (${gildedCount}/${cardGildItems.length} gilded)` }),
+              el(
+                'div',
+                { className: 'arch-checklist-list' },
+                cardGildItems.map((c) =>
+                  el('label', { className: `arch-check-row ${c.owned ? 'is-owned' : ''}`, title: c.reason }, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: c.owned,
+                      onChange: () => toggleManualOwned('ownedGems', c.id, c.title),
+                    }),
+                    el('span', { textContent: `${c.title} (${c.costDisplay})` }),
+                  ])
+                )
+              ),
+            ])
+          : null;
+
+      const card = el('article', { id: 'advisor-card-gem', className: 'advisor-card' }, [
+        el('div', { className: 'advisor-card-header' }, [
+          el('h3', { className: 'advisor-card-title', textContent: '💎 Next Gem Purchase' }),
+          el('span', { className: 'badge badge-world', textContent: r.currentStatus || 'Active' }),
+        ]),
+        renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+        renderPlatStratBudgetBox(r.platStratBudget),
+        deferredEl,
+        r.manualToggleId
+          ? el('div', { className: 'advisor-card-actions' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary btn-sm',
+                textContent: '✓ Mark Owned',
+                onClick: () => toggleManualOwned('ownedGems', r.manualToggleId, r.nextAction),
+              }),
+            ])
+          : null,
+        cardGildChecklistEl,
+        ...renderAdvisorQueueAndFooter(r),
+      ]);
+      grid.appendChild(card);
+    }
+
+    // 2. Skill-Tree Card
+    {
+      const r = recs.skillTree;
+      const hasMultiLevel =
+        r.unlocked &&
+        typeof r.currentLevel === 'number' &&
+        typeof r.targetLevel === 'number' &&
+        r.targetLevel > r.currentLevel;
+      const actionText = hasMultiLevel
+        ? `${r.nextAction} (Lv ${r.currentLevel} → Lv ${r.targetLevel})`
+        : r.nextAction;
+      const pathSteps = Array.isArray(r.pathToGoal) ? r.pathToGoal : [];
+      const breadcrumbEl =
+        pathSteps.length > 1
+          ? el('div', { className: 'prereq-breadcrumb' }, [
+              el('span', { textContent: 'Path:' }),
+              ...pathSteps.flatMap((step, idx) => {
+                const isLast = idx === pathSteps.length - 1;
+                const prefix = idx === 0 ? 'Buy ' : '';
+                const stepLvTag =
+                  typeof step.currentLevel === 'number' &&
+                  typeof step.targetLevel === 'number' &&
+                  step.targetLevel > step.currentLevel &&
+                  (step.targetLevel > 1 || step.currentLevel > 0)
+                    ? ` (Lv ${step.currentLevel} → Lv ${step.targetLevel})`
+                    : '';
+                const label = isLast ? `unlocks ${step.name}${stepLvTag}` : `${step.name}${stepLvTag}`;
+                const parts = [
+                  el('span', {
+                    className: `prereq-step ${isLast ? 'is-goal' : ''}`,
+                    textContent: `${prefix}${label}`,
+                  }),
+                ];
+                if (!isLast) parts.push(el('span', { textContent: '→' }));
+                return parts;
+              }),
+            ])
+          : null;
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-skillTree', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🌳 Next Skill Tree Purchase' }),
+            el('span', {
+              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: r.currentStatus || (r.unlocked ? 'Unlocked' : `Locked (OB ${r.unlockObelisk})`),
+            }),
+          ]),
+          renderExplicitNextBox(actionText, r.cost, r.reason),
+          breadcrumbEl,
+          r.unlocked && r.manualToggleId
+            ? el('div', { className: 'advisor-card-actions' }, [
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-secondary btn-sm',
+                  textContent: '✓ Mark Owned',
+                  onClick: () => markSkillOwned(r.manualToggleId, r.targetLevel || 1, r.nextAction),
+                }),
+              ])
+            : null,
+          ...renderAdvisorQueueAndFooter(r),
+        ]
+      );
+      grid.appendChild(card);
+    }
+
+    // 3. Best Star to Farm Card
+    {
+      const r = recs.bestStar;
+      const modes = [
+        { id: 'balanced', label: 'Balanced' },
+        { id: 'star_economy', label: 'Star Economy' },
+        { id: 'fastest_level', label: 'Fastest Level' },
+      ];
+      const modePills = el(
+        'div',
+        { className: 'mode-pills', role: 'group', 'aria-label': 'Star optimization mode' },
+        modes.map((m) =>
+          el('button', {
+            type: 'button',
+            className: `mode-pill ${state.starOptMode === m.id ? 'is-active' : ''}`,
+            textContent: m.label,
+            onClick: () => {
+              state.starOptMode = m.id;
+              saveState();
+              renderAll();
+            },
+          })
+        )
+      );
+
+      const topFloors = r.starName ? getStarFloorEntries(r.starName, r.floors) : [];
+      const floorBadgesEl =
+        topFloors.length > 0
+          ? el('div', { className: 'floor-badges' }, [
+              el('span', { className: 'badge badge-muted', textContent: 'Park on:' }),
+              ...topFloors.map((f) => el('span', { className: 'floor-badge', textContent: f.label })),
+            ])
+          : null;
+
+      const costDisplay = r.unlocked && r.starName
+        ? `${formatCompactNumber(r.nextCost)} ${r.starName} (Est. ${r.estTimeLabel})`
+        : `OB ${r.unlockObelisk}`;
+
+      const rankedRows = Array.isArray(r.ranked) ? r.ranked : [];
+      const rankedTable =
+        r.unlocked && rankedRows.length > 0
+          ? el('div', { className: 'ranked-stars-table-wrap' }, [
+              el('table', { className: 'ranked-stars-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Star' }),
+                    el('th', { textContent: 'Lv' }),
+                    el('th', { textContent: 'Floors' }),
+                    el('th', { textContent: 'Next Cost' }),
+                    el('th', { textContent: 'Est. Time' }),
+                    el('th', { textContent: 'Score' }),
+                  ]),
+                ]),
+                el(
+                  'tbody',
+                  {},
+                  rankedRows.map((row) => {
+                    const fls = getStarFloorEntries(row.id || row.starName, row.floors);
+                    const flStr = fls.length > 0 ? fls.map((f) => f.floor).join(', ') : '—';
+                    return el('tr', {}, [
+                      el('td', {}, el('strong', { textContent: row.starName })),
+                      el('td', { textContent: `${row.currentLevel}/${row.capLevel}` }),
+                      el('td', { textContent: flStr }),
+                      el('td', { textContent: formatCompactNumber(row.nextCost) }),
+                      el('td', { textContent: row.estTimeLabel }),
+                      el('td', { textContent: String(Math.round(row.valuePerHour || 0)) }),
+                    ]);
+                  })
+                ),
+              ]),
+            ])
+          : null;
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-bestStar', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '⭐ Best Star to Farm' }),
+            el('span', {
+              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: r.unlocked ? `Est. ${r.estTimeLabel}` : `Locked (OB ${r.unlockObelisk})`,
+            }),
+          ]),
+          modePills,
+          renderExplicitNextBox(r.nextAction, costDisplay, r.reason),
+          floorBadgesEl,
+          rankedTable,
+          ...renderAdvisorQueueAndFooter(r),
+        ]
+      );
+      grid.appendChild(card);
+    }
+
+    // 4. Stargazing Upgrades Card
+    {
+      const r = recs.stargazing;
+      const holdBadge =
+        r.unlocked && r.holdSuperStars
+          ? el('div', {
+              className: 'hold-warning-badge',
+              textContent: '⚠ HOLD SUPER STARS — Finish Regular Upgrades needing Super Stars first',
+            })
+          : null;
+
+      const subGrid = r.unlocked
+        ? el('div', { className: 'advisor-subgrid' }, [
+            el('div', { className: 'advisor-subbox' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: 'Next Regular Upgrade' }),
+              el('div', {
+                className: 'advisor-subbox-title',
+                textContent: r.nextRegular
+                  ? `${r.nextRegular.name} (${r.nextRegular.currentLevel}/${r.nextRegular.maxLevel})`
+                  : 'All Regular Maxed',
+              }),
+              r.nextRegular
+                ? el('div', { className: 'advisor-subbox-note', textContent: r.nextRegular.costNote })
+                : null,
+            ]),
+            el('div', { className: 'advisor-subbox' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: 'Next Super Star Upgrade' }),
+              el('div', {
+                className: 'advisor-subbox-title',
+                textContent: r.nextSuperStar
+                  ? `${r.nextSuperStar.name} (${r.nextSuperStar.currentLevel}/${r.nextSuperStar.maxLevel})`
+                  : 'None unlocked / Maxed',
+              }),
+              r.nextSuperStar
+                ? el('div', {
+                    className: 'advisor-subbox-note',
+                    textContent: r.holdSuperStars ? 'HOLD until Regular SS upgrades finish' : r.nextSuperStar.costNote,
+                  })
+                : null,
+            ]),
+          ])
+        : null;
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-stargazing', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🔭 Next Stargazing Upgrade' }),
+            el('span', {
+              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: r.unlocked ? 'Unlocked' : `Locked (OB ${r.unlockObelisk})`,
+            }),
+          ]),
+          holdBadge,
+          renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          subGrid,
+          ...renderAdvisorQueueAndFooter(r),
+        ]
+      );
+      grid.appendChild(card);
+    }
+
+    // 5. Archaeology Card
+    {
+      const r = recs.archaeology;
+      const subGrid = r.unlocked
+        ? el('div', { className: 'advisor-subgrid' }, [
+            el('div', { className: 'advisor-subbox' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: 'Next Upgrade' }),
+              el('div', {
+                className: 'advisor-subbox-title',
+                textContent: r.nextUpgrade ? r.nextUpgrade.name : 'All tracked upgrades owned',
+              }),
+              r.nextUpgrade
+                ? el('div', { className: 'advisor-subbox-note', textContent: r.nextUpgrade.costNote || r.nextUpgrade.currency })
+                : null,
+            ]),
+            el('div', { className: 'advisor-subbox' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: 'Next Idol Target' }),
+              el('div', {
+                className: 'advisor-subbox-title',
+                textContent: r.nextIdol
+                  ? `${r.nextIdol.name} (${r.nextIdol.currentLevel}/${r.nextIdol.targetLevel})`
+                  : 'All Idol targets met',
+              }),
+              r.nextIdol
+                ? el('div', { className: 'advisor-subbox-note', textContent: `${r.nextIdol.rarity || 'Idol'} • ${r.nextIdol.reason}` })
+                : null,
+            ]),
+          ])
+        : null;
+
+      const checklistItems = Array.isArray(r.upgradeChecklist) ? r.upgradeChecklist : [];
+      const ownedCount = checklistItems.filter((u) => u.owned).length;
+      const checklistEl =
+        r.unlocked && checklistItems.length > 0
+          ? el('details', { className: 'arch-checklist-details' }, [
+              el('summary', { textContent: `Fragment & Gem Upgrades (${ownedCount}/${checklistItems.length} owned)` }),
+              el(
+                'div',
+                { className: 'arch-checklist-list' },
+                checklistItems.map((up) =>
+                  el('label', { className: `arch-check-row ${up.owned ? 'is-owned' : ''}` }, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: up.owned,
+                      onChange: () => toggleManualOwned('ownedArchUpgrades', up.id, up.name),
+                    }),
+                    el('span', { textContent: `${up.name}${up.costNote ? ` (${up.costNote})` : ''}` }),
+                  ])
+                )
+              ),
+            ])
+          : null;
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-archaeology', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🏺 Next Archaeology Upgrade' }),
+            el('span', {
+              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: r.unlocked ? (r.phase || 'Unlocked').replace(/_/g, ' ') : `Locked (OB ${r.unlockObelisk})`,
+            }),
+          ]),
+          renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          subGrid,
+          checklistEl,
+          ...renderAdvisorQueueAndFooter(r),
+        ]
+      );
+      grid.appendChild(card);
+    }
+
+    // 6. Fishing Card
+    {
+      const r = recs.fishing;
+      const rankedUpgrades = Array.isArray(r.obefishRankedUpgrades) ? r.obefishRankedUpgrades : [];
+      const topObefishUpg = rankedUpgrades.length > 0 ? rankedUpgrades[0] : null;
+      const rankedEnhances = Array.isArray(r.obefishRankedEnhances) ? r.obefishRankedEnhances : [];
+
+      const topObefishBox =
+        r.unlocked && topObefishUpg
+          ? el('div', { className: 'obefish-top-callout' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: '#1 Obefish Upgrade' }),
+              el('div', {
+                className: 'advisor-subbox-title',
+                textContent: `${topObefishUpg.name} (${topObefishUpg.currentLevel}/${topObefishUpg.maxLevel})`,
+              }),
+              el('div', { className: 'obefish-meta-badges' }, [
+                el('span', {
+                  className: 'badge badge-ob',
+                  textContent: `${formatCompactNumber(topObefishUpg.fishCost)} ${topObefishUpg.fishName}`,
+                }),
+                el('span', {
+                  className: 'badge badge-world',
+                  textContent: `Dock ${topObefishUpg.dock}`,
+                }),
+                el('span', {
+                  className: 'badge badge-repeatable',
+                  textContent: `+${Number(topObefishUpg.growthPct || 0).toFixed(1)}% Fish/hr`,
+                }),
+                el('span', {
+                  className: 'badge badge-current',
+                  textContent: `Est. ${topObefishUpg.estTimeLabel || '—'}`,
+                }),
+              ]),
+            ])
+          : null;
+
+      const noticeTipBox =
+        r.unlocked && r.noticeTip
+          ? el('div', { className: 'notice-tip-callout' }, [
+              el('div', { className: 'notice-tip-title', textContent: '💡 Notice Token Stimulus Tip' }),
+              el('p', { className: 'notice-tip-body', textContent: r.noticeTip }),
+            ])
+          : null;
+
+      const branchBox =
+        r.unlocked && r.dock4Branch
+          ? el('div', { className: 'advisor-subbox' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: 'Poseidon Dock-4 Branch' }),
+              el('div', { className: 'advisor-subbox-title', textContent: r.dock4Branch.label }),
+              el('div', { className: 'advisor-subbox-note', textContent: r.dock4Branch.detail }),
+            ])
+          : null;
+
+      const subGrid = r.unlocked
+        ? el('div', { className: 'advisor-subgrid' }, [
+            el('div', { className: 'advisor-subbox' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: 'Next Upgrade / Enhance' }),
+              el('div', {
+                className: 'advisor-subbox-title',
+                textContent: r.nextUpgrade
+                  ? `${r.nextUpgrade.name} (${r.nextUpgrade.currentLevel}/${r.nextUpgrade.maxLevel})`
+                  : 'Upgrades done',
+              }),
+              r.nextEnhance
+                ? el('div', {
+                    className: 'advisor-subbox-note',
+                    textContent: `Enhance: ${r.nextEnhance.name} (${r.nextEnhance.currentLevel}/${r.nextEnhance.maxLevel})`,
+                  })
+                : null,
+            ]),
+            el('div', { className: 'advisor-subbox' }, [
+              el('div', { className: 'advisor-subbox-label', textContent: 'Next Legendary Tribute' }),
+              el('div', {
+                className: 'advisor-subbox-title',
+                textContent: r.nextTribute
+                  ? `${r.nextTribute.name} (Rank ${r.nextTribute.currentRank}/${r.nextTribute.maxRank})`
+                  : 'Tributes maxed',
+              }),
+              r.nextTribute
+                ? el('div', {
+                    className: 'advisor-subbox-note',
+                    textContent: `Dock ${r.nextTribute.dock} • ${r.nextTribute.effect}`,
+                  })
+                : null,
+            ]),
+          ])
+        : null;
+
+      const rankedUpgradesTable =
+        r.unlocked && rankedUpgrades.length > 0
+          ? el('div', { className: 'ranked-stars-table-wrap' }, [
+              el('table', { className: 'ranked-stars-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Upgrade' }),
+                    el('th', { textContent: 'Lv' }),
+                    el('th', { textContent: 'Fish Cost' }),
+                    el('th', { textContent: 'Dock' }),
+                    el('th', { textContent: 'Growth' }),
+                    el('th', { textContent: 'Est. Time' }),
+                  ]),
+                ]),
+                el(
+                  'tbody',
+                  {},
+                  rankedUpgrades.map((row) =>
+                    el('tr', {}, [
+                      el('td', {}, el('strong', { textContent: row.name })),
+                      el('td', { textContent: `${row.currentLevel}/${row.maxLevel}` }),
+                      el('td', { textContent: `${formatCompactNumber(row.fishCost)} ${row.fishName}` }),
+                      el('td', { textContent: `Dock ${row.dock}` }),
+                      el('td', { textContent: `+${Number(row.growthPct || 0).toFixed(1)}%` }),
+                      el('td', { textContent: row.estTimeLabel || '—' }),
+                    ])
+                  )
+                ),
+              ]),
+            ])
+          : null;
+
+      const rankedEnhancesDetails =
+        r.unlocked && rankedEnhances.length > 0
+          ? el('details', { className: 'advisor-queue-details obefish-enhances-details' }, [
+              el('summary', {
+                textContent: `Top ${rankedEnhances.length} Fishing Gem Enhancements / Skills (Obefish Gem ROI)`,
+              }),
+              el(
+                'ul',
+                { className: 'advisor-queue-list' },
+                rankedEnhances.map((item) => {
+                  const kindLabel = item.kind === 'skill' ? 'Skill' : 'Enhance';
+                  const gemStr = `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems`;
+                  const growthStr = `+${Number(item.growthPct || 0).toFixed(1)}% Fish/hr`;
+                  return el('li', {}, [
+                    el('strong', { textContent: `[${kindLabel}] ${item.name} (${item.currentLevel}/${item.maxLevel})` }),
+                    ` — ${gemStr} • ${growthStr}`,
+                  ]);
+                })
+              ),
+            ])
+          : null;
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-fishing', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🎣 Next Fishing Upgrade' }),
+            el('span', {
+              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: r.dockStage || (r.unlocked ? 'Unlocked' : `Locked (OB ${r.unlockObelisk})`),
+            }),
+          ]),
+          renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          topObefishBox,
+          noticeTipBox,
+          branchBox,
+          subGrid,
+          rankedUpgradesTable,
+          rankedEnhancesDetails,
+          ...renderAdvisorQueueAndFooter(r),
+        ]
+      );
+      grid.appendChild(card);
+    }
+  }
+
+  function renderTabs() {
+    const isAdvisor = state.activeTab === 'advisor';
+    const isChecklist = state.activeTab === 'checklist';
+    const isGuides = state.activeTab === 'guides';
+
+    $('tab-btn-advisor').classList.toggle('is-active', isAdvisor);
+    $('tab-btn-advisor').setAttribute('aria-selected', String(isAdvisor));
+    $('tab-panel-advisor').hidden = !isAdvisor;
+
+    $('tab-btn-checklist').classList.toggle('is-active', isChecklist);
+    $('tab-btn-checklist').setAttribute('aria-selected', String(isChecklist));
+    $('tab-panel-checklist').hidden = !isChecklist;
+
+    $('tab-btn-guides').classList.toggle('is-active', isGuides);
+    $('tab-btn-guides').setAttribute('aria-selected', String(isGuides));
+    $('tab-panel-guides').hidden = !isGuides;
+  }
+
+  function renderAll() {
+    const recs = computeAdvisorRecs();
+    renderSaveStatusBar(recs);
+    renderDoThisNext(recs);
+    renderHero();
+    renderTabs();
+    renderAdvisorTab(recs);
+    renderChecklistTab();
+    renderGuidesTab();
+  }
+
+  // ---------- Actions ----------
+  function setObeliskLevel(newVal) {
+    const maxOb = getMaxObelisk();
+    const clamped = Math.max(0, Math.min(maxOb, Math.floor(Number(newVal) || 0)));
+    state.obeliskLevel = clamped;
+    const active = getActivePhase();
+    if (active) {
+      state.expandedPhases.add(active.id);
+    }
+    saveState();
+    renderAll();
+  }
+
+  function jumpToPhase(phaseId) {
+    state.activeTab = 'checklist';
+    if (state.filters.currentPhaseOnly) {
+      state.filters.currentPhaseOnly = false;
+      $('toggle-current-phase').checked = false;
+    }
+    state.expandedPhases.add(phaseId);
+    saveState();
+    renderAll();
+
+    const target = $(`phase-card-${phaseId}`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function clearChecklistFilters() {
+    state.filters = {
+      search: '',
+      category: 'all',
+      priority: 'all',
+      hideCompleted: false,
+      currentPhaseOnly: false,
+    };
+    $('checklist-search').value = '';
+    $('priority-filter').value = 'all';
+    $('toggle-hide-completed').checked = false;
+    $('toggle-current-phase').checked = false;
+    renderChecklistTab();
+  }
+
+  function exportProgressJson() {
+    const payload = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      obeliskLevel: state.obeliskLevel,
+      theme: state.theme,
+      checkedIds: Array.from(state.checkedSet),
+      manualState: state.manualState,
+      starOptMode: state.starOptMode,
+      platStrat: state.platStrat,
+      ...(state.exportStats ? { exportStats: state.exportStats } : {}),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `iom-checklist-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Progress exported as JSON.');
+  }
+
+  function showImportModalError(message) {
+    const errEl = $('import-modal-error');
+    if (!errEl) return;
+    if (!message) {
+      errEl.textContent = '';
+      errEl.hidden = true;
+    } else {
+      errEl.textContent = message;
+      errEl.hidden = false;
+    }
+  }
+
+  function openImportModal() {
+    showImportModalError('');
+    const modal = $('import-modal');
+    if (!modal) return;
+    modal.hidden = false;
+    const ta = $('import-json-textarea');
+    if (ta) ta.focus();
+  }
+
+  function closeImportModal() {
+    const modal = $('import-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    showImportModalError('');
+  }
+
+  function processImportInput(rawTextOrObject) {
+    if (!window.IOMAdvisor) {
+      showImportModalError('Advisor engine not loaded.');
+      return false;
+    }
+    const parsed = window.IOMAdvisor.parseImportJson(rawTextOrObject, state.data, state.catalog);
+    if (!parsed || parsed.kind === 'invalid') {
+      showImportModalError((parsed && parsed.error) || 'Invalid JSON.');
+      return false;
+    }
+
+    if (parsed.kind === 'export_stats') {
+      state.exportStats = {
+        snapshot: parsed.snapshot,
+        summary: parsed.summary,
+      };
+      if (Array.isArray(parsed.autoCheckIds)) {
+        for (const id of parsed.autoCheckIds) {
+          state.checkedSet.add(id);
+        }
+      }
+      if (typeof parsed.summary?.obeliskLevel === 'number') {
+        state.obeliskLevel = Math.max(0, Math.floor(parsed.summary.obeliskLevel));
+      }
+      const active = getActivePhase();
+      if (active) state.expandedPhases.add(active.id);
+      saveState();
+      closeImportModal();
+      renderAll();
+      showToast(
+        `Imported OB ${parsed.summary.obeliskLevel} (World ${parsed.summary.world}, ${parsed.summary.version}) — auto-checked ${parsed.autoCheckIds.length} milestones.`
+      );
+      return true;
+    }
+
+    if (parsed.kind === 'checklist_backup') {
+      const p = parsed.payload || {};
+      const ids = Array.isArray(p.checkedIds) ? p.checkedIds : Array.isArray(p.checked) ? p.checked : [];
+      state.checkedSet = new Set(ids.filter((x) => typeof x === 'string'));
+      if (typeof p.obeliskLevel === 'number' && Number.isFinite(p.obeliskLevel)) {
+        state.obeliskLevel = Math.max(0, Math.floor(p.obeliskLevel));
+      }
+      if (p.theme === 'light' || p.theme === 'dark') {
+        state.theme = p.theme;
+        applyTheme();
+      }
+      if (p.manualState && typeof p.manualState === 'object') {
+        state.manualState = {
+          ownedGems: { ...(p.manualState.ownedGems || {}) },
+          ownedSkills: { ...(p.manualState.ownedSkills || {}) },
+          ownedArchUpgrades: { ...(p.manualState.ownedArchUpgrades || {}) },
+        };
+      }
+      if (
+        p.starOptMode === 'balanced' ||
+        p.starOptMode === 'star_economy' ||
+        p.starOptMode === 'fastest_level'
+      ) {
+        state.starOptMode = p.starOptMode;
+      }
+      if (p.platStrat && typeof p.platStrat === 'object') {
+        state.platStrat = {
+          tinRemainingQ: Math.max(0, Number(p.platStrat.tinRemainingQ ?? 10) || 0),
+          currentGems: Math.max(0, Number(p.platStrat.currentGems ?? 0) || 0),
+          claimingMode:
+            p.platStrat.claimingMode === 'casual' || p.platStrat.claimingMode === 'active247'
+              ? p.platStrat.claimingMode
+              : 'typical',
+          tinCardTier:
+            p.platStrat.tinCardTier === 'gilded' || p.platStrat.tinCardTier === 'base'
+              ? p.platStrat.tinCardTier
+              : 'poly',
+          spendLootbugs: p.platStrat.spendLootbugs !== false,
+        };
+      }
+      if (p.exportStats && typeof p.exportStats === 'object') {
+        state.exportStats = p.exportStats;
+      }
+      const active = getActivePhase();
+      if (active) state.expandedPhases.add(active.id);
+      saveState();
+      closeImportModal();
+      renderAll();
+      showToast(`Imported ${state.checkedSet.size} checked items (OB ${state.obeliskLevel}).`);
+      return true;
+    }
+
+    showImportModalError('Unrecognized JSON format.');
+    return false;
+  }
+
+  function importProgressJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = String(reader.result || '');
+      const ta = $('import-json-textarea');
+      if (ta) ta.value = raw;
+      const ok = processImportInput(raw);
+      if (!ok && $('import-modal').hidden) {
+        openImportModal();
+        processImportInput(raw);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Event Wiring ----------
+  function bindEvents() {
+    $('obelisk-number').addEventListener('input', (e) => setObeliskLevel(e.target.value));
+    $('obelisk-slider').addEventListener('input', (e) => setObeliskLevel(e.target.value));
+
+    $('tab-btn-advisor').addEventListener('click', () => {
+      state.activeTab = 'advisor';
+      saveState();
+      renderTabs();
+    });
+    $('tab-btn-checklist').addEventListener('click', () => {
+      state.activeTab = 'checklist';
+      saveState();
+      renderTabs();
+    });
+    $('tab-btn-guides').addEventListener('click', () => {
+      state.activeTab = 'guides';
+      saveState();
+      renderTabs();
+    });
+
+    $('btn-do-next-jump').addEventListener('click', (e) => {
+      const domain = e.currentTarget.dataset.domain || 'gem';
+      state.activeTab = 'advisor';
+      saveState();
+      renderTabs();
+      const target = $(`advisor-card-${domain}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('is-highlighted');
+        setTimeout(() => target.classList.remove('is-highlighted'), 1800);
+      }
+    });
+
+    $('checklist-search').addEventListener('input', (e) => {
+      state.filters.search = e.target.value;
+      renderChecklistTab();
+    });
+    $('priority-filter').addEventListener('change', (e) => {
+      state.filters.priority = e.target.value;
+      renderChecklistTab();
+    });
+    $('toggle-hide-completed').addEventListener('change', (e) => {
+      state.filters.hideCompleted = e.target.checked;
+      renderChecklistTab();
+    });
+    $('toggle-current-phase').addEventListener('change', (e) => {
+      state.filters.currentPhaseOnly = e.target.checked;
+      renderChecklistTab();
+    });
+
+    $('btn-expand-all').addEventListener('click', () => {
+      for (const p of state.data?.phases || []) state.expandedPhases.add(p.id);
+      renderChecklistTab();
+    });
+    $('btn-collapse-all').addEventListener('click', () => {
+      state.expandedPhases.clear();
+      renderChecklistTab();
+    });
+    $('btn-clear-filters').addEventListener('click', clearChecklistFilters);
+    $('btn-reset-filters-empty').addEventListener('click', clearChecklistFilters);
+
+    $('guides-search').addEventListener('input', (e) => {
+      state.guideFilters.search = e.target.value;
+      renderGuidesTab();
+    });
+    $('btn-guides-expand-all').addEventListener('click', () => {
+      for (const g of state.data?.guides || []) state.expandedGuides.add(g.id);
+      renderGuidesTab();
+    });
+    $('btn-guides-collapse-all').addEventListener('click', () => {
+      state.expandedGuides.clear();
+      renderGuidesTab();
+    });
+
+    $('btn-theme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    $('btn-export').addEventListener('click', exportProgressJson);
+    $('btn-import').addEventListener('click', openImportModal);
+    $('btn-advisor-import').addEventListener('click', openImportModal);
+    $('btn-save-reimport').addEventListener('click', openImportModal);
+    $('btn-save-clear').addEventListener('click', () => {
+      state.exportStats = null;
+      saveState();
+      renderAll();
+      showToast('Imported save cleared.');
+    });
+
+    $('btn-close-import-modal').addEventListener('click', closeImportModal);
+    $('import-modal').addEventListener('click', (e) => {
+      if (e.target === $('import-modal')) closeImportModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('import-modal').hidden) {
+        closeImportModal();
+      }
+    });
+
+    $('btn-import-paste-submit').addEventListener('click', () => {
+      processImportInput($('import-json-textarea').value);
+    });
+
+    $('btn-import-clipboard').addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
+          throw new Error('Clipboard API unavailable');
+        }
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          showImportModalError('Clipboard is empty. Copy your ExportStats JSON first.');
+          return;
+        }
+        $('import-json-textarea').value = text;
+        processImportInput(text);
+      } catch {
+        showImportModalError('Clipboard access denied. Paste manually with Ctrl+V / Cmd+V into the box above.');
+      }
+    });
+
+    $('btn-import-upload').addEventListener('click', () => $('import-file-input').click());
+    $('import-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      importProgressJson(file);
+      e.target.value = '';
+    });
+
+    $('btn-sample-ob28').addEventListener('click', () => {
+      if (!window.IOMAdvisor) return;
+      processImportInput(window.IOMAdvisor.getSampleExportStats('mid_ob28'));
+    });
+    $('btn-sample-ob45').addEventListener('click', () => {
+      if (!window.IOMAdvisor) return;
+      processImportInput(window.IOMAdvisor.getSampleExportStats('late_ob45'));
+    });
+
+    $('btn-reset').addEventListener('click', () => {
+      if (
+        window.confirm(
+          'Reset all checked checklist items, manual advisor progress, and imported save? Your theme will be kept.'
+        )
+      ) {
+        state.checkedSet.clear();
+        state.manualState = { ownedGems: {}, ownedSkills: {}, ownedArchUpgrades: {} };
+        state.platStrat = { tinRemainingQ: 10, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', spendLootbugs: true };
+        state.exportStats = null;
+        saveState();
+        renderAll();
+        showToast('Progress and imported save reset.');
+      }
+    });
+
+    $('btn-retry-load').addEventListener('click', init);
+  }
+
+  // ---------- Init ----------
+  async function init() {
+    showStatusState('Loading progression data…', 'Checking for data/progression.js or data/progression.json.', false);
+    try {
+      const [data, catalog] = await Promise.all([loadProgressionData(), loadAdvisorCatalog()]);
+      state.data = data;
+      state.catalog = catalog;
+
+      const maxOb = getMaxObelisk();
+      state.obeliskLevel = Math.max(0, Math.min(maxOb, state.obeliskLevel));
+
+      if (data.meta?.title) {
+        document.title = data.meta.title;
+        $('app-title').textContent = data.meta.title;
+      }
+      if (data.meta?.wikiIndexUrl) {
+        $('wiki-index-link').href = data.meta.wikiIndexUrl;
+      }
+
+      const active = getActivePhase();
+      if (active) {
+        state.expandedPhases.add(active.id);
+      }
+      if ((data.guides || []).length > 0) {
+        state.expandedGuides.add(data.guides[0].id);
+      }
+
+      $('status-state').hidden = true;
+      $('workspace').hidden = false;
+      renderAll();
+    } catch (err) {
+      showStatusState(
+        'Progression data not ready yet',
+        `Could not load data/progression.js or data/progression.json (${err.message}). Once the data files are generated, click Retry.`,
+        true
+      );
+    }
+  }
+
+  loadState();
+  applyTheme();
+  bindEvents();
+  init();
+})();

@@ -1,0 +1,2737 @@
+/**
+ * Idle Obelisk Miner — Progression & Next Steps Advisor Engine
+ * Pure JavaScript (Browser `window.IOMAdvisor` + CommonJS `module.exports`).
+ * No DOM dependencies.
+ */
+(function (global) {
+  'use strict';
+
+  var EXCEL_EPOCH_UTC_MS = Date.UTC(1899, 11, 30);
+  var MS_PER_DAY = 86400000;
+  var SP_TO_GEMS = 125;
+
+  function toNum(val, fallback) {
+    if (typeof val === 'number' && Number.isFinite(val)) return val;
+    if (typeof val === 'string' && val.trim() !== '') {
+      var parsed = Number(val);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    return fallback;
+  }
+
+  function toArray(val) {
+    return Array.isArray(val) ? val : [];
+  }
+
+  function normalizeCheckedSet(checkedSet) {
+    if (checkedSet instanceof Set) return checkedSet;
+    if (Array.isArray(checkedSet)) return new Set(checkedSet);
+    return new Set();
+  }
+
+  function hasManualFlag(manualState, bucket, key) {
+    if (!manualState || !key) return false;
+    var container = manualState[bucket];
+    if (!container) return false;
+    if (container instanceof Set) return container.has(key);
+    if (Array.isArray(container)) return container.indexOf(key) !== -1;
+    if (typeof container === 'object') return Boolean(container[key]);
+    return false;
+  }
+
+  function extractStatsLower(exportStats) {
+    if (!exportStats || typeof exportStats !== 'object') return null;
+    if (exportStats.snapshot && exportStats.snapshot.statsLower) {
+      return exportStats.snapshot.statsLower;
+    }
+    if (exportStats.statsLower && typeof exportStats.statsLower === 'object') {
+      return exportStats.statsLower;
+    }
+    if (exportStats.stats && typeof exportStats.stats === 'object') {
+      var lowered = {};
+      var keys = Object.keys(exportStats.stats);
+      for (var i = 0; i < keys.length; i++) {
+        lowered[String(keys[i]).toLowerCase()] = exportStats.stats[keys[i]];
+      }
+      return lowered;
+    }
+    if (typeof exportStats.obelisk_level === 'number') {
+      return exportStats;
+    }
+    return null;
+  }
+
+  var DRONE_FUEL_PARAMS = [
+    { key: 'bear', base: 240, step: 12 },
+    { key: 'chain', base: 220, step: 11 },
+    { key: 'midas', base: 200, step: 10 },
+    { key: 'frogger', base: 180, step: 9 },
+    { key: 'veinseeker', base: 160, step: 8 },
+    { key: 'starburst', base: 140, step: 7 },
+    { key: 'elixir', base: 210, step: 10.5 },
+    { key: 'void', base: 180, step: 9 },
+    { key: 'angler', base: 120, step: 6 },
+    { key: 'prism', base: 70, step: 3.5 },
+    { key: 'minotaur', base: 65, step: 3.25 }
+  ];
+
+  var PLAT_MEANTIME_PRIORITY = [
+    { id: 'gild-penguin-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-axolotl-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-leprechaun-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'buy-leprechaun-skin', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-world1-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-world2-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-void-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'buy-axolotl-skin', tag: 'Fuel Saver', skillId: null },
+    { id: 'buy-penguin-quest', tag: 'Tin Boost', skillId: null },
+    { id: 'buy-whale-skin', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-freebie-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-store-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-relic-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-lootbug-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-duck-pet-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-whale-pet-card', tag: 'Gem ROI', skillId: null },
+    { id: 'buy-whale-quest', tag: 'Gem ROI', skillId: null },
+    { id: 't3-skill-poly-power', tag: 'Damage / Poly', skillId: 'polychrome-power' }
+  ];
+
+  function buildPlatStratBudget(ctx, catalog, gemSteps) {
+    if (ctx.obeliskLevel < 35) return null;
+    var platStep = null;
+    var stepById = {};
+    for (var i = 0; i < gemSteps.length; i++) {
+      stepById[gemSteps[i].id] = gemSteps[i];
+      if (gemSteps[i].id === 't3-plat-strat') platStep = gemSteps[i];
+    }
+    var platDone = ctx.statsLower ? countStatues(ctx.statsLower, 3, 1) : 0;
+    if (platDone >= 9 || (platStep && isGemStepCompleted(platStep, ctx))) {
+      return null;
+    }
+
+    var ps = ctx.platStrat || {};
+    var tinRemainingQ = Math.max(0, toNum(ps.tinRemainingQ, 10));
+    var currentGems = Math.max(0, toNum(ps.currentGems, 0));
+    var claimingMode = (ps.claimingMode === 'casual' || ps.claimingMode === 'active247') ? ps.claimingMode : 'typical';
+    var tinCardTier = (ps.tinCardTier === 'gilded' || ps.tinCardTier === 'base') ? ps.tinCardTier : 'poly';
+    var spendLootbugs = ps.spendLootbugs !== false;
+
+    var gemReserve = 0;
+    for (var k = platDone; k < 9; k++) {
+      gemReserve += 2500 + 250 * k;
+    }
+
+    var s = ctx.statsLower || {};
+    var uptimeArr = toArray(s.lootbug_and_elixir_uptime_array);
+    var tinCost = 5 * toNum(s.bar_craft_cost_multi, 0.65);
+    var freeCraft = Math.max(0, Math.min(0.9, toNum(s.free_craft_chance, 20) / 100));
+    var craftMult =
+      (1 / (1 - freeCraft)) *
+      (1 + toNum(s.double_craft_chance, 50) / 100) *
+      (1 + 2 * toNum(s.triple_craft_chance, 40) / 100) *
+      (1 + 4 * toNum(s.craft_5x_chance, 100) / 100) *
+      (1 + 9 * toNum(s.craft_10x_chance, 5) / 100) *
+      (1 + 19 * toNum(s.craft_20x_chance, 30) / 100) *
+      (1 + 99 * toNum(s.craft_100x_chance, 0) / 100);
+    var craftBarsPerOre = (craftMult / Math.max(tinCost, 0.5)) * toNum(s.bar_output_multi, 1.2);
+    var cardMult = tinCardTier === 'poly' ? 16 : (tinCardTier === 'gilded' ? 4 : 1);
+
+    var vpChance = Math.max(0, Math.min(1, toNum(s.void_portal_chance, 30) / 100));
+    var vpMulti = toNum(s.void_portal_multi, 15);
+    var voidAvg = (1 - vpChance) + vpChance * vpMulti;
+
+    var gChance = Math.max(0, Math.min(1, toNum(s.golden_floor_chance, 100) / 100));
+    var gMulti = toNum(s.golden_floor_multi, 150);
+    var goldenAvg = (1 - gChance) + gChance * gMulti;
+
+    var rbChance = Math.max(0, Math.min(1, toNum(s.rainbow_floor_chance, 8) / 100));
+    var rbMulti = toNum(s.rainbow_floor_multi, 80);
+    var rbAvg = (1 - rbChance) + rbChance * rbMulti;
+
+    var oreIncome = toNum(s.ore_income_multi, 2);
+    if (ctx.statsLower) {
+      if (spendLootbugs && toNum(uptimeArr[0], 0) <= 0) {
+        oreIncome = oreIncome * 2;
+      }
+    } else {
+      oreIncome = spendLootbugs ? Math.max(oreIncome, 2) : oreIncome;
+    }
+
+    var tinPerAvgFloor =
+      toNum(s.ores_per_screen, 12) *
+      (1 + 2 * (toNum(s.multi_rock_chance, 120) / 100)) *
+      oreIncome *
+      goldenAvg *
+      toNum(s.all_floor_multipliers, 1) *
+      voidAvg *
+      toNum(s.bomb_of_plenty_multi, 15.5) *
+      craftBarsPerOre *
+      rbAvg *
+      cardMult;
+
+    var gameSpeed = toNum(s.game_speed_multi, 2.0);
+    var rawRecharge = toNum(s.bomb_recharge_speed, 25);
+    var baseRecharge = toNum(uptimeArr[2], 0) > 0 ? rawRecharge / 10 : rawRecharge;
+    var freeBomb = Math.max(0, Math.min(0.9, toNum(s.bomb_free_chance, 20) / 100));
+
+    // Lootbug spawn rate, gem spend (2x Ore + 10x Bomb Recharge), and free gem drops
+    var lbSpawnRate = toNum(s.lootbug_spawn_rate, 1.5);
+    var lbTriple = Math.max(0, Math.min(1, toNum(s.lootbug_triple_chance, 40) / 100));
+    var lbBankCap = toNum(s.lootbug_bank_cap, 12);
+    var lbPerHr = (60 / (20 / Math.max(lbSpawnRate, 0.1))) * gameSpeed * (1 + 2 * lbTriple);
+    var bugsPerDay = claimingMode === 'casual'
+      ? (8 * lbPerHr + lbBankCap)
+      : (claimingMode === 'active247' ? 24 * lbPerHr : (14 * lbPerHr + lbBankCap));
+    var lbLootMulti = toNum(s.lootbug_loot_multi, 1.4);
+    var lbGoldChance = Math.max(0, Math.min(1, toNum(s.lootbug_golden_chance, 1) / 100));
+    var lbBuffCost = Math.max(1, 15 - toNum(s.lootbug_gem_cost_reduction, 0)) * (1 - lbGoldChance);
+
+    var autoCatchPct = toNum(s.star_auto_catch_chance, 100);
+    var totalGemWeight = 140;
+    var freeWeightTotal = 146;
+    if (ctx.obeliskLevel < 37) {
+      totalGemWeight += 4 + 20 - 11; // +4 Item, +20 Cherry, -11 Fish
+      freeWeightTotal += 20;         // +20 Cherry
+    }
+    if (autoCatchPct < 75) {
+      totalGemWeight += 20 - 10;     // +20 AutoCatch, -10 Star
+      freeWeightTotal += 20 - 10;    // +20 AutoCatch, -10 Star
+    }
+    var lbSpendOreDay = spendLootbugs ? bugsPerDay * (24 / totalGemWeight) * lbBuffCost : 0;
+    var lbSpendBombDay = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * lbBuffCost : 0;
+    var lootbugSpendPerDay = lbSpendOreDay + lbSpendBombDay;
+    var freeLbGemsPerDay = bugsPerDay * (30 / freeWeightTotal) * (2 * lbLootMulti);
+
+    // Sustained 10x Bomb Recharge uptime (Lootbugs + fueled Elixir Drone)
+    var lb10xGmin = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * (2 * lbLootMulti) : 0;
+    var elixirFueled = ctx.statsLower ? Boolean(s.is_drone_elixir_equipped_and_fueled) : true;
+    var elixirLv = toNum(toArray(s.drones_suit_level_array)[4], 10);
+    var elixirGrade = toNum(s.elixir_fuel_grade, 15);
+    var elixirInterval = Math.max(60, 360 - 15 * elixirLv);
+    var elixirBuffCount = ctx.obeliskLevel >= 37 ? 9 : 8;
+    var elixir10xGmin = elixirFueled ? (86400 / elixirInterval) * (1 / elixirBuffCount) * (1.60 + 0.06 * elixirGrade) : 0;
+    var uptime10x = Math.max(0, Math.min(1, (lb10xGmin + elixir10xGmin) / (1440 * Math.max(gameSpeed, 0.1))));
+    var avgRechargeMult = 1 + 9 * uptime10x;
+
+    var baseBopPerHr = ((baseRecharge * gameSpeed) / 110) / Math.max(1 - freeBomb, 0.1) * 3600;
+    var maxAutoBopPerHr = 3600 / (1.25 / Math.max(gameSpeed, 0.1));
+    var bopPerHr = Math.min(maxAutoBopPerHr, baseBopPerHr * avgRechargeMult);
+    var tinBarsPerHr = tinPerAvgFloor * bopPerHr;
+    var etaHours = tinRemainingQ > 0 ? (tinRemainingQ * 1e15) / Math.max(tinBarsPerHr, 1) : 0;
+
+    var freebieCd = toNum(s.freebie_cooldown_seconds, 480);
+    var refreshChance = Math.max(0, Math.min(0.9, toNum(s.freebie_refresh_chance, 6) / 100));
+    var packsPerHr = (3600 / Math.max(freebieCd / Math.max(gameSpeed, 0.1), 30)) / Math.max(1 - refreshChance, 0.1);
+    var gemsPerPack =
+      (5 + toNum(s.freebie_gems_bonus, 12)) * (1 + 4 * toNum(s.freebie_5x_chance, 8) / 100) +
+      (toNum(s.stonks_chance, 1) / 100) * (200 * toNum(s.stonks_multi, 1.2));
+    var bankCap = toNum(s.freebie_bank_cap, 30);
+    var packsPerDay = claimingMode === 'casual'
+      ? (8 * packsPerHr + bankCap)
+      : (claimingMode === 'active247' ? 24 * packsPerHr : (14 * packsPerHr + bankCap));
+
+    var durMulti = toNum(s.coal_fuel_duration_multi, 1.7);
+    var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
+    var effGemPerFuel = 5 * (1 - fuelSave);
+    var fuelGemsHr = 0;
+    if (ctx.statsLower) {
+      for (var d = 0; d < DRONE_FUEL_PARAMS.length; d++) {
+        var dp = DRONE_FUEL_PARAMS[d];
+        if (s['is_drone_' + dp.key + '_equipped_and_fueled']) {
+          var grade = toNum(s[dp.key + '_fuel_grade'], 10);
+          var dur = (dp.base + dp.step * grade) * durMulti;
+          fuelGemsHr += (3600 / Math.max(dur, 10)) * effGemPerFuel;
+        }
+      }
+    } else {
+      var fallbackDrones = [
+        { base: 180, step: 9, grade: 10 },
+        { base: 220, step: 11, grade: 12 },
+        { base: 210, step: 10.5, grade: 15 }
+      ];
+      for (var fd = 0; fd < fallbackDrones.length; fd++) {
+        var fdur = (fallbackDrones[fd].base + fallbackDrones[fd].step * fallbackDrones[fd].grade) * durMulti;
+        fuelGemsHr += (3600 / Math.max(fdur, 10)) * effGemPerFuel;
+      }
+    }
+
+    var freebieGemsPerDay = packsPerDay * gemsPerPack;
+    var fuelGemsPerDay = fuelGemsHr * 24;
+    var netGemsPerDay = Math.max(0, freebieGemsPerDay + freeLbGemsPerDay - fuelGemsPerDay - lootbugSpendPerDay);
+    var netGemsEarned = netGemsPerDay * (etaHours / 24);
+    var spendableNow = Math.max(0, Math.floor(currentGems + netGemsEarned - gemReserve));
+
+    var candidatePicks = [];
+    if (bankCap < 50 && !hasManualFlag(ctx.manualState, 'ownedGems', 'plat-freebie-bank-cap')) {
+      candidatePicks.push({
+        id: 'plat-freebie-bank-cap',
+        title: 'Raise Freebie Bank Cap (Store)',
+        costGems: 1500,
+        costDisplay: '~1,500 Gems',
+        tag: 'Gem ROI',
+        skillId: null,
+        reason: 'Bank cap (' + bankCap + ') fills in ' + formatHours(bankCap / Math.max(packsPerHr, 0.1)) + ' — raising it stops overnight gem loss.'
+      });
+    }
+
+    for (var p = 0; p < PLAT_MEANTIME_PRIORITY.length; p++) {
+      var entry = PLAT_MEANTIME_PRIORITY[p];
+      var step = stepById[entry.id];
+      if (!step) continue;
+      if (isGemStepCompleted(step, ctx)) continue;
+      if (getGemStepRequirementNote(step, ctx, catalog)) continue;
+      candidatePicks.push({
+        id: step.id,
+        title: step.title,
+        costGems: toNum(step.costGems, 1500),
+        costDisplay: step.costDisplay || (step.costGems ? formatCompactNumber(step.costGems) + ' Gems' : 'Varies'),
+        tag: entry.tag,
+        skillId: entry.skillId,
+        reason: step.reason || ''
+      });
+    }
+
+    var affordablePicks = [];
+    var overBudgetPicks = [];
+    var runningCost = 0;
+    for (var c = 0; c < candidatePicks.length; c++) {
+      var pick = candidatePicks[c];
+      if (pick.costGems > 0 && runningCost + pick.costGems <= spendableNow) {
+        runningCost += pick.costGems;
+        affordablePicks.push({
+          id: pick.id,
+          title: pick.title,
+          costGems: pick.costGems,
+          costDisplay: pick.costDisplay,
+          tag: pick.tag,
+          skillId: pick.skillId,
+          reason: pick.reason,
+          runningTotal: runningCost,
+          remainingAfter: spendableNow - runningCost
+        });
+      } else if (overBudgetPicks.length < 2) {
+        overBudgetPicks.push(pick);
+      }
+    }
+
+    return {
+      active: true,
+      platDone: platDone,
+      platRemaining: 9 - platDone,
+      tinRemainingQ: tinRemainingQ,
+      currentGems: currentGems,
+      claimingMode: claimingMode,
+      tinCardTier: tinCardTier,
+      spendLootbugs: spendLootbugs,
+      gemReserve: gemReserve,
+      tinBarsPerHr: tinBarsPerHr,
+      tinBarsPerHrLabel: formatCompactNumber(tinBarsPerHr) + '/hr',
+      tinPerAvgFloor: tinPerAvgFloor,
+      bopPerHr: Math.round(bopPerHr),
+      uptime10xPct: Math.round(uptime10x * 1000) / 10,
+      etaHours: etaHours,
+      etaLabel: formatHours(etaHours),
+      freebieGemsPerDay: Math.round(freebieGemsPerDay),
+      freeLbGemsPerDay: Math.round(freeLbGemsPerDay),
+      fuelGemsPerDay: Math.round(fuelGemsPerDay),
+      lootbugSpendPerDay: Math.round(lootbugSpendPerDay),
+      netGemsPerDay: Math.round(netGemsPerDay),
+      netGemsEarned: Math.round(netGemsEarned),
+      spendableNow: spendableNow,
+      bankFillLabel: formatHours(bankCap / Math.max(packsPerHr, 0.1)),
+      affordablePicks: affordablePicks,
+      overBudgetPicks: overBudgetPicks
+    };
+  }
+
+  function formatCompactNumber(num) {
+    if (!Number.isFinite(num)) return '0';
+    var abs = Math.abs(num);
+    if (abs < 1000) return Math.round(num).toLocaleString('en-US');
+    var suffixes = [
+      { v: 1e24, s: 'sp' },
+      { v: 1e21, s: 'sx' },
+      { v: 1e18, s: 'qi' },
+      { v: 1e15, s: 'q' },
+      { v: 1e12, s: 't' },
+      { v: 1e9, s: 'b' },
+      { v: 1e6, s: 'm' },
+      { v: 1e3, s: 'k' }
+    ];
+    for (var i = 0; i < suffixes.length; i++) {
+      if (abs >= suffixes[i].v) {
+        var scaled = num / suffixes[i].v;
+        var decimals = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+        return scaled.toFixed(decimals).replace(/\.0+$/, '') + suffixes[i].s;
+      }
+    }
+    return String(Math.round(num));
+  }
+
+  function formatHours(hours) {
+    if (!Number.isFinite(hours) || hours < 0) return 'N/A';
+    if (hours < 1 / 60) return '< 1 min';
+    if (hours < 1) return Math.round(hours * 60) + ' mins';
+    if (hours < 24) return hours.toFixed(1).replace(/\.0$/, '') + ' hrs';
+    var days = hours / 24;
+    if (days < 30) return days.toFixed(1).replace(/\.0$/, '') + ' days';
+    return (days / 30).toFixed(1).replace(/\.0$/, '') + ' mos';
+  }
+
+  function formatAgeLabel(exportedMs) {
+    if (!Number.isFinite(exportedMs)) return 'unknown age';
+    var diffMs = Date.now() - exportedMs;
+    if (diffMs < 60000) return 'just now';
+    if (diffMs < 3600000) return Math.floor(diffMs / 60000) + 'm ago';
+    if (diffMs < 86400000) return Math.floor(diffMs / 3600000) + 'h ago';
+    return Math.floor(diffMs / 86400000) + 'd ago';
+  }
+
+  function inferWorldFromObelisk(ob) {
+    if (ob >= 64) return 4;
+    if (ob >= 42) return 3;
+    if (ob >= 19) return 2;
+    return 1;
+  }
+
+  function countStatues(statsLower, minTier, setNum) {
+    if (!statsLower) return 0;
+    var sets = setNum ? [setNum] : [1, 2, 3];
+    var count = 0;
+    for (var s = 0; s < sets.length; s++) {
+      for (var i = 0; i < 9; i++) {
+        var key = 'statue_' + i + '_set' + sets[s];
+        if (toNum(statsLower[key], 0) >= minTier) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
+  function sumChallengeUpgrades(statsLower) {
+    if (!statsLower) return 0;
+    var arr = toArray(statsLower.challenge_upgrades_array);
+    var total = 0;
+    for (var i = 0; i < arr.length; i++) {
+      total += toNum(arr[i], 0);
+    }
+    return total;
+  }
+
+  function evaluateExportRule(rule, statsLower, context) {
+    if (!rule || !statsLower) return false;
+    var ob = context.obeliskLevel;
+    var world = context.world;
+    switch (rule.type) {
+      case 'obelisk_gte':
+        return ob >= toNum(rule.value, 0);
+      case 'world_gte':
+        return world >= toNum(rule.value, 1);
+      case 'drone_owned':
+        return toNum(toArray(statsLower.drones_suit_owned_array)[rule.index], 0) > 0;
+      case 'skill_owned':
+        return toNum(toArray(statsLower.skill_tree_nodes_array)[rule.index], 0) > 0;
+      case 'statues_built_gte':
+        return countStatues(statsLower, 1, rule.set) >= toNum(rule.value, 0);
+      case 'statues_gilded_gte':
+        return countStatues(statsLower, 2, rule.set) >= toNum(rule.value, 0);
+      case 'statues_plat_gte':
+        return countStatues(statsLower, 3, rule.set) >= toNum(rule.value, 0);
+      case 'black_hole_gte':
+        return toNum(statsLower.black_hole_level, 0) >= toNum(rule.value, 0);
+      case 'challenges_gte':
+        return sumChallengeUpgrades(statsLower) >= toNum(rule.value, 0);
+      case 'drone_count_gte':
+        return toNum(statsLower.drone_count, 0) >= toNum(rule.value, 0);
+      case 'gem_upgrade_gte':
+        if (typeof rule.index !== 'number') return false;
+        return toNum(toArray(statsLower.gem_upgrades_array)[rule.index], 0) >= toNum(rule.value, 0);
+      case 'pet_owned':
+        return toNum(toArray(statsLower.pet_array)[rule.index], 0) >= toNum(rule.value, 1);
+      case 'pet_skin_a_owned':
+        return toNum(toArray(statsLower.pet_skin_set_a_array)[rule.index], 0) >= toNum(rule.value, 1);
+      case 'pet_quest_owned':
+        return (
+          toNum(toArray(statsLower.pet_skin_set_b_array)[rule.index], 0) >= toNum(rule.value, 1) ||
+          toNum(toArray(statsLower.pet_quest_array)[rule.index], 0) >= toNum(rule.value, 1)
+        );
+      default:
+        return false;
+    }
+  }
+
+  /**
+   * 1. Parse and classify an imported JSON string or object:
+   *    - IOM ExportStats ({ version, time, stats })
+   *    - Checklist backup ({ checkedIds, obeliskLevel, ... })
+   */
+  function parseImportJson(rawTextOrObject, progressionData, catalog) {
+    var obj = rawTextOrObject;
+    if (typeof rawTextOrObject === 'string') {
+      var trimmed = rawTextOrObject.trim();
+      if (!trimmed) {
+        return { kind: 'invalid', error: 'Input JSON is empty.' };
+      }
+      try {
+        obj = JSON.parse(trimmed);
+      } catch (err) {
+        return { kind: 'invalid', error: 'Invalid JSON syntax: ' + err.message };
+      }
+    }
+
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      return { kind: 'invalid', error: 'JSON root must be an object.' };
+    }
+
+    // Detect ExportStats: { version, time, stats }
+    if (obj.stats && typeof obj.stats === 'object' && !Array.isArray(obj.stats)) {
+      var statsLower = {};
+      var keys = Object.keys(obj.stats);
+      for (var i = 0; i < keys.length; i++) {
+        statsLower[String(keys[i]).toLowerCase()] = obj.stats[keys[i]];
+      }
+
+      var serialTime = typeof obj.time === 'number' && Number.isFinite(obj.time) ? obj.time : null;
+      var exportedAtIso = null;
+      var ageLabel = 'unknown age';
+      if (serialTime !== null) {
+        var exportedMs = EXCEL_EPOCH_UTC_MS + serialTime * MS_PER_DAY;
+        var dt = new Date(exportedMs);
+        if (!Number.isNaN(dt.getTime())) {
+          exportedAtIso = dt.toISOString();
+          ageLabel = formatAgeLabel(exportedMs);
+        }
+      }
+
+      var obeliskLevel = toNum(statsLower.obelisk_level, 0);
+      var world = toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel));
+      var currentFloor = toNum(statsLower.current_floor, 1);
+      var version = obj.version ? String(obj.version) : 'unknown';
+
+      var autoCheckIds = [];
+      var seenIds = new Set();
+      var rules = (catalog && catalog.exportMappings && Array.isArray(catalog.exportMappings.autoCheckRules))
+        ? catalog.exportMappings.autoCheckRules
+        : [];
+      var ctx = { obeliskLevel: obeliskLevel, world: world };
+
+      for (var r = 0; r < rules.length; r++) {
+        var entry = rules[r];
+        if (!entry || !entry.itemId || !entry.rule) continue;
+        if (!seenIds.has(entry.itemId) && evaluateExportRule(entry.rule, statsLower, ctx)) {
+          seenIds.add(entry.itemId);
+          autoCheckIds.push(entry.itemId);
+        }
+      }
+
+      return {
+        kind: 'export_stats',
+        snapshot: {
+          version: version,
+          time: serialTime,
+          exportedAtIso: exportedAtIso,
+          statsLower: statsLower
+        },
+        summary: {
+          obeliskLevel: obeliskLevel,
+          world: world,
+          currentFloor: currentFloor,
+          version: version,
+          ageLabel: ageLabel
+        },
+        autoCheckIds: autoCheckIds
+      };
+    }
+
+    // Detect checklist backup: { checkedIds, obeliskLevel, ... }
+    if (Array.isArray(obj.checkedIds) || Array.isArray(obj.checked) || typeof obj.obeliskLevel === 'number') {
+      return {
+        kind: 'checklist_backup',
+        payload: obj
+      };
+    }
+
+    return {
+      kind: 'invalid',
+      error: 'Unrecognized JSON format. Expected IOM ExportStats ({ version, time, stats }) or checklist backup ({ checkedIds, obeliskLevel }).'
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 1: Gem Priority                                                    */
+  /* ------------------------------------------------------------------------ */
+
+  function isGemStepCompleted(step, ctx) {
+    if (ctx.checkedSet.has(step.id) || hasManualFlag(ctx.manualState, 'ownedGems', step.id)) {
+      return true;
+    }
+    if (!ctx.statsLower || !step.check) return false;
+    var check = step.check;
+    if (check.type === 'manual') return false;
+    if (check.type === 'skill_owned') {
+      if (typeof check.index === 'number' && toNum(toArray(ctx.statsLower.skill_tree_nodes_array)[check.index], 0) > 0) {
+        return true;
+      }
+      return hasManualFlag(ctx.manualState, 'ownedSkills', check.skillId || step.id);
+    }
+    return evaluateExportRule(check, ctx.statsLower, ctx);
+  }
+
+  function getGemStepRequirementNote(step, ctx, catalog) {
+    if (!step || !step.requires || !ctx.statsLower) return null;
+    var req = step.requires;
+    if (typeof req.petIndex === 'number') {
+      var petLv = toNum(toArray(ctx.statsLower.pet_array)[req.petIndex], 0);
+      var minLv = toNum(req.minLevel, 1);
+      if (petLv < minLv) {
+        var pets = (catalog && catalog.exportMappings && Array.isArray(catalog.exportMappings.pets))
+          ? catalog.exportMappings.pets
+          : [];
+        var petEntry = pets[req.petIndex];
+        var petName = (petEntry && petEntry.name) ? petEntry.name : ('Pet #' + req.petIndex);
+        return 'Requires ' + petName + ' Lv ' + minLv + ' (currently Lv ' + petLv + ')';
+      }
+    }
+    return null;
+  }
+
+  var DRONE_FUEL_PARAMS = [
+    { key: 'bear', base: 240, step: 12 },
+    { key: 'chain', base: 220, step: 11 },
+    { key: 'midas', base: 200, step: 10 },
+    { key: 'frogger', base: 180, step: 9 },
+    { key: 'veinseeker', base: 160, step: 8 },
+    { key: 'starburst', base: 140, step: 7 },
+    { key: 'elixir', base: 210, step: 10.5 },
+    { key: 'void', base: 180, step: 9 },
+    { key: 'angler', base: 120, step: 6 },
+    { key: 'prism', base: 70, step: 3.5 },
+    { key: 'minotaur', base: 65, step: 3.25 }
+  ];
+
+  var PLAT_MEANTIME_PRIORITY = [
+    { id: 'gild-penguin-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-axolotl-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-leprechaun-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'buy-leprechaun-skin', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-world1-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-world2-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-void-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'buy-axolotl-skin', tag: 'Fuel Saver', skillId: null },
+    { id: 'buy-penguin-quest', tag: 'Tin Boost', skillId: null },
+    { id: 'buy-whale-skin', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-freebie-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-store-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-relic-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-lootbug-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-duck-pet-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-whale-pet-card', tag: 'Gem ROI', skillId: null },
+    { id: 'buy-whale-quest', tag: 'Gem ROI', skillId: null },
+    { id: 't3-skill-poly-power', tag: 'Damage / Poly', skillId: 'polychrome-power' }
+  ];
+
+  function buildPlatStratBudget(ctx, catalog, gemSteps) {
+    if (ctx.obeliskLevel < 35) return null;
+    var platStep = null;
+    var stepById = {};
+    for (var i = 0; i < gemSteps.length; i++) {
+      stepById[gemSteps[i].id] = gemSteps[i];
+      if (gemSteps[i].id === 't3-plat-strat') platStep = gemSteps[i];
+    }
+    var platDone = ctx.statsLower ? countStatues(ctx.statsLower, 3, 1) : 0;
+    if (platDone >= 9 || (platStep && isGemStepCompleted(platStep, ctx))) {
+      return null;
+    }
+
+    var ps = ctx.platStrat || {};
+    var tinRemainingQ = Math.max(0, toNum(ps.tinRemainingQ, 10));
+    var currentGems = Math.max(0, toNum(ps.currentGems, 0));
+    var claimingMode = (ps.claimingMode === 'casual' || ps.claimingMode === 'active247') ? ps.claimingMode : 'typical';
+    var tinCardTier = (ps.tinCardTier === 'gilded' || ps.tinCardTier === 'base') ? ps.tinCardTier : 'poly';
+    var spendLootbugs = ps.spendLootbugs !== false;
+
+    var gemReserve = 0;
+    for (var k = platDone; k < 9; k++) {
+      gemReserve += 2500 + 250 * k;
+    }
+
+    var s = ctx.statsLower || {};
+    var uptimeArr = toArray(s.lootbug_and_elixir_uptime_array);
+    var tinCost = 5 * toNum(s.bar_craft_cost_multi, 0.65);
+    var freeCraft = Math.max(0, Math.min(0.9, toNum(s.free_craft_chance, 20) / 100));
+    var craftMult =
+      (1 / (1 - freeCraft)) *
+      (1 + toNum(s.double_craft_chance, 50) / 100) *
+      (1 + 2 * toNum(s.triple_craft_chance, 40) / 100) *
+      (1 + 4 * toNum(s.craft_5x_chance, 100) / 100) *
+      (1 + 9 * toNum(s.craft_10x_chance, 5) / 100) *
+      (1 + 19 * toNum(s.craft_20x_chance, 30) / 100) *
+      (1 + 99 * toNum(s.craft_100x_chance, 0) / 100);
+    var craftBarsPerOre = (craftMult / Math.max(tinCost, 0.5)) * toNum(s.bar_output_multi, 1.2);
+    var cardMult = tinCardTier === 'poly' ? 16 : (tinCardTier === 'gilded' ? 4 : 1);
+
+    var vpChance = Math.max(0, Math.min(1, toNum(s.void_portal_chance, 30) / 100));
+    var vpMulti = toNum(s.void_portal_multi, 15);
+    var voidAvg = (1 - vpChance) + vpChance * vpMulti;
+
+    var gChance = Math.max(0, Math.min(1, toNum(s.golden_floor_chance, 100) / 100));
+    var gMulti = toNum(s.golden_floor_multi, 150);
+    var goldenAvg = (1 - gChance) + gChance * gMulti;
+
+    var rbChance = Math.max(0, Math.min(1, toNum(s.rainbow_floor_chance, 8) / 100));
+    var rbMulti = toNum(s.rainbow_floor_multi, 80);
+    var rbAvg = (1 - rbChance) + rbChance * rbMulti;
+
+    var oreIncome = toNum(s.ore_income_multi, 2);
+    if (ctx.statsLower) {
+      if (spendLootbugs && toNum(uptimeArr[0], 0) <= 0) {
+        oreIncome = oreIncome * 2;
+      }
+    } else {
+      oreIncome = spendLootbugs ? Math.max(oreIncome, 2) : oreIncome;
+    }
+
+    var tinPerAvgFloor =
+      toNum(s.ores_per_screen, 12) *
+      (1 + 2 * (toNum(s.multi_rock_chance, 120) / 100)) *
+      oreIncome *
+      goldenAvg *
+      toNum(s.all_floor_multipliers, 1) *
+      voidAvg *
+      toNum(s.bomb_of_plenty_multi, 15.5) *
+      craftBarsPerOre *
+      rbAvg *
+      cardMult;
+
+    var gameSpeed = toNum(s.game_speed_multi, 2.0);
+    var rawRecharge = toNum(s.bomb_recharge_speed, 25);
+    var baseRecharge = toNum(uptimeArr[2], 0) > 0 ? rawRecharge / 10 : rawRecharge;
+    var freeBomb = Math.max(0, Math.min(0.9, toNum(s.bomb_free_chance, 20) / 100));
+
+    // Lootbug spawn rate, gem spend (2x Ore + 10x Bomb Recharge), and free gem drops
+    var lbSpawnRate = toNum(s.lootbug_spawn_rate, 1.5);
+    var lbTriple = Math.max(0, Math.min(1, toNum(s.lootbug_triple_chance, 40) / 100));
+    var lbBankCap = toNum(s.lootbug_bank_cap, 12);
+    var lbPerHr = (60 / (20 / Math.max(lbSpawnRate, 0.1))) * gameSpeed * (1 + 2 * lbTriple);
+    var bugsPerDay = claimingMode === 'casual'
+      ? (8 * lbPerHr + lbBankCap)
+      : (claimingMode === 'active247' ? 24 * lbPerHr : (14 * lbPerHr + lbBankCap));
+    var lbLootMulti = toNum(s.lootbug_loot_multi, 1.4);
+    var lbGoldChance = Math.max(0, Math.min(1, toNum(s.lootbug_golden_chance, 1) / 100));
+    var lbBuffCost = Math.max(1, 15 - toNum(s.lootbug_gem_cost_reduction, 0)) * (1 - lbGoldChance);
+
+    var autoCatchPct = toNum(s.star_auto_catch_chance, 100);
+    var totalGemWeight = 140;
+    var freeWeightTotal = 146;
+    if (ctx.obeliskLevel < 37) {
+      totalGemWeight += 4 + 20 - 11; // +4 Item, +20 Cherry, -11 Fish
+      freeWeightTotal += 20;         // +20 Cherry
+    }
+    if (autoCatchPct < 75) {
+      totalGemWeight += 20 - 10;     // +20 AutoCatch, -10 Star
+      freeWeightTotal += 20 - 10;    // +20 AutoCatch, -10 Star
+    }
+    var lbSpendOreDay = spendLootbugs ? bugsPerDay * (24 / totalGemWeight) * lbBuffCost : 0;
+    var lbSpendBombDay = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * lbBuffCost : 0;
+    var lootbugSpendPerDay = lbSpendOreDay + lbSpendBombDay;
+    var freeLbGemsPerDay = bugsPerDay * (30 / freeWeightTotal) * (2 * lbLootMulti);
+
+    // Sustained 10x Bomb Recharge uptime (Lootbugs + fueled Elixir Drone)
+    var lb10xGmin = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * (2 * lbLootMulti) : 0;
+    var elixirFueled = ctx.statsLower ? Boolean(s.is_drone_elixir_equipped_and_fueled) : true;
+    var elixirLv = toNum(toArray(s.drones_suit_level_array)[4], 10);
+    var elixirGrade = toNum(s.elixir_fuel_grade, 15);
+    var elixirInterval = Math.max(60, 360 - 15 * elixirLv);
+    var elixirBuffCount = ctx.obeliskLevel >= 37 ? 9 : 8;
+    var elixir10xGmin = elixirFueled ? (86400 / elixirInterval) * (1 / elixirBuffCount) * (1.60 + 0.06 * elixirGrade) : 0;
+    var uptime10x = Math.max(0, Math.min(1, (lb10xGmin + elixir10xGmin) / (1440 * Math.max(gameSpeed, 0.1))));
+    var avgRechargeMult = 1 + 9 * uptime10x;
+
+    var baseBopPerHr = ((baseRecharge * gameSpeed) / 110) / Math.max(1 - freeBomb, 0.1) * 3600;
+    var maxAutoBopPerHr = 3600 / (1.25 / Math.max(gameSpeed, 0.1));
+    var bopPerHr = Math.min(maxAutoBopPerHr, baseBopPerHr * avgRechargeMult);
+    var tinBarsPerHr = tinPerAvgFloor * bopPerHr;
+    var etaHours = tinRemainingQ > 0 ? (tinRemainingQ * 1e15) / Math.max(tinBarsPerHr, 1) : 0;
+
+    var freebieCd = toNum(s.freebie_cooldown_seconds, 480);
+    var refreshChance = Math.max(0, Math.min(0.9, toNum(s.freebie_refresh_chance, 6) / 100));
+    var packsPerHr = (3600 / Math.max(freebieCd / Math.max(gameSpeed, 0.1), 30)) / Math.max(1 - refreshChance, 0.1);
+    var gemsPerPack =
+      (5 + toNum(s.freebie_gems_bonus, 12)) * (1 + 4 * toNum(s.freebie_5x_chance, 8) / 100) +
+      (toNum(s.stonks_chance, 1) / 100) * (200 * toNum(s.stonks_multi, 1.2));
+    var bankCap = toNum(s.freebie_bank_cap, 30);
+    var packsPerDay = claimingMode === 'casual'
+      ? (8 * packsPerHr + bankCap)
+      : (claimingMode === 'active247' ? 24 * packsPerHr : (14 * packsPerHr + bankCap));
+
+    var durMulti = toNum(s.coal_fuel_duration_multi, 1.7);
+    var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
+    var effGemPerFuel = 5 * (1 - fuelSave);
+    var fuelGemsHr = 0;
+    if (ctx.statsLower) {
+      for (var d = 0; d < DRONE_FUEL_PARAMS.length; d++) {
+        var dp = DRONE_FUEL_PARAMS[d];
+        if (s['is_drone_' + dp.key + '_equipped_and_fueled']) {
+          var grade = toNum(s[dp.key + '_fuel_grade'], 10);
+          var dur = (dp.base + dp.step * grade) * durMulti;
+          fuelGemsHr += (3600 / Math.max(dur, 10)) * effGemPerFuel;
+        }
+      }
+    } else {
+      var fallbackDrones = [
+        { base: 180, step: 9, grade: 10 },
+        { base: 220, step: 11, grade: 12 },
+        { base: 210, step: 10.5, grade: 15 }
+      ];
+      for (var fd = 0; fd < fallbackDrones.length; fd++) {
+        var fdur = (fallbackDrones[fd].base + fallbackDrones[fd].step * fallbackDrones[fd].grade) * durMulti;
+        fuelGemsHr += (3600 / Math.max(fdur, 10)) * effGemPerFuel;
+      }
+    }
+
+    var freebieGemsPerDay = packsPerDay * gemsPerPack;
+    var fuelGemsPerDay = fuelGemsHr * 24;
+    var netGemsPerDay = Math.max(0, freebieGemsPerDay + freeLbGemsPerDay - fuelGemsPerDay - lootbugSpendPerDay);
+    var netGemsEarned = netGemsPerDay * (etaHours / 24);
+    var spendableNow = Math.max(0, Math.floor(currentGems + netGemsEarned - gemReserve));
+
+    var candidatePicks = [];
+    if (bankCap < 50 && !hasManualFlag(ctx.manualState, 'ownedGems', 'plat-freebie-bank-cap')) {
+      candidatePicks.push({
+        id: 'plat-freebie-bank-cap',
+        title: 'Raise Freebie Bank Cap (Store)',
+        costGems: 1500,
+        costDisplay: '~1,500 Gems',
+        tag: 'Gem ROI',
+        skillId: null,
+        reason: 'Bank cap (' + bankCap + ') fills in ' + formatHours(bankCap / Math.max(packsPerHr, 0.1)) + ' — raising it stops overnight gem loss.'
+      });
+    }
+
+    for (var p = 0; p < PLAT_MEANTIME_PRIORITY.length; p++) {
+      var entry = PLAT_MEANTIME_PRIORITY[p];
+      var step = stepById[entry.id];
+      if (!step) continue;
+      if (isGemStepCompleted(step, ctx)) continue;
+      if (getGemStepRequirementNote(step, ctx, catalog)) continue;
+      candidatePicks.push({
+        id: step.id,
+        title: step.title,
+        costGems: toNum(step.costGems, 1500),
+        costDisplay: step.costDisplay || (step.costGems ? formatCompactNumber(step.costGems) + ' Gems' : 'Varies'),
+        tag: entry.tag,
+        skillId: entry.skillId,
+        reason: step.reason || ''
+      });
+    }
+
+    var affordablePicks = [];
+    var overBudgetPicks = [];
+    var runningCost = 0;
+    for (var c = 0; c < candidatePicks.length; c++) {
+      var pick = candidatePicks[c];
+      if (pick.costGems > 0 && runningCost + pick.costGems <= spendableNow) {
+        runningCost += pick.costGems;
+        affordablePicks.push({
+          id: pick.id,
+          title: pick.title,
+          costGems: pick.costGems,
+          costDisplay: pick.costDisplay,
+          tag: pick.tag,
+          skillId: pick.skillId,
+          reason: pick.reason,
+          runningTotal: runningCost,
+          remainingAfter: spendableNow - runningCost
+        });
+      } else if (overBudgetPicks.length < 2) {
+        overBudgetPicks.push(pick);
+      }
+    }
+
+    return {
+      active: true,
+      platDone: platDone,
+      platRemaining: 9 - platDone,
+      tinRemainingQ: tinRemainingQ,
+      currentGems: currentGems,
+      claimingMode: claimingMode,
+      tinCardTier: tinCardTier,
+      spendLootbugs: spendLootbugs,
+      gemReserve: gemReserve,
+      tinBarsPerHr: tinBarsPerHr,
+      tinBarsPerHrLabel: formatCompactNumber(tinBarsPerHr) + '/hr',
+      tinPerAvgFloor: tinPerAvgFloor,
+      bopPerHr: Math.round(bopPerHr),
+      uptime10xPct: Math.round(uptime10x * 1000) / 10,
+      etaHours: etaHours,
+      etaLabel: formatHours(etaHours),
+      freebieGemsPerDay: Math.round(freebieGemsPerDay),
+      freeLbGemsPerDay: Math.round(freeLbGemsPerDay),
+      fuelGemsPerDay: Math.round(fuelGemsPerDay),
+      lootbugSpendPerDay: Math.round(lootbugSpendPerDay),
+      netGemsPerDay: Math.round(netGemsPerDay),
+      netGemsEarned: Math.round(netGemsEarned),
+      spendableNow: spendableNow,
+      bankFillLabel: formatHours(bankCap / Math.max(packsPerHr, 0.1)),
+      affordablePicks: affordablePicks,
+      overBudgetPicks: overBudgetPicks
+    };
+  }
+
+  function buildGemRecommendation(ctx, catalog) {
+    var steps = (catalog && Array.isArray(catalog.gemPriority)) ? catalog.gemPriority.slice() : [];
+    steps.sort(function (a, b) { return toNum(a.order, 0) - toNum(b.order, 0); });
+
+    var doneCount = 0;
+    var uncompleted = [];
+    var cardGildChecklist = [];
+    for (var i = 0; i < steps.length; i++) {
+      var curStep = steps[i];
+      var done = isGemStepCompleted(curStep, ctx);
+      if (done) {
+        doneCount++;
+      } else {
+        uncompleted.push(curStep);
+      }
+      if (curStep.category === 'Cards' && toNum(curStep.minObelisk, 0) <= ctx.obeliskLevel) {
+        cardGildChecklist.push({
+          id: curStep.id,
+          title: curStep.title,
+          costDisplay: curStep.costDisplay || (curStep.costGems ? formatCompactNumber(curStep.costGems) + ' Gems' : 'Varies'),
+          tier: curStep.tier || '',
+          reason: curStep.reason || '',
+          owned: done,
+          deferredNote: done ? null : getGemStepRequirementNote(curStep, ctx, catalog)
+        });
+      }
+    }
+
+    var eligible = [];
+    var deferredSteps = [];
+    var future = [];
+    for (var j = 0; j < uncompleted.length; j++) {
+      var st = uncompleted[j];
+      if (ctx.obeliskLevel >= toNum(st.minObelisk, 0)) {
+        var reqNote = getGemStepRequirementNote(st, ctx, catalog);
+        if (reqNote) {
+          deferredSteps.push({
+            id: st.id,
+            title: st.title,
+            cost: st.costDisplay || (st.costGems ? formatCompactNumber(st.costGems) + ' Gems' : 'Varies'),
+            note: reqNote
+          });
+        } else {
+          eligible.push(st);
+        }
+      } else {
+        future.push(st);
+      }
+    }
+
+    var nextStep = eligible.length > 0 ? eligible[0] : (future.length > 0 ? future[0] : null);
+    var orderedQueue = eligible.concat(future).slice(0, 5).map(function (st) {
+      return {
+        id: st.id,
+        title: st.title,
+        cost: st.costDisplay || (st.costGems ? formatCompactNumber(st.costGems) + ' Gems' : 'Varies'),
+        tier: st.tier,
+        minObelisk: toNum(st.minObelisk, 0),
+        reason: st.reason || ''
+      };
+    });
+
+    var platStratBudget = buildPlatStratBudget(ctx, catalog, steps);
+
+    if (!nextStep) {
+      return {
+        unlocked: true,
+        unlockObelisk: 0,
+        nextAction: 'All tracked Gem Spending Guide milestones complete',
+        cost: '0 Gems',
+        reason: 'Save Gems for Lootbug buffs (10x Bomb Recharge, Relic Chests, Arch Seconds, Fishing Ticks) and Divine Chest rerolls.',
+        currentStatus: doneCount + ' / ' + steps.length + ' steps completed',
+        queue: [],
+        deferredSteps: deferredSteps.slice(0, 3),
+        cardGildChecklist: cardGildChecklist,
+        platStratBudget: platStratBudget,
+        manualToggleId: null,
+        sourceUrl: 'https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide'
+      };
+    }
+
+    var obNote = toNum(nextStep.minObelisk, 0) > ctx.obeliskLevel
+      ? ' (Unlocks at OB ' + nextStep.minObelisk + ')'
+      : '';
+
+    return {
+      unlocked: true,
+      unlockObelisk: 0,
+      nextAction: nextStep.title,
+      cost: nextStep.costDisplay || (nextStep.costGems ? formatCompactNumber(nextStep.costGems) + ' Gems' : 'Varies'),
+      reason: (nextStep.reason || 'Follows the Wiki Gem Spending Guide priority.') + obNote,
+      currentStatus: doneCount + ' / ' + steps.length + ' steps completed (OB ' + ctx.obeliskLevel + ')',
+      queue: orderedQueue,
+      deferredSteps: deferredSteps.slice(0, 3),
+      cardGildChecklist: cardGildChecklist,
+      platStratBudget: platStratBudget,
+      manualToggleId: nextStep.id,
+      sourceUrl: nextStep.sourceUrl || 'https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide'
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 2: Skill-Tree Prerequisite Tracer                                  */
+  /* ------------------------------------------------------------------------ */
+
+  function formatSpCost(spCost, currentLevel) {
+    var idx = Math.max(0, toNum(currentLevel, 0));
+    var sp = Array.isArray(spCost)
+      ? toNum(spCost[Math.min(idx, spCost.length - 1)], 0)
+      : toNum(spCost, 0);
+    if (sp <= 0) return '0 SP';
+    return formatCompactNumber(sp) + ' SP (~' + formatCompactNumber(sp * SP_TO_GEMS) + ' Gems)';
+  }
+
+  function buildSkillTreeRecommendation(ctx, catalog) {
+    var stCatalog = (catalog && catalog.skillTree) ? catalog.skillTree : {};
+    var sourceUrl = stCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Skill-Tree';
+    var unlockObelisk = 4;
+
+    if (ctx.obeliskLevel < unlockObelisk) {
+      return {
+        unlocked: false,
+        unlockObelisk: unlockObelisk,
+        nextAction: 'Reach Obelisk 4 to unlock Skill-Tree',
+        currentLevel: 0,
+        targetLevel: 1,
+        targetGoal: null,
+        pathToGoal: [],
+        cost: 'OB 4',
+        reason: 'Skill-Tree unlocks at Obelisk Level 4.',
+        currentStatus: 'Locked (OB ' + ctx.obeliskLevel + ' / 4)',
+        queue: [],
+        manualToggleId: null,
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var nodes = Array.isArray(stCatalog.nodes) ? stCatalog.nodes : [];
+    var recSteps = Array.isArray(stCatalog.recommendedSteps) ? stCatalog.recommendedSteps : null;
+    var recOrder = Array.isArray(stCatalog.recommendedOrder) ? stCatalog.recommendedOrder : [];
+    var byId = {};
+    for (var i = 0; i < nodes.length; i++) {
+      byId[nodes[i].id] = nodes[i];
+    }
+
+    var skillArr = ctx.statsLower ? toArray(ctx.statsLower.skill_tree_nodes_array) : [];
+
+    function getNodeLevel(node) {
+      if (!node) return 0;
+      var exportLv = (ctx.statsLower && typeof node.index === 'number')
+        ? toNum(skillArr[node.index], 0)
+        : 0;
+      var container = ctx.manualState && ctx.manualState.ownedSkills;
+      var rawManual = (container && typeof container === 'object' && !Array.isArray(container) && !(container instanceof Set))
+        ? container[node.id]
+        : (hasManualFlag(ctx.manualState, 'ownedSkills', node.id) ? 1 : 0);
+      var manualLv = rawManual === true ? 1 : toNum(rawManual, 0);
+      return Math.max(exportLv, manualLv);
+    }
+
+    function isNodeOwned(node) {
+      return getNodeLevel(node) > 0;
+    }
+
+    var ownedCount = 0;
+    for (var c = 0; c < nodes.length; c++) {
+      if (isNodeOwned(nodes[c])) ownedCount++;
+    }
+
+    // Build ordered list of uncompleted goals: recommendedSteps (multi-level aware) or recommendedOrder, then remaining nodes
+    var unownedGoals = [];
+    var seenGoalIds = new Set();
+    if (recSteps && recSteps.length > 0) {
+      for (var s = 0; s < recSteps.length; s++) {
+        var step = recSteps[s];
+        var stepId = typeof step === 'string' ? step : (step && step.id);
+        var stepTarget = typeof step === 'string' ? 1 : toNum(step && step.targetLevel, 1);
+        var stepNode = stepId ? byId[stepId] : null;
+        if (!stepNode) continue;
+        seenGoalIds.add(stepNode.id);
+        var curLv = getNodeLevel(stepNode);
+        if (curLv < stepTarget) {
+          unownedGoals.push({
+            node: stepNode,
+            currentLevel: curLv,
+            targetLevel: stepTarget,
+            note: (step && step.note) || ''
+          });
+        }
+      }
+    } else {
+      for (var r = 0; r < recOrder.length; r++) {
+        var recNode = byId[recOrder[r]];
+        if (recNode) {
+          seenGoalIds.add(recNode.id);
+          if (!isNodeOwned(recNode)) {
+            unownedGoals.push({ node: recNode, currentLevel: 0, targetLevel: 1, note: '' });
+          }
+        }
+      }
+    }
+
+    var remaining = nodes.filter(function (n) { return !isNodeOwned(n) && !seenGoalIds.has(n.id); });
+    remaining.sort(function (a, b) { return toNum(a.priorityRank, 999) - toNum(b.priorityRank, 999); });
+    for (var rem = 0; rem < remaining.length; rem++) {
+      unownedGoals.push({ node: remaining[rem], currentLevel: 0, targetLevel: 1, note: '' });
+    }
+
+    // Pick first uncompleted goal whose minObelisk <= ob (fallback to first uncompleted if ahead)
+    var targetGoalEntry = null;
+    for (var g = 0; g < unownedGoals.length; g++) {
+      if (toNum(unownedGoals[g].node.minObelisk, 4) <= ctx.obeliskLevel) {
+        targetGoalEntry = unownedGoals[g];
+        break;
+      }
+    }
+    if (!targetGoalEntry && unownedGoals.length > 0) {
+      targetGoalEntry = unownedGoals[0];
+    }
+
+    if (!targetGoalEntry) {
+      return {
+        unlocked: true,
+        unlockObelisk: unlockObelisk,
+        nextAction: 'All tracked Skill-Tree nodes owned',
+        currentLevel: 0,
+        targetLevel: 0,
+        targetGoal: null,
+        pathToGoal: [],
+        cost: '0 SP',
+        reason: 'Every Skill-Tree node in the catalog is unlocked.',
+        currentStatus: ownedCount + ' / ' + nodes.length + ' skills owned',
+        queue: [],
+        manualToggleId: null,
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var targetGoalNode = targetGoalEntry.node;
+
+    // Trace unowned prerequisites in topological order (prereqs before dependents)
+    var pathNodes = [];
+    var visited = new Set();
+    function tracePrereqs(node) {
+      if (!node || visited.has(node.id)) return;
+      if (node.id !== targetGoalNode.id && isNodeOwned(node)) return;
+      visited.add(node.id);
+      var prereqs = Array.isArray(node.prereqs) ? node.prereqs : [];
+      for (var p = 0; p < prereqs.length; p++) {
+        var prereqNode = byId[prereqs[p]];
+        if (prereqNode && !isNodeOwned(prereqNode)) {
+          tracePrereqs(prereqNode);
+        }
+      }
+      pathNodes.push(node);
+    }
+    tracePrereqs(targetGoalNode);
+
+    // Find the first node in pathNodes whose prerequisites are ALL/OR satisfied (immediately purchasable!)
+    var nextBuyableNode = null;
+    for (var k = 0; k < pathNodes.length; k++) {
+      var candidate = pathNodes[k];
+      var prereqs = Array.isArray(candidate.prereqs) ? candidate.prereqs : [];
+      var allPrereqsOwned = prereqs.length === 0;
+      if (!allPrereqsOwned) {
+        var anyOwned = false;
+        for (var p2 = 0; p2 < prereqs.length; p2++) {
+          if (isNodeOwned(byId[prereqs[p2]])) {
+            anyOwned = true;
+            break;
+          }
+        }
+        allPrereqsOwned = anyOwned;
+      }
+      if (allPrereqsOwned) {
+        nextBuyableNode = candidate;
+        break;
+      }
+    }
+    if (!nextBuyableNode) {
+      nextBuyableNode = pathNodes[0] || targetGoalNode;
+    }
+
+    var isPrereqStep = nextBuyableNode.id !== targetGoalNode.id;
+    var nextCurLv = isPrereqStep ? getNodeLevel(nextBuyableNode) : targetGoalEntry.currentLevel;
+    var nextTargetLv = isPrereqStep ? 1 : targetGoalEntry.targetLevel;
+
+    var pathToGoal = pathNodes.map(function (n) {
+      var nLv = getNodeLevel(n);
+      return {
+        id: n.id,
+        index: n.index,
+        name: n.name,
+        currentLevel: nLv,
+        targetLevel: n.id === targetGoalNode.id ? targetGoalEntry.targetLevel : 1,
+        spCost: n.spCost,
+        costDisplay: formatSpCost(n.spCost, nLv),
+        minObelisk: toNum(n.minObelisk, 4)
+      };
+    });
+
+    var reasonText = isPrereqStep
+      ? 'Immediate prerequisite on the path to ' + targetGoalNode.name + '. ' + (targetGoalNode.reason || targetGoalNode.effect || '')
+      : (targetGoalEntry.note || targetGoalNode.reason || targetGoalNode.effect || 'Recommended next Skill-Tree node.');
+
+    if (toNum(nextBuyableNode.minObelisk, 4) > ctx.obeliskLevel) {
+      reasonText += ' (Requires OB ' + nextBuyableNode.minObelisk + ')';
+    }
+
+    var queue = unownedGoals.slice(0, 5).map(function (entry) {
+      var n = entry.node;
+      var lvTag = entry.targetLevel > 1 || entry.currentLevel > 0
+        ? ' (Lv ' + entry.currentLevel + ' → ' + entry.targetLevel + ')'
+        : '';
+      return {
+        id: n.id,
+        name: n.name + lvTag,
+        currentLevel: entry.currentLevel,
+        targetLevel: entry.targetLevel,
+        cost: formatSpCost(n.spCost, entry.currentLevel),
+        minObelisk: toNum(n.minObelisk, 4),
+        reason: entry.note || n.reason || n.effect || ''
+      };
+    });
+
+    return {
+      unlocked: true,
+      unlockObelisk: unlockObelisk,
+      nextAction: nextBuyableNode.name,
+      currentLevel: nextCurLv,
+      targetLevel: nextTargetLv,
+      targetGoal: targetGoalNode.name,
+      pathToGoal: pathToGoal,
+      cost: formatSpCost(nextBuyableNode.spCost, nextCurLv),
+      reason: reasonText,
+      currentStatus: ownedCount + ' / ' + nodes.length + ' skills owned',
+      queue: queue,
+      manualToggleId: nextBuyableNode.id,
+      sourceUrl: sourceUrl
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 3: Best Star Optimizer (Module:CostTable + Stars/Hour)             */
+  /* ------------------------------------------------------------------------ */
+
+  function computeStarNextCost(star, currentLevel) {
+    if (currentLevel <= 0) {
+      return toNum(star.unlockCost, 250);
+    }
+    var targetLevel = currentLevel + 1;
+    if (Array.isArray(star.costTable) && star.costTable[targetLevel] !== undefined) {
+      return toNum(star.costTable[targetLevel], 0);
+    }
+    var base = toNum(star.costBase, 150);
+    var activeScaling = toNum(star.costGrowth, 1.25);
+    var overrides = Array.isArray(star.costOverrides) ? star.costOverrides : [];
+    var overrideMap = {};
+    for (var i = 0; i < overrides.length; i++) {
+      overrideMap[overrides[i].level] = overrides[i];
+    }
+
+    var raw = base;
+    for (var lv = 2; lv <= targetLevel; lv++) {
+      if (lv > 2) {
+        raw = raw * activeScaling;
+      }
+      if (overrideMap[lv]) {
+        if (typeof overrideMap[lv].cost === 'number') {
+          raw = overrideMap[lv].cost;
+        }
+        if (typeof overrideMap[lv].scaling === 'number') {
+          activeScaling = overrideMap[lv].scaling;
+        }
+      }
+    }
+    return star.costRounding === 'floor' ? Math.floor(raw) : Math.floor(raw + 0.5);
+  }
+
+  function estimateStarCap(star, currentLevel, statsLower, obeliskLevel) {
+    var baseCap = toNum(star.baseCap, 20);
+    var maxCap = toNum(star.maxCap, baseCap);
+    if (!statsLower) {
+      return obeliskLevel >= 60 ? maxCap : baseCap;
+    }
+
+    var cap = baseCap;
+    var ss = toArray(statsLower.stars_super_star_upgrades_array);
+    var skills = toArray(statsLower.skill_tree_nodes_array);
+    var idols = toArray(statsLower.idols_array);
+    var bh = toNum(statsLower.black_hole_level, 0);
+    var tributes = toArray(statsLower.fishing_legendary_tribute_levels_array);
+    var petQuest = toArray(statsLower.pet_quest_array);
+
+    // SS [5]: Star Level Caps (+1 all stars, max 2)
+    cap += toNum(ss[5], 0);
+    // SS [6]: Aries(0), Gemini(2), Cancer(3) Cap (+2/lv, max 3)
+    if (star.index === 0 || star.index === 2 || star.index === 3) {
+      cap += 2 * toNum(ss[6], 0);
+    }
+    // SS [7]: Virgo(5), Aquarius(10), Ophiuchus(12) Cap (+1/lv, max 3)
+    if (star.index === 5 || star.index === 10 || star.index === 12) {
+      cap += toNum(ss[7], 0);
+    }
+    // Skill 50: Ctrl+C Ctrl+V Stars -> Orion(13) +2/lv
+    if (star.index === 13) cap += 2 * toNum(skills[50], 0);
+    // Skill 60: Idle Obelisk Mincer -> Scorpio(7) +5
+    if (star.index === 7 && toNum(skills[60], 0) > 0) cap += 5;
+    // Skill 61: Why Are There Stars -> Capricorn(9) +3/lv, Gemini(2) +2/lv
+    if (star.index === 9) cap += 3 * toNum(skills[61], 0);
+    if (star.index === 2) cap += 2 * toNum(skills[61], 0);
+
+    // Black Hole Lv 7 (+5 Orion, +5 Draco), Lv 15 (+40 Scorpio)
+    if (bh >= 7 && (star.index === 13 || star.index === 15)) cap += 5;
+    if (bh >= 15 && star.index === 7) cap += 40;
+
+    // Arch Idols: Castor(15) +2/lv Aqua/Cancer; Atlas(17) +1/lv Orion/Hercules; Hyperion(30) +10 Draco
+    if (star.index === 3 || star.index === 10) cap += 2 * toNum(idols[15], 0);
+    if (star.index === 13 || star.index === 14) cap += toNum(idols[17], 0);
+    if (star.index === 15 && toNum(idols[30], 0) > 0) cap += 10;
+
+    // W4 Statues: statue_0_set3 (Comfort) -> Scorpio & Capricorn (+30); statue_1_set3 (Timekeeping) -> Hercules (+20/+30) & Eridanus (+18)
+    var comfort = toNum(statsLower.statue_0_set3, 0);
+    var timekeeping = toNum(statsLower.statue_1_set3, 0);
+    if (comfort >= 1 && (star.index === 7 || star.index === 9)) cap += 30;
+    if (timekeeping >= 1 && star.index === 14) cap += (timekeeping >= 2 ? 30 : 20);
+    if (timekeeping >= 2 && star.index === 18) cap += 18;
+
+    // Tributes: Dune's Eelworm(1) T1 -> Hercules/Draco +3; Megalodon(3) T1 -> Cancer +10; Storm Serpent(8) T2 -> Cetus +10
+    if (toNum(tributes[1], 0) >= 2 && (star.index === 14 || star.index === 15)) cap += 3;
+    if (toNum(tributes[3], 0) >= 2 && star.index === 3) cap += 10;
+    if (toNum(tributes[8], 0) >= 3 && star.index === 16) cap += 10;
+
+    // Starfish Quest Skin (pet_quest_array[10] >= 1 -> +12 Capricorn/Ophiuchus, or if skin set b owned)
+    if ((star.index === 9 || star.index === 12) && toNum(petQuest[10], 0) >= 1) cap += 12;
+
+    return Math.min(maxCap, Math.max(cap, currentLevel));
+  }
+
+  function extractStarFarmingStats(statsLower, obeliskLevel) {
+    if (!statsLower) {
+      var obScale = Math.max(0, obeliskLevel - 23);
+      return {
+        starSpawnRate: 1 + obScale * 0.4,
+        doubleChance: Math.min(100, 10 + obScale * 2),
+        tripleChance: Math.min(50, obScale * 1),
+        autoCatchChance: Math.min(100, 15 + obScale * 2.5),
+        supernovaChance: Math.min(50, obScale * 1.2),
+        supernovaMulti: 10 + obScale * 2,
+        supergiantChance: Math.min(25, obScale * 0.5),
+        supergiantMulti: 3 + obScale * 0.2,
+        radiantChance: obeliskLevel >= 50 ? Math.min(15, (obeliskLevel - 50) * 0.5) : 0,
+        radiantMulti: 10,
+        novagiantMulti: 1 + (obeliskLevel >= 40 ? 0.5 : 0),
+        allStarMulti: 1 + obScale * 0.25,
+        gameSpeedMulti: 1 + obScale * 0.05,
+        maxFloor: obeliskLevel >= 64 ? 132 : obeliskLevel >= 42 ? 102 : obeliskLevel >= 19 ? 72 : 42,
+        isEstimated: true
+      };
+    }
+
+    var world = toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel));
+    var worldMax = world >= 4 ? 132 : world >= 3 ? 102 : world >= 2 ? 72 : 42;
+    var maxFloor = Math.max(toNum(statsLower.current_floor, 1), worldMax);
+
+    return {
+      starSpawnRate: toNum(statsLower.star_spawn_rate, 1),
+      doubleChance: toNum(statsLower.star_double_spawn_chance, 0),
+      tripleChance: toNum(statsLower.star_triple_spawn_chance, 0),
+      autoCatchChance: toNum(statsLower.star_auto_catch_chance, 0),
+      supernovaChance: toNum(statsLower.star_supernova_chance, 0),
+      supernovaMulti: toNum(statsLower.star_supernova_multi, 10),
+      supergiantChance: toNum(statsLower.star_supergiant_chance, 0),
+      supergiantMulti: toNum(statsLower.star_supergiant_multi, 3),
+      radiantChance: toNum(statsLower.star_radiant_chance, 0),
+      radiantMulti: toNum(statsLower.star_radiant_multi, 10),
+      novagiantMulti: toNum(statsLower.novagiant_combo_multi, 1),
+      allStarMulti: toNum(statsLower.all_star_multi, 1),
+      gameSpeedMulti: toNum(statsLower.game_speed_multi, 1),
+      maxFloor: maxFloor,
+      isEstimated: false
+    };
+  }
+
+  function computeStarRatePerHour(star, fStats) {
+    var floors = Array.isArray(star.floors) ? star.floors : [];
+    var reachableCount = 0;
+    var speedFactorSum = 0;
+    for (var i = 0; i < floors.length; i++) {
+      var fl = floors[i];
+      var flNum = typeof fl === 'number' ? fl : toNum(fl.floor, 999);
+      if (flNum <= fStats.maxFloor) {
+        reachableCount++;
+        var debuff = (typeof fl === 'object' && fl.debuff) ? String(fl.debuff).toLowerCase() : '';
+        var factor = 1.0;
+        if (debuff.indexOf('-40%') !== -1) factor = 0.6;
+        else if (debuff.indexOf('-25%') !== -1) factor = 0.75;
+        else if (debuff.indexOf('bomb') !== -1) factor = 0.85;
+        speedFactorSum += factor;
+      }
+    }
+
+    if (floors.length > 0 && reachableCount === 0) {
+      return { starsPerHour: 0, reachableFraction: 0 };
+    }
+
+    var reachableFraction = floors.length > 0 ? reachableCount / floors.length : 1;
+    var avgFloorFactor = reachableCount > 0 ? speedFactorSum / reachableCount : 1;
+
+    var baseClearsPerHour = 240;
+    var clearRate = baseClearsPerHour * Math.min(6, Math.max(0.5, fStats.gameSpeedMulti)) * avgFloorFactor;
+    var pSpawn = Math.min(1, (1 / 50) * fStats.starSpawnRate);
+    var p2 = Math.min(1, Math.max(0, fStats.doubleChance / 100));
+    var p3 = Math.min(1, Math.max(0, fStats.tripleChance / 100));
+    var expectedCount = 1 + p2 + 2 * p3;
+
+    var pSn = Math.min(1, Math.max(0, fStats.supernovaChance / 100));
+    var pSg = Math.min(1, Math.max(0, fStats.supergiantChance / 100));
+    var pRad = Math.min(1, Math.max(0, fStats.radiantChance / 100));
+
+    var mSn = Math.max(1, fStats.supernovaMulti);
+    var mSg = Math.max(1, fStats.supergiantMulti);
+    var mNg = Math.max(1, fStats.novagiantMulti);
+    var mRad = Math.max(1, fStats.radiantMulti);
+
+    var novagiantPart = 1 + pSn * (mSn - 1) + pSg * (mSg - 1) +
+      pSn * pSg * (mSn * mSg * mNg - mSn - mSg + 1);
+    var expectedValue = Math.max(1, fStats.allStarMulti) * novagiantPart * (1 + pRad * (mRad - 1));
+    var catchRate = Math.max(0.25, Math.min(1, fStats.autoCatchChance / 100));
+
+    var starsPerHour = clearRate * pSpawn * expectedCount * expectedValue * catchRate * reachableFraction;
+    return {
+      starsPerHour: starsPerHour,
+      reachableFraction: reachableFraction,
+      expectedValue: expectedValue
+    };
+  }
+
+  function buildBestStarRecommendation(ctx, catalog) {
+    var sgCatalog = (catalog && catalog.stargazing) ? catalog.stargazing : {};
+    var sourceUrl = sgCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Stargazing';
+    var unlockObelisk = toNum(sgCatalog.unlockObelisk, 23);
+    var mode = ctx.starOptMode || 'balanced';
+
+    if (ctx.obeliskLevel < unlockObelisk) {
+      return {
+        unlocked: false,
+        unlockObelisk: unlockObelisk,
+        mode: mode,
+        nextAction: 'Reach Obelisk ' + unlockObelisk + ' to unlock Stargazing',
+        starName: null,
+        currentLevel: 0,
+        capLevel: 0,
+        floors: [],
+        nextCost: 0,
+        estHours: 0,
+        estTimeLabel: 'N/A',
+        valuePerHour: 0,
+        reason: 'Stargazing unlocks at Obelisk ' + unlockObelisk + '.',
+        ranked: [],
+        statsSummary: null,
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var stars = Array.isArray(sgCatalog.stars) ? sgCatalog.stars : [];
+    var starLevels = ctx.statsLower ? toArray(ctx.statsLower.stars_star_level_array) : [];
+    var regUpgrades = ctx.statsLower ? toArray(ctx.statsLower.stars_regular_upgrades_array) : [];
+    var telescopeLv = ctx.statsLower ? toNum(regUpgrades[0], 1) : Math.min(23, Math.max(1, ctx.obeliskLevel - 22));
+    var fStats = extractStarFarmingStats(ctx.statsLower, ctx.obeliskLevel);
+
+    var candidates = [];
+    for (var i = 0; i < stars.length; i++) {
+      var star = stars[i];
+      var curLv = ctx.statsLower ? toNum(starLevels[star.index], 0) : (star.index < telescopeLv ? 1 : 0);
+      if (ctx.statsLower && curLv === 0) {
+        // Not discovered yet — only consider if within telescope discovery range
+        continue;
+      }
+      var capLv = estimateStarCap(star, curLv, ctx.statsLower, ctx.obeliskLevel);
+      if (curLv >= capLv) continue;
+
+      var rateInfo = computeStarRatePerHour(star, fStats);
+      if (rateInfo.starsPerHour <= 0) continue;
+
+      var nextCost = computeStarNextCost(star, curLv);
+      var estHours = nextCost / rateInfo.starsPerHour;
+
+      var econW = toNum(star.economyWeight, 5);
+      var progW = toNum(star.progressionWeight, 5);
+      var score;
+      if (mode === 'fastest_level') {
+        score = 1 / Math.max(0.001, estHours);
+      } else if (mode === 'star_economy') {
+        score = (econW * 100) / Math.max(0.05, estHours);
+      } else {
+        score = ((econW * 0.6 + progW * 0.4) * 100) / Math.max(0.05, estHours);
+      }
+
+      candidates.push({
+        index: star.index,
+        id: star.id,
+        starName: star.name,
+        currentLevel: curLv,
+        capLevel: capLv,
+        floors: Array.isArray(star.floors) ? star.floors : [],
+        nextCost: nextCost,
+        costDisplay: formatCompactNumber(nextCost) + ' ' + star.name,
+        starsPerHour: rateInfo.starsPerHour,
+        estHours: estHours,
+        estTimeLabel: formatHours(estHours),
+        valuePerHour: score,
+        reason: (star.effectPerLevel || '') + (star.milestoneNote ? ' • ' + star.milestoneNote : '')
+      });
+    }
+
+    candidates.sort(function (a, b) { return b.valuePerHour - a.valuePerHour; });
+
+    var statsSummary = {
+      spawnRate: fStats.starSpawnRate,
+      autoCatchPct: fStats.autoCatchChance,
+      allStarMulti: fStats.allStarMulti,
+      maxFloor: fStats.maxFloor,
+      isEstimated: fStats.isEstimated
+    };
+
+    if (candidates.length === 0) {
+      return {
+        unlocked: true,
+        unlockObelisk: unlockObelisk,
+        mode: mode,
+        nextAction: 'Unlock more Stars via Telescope or raise Star Level Caps',
+        starName: null,
+        currentLevel: 0,
+        capLevel: 0,
+        floors: [],
+        nextCost: 0,
+        estHours: 0,
+        estTimeLabel: 'N/A',
+        valuePerHour: 0,
+        reason: 'All currently discovered & reachable Stars are at their level cap.',
+        ranked: [],
+        statsSummary: statsSummary,
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var top = candidates[0];
+    return {
+      unlocked: true,
+      unlockObelisk: unlockObelisk,
+      mode: mode,
+      nextAction: 'Farm ' + top.starName + ' (Lv ' + top.currentLevel + ' → ' + (top.currentLevel + 1) + '/' + top.capLevel + ')',
+      starName: top.starName,
+      currentLevel: top.currentLevel,
+      capLevel: top.capLevel,
+      floors: top.floors,
+      nextCost: top.nextCost,
+      estHours: top.estHours,
+      estTimeLabel: top.estTimeLabel,
+      valuePerHour: top.valuePerHour,
+      reason: top.reason,
+      ranked: candidates.slice(0, 5),
+      statsSummary: statsSummary,
+      sourceUrl: sourceUrl
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 4: Stargazing Upgrades (Regular + Super Star Hold Rule)            */
+  /* ------------------------------------------------------------------------ */
+
+  function buildStargazingRecommendation(ctx, catalog) {
+    var sgCatalog = (catalog && catalog.stargazing) ? catalog.stargazing : {};
+    var sourceUrl = sgCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Stargazing';
+    var unlockObelisk = toNum(sgCatalog.unlockObelisk, 23);
+
+    if (ctx.obeliskLevel < unlockObelisk) {
+      return {
+        unlocked: false,
+        unlockObelisk: unlockObelisk,
+        nextAction: 'Unlock Stargazing at Obelisk ' + unlockObelisk,
+        nextRegular: null,
+        nextSuperStar: null,
+        holdSuperStars: true,
+        cost: 'OB ' + unlockObelisk,
+        reason: 'Stargazing upgrades unlock at Obelisk ' + unlockObelisk + '.',
+        queue: [],
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var regArr = ctx.statsLower ? toArray(ctx.statsLower.stars_regular_upgrades_array) : [];
+    var ssArr = ctx.statsLower ? toArray(ctx.statsLower.stars_super_star_upgrades_array) : [];
+    var telescopeLv = ctx.statsLower ? toNum(regArr[0], 0) : Math.min(23, Math.max(1, ctx.obeliskLevel - 22));
+
+    var regularUpgrades = Array.isArray(sgCatalog.regularUpgrades) ? sgCatalog.regularUpgrades : [];
+    var ssUpgrades = Array.isArray(sgCatalog.superStarUpgrades) ? sgCatalog.superStarUpgrades : [];
+
+    // Check if any regular upgrade needing Super Stars is still unfinished
+    var holdSuperStars = false;
+    var unmaxedRegular = [];
+    for (var i = 0; i < regularUpgrades.length; i++) {
+      var u = regularUpgrades[i];
+      var cur = ctx.statsLower ? toNum(regArr[u.index], 0) : 0;
+      if (cur < toNum(u.maxLevel, 20)) {
+        if (u.usesSuperStars && cur < Math.min(15, toNum(u.maxLevel, 15))) {
+          holdSuperStars = true;
+        }
+        var tReq = toNum(u.telescopeReq, 0);
+        if (telescopeLv >= tReq) {
+          unmaxedRegular.push({
+            index: u.index,
+            id: u.id,
+            name: u.name,
+            currentLevel: cur,
+            maxLevel: u.maxLevel,
+            usesSuperStars: Boolean(u.usesSuperStars),
+            avoidEarly: Boolean(u.avoidEarly),
+            priorityRank: toNum(u.priorityRank, 99),
+            costNote: u.costNote || 'Veins / Super Stars',
+            effect: u.effect || '',
+            reason: u.reason || ''
+          });
+        }
+      }
+    }
+
+    // Defer avoidEarly ("Super Star Supergiant Chance", "All Star Multiplier") when non-deferred upgrades remain
+    var nonDeferredReg = unmaxedRegular.filter(function (u) { return !u.avoidEarly; });
+    var regPool = nonDeferredReg.length > 0 ? nonDeferredReg : unmaxedRegular;
+    regPool.sort(function (a, b) { return a.priorityRank - b.priorityRank; });
+    var nextRegular = regPool.length > 0 ? regPool[0] : null;
+
+    // Super Star upgrades
+    var unmaxedSS = [];
+    for (var j = 0; j < ssUpgrades.length; j++) {
+      var s = ssUpgrades[j];
+      var sCur = ctx.statsLower ? toNum(ssArr[s.index], 0) : 0;
+      if (sCur < toNum(s.maxLevel, 10)) {
+        var sTReq = toNum(s.telescopeReq, 0);
+        var prevReq = toNum(s.unlockPrevLevel, 0);
+        var prevCur = s.index > 0 ? (ctx.statsLower ? toNum(ssArr[s.index - 1], 0) : 0) : 999;
+        if (telescopeLv >= sTReq && prevCur >= prevReq) {
+          unmaxedSS.push({
+            index: s.index,
+            id: s.id,
+            name: s.name,
+            currentLevel: sCur,
+            maxLevel: s.maxLevel,
+            priorityRank: toNum(s.priorityRank, 99),
+            costNote: s.costNote || 'Super Stars',
+            effect: s.effect || '',
+            reason: s.reason || ''
+          });
+        }
+      }
+    }
+    unmaxedSS.sort(function (a, b) { return a.priorityRank - b.priorityRank; });
+    var nextSuperStar = unmaxedSS.length > 0 ? unmaxedSS[0] : null;
+
+    var nextAction;
+    var cost;
+    var reason;
+    if (holdSuperStars) {
+      nextAction = nextRegular
+        ? 'Upgrade ' + nextRegular.name + ' (Hold Super Stars)'
+        : 'Hold Super Stars for Regular Upgrades';
+      cost = nextRegular ? nextRegular.costNote : 'Super Stars';
+      reason = 'Hold Super Stars until Regular Upgrades needing Super Stars are done. ' +
+        (nextRegular ? nextRegular.reason : '');
+    } else if (nextRegular) {
+      nextAction = 'Upgrade ' + nextRegular.name + ' (Lv ' + nextRegular.currentLevel + '/' + nextRegular.maxLevel + ')';
+      cost = nextRegular.costNote;
+      reason = nextRegular.reason || nextRegular.effect;
+    } else if (nextSuperStar) {
+      nextAction = 'Buy Super Star: ' + nextSuperStar.name + ' (Lv ' + nextSuperStar.currentLevel + '/' + nextSuperStar.maxLevel + ')';
+      cost = nextSuperStar.costNote;
+      reason = nextSuperStar.reason || nextSuperStar.effect;
+    } else {
+      nextAction = 'All Stargazing Upgrades Maxed';
+      cost = 'Maxed';
+      reason = 'All unlocked Regular and Super Star upgrades are maxed.';
+    }
+
+    var queue = regPool.slice(0, 3).map(function (u) {
+      return {
+        title: u.name + ' (' + u.currentLevel + '/' + u.maxLevel + ')',
+        cost: u.costNote,
+        reason: u.reason || u.effect
+      };
+    });
+    if (nextSuperStar) {
+      queue.push({
+        title: '[SS] ' + nextSuperStar.name + ' (' + nextSuperStar.currentLevel + '/' + nextSuperStar.maxLevel + ')' +
+          (holdSuperStars ? ' — HOLD' : ''),
+        cost: nextSuperStar.costNote,
+        reason: nextSuperStar.reason || nextSuperStar.effect
+      });
+    }
+
+    return {
+      unlocked: true,
+      unlockObelisk: unlockObelisk,
+      nextAction: nextAction,
+      nextRegular: nextRegular,
+      nextSuperStar: nextSuperStar,
+      holdSuperStars: holdSuperStars,
+      cost: cost,
+      reason: reason,
+      queue: queue,
+      sourceUrl: sourceUrl
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 5: Archaeology                                                     */
+  /* ------------------------------------------------------------------------ */
+
+  function buildArchaeologyRecommendation(ctx, catalog) {
+    var archCatalog = (catalog && catalog.archaeology) ? catalog.archaeology : {};
+    var sourceUrl = archCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide';
+    var unlockObelisk = toNum(archCatalog.unlockObelisk, 30);
+
+    if (ctx.obeliskLevel < unlockObelisk) {
+      return {
+        unlocked: false,
+        unlockObelisk: unlockObelisk,
+        nextAction: 'Unlock Archaeology at Obelisk ' + unlockObelisk,
+        nextUpgrade: null,
+        nextIdol: null,
+        cost: 'OB ' + unlockObelisk,
+        reason: 'Archaeology unlocks at Obelisk ' + unlockObelisk + '.',
+        queue: [],
+        upgradeChecklist: [],
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var idols = ctx.statsLower ? toArray(ctx.statsLower.idols_array) : [];
+    var voidFuelGrade = ctx.statsLower ? toNum(ctx.statsLower.void_fuel_grade, 0) : 0;
+    var isA2 = toNum(idols[35], 0) > 0 || toNum(idols[36], 0) > 0;
+    var isA1 = !isA2 && (ctx.obeliskLevel >= 66 && (toNum(idols[24], 0) > 0 || toNum(idols[26], 0) > 0));
+    var currentPhase = isA2 ? 'ascension_2' : (isA1 ? 'ascension_1' : (ctx.obeliskLevel >= 35 ? 'post_plat_gems' : 'early_fragments'));
+
+    var upgrades = Array.isArray(archCatalog.upgrades) ? archCatalog.upgrades.slice() : [];
+    upgrades.sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
+
+    var upgradeChecklist = [];
+    var nextUpgrade = null;
+    for (var i = 0; i < upgrades.length; i++) {
+      var up = upgrades[i];
+      var owned = hasManualFlag(ctx.manualState, 'ownedArchUpgrades', up.id);
+      var inPhase = ctx.obeliskLevel >= toNum(up.minObelisk, 30);
+      upgradeChecklist.push({
+        id: up.id,
+        name: up.name,
+        currency: up.currency,
+        phase: up.phase,
+        owned: owned,
+        costNote: up.costNote || '',
+        reason: up.reason || ''
+      });
+      if (!nextUpgrade && !owned && inPhase) {
+        nextUpgrade = up;
+      }
+    }
+
+    var catalogIdols = Array.isArray(archCatalog.idols) ? archCatalog.idols.slice() : [];
+    catalogIdols.sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
+
+    var nextIdol = null;
+    for (var j = 0; j < catalogIdols.length; j++) {
+      var idl = catalogIdols[j];
+      if (ctx.obeliskLevel < toNum(idl.minObelisk, 30)) continue;
+      var curCount = ctx.statsLower ? toNum(idols[idl.index], 0) : 0;
+      var target = toNum(idl.targetLevel, toNum(idl.maxLevel, 1));
+      if (curCount < target) {
+        var note = idl.reason || '';
+        // Dionysus (index 12) requires Grade 15 Void Drone
+        if (idl.index === 12 && ctx.statsLower && voidFuelGrade < 15) {
+          note = 'Requires Grade 15 Void Drone (currently Grade ' + voidFuelGrade + '; level Nyx [14] / gild Void card). ' + note;
+        }
+        nextIdol = {
+          index: idl.index,
+          id: idl.id,
+          name: idl.name,
+          rarity: idl.rarity,
+          currentLevel: curCount,
+          targetLevel: target,
+          maxLevel: idl.maxLevel,
+          reason: note
+        };
+        break;
+      }
+    }
+
+    var nextAction = nextUpgrade
+      ? nextUpgrade.name
+      : (nextIdol ? 'Idol Target: ' + nextIdol.name + ' (' + nextIdol.currentLevel + '/' + nextIdol.targetLevel + ')' : 'Push Arch Highest Stage / Ascension');
+    var cost = nextUpgrade ? (nextUpgrade.costNote || nextUpgrade.currency) : 'Fragments / Idol Tokens';
+    var reason = nextUpgrade ? nextUpgrade.reason : (nextIdol ? nextIdol.reason : 'Continue farming fragments and banked seconds.');
+
+    var queue = [];
+    if (nextUpgrade) {
+      queue.push({ title: '[Upgrade] ' + nextUpgrade.name, cost: cost, reason: nextUpgrade.reason });
+    }
+    if (nextIdol) {
+      queue.push({
+        title: '[Idol] ' + nextIdol.name + ' (' + nextIdol.currentLevel + '/' + nextIdol.targetLevel + ')',
+        cost: 'Fragments',
+        reason: nextIdol.reason
+      });
+    }
+
+    return {
+      unlocked: true,
+      unlockObelisk: unlockObelisk,
+      phase: currentPhase,
+      nextAction: nextAction,
+      nextUpgrade: nextUpgrade,
+      nextIdol: nextIdol,
+      cost: cost,
+      reason: reason,
+      queue: queue,
+      upgradeChecklist: upgradeChecklist,
+      sourceUrl: sourceUrl
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 6: Fishing                                                         */
+  /* ------------------------------------------------------------------------ */
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 6: Fishing (Obefish Growth / Time-to-Farm & Gem ROI Engine)        */
+  /* ------------------------------------------------------------------------ */
+
+  function isFishingUpgradeUnlocked(index, t1Boat, t2Boat) {
+    if (index <= 2) return true;
+    if (index <= 4) return t1Boat >= 1;
+    if (index <= 6) return t1Boat >= 2;
+    if (index <= 8) return t1Boat >= 3;
+    if (index <= 11) return t1Boat >= 4;
+    if (index === 12) return t1Boat >= 5;
+    if (index === 13) return t2Boat >= 1;
+    if (index === 14) return t2Boat >= 2;
+    if (index === 15) return t2Boat >= 3;
+    if (index === 16) return t2Boat >= 4;
+    if (index === 17) return t2Boat >= 5;
+    return false;
+  }
+
+  function computeObefishMetrics(upg, enh, skills, cardArr, legCount, dockTicks, selectedDock, liveCal) {
+    var ST_FWF = toNum(skills[42], 0);
+    var ST_LPU = toNum(skills[44], 0);
+    var ST_WTF = toNum(skills[45], 0);
+    var ST_MS = toNum(skills[51], 0);
+    var ST_CG = toNum(skills[52], 0);
+
+    var totalCardPoints = 0;
+    for (var c = 0; c < cardArr.length; c++) {
+      totalCardPoints += toNum(cardArr[c], 0);
+    }
+
+    var rodRaw = Math.round(10 * Math.pow(1.16, upg[0])) *
+      (1 + 0.04 * upg[5]) * (1 + 0.05 * enh[2]) * (1 + 0.10 * ST_MS);
+    var AI3 = rodRaw * liveCal.rodScale;
+
+    var capRaw = Math.floor((upg[1] + 2 * upg[8] + enh[1] + 3 * enh[9] + 5 * ST_FWF + 5 * ST_MS) * (1 + 0.05 * upg[17]));
+    var AI5 = Math.max(0, capRaw + liveCal.capExtra);
+
+    var droneBaseRaw = 3 + 0.25 * upg[10];
+    var AI7 = droneBaseRaw + liveCal.droneBaseExtra;
+
+    var droneMultiRaw = (1 + 0.06 * upg[6]) * (1 + 0.08 * enh[4]) * (1 + 0.10 * ST_FWF) * (1 + 0.02 * ST_CG * legCount);
+    var AI9 = droneMultiRaw * liveCal.droneMultiScale;
+
+    var t2PowerRaw = (1 + 0.05 * upg[14] + 0.05 * enh[13]) * (1 + 0.03 * ST_CG * legCount);
+    var AI11 = t2PowerRaw * liveCal.t2PowerScale;
+
+    var incomeRaw = (1 + 0.03 * upg[4]) * (1 + 0.05 * enh[0]) * (1 + 0.03 * ST_FWF + 0.01 * ST_WTF * totalCardPoints);
+    var AI14 = incomeRaw * liveCal.incomeScale;
+
+    var shinyChanceRaw = 0.005 * upg[9] + 0.001 * ST_WTF * totalCardPoints;
+    var AI16 = Math.min(1, Math.max(0, shinyChanceRaw + liveCal.shinyChanceExtra));
+
+    var shinyMultiRaw = 5 * (1 + 0.05 * upg[13]) * (1 + 0.05 * enh[8]);
+    var AI18 = shinyMultiRaw * liveCal.shinyMultiScale;
+
+    var ssChanceRaw = 0.01 * upg[15] + 0.01 * ST_CG * legCount;
+    var AI20 = Math.min(1, Math.max(0, ssChanceRaw + liveCal.ssChanceExtra));
+
+    var ssMultiRaw = 3 + 0.15 * enh[12];
+    var AI22 = ssMultiRaw * liveCal.ssMultiScale;
+
+    var tickSecRaw = 60 - 0.5 * upg[3] - 0.5 * enh[3] - 2 * ST_LPU - liveCal.tickRedExtra;
+    var AI25 = Math.max(1, tickSecRaw / liveCal.tickDiv);
+
+    var p2 = Math.min(1, Math.max(0, 0.005 * upg[7] + 0.005 * enh[6] + 0.02 * ST_LPU + liveCal.p2Extra));
+    var p3 = Math.min(1, Math.max(0, 0.0035 * upg[11] + 0.004 * enh[11] + 0.01 * ST_LPU + liveCal.p3Extra));
+    var p5 = Math.min(1, Math.max(0, liveCal.p5));
+
+    var tickMulti =
+      1 * (1 - p2) * (1 - p3) * (1 - p5) +
+      2 * p2 * (1 - p3) * (1 - p5) +
+      3 * (1 - p2) * p3 * (1 - p5) +
+      5 * (1 - p2) * (1 - p3) * p5 +
+      6 * p2 * p3 * (1 - p5) +
+      10 * p2 * (1 - p3) * p5 +
+      15 * (1 - p2) * p3 * p5 +
+      30 * p2 * p3 * p5;
+
+    function getDockTicks(dockNum) {
+      var idx = Math.max(0, Math.min(dockTicks.length - 1, dockNum - 1));
+      var baseT = toNum(dockTicks[idx], 5);
+      if (dockNum === 6) return Math.max(1, baseT - 2 * ST_MS);
+      if (dockNum >= 7) return Math.max(1, baseT - enh[10] - ST_MS);
+      return Math.max(1, baseT);
+    }
+
+    var AJ34 = (AI3 + AI5 * AI7 * AI9) * (selectedDock >= 7 ? AI11 : 1);
+    var AK34 = AI14 * ((1 - AI16) + AI16 * (1 - AI20) * AI18 + AI16 * AI20 * AI18 * AI22);
+    var AL34 = (AI25 / tickMulti) * getDockTicks(selectedDock);
+    var AI34 = (AJ34 * AK34) / Math.max(1e-6, AL34);
+
+    return {
+      AI3: AI3, AI5: AI5, AI7: AI7, AI9: AI9, AI11: AI11,
+      AI14: AI14, AI16: AI16, AI18: AI18, AI20: AI20, AI22: AI22,
+      AI25: AI25, tickMulti: tickMulti, AI34: AI34, AK34: AK34,
+      getDockTicks: getDockTicks
+    };
+  }
+
+  function buildLiveFishingCalibration(baseUpg, baseEnh, baseSkills, cardArr, legCount, statsLower) {
+    var cal = {
+      rodScale: 1,
+      capExtra: 0,
+      droneBaseExtra: 0,
+      droneMultiScale: 1,
+      t2PowerScale: 1,
+      incomeScale: 1,
+      shinyChanceExtra: 0,
+      shinyMultiScale: 1,
+      ssChanceExtra: 0,
+      ssMultiScale: 1,
+      tickRedExtra: 0,
+      tickDiv: 1,
+      p2Extra: 0,
+      p3Extra: 0,
+      p5: 0
+    };
+    if (!statsLower) return cal;
+
+    var ST_FWF = toNum(baseSkills[42], 0);
+    var ST_LPU = toNum(baseSkills[44], 0);
+    var ST_WTF = toNum(baseSkills[45], 0);
+    var ST_MS = toNum(baseSkills[51], 0);
+    var ST_CG = toNum(baseSkills[52], 0);
+    var totalCardPoints = 0;
+    for (var c = 0; c < cardArr.length; c++) totalCardPoints += toNum(cardArr[c], 0);
+
+    var liveRod = toNum(statsLower.fishing_rod_power, 0);
+    var rawRod = Math.round(10 * Math.pow(1.16, baseUpg[0])) *
+      (1 + 0.04 * baseUpg[5]) * (1 + 0.05 * baseEnh[2]) * (1 + 0.10 * ST_MS);
+    if (liveRod > 0 && rawRod > 0) cal.rodScale = liveRod / rawRod;
+
+    if (typeof statsLower.fishing_drone_capacity === 'number') {
+      var rawCap = Math.floor((baseUpg[1] + 2 * baseUpg[8] + baseEnh[1] + 3 * baseEnh[9] + 5 * ST_FWF + 5 * ST_MS) * (1 + 0.05 * baseUpg[17]));
+      cal.capExtra = Math.max(0, statsLower.fishing_drone_capacity - rawCap);
+    }
+    if (typeof statsLower.fishing_drone_power === 'number') {
+      cal.droneBaseExtra = Math.max(0, statsLower.fishing_drone_power - (3 + 0.25 * baseUpg[10]));
+    }
+    var liveDM = toNum(statsLower.fishing_drone_multiplier, 0);
+    var rawDM = (1 + 0.06 * baseUpg[6]) * (1 + 0.08 * baseEnh[4]) * (1 + 0.10 * ST_FWF) * (1 + 0.02 * ST_CG * legCount);
+    if (liveDM > 0 && rawDM > 0) cal.droneMultiScale = liveDM / rawDM;
+
+    var liveT2 = toNum(statsLower.fishing_tier2_dock_multi, 0);
+    var rawT2 = (1 + 0.05 * baseUpg[14] + 0.05 * baseEnh[13]) * (1 + 0.03 * ST_CG * legCount);
+    if (liveT2 > 0 && rawT2 > 0) cal.t2PowerScale = liveT2 / rawT2;
+
+    var liveInc = toNum(statsLower.fishing_income_multi, 0);
+    var rawInc = (1 + 0.03 * baseUpg[4]) * (1 + 0.05 * baseEnh[0]) * (1 + 0.03 * ST_FWF + 0.01 * ST_WTF * totalCardPoints);
+    if (liveInc > 0 && rawInc > 0) cal.incomeScale = liveInc / rawInc;
+
+    if (typeof statsLower.fishing_shiny_chance === 'number') {
+      var rawSC = 0.005 * baseUpg[9] + 0.001 * ST_WTF * totalCardPoints;
+      cal.shinyChanceExtra = Math.max(0, statsLower.fishing_shiny_chance / 100 - rawSC);
+    }
+    var liveSM = toNum(statsLower.fishing_shiny_multi, 0);
+    var rawSM = 5 * (1 + 0.05 * baseUpg[13]) * (1 + 0.05 * baseEnh[8]);
+    if (liveSM > 0 && rawSM > 0) cal.shinyMultiScale = liveSM / rawSM;
+
+    if (typeof statsLower.fishing_super_shiny_chance === 'number') {
+      var rawSSC = 0.01 * baseUpg[15] + 0.01 * ST_CG * legCount;
+      cal.ssChanceExtra = Math.max(0, statsLower.fishing_super_shiny_chance / 100 - rawSSC);
+    }
+    var liveSSM = toNum(statsLower.fishing_super_shiny_multi, 0);
+    var rawSSM = 3 + 0.15 * baseEnh[12];
+    if (liveSSM > 0 && rawSSM > 0) cal.ssMultiScale = liveSSM / rawSSM;
+
+    if (typeof statsLower.fishing_tick_reduction_seconds === 'number') {
+      var rawRed = 0.5 * baseUpg[3] + 0.5 * baseEnh[3] + 2 * ST_LPU;
+      cal.tickRedExtra = Math.max(0, statsLower.fishing_tick_reduction_seconds - rawRed);
+    }
+    if (typeof statsLower.fishing_tick_speed === 'number' && statsLower.fishing_tick_speed >= 300) {
+      cal.tickDiv = 3;
+    }
+    if (typeof statsLower.fishing_double_tick_chance === 'number') {
+      var rawP2 = 0.005 * baseUpg[7] + 0.005 * baseEnh[6] + 0.02 * ST_LPU;
+      cal.p2Extra = Math.max(0, statsLower.fishing_double_tick_chance / 100 - rawP2);
+    }
+    if (typeof statsLower.fishing_triple_tick_chance === 'number') {
+      var rawP3 = 0.0035 * baseUpg[11] + 0.004 * baseEnh[11] + 0.01 * ST_LPU;
+      cal.p3Extra = Math.max(0, statsLower.fishing_triple_tick_chance / 100 - rawP3);
+    }
+    if (typeof statsLower.fishing_5x_tick_chance === 'number') {
+      cal.p5 = Math.min(1, Math.max(0, statsLower.fishing_5x_tick_chance / 100));
+    }
+
+    return cal;
+  }
+
+  function buildFishingRecommendation(ctx, catalog) {
+    var fishCatalog = (catalog && catalog.fishing) ? catalog.fishing : {};
+    var sourceUrl = fishCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Fishing';
+    var unlockObelisk = toNum(fishCatalog.unlockObelisk, 37);
+
+    if (ctx.obeliskLevel < unlockObelisk) {
+      return {
+        unlocked: false,
+        unlockObelisk: unlockObelisk,
+        nextAction: 'Unlock Fishing at Obelisk ' + unlockObelisk,
+        dockStage: 'Locked',
+        dock4Branch: null,
+        nextUpgrade: null,
+        nextEnhance: null,
+        nextTribute: null,
+        obefishRankedUpgrades: [],
+        obefishRankedEnhances: [],
+        noticeTip: null,
+        cost: 'OB ' + unlockObelisk,
+        reason: 'Fishing unlocks at Obelisk ' + unlockObelisk + '.',
+        queue: [],
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var hasStats = Boolean(ctx.statsLower);
+    var upgArrRaw = hasStats ? toArray(ctx.statsLower.fishing_upgrades_array) : null;
+    var enhArrRaw = hasStats ? toArray(ctx.statsLower.fishing_enhance_array) : null;
+    var tribArr = hasStats ? toArray(ctx.statsLower.fishing_legendary_tribute_levels_array) : [];
+    var idolsArr = hasStats ? toArray(ctx.statsLower.idols_array) : [];
+    var skillArr = hasStats ? toArray(ctx.statsLower.skill_tree_nodes_array) : [];
+    var cardArr = hasStats ? toArray(ctx.statsLower.fishing_regular_card_array) : [];
+    var noticesArr = hasStats ? toArray(ctx.statsLower.fishing_notices_array) : [];
+
+    var upgArr = new Array(18).fill(0);
+    var enhArr = new Array(15).fill(0);
+    if (hasStats) {
+      for (var ui = 0; ui < 18; ui++) upgArr[ui] = toNum(upgArrRaw[ui], 0);
+      for (var ei = 0; ei < 15; ei++) enhArr[ei] = toNum(enhArrRaw[ei], 0);
+    } else {
+      var delta = Math.max(0, ctx.obeliskLevel - unlockObelisk);
+      var defT1 = Math.min(5, Math.floor(delta / 2));
+      var defT2 = ctx.obeliskLevel >= 55 ? Math.min(5, Math.floor((ctx.obeliskLevel - 55) / 3) + 1) : 0;
+      upgArr[0] = Math.min(60, 2 + delta * 3);
+      upgArr[1] = Math.min(50, 1 + delta * 2);
+      upgArr[2] = defT1;
+      if (defT1 >= 1) {
+        upgArr[3] = Math.min(40, delta * 2);
+        upgArr[4] = Math.min(30, delta * 2);
+      }
+      if (defT1 >= 2) {
+        upgArr[5] = Math.min(20, delta);
+        upgArr[6] = Math.min(20, delta);
+      }
+      upgArr[12] = defT2;
+    }
+
+    var t1Boat = upgArr[2];
+    var t2Boat = upgArr[12];
+    var maxDock = t2Boat > 0 ? Math.min(11, 6 + t2Boat) : Math.min(6, 1 + t1Boat);
+    var dockIndex = maxDock - 1;
+
+    var docks = Array.isArray(fishCatalog.docks) ? fishCatalog.docks : [];
+    var dockObj = docks[dockIndex] || { dock: maxDock, name: 'Dock ' + maxDock };
+    var dockStage = 'Dock ' + maxDock + ' (' + dockObj.name + (maxDock >= 7 ? ', Tier 2' : ', Tier 1') + ')';
+
+    // Dock 4 Poseidon branch check
+    var poseidonIdx = toNum(fishCatalog.poseidonIdolIndex, 9);
+    var poseidonLevel = hasStats ? toNum(idolsArr[poseidonIdx], 0) : 0;
+    var dock4Branch = poseidonLevel >= 20
+      ? {
+          mode: 'slow_poseidon_maxed',
+          label: 'Slow Method (Poseidon 20/20 Maxed)',
+          detail: 'Return to Dock 1 to Polychrome Guppy (+166% drone fishing power) and max Skill "Fishing With Friends" Lv 3.'
+        }
+      : {
+          mode: 'quick_expensive',
+          label: 'Quick Method (Poseidon ' + poseidonLevel + '/20)',
+          detail: 'Push Dock 4 directly and max Skill "With This Fish I Summon Two More Fish" Lv 3; Polychrome Guppy by end of Tier 1.'
+        };
+
+    // Notice Token Stimulus Trick (OB >= 37 and W3 debuff notice [14] not yet turned in)
+    var noticeTip = (ctx.obeliskLevel >= 37 && toNum(noticesArr[14], 0) < 1)
+      ? 'Notice Token Stimulus Trick: Turn in as many notices as possible BEFORE buying Token Multiplier enhancements. Turning in 50 notices first gives 500 tokens, and buying Lv 1 Token Multiplier (+5%) afterward awards a retroactive +50 token stimulus (550 total vs 505 if bought first). Dump gems into Token Multiplier after turning in notices until W3 Debuff Removal (Notice #15) is unlocked.'
+      : null;
+
+    var upgradesCatalog = Array.isArray(fishCatalog.upgrades) ? fishCatalog.upgrades : [];
+    var upgradesByIdx = {};
+    for (var uc = 0; uc < upgradesCatalog.length; uc++) {
+      upgradesByIdx[upgradesCatalog[uc].index] = upgradesCatalog[uc];
+    }
+
+    var enhancesCatalog = Array.isArray(fishCatalog.enhancements) ? fishCatalog.enhancements : [];
+    var enhancesByIdx = {};
+    for (var ec = 0; ec < enhancesCatalog.length; ec++) {
+      enhancesByIdx[enhancesCatalog[ec].index] = enhancesCatalog[ec];
+    }
+
+    // Obefish Growth / Time-to-Farm & Gem ROI engine
+    var obefish = fishCatalog.obefish;
+    var obefishRankedUpgrades = [];
+    var obefishRankedEnhances = [];
+    var fallbackBoatUpgrade = null;
+
+    if (obefish && Array.isArray(obefish.fish) && obefish.upgradeLevelCosts) {
+      var dockTicks = Array.isArray(obefish.dockTicks) ? obefish.dockTicks : [5, 8, 12, 16, 22, 30, 40, 50, 60, 70, 80];
+      var fishByIndex = {};
+      for (var fi = 0; fi < obefish.fish.length; fi++) {
+        fishByIndex[obefish.fish[fi].index] = obefish.fish[fi];
+      }
+
+      var legCount = 0;
+      for (var lc = 0; lc < tribArr.length; lc++) {
+        if (toNum(tribArr[lc], 0) > 0) legCount++;
+      }
+
+      var liveCal = buildLiveFishingCalibration(upgArr, enhArr, skillArr, cardArr, legCount, ctx.statsLower);
+      var baseMetrics = computeObefishMetrics(upgArr, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
+
+      // Fish / Hour for every unlocked fish
+      var fishPerHourByIndex = {};
+      var polyMulti = 4 + 0.08 * upgArr[16] + 0.1 * enhArr[14];
+      for (var fIdx = 0; fIdx < obefish.fish.length; fIdx++) {
+        var fObj = obefish.fish[fIdx];
+        if (fObj.dock > maxDock) {
+          fishPerHourByIndex[fObj.index] = 0;
+          continue;
+        }
+        var effPower = (baseMetrics.AI3 + baseMetrics.AI5 * baseMetrics.AI7 * baseMetrics.AI9) *
+          (fObj.dock >= 7 ? baseMetrics.AI11 : 1);
+        var catchChance = Math.min(9.99, effPower / Math.max(1, fObj.powerRating));
+        var successPerHr = (3600 / baseMetrics.AI25) * baseMetrics.tickMulti / baseMetrics.getDockTicks(fObj.dock);
+        var cardLv = toNum(cardArr[fObj.index], 0);
+        var cardMulti = cardLv >= 4 ? polyMulti * 1.5 : (cardLv === 3 ? polyMulti : (cardLv === 2 ? 2 : (cardLv === 1 ? 1.5 : 1)));
+        var fishPerCatch = catchChance * cardMulti * baseMetrics.AK34;
+        fishPerHourByIndex[fObj.index] = fishPerCatch * successPerHr;
+      }
+
+      // Rank unlocked non-maxed Fishing Upgrades (0..17)
+      for (var uIdx = 0; uIdx < 18; uIdx++) {
+        if (!isFishingUpgradeUnlocked(uIdx, t1Boat, t2Boat)) continue;
+        var costRows = obefish.upgradeLevelCosts[String(uIdx)];
+        if (!Array.isArray(costRows) || costRows.length === 0) continue;
+
+        var uMeta = upgradesByIdx[uIdx] || {};
+        var maxLv = toNum(uMeta.maxLevel, costRows.length);
+        var curLv = upgArr[uIdx];
+        if (curLv >= maxLv) continue;
+
+        var nextLv = curLv + 1;
+        var costEntry = null;
+        for (var cr = 0; cr < costRows.length; cr++) {
+          if (costRows[cr].level === nextLv) {
+            costEntry = costRows[cr];
+            break;
+          }
+        }
+        if (!costEntry) continue;
+
+        var reqFish = fishByIndex[costEntry.fishIndex];
+        if (!reqFish || reqFish.dock > maxDock) continue;
+
+        var fph = toNum(fishPerHourByIndex[reqFish.index], 0);
+        var estHours = fph > 0 ? costEntry.cost / fph : Infinity;
+
+        var candUpg = upgArr.slice();
+        candUpg[uIdx] = nextLv;
+        var candMetrics = computeObefishMetrics(candUpg, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
+        var growth = baseMetrics.AI34 > 0 ? (candMetrics.AI34 - baseMetrics.AI34) / baseMetrics.AI34 : 0;
+
+        if (uIdx === 2 || uIdx === 12) {
+          if (!fallbackBoatUpgrade) {
+            fallbackBoatUpgrade = {
+              index: uIdx,
+              name: uMeta.name || (uIdx === 2 ? 'Upgrade Boat' : 'Upgrade Tier 2 Boat'),
+              currentLevel: curLv,
+              maxLevel: maxLv,
+              fishName: reqFish.name,
+              fishCost: costEntry.cost,
+              dock: reqFish.dock,
+              growthPct: 0,
+              estHours: estHours,
+              estTimeLabel: formatHours(estHours),
+              roiScore: 0
+            };
+          }
+          continue;
+        }
+
+        if (growth <= 0 || !Number.isFinite(estHours) || estHours <= 0) continue;
+
+        var growthPerHr = growth / estHours;
+        var lnT = Math.abs(Math.log(estHours));
+        var safeLnT = lnT < 0.05 ? 0.05 : lnT;
+        var roiScore = Math.abs(Math.pow(growthPerHr, 1.5) / safeLnT) * 100000;
+        if (!Number.isFinite(roiScore)) continue;
+
+        obefishRankedUpgrades.push({
+          index: uIdx,
+          name: uMeta.name || ('Upgrade #' + uIdx),
+          currentLevel: curLv,
+          maxLevel: maxLv,
+          fishName: reqFish.name,
+          fishCost: costEntry.cost,
+          dock: reqFish.dock,
+          growthPct: growth * 100,
+          estHours: estHours,
+          estTimeLabel: formatHours(estHours),
+          roiScore: roiScore
+        });
+      }
+
+      obefishRankedUpgrades.sort(function (a, b) { return b.roiScore - a.roiScore; });
+      obefishRankedUpgrades = obefishRankedUpgrades.slice(0, 5);
+
+      // Rank unlocked non-maxed Gem Enhancements (0..14)
+      var enhCosts = obefish.enhanceGemCosts || {};
+      for (var eIdx = 0; eIdx < 15; eIdx++) {
+        var eSpec = enhCosts[String(eIdx)];
+        if (!eSpec) continue;
+        if (t1Boat < toNum(eSpec.unlockBoat, 0) || t2Boat < toNum(eSpec.unlockT2Boat, 0)) continue;
+
+        var eCur = enhArr[eIdx];
+        var eMax = toNum(eSpec.maxLevel, 20);
+        if (eCur >= eMax) continue;
+
+        var gemCost = toNum(eSpec.base, 500) + toNum(eSpec.step, 500) * eCur;
+        if (typeof eSpec.cap === 'number') gemCost = Math.min(eSpec.cap, gemCost);
+        if (gemCost <= 0) continue;
+
+        var candEnh = enhArr.slice();
+        candEnh[eIdx] = eCur + 1;
+        var eMetrics = computeObefishMetrics(upgArr, candEnh, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
+        var eGrowth = baseMetrics.AI34 > 0 ? (eMetrics.AI34 - baseMetrics.AI34) / baseMetrics.AI34 : 0;
+        if (eGrowth <= 0) continue;
+
+        var eRoi = Math.pow(1 + eGrowth, 100000 / gemCost);
+        if (!Number.isFinite(eRoi)) continue;
+
+        obefishRankedEnhances.push({
+          kind: 'enhance',
+          id: (enhancesByIdx[eIdx] && enhancesByIdx[eIdx].id) || ('enh-' + eIdx),
+          name: eSpec.name || (enhancesByIdx[eIdx] && enhancesByIdx[eIdx].name) || ('Enhance #' + eIdx),
+          currentLevel: eCur,
+          maxLevel: eMax,
+          gemCost: gemCost,
+          growthPct: eGrowth * 100,
+          roiScore: eRoi
+        });
+      }
+
+      // Rank unlocked non-maxed Fishing Skills in Skill-Tree
+      var skillNodesById = {};
+      var stNodes = (catalog && catalog.skillTree && Array.isArray(catalog.skillTree.nodes)) ? catalog.skillTree.nodes : [];
+      for (var sn = 0; sn < stNodes.length; sn++) skillNodesById[stNodes[sn].id] = stNodes[sn];
+
+      var fSkills = Array.isArray(obefish.fishingSkills) ? obefish.fishingSkills : [];
+      for (var fs = 0; fs < fSkills.length; fs++) {
+        var sk = fSkills[fs];
+        var sCur = toNum(skillArr[sk.index], 0);
+        var sMax = toNum(sk.maxLevel, 3);
+        if (sCur >= sMax) continue;
+
+        var stNode = skillNodesById[sk.skillId];
+        if (stNode && Array.isArray(stNode.prereqs) && stNode.prereqs.length > 0 && sCur === 0) {
+          var prereqOk = false;
+          for (var pr = 0; pr < stNode.prereqs.length; pr++) {
+            var pNode = skillNodesById[stNode.prereqs[pr]];
+            if (pNode && toNum(skillArr[pNode.index], 0) > 0) {
+              prereqOk = true;
+              break;
+            }
+          }
+          if (!prereqOk) continue;
+        }
+
+        var spCost = Array.isArray(sk.spCosts) ? toNum(sk.spCosts[sCur], 0) : 0;
+        var sGemCost = spCost * toNum(sk.gemPerSp, SP_TO_GEMS);
+        if (sGemCost <= 0) continue;
+
+        var candSkills = skillArr.slice();
+        candSkills[sk.index] = sCur + 1;
+        var sMetrics = computeObefishMetrics(upgArr, enhArr, candSkills, cardArr, legCount, dockTicks, maxDock, liveCal);
+        var sGrowth = baseMetrics.AI34 > 0 ? (sMetrics.AI34 - baseMetrics.AI34) / baseMetrics.AI34 : 0;
+        if (sGrowth <= 0) continue;
+
+        var sRoi = Math.pow(1 + sGrowth, 100000 / sGemCost);
+        if (!Number.isFinite(sRoi)) continue;
+
+        obefishRankedEnhances.push({
+          kind: 'skill',
+          id: sk.skillId,
+          name: sk.name,
+          currentLevel: sCur,
+          maxLevel: sMax,
+          gemCost: sGemCost,
+          growthPct: sGrowth * 100,
+          roiScore: sRoi
+        });
+      }
+
+      obefishRankedEnhances.sort(function (a, b) { return b.roiScore - a.roiScore; });
+      obefishRankedEnhances = obefishRankedEnhances.slice(0, 5);
+    }
+
+    // Legacy fallback / complementary fields
+    var upgradesSorted = upgradesCatalog.slice().sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
+    var topObeUpg = obefishRankedUpgrades.length > 0 ? obefishRankedUpgrades[0] : fallbackBoatUpgrade;
+    var nextUpgrade = null;
+    if (topObeUpg) {
+      nextUpgrade = {
+        index: topObeUpg.index,
+        name: topObeUpg.name,
+        currentLevel: topObeUpg.currentLevel,
+        maxLevel: topObeUpg.maxLevel,
+        costNote: formatCompactNumber(topObeUpg.fishCost) + ' ' + topObeUpg.fishName + ' (Dock ' + topObeUpg.dock + ')',
+        reason: '+' + topObeUpg.growthPct.toFixed(1) + '% Fish/hr • Est. ' + topObeUpg.estTimeLabel
+      };
+    } else {
+      for (var i = 0; i < upgradesSorted.length; i++) {
+        var u = upgradesSorted[i];
+        var cur = upgArr[u.index];
+        if (cur < toNum(u.maxLevel, 1) && toNum(u.dock, 1) <= maxDock) {
+          nextUpgrade = {
+            index: u.index,
+            name: u.name,
+            currentLevel: cur,
+            maxLevel: u.maxLevel,
+            costNote: u.costNote || 'Fish',
+            reason: u.reason || u.effect || ''
+          };
+          break;
+        }
+      }
+    }
+
+    var nextEnhance = null;
+    if (obefishRankedEnhances.length > 0) {
+      var topEnh = obefishRankedEnhances[0];
+      nextEnhance = {
+        kind: topEnh.kind,
+        index: topEnh.id,
+        name: topEnh.name,
+        currentLevel: topEnh.currentLevel,
+        maxLevel: topEnh.maxLevel,
+        gemCost: topEnh.gemCost,
+        reason: '+' + topEnh.growthPct.toFixed(1) + '% Fish/hr • ' + formatCompactNumber(topEnh.gemCost) + ' Gems'
+      };
+    } else {
+      var enhancesSorted = enhancesCatalog.slice().sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
+      for (var j = 0; j < enhancesSorted.length; j++) {
+        var e = enhancesSorted[j];
+        var eCurFallback = enhArr[e.index];
+        if (eCurFallback < toNum(e.maxLevel, 1)) {
+          nextEnhance = {
+            kind: 'enhance',
+            index: e.index,
+            name: e.name,
+            currentLevel: eCurFallback,
+            maxLevel: e.maxLevel,
+            reason: e.reason || e.effect || ''
+          };
+          break;
+        }
+      }
+    }
+
+    var tributes = Array.isArray(fishCatalog.tributes) ? fishCatalog.tributes.slice() : [];
+    tributes.sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
+    var nextTribute = null;
+    for (var t = 0; t < tributes.length; t++) {
+      var tr = tributes[t];
+      var trCur = hasStats ? toNum(tribArr[tr.index], 0) : 0;
+      if (trCur < toNum(tr.maxRank, 3)) {
+        nextTribute = {
+          index: tr.index,
+          name: tr.name,
+          dock: tr.dock,
+          currentRank: trCur,
+          maxRank: tr.maxRank,
+          effect: tr.effect || ''
+        };
+        break;
+      }
+    }
+
+    var nextAction;
+    var cost;
+    var reason;
+    if (obefishRankedUpgrades.length > 0) {
+      var best = obefishRankedUpgrades[0];
+      nextAction = 'Upgrade ' + best.name + ' (' + best.currentLevel + '/' + best.maxLevel + ') — ' +
+        formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' on Dock ' + best.dock +
+        ' (+' + best.growthPct.toFixed(1) + '%, ~' + best.estTimeLabel + ')';
+      cost = formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' (~' + best.estTimeLabel + ')';
+      reason = 'Farm ' + best.fishName + ' on Dock ' + best.dock + ' for +' + best.growthPct.toFixed(1) + '% Fish/hr (Obefish #1 ROI).';
+    } else if (fallbackBoatUpgrade) {
+      nextAction = 'Upgrade ' + fallbackBoatUpgrade.name + ' (' + fallbackBoatUpgrade.currentLevel + '/' + fallbackBoatUpgrade.maxLevel + ') — ' +
+        formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName + ' on Dock ' + fallbackBoatUpgrade.dock +
+        ' (~' + fallbackBoatUpgrade.estTimeLabel + ')';
+      cost = formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName;
+      reason = 'Unlock next Dock tier to access higher fish and upgrades.';
+    } else if (nextUpgrade) {
+      nextAction = 'Upgrade ' + nextUpgrade.name + ' (' + nextUpgrade.currentLevel + '/' + nextUpgrade.maxLevel + ')';
+      cost = nextUpgrade.costNote;
+      reason = nextUpgrade.reason;
+    } else if (nextTribute) {
+      nextAction = 'Tribute: ' + nextTribute.name + ' (Rank ' + nextTribute.currentRank + '/' + nextTribute.maxRank + ')';
+      cost = 'Gems / Fish';
+      reason = nextTribute.effect;
+    } else {
+      nextAction = 'Push Fishing Notices & Cards';
+      cost = 'Gems / Fish';
+      reason = 'All unlocked Fishing upgrades are maxed.';
+    }
+
+    var queue = [];
+    for (var q = 0; q < Math.min(3, obefishRankedUpgrades.length); q++) {
+      var qu = obefishRankedUpgrades[q];
+      queue.push({
+        title: '[#' + (q + 1) + ' Upgrade] ' + qu.name + ' (' + qu.currentLevel + '/' + qu.maxLevel + ')',
+        cost: formatCompactNumber(qu.fishCost) + ' ' + qu.fishName + ' (Dock ' + qu.dock + ')',
+        reason: '+' + qu.growthPct.toFixed(1) + '% Fish/hr • Est. ' + qu.estTimeLabel
+      });
+    }
+    if (nextEnhance) {
+      queue.push({
+        title: '[' + (nextEnhance.kind === 'skill' ? 'Skill' : 'Enhance') + '] ' + nextEnhance.name + ' (' + nextEnhance.currentLevel + '/' + nextEnhance.maxLevel + ')',
+        cost: nextEnhance.gemCost ? formatCompactNumber(nextEnhance.gemCost) + ' Gems' : 'Gems',
+        reason: nextEnhance.reason
+      });
+    }
+    if (nextTribute) {
+      queue.push({
+        title: '[Tribute] ' + nextTribute.name + ' (Dock ' + nextTribute.dock + ', ' + nextTribute.currentRank + '/' + nextTribute.maxRank + ')',
+        cost: 'Gems + Fish + Stars',
+        reason: nextTribute.effect
+      });
+    }
+
+    return {
+      unlocked: true,
+      unlockObelisk: unlockObelisk,
+      nextAction: nextAction,
+      dockStage: dockStage,
+      dock4Branch: dock4Branch,
+      nextUpgrade: nextUpgrade,
+      nextEnhance: nextEnhance,
+      nextTribute: nextTribute,
+      obefishRankedUpgrades: obefishRankedUpgrades,
+      obefishRankedEnhances: obefishRankedEnhances,
+      noticeTip: noticeTip,
+      cost: cost,
+      reason: reason,
+      queue: queue,
+      sourceUrl: sourceUrl
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Headline Next Step Selector                                               */
+  /* ------------------------------------------------------------------------ */
+
+  function selectHeadlineNextStep(ctx, domains) {
+    // Prioritize early/mid critical Gem & Skill-Tree unlocks, then Fishing/Star/Arch bottlenecks
+    if (ctx.obeliskLevel >= 4 && domains.skillTree.unlocked && domains.skillTree.manualToggleId) {
+      var sName = domains.skillTree.nextAction;
+      if (sName === 'Gems & Chests' || sName === 'Auto-Bomber' || sName === 'This Is Gonna Take A While..' || sName === "Three's A Crowd") {
+        return {
+          domain: 'skillTree',
+          badge: 'Skill-Tree',
+          title: 'Unlock ' + sName,
+          cost: domains.skillTree.cost,
+          reason: domains.skillTree.reason,
+          targetId: domains.skillTree.manualToggleId
+        };
+      }
+    }
+
+    if (domains.fishing.unlocked && domains.fishing.nextTribute && domains.fishing.nextTribute.index === 5 && domains.fishing.nextTribute.currentRank < 3) {
+      return {
+        domain: 'fishing',
+        badge: 'Fishing',
+        title: 'Push Cthulhu Tribute 2 (+1 Mining Drone)',
+        cost: '750k Gems + Fish',
+        reason: 'Cthulhu (Dock 6) Tribute 2 unlocks the 4th Mining Drone.',
+        targetId: null
+      };
+    }
+
+    if (domains.gem.manualToggleId) {
+      return {
+        domain: 'gem',
+        badge: 'Gems',
+        title: domains.gem.nextAction,
+        cost: domains.gem.cost,
+        reason: domains.gem.reason,
+        targetId: domains.gem.manualToggleId
+      };
+    }
+
+    if (domains.bestStar.unlocked && domains.bestStar.starName) {
+      return {
+        domain: 'bestStar',
+        badge: 'Stargazing',
+        title: domains.bestStar.nextAction,
+        cost: formatCompactNumber(domains.bestStar.nextCost) + ' Stars (' + domains.bestStar.estTimeLabel + ')',
+        reason: domains.bestStar.reason,
+        targetId: null
+      };
+    }
+
+    if (domains.skillTree.unlocked && domains.skillTree.manualToggleId) {
+      return {
+        domain: 'skillTree',
+        badge: 'Skill-Tree',
+        title: domains.skillTree.nextAction,
+        cost: domains.skillTree.cost,
+        reason: domains.skillTree.reason,
+        targetId: domains.skillTree.manualToggleId
+      };
+    }
+
+    return {
+      domain: 'gem',
+      badge: 'Advisor',
+      title: domains.gem.nextAction,
+      cost: domains.gem.cost,
+      reason: domains.gem.reason,
+      targetId: null
+    };
+  }
+
+  /**
+   * 2. Compute full Next Steps recommendations across all 6 domains.
+   */
+  function computeRecommendations(input, progressionData, catalog) {
+    var opts = input || {};
+    var statsLower = extractStatsLower(opts.exportStats);
+    var obeliskLevel = toNum(opts.obeliskLevel, statsLower ? toNum(statsLower.obelisk_level, 0) : 0);
+    var world = statsLower ? toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel)) : inferWorldFromObelisk(obeliskLevel);
+
+    var ctx = {
+      obeliskLevel: obeliskLevel,
+      world: world,
+      checkedSet: normalizeCheckedSet(opts.checkedSet),
+      statsLower: statsLower,
+      manualState: opts.manualState || {},
+      starOptMode: opts.starOptMode || 'balanced',
+      platStrat: opts.platStrat || {}
+    };
+
+    var gem = buildGemRecommendation(ctx, catalog);
+    var skillTree = buildSkillTreeRecommendation(ctx, catalog);
+    var bestStar = buildBestStarRecommendation(ctx, catalog);
+    var stargazing = buildStargazingRecommendation(ctx, catalog);
+    var archaeology = buildArchaeologyRecommendation(ctx, catalog);
+    var fishing = buildFishingRecommendation(ctx, catalog);
+
+    var headlineNextStep = selectHeadlineNextStep(ctx, {
+      gem: gem,
+      skillTree: skillTree,
+      bestStar: bestStar,
+      stargazing: stargazing,
+      archaeology: archaeology,
+      fishing: fishing
+    });
+
+    var saveMeta = statsLower
+      ? {
+          obeliskLevel: obeliskLevel,
+          world: world,
+          currentFloor: toNum(statsLower.current_floor, 1),
+          version: (opts.exportStats && (opts.exportStats.version || (opts.exportStats.snapshot && opts.exportStats.snapshot.version))) || 'unknown',
+          ageLabel: (opts.exportStats && opts.exportStats.summary && opts.exportStats.summary.ageLabel) || 'loaded'
+        }
+      : {
+          obeliskLevel: obeliskLevel,
+          world: world,
+          currentFloor: null,
+          version: null,
+          ageLabel: 'manual'
+        };
+
+    return {
+      hasExportStats: Boolean(statsLower),
+      saveMeta: saveMeta,
+      headlineNextStep: headlineNextStep,
+      gem: gem,
+      skillTree: skillTree,
+      bestStar: bestStar,
+      stargazing: stargazing,
+      archaeology: archaeology,
+      fishing: fishing
+    };
+  }
+
+  /**
+   * 3. Return realistic sample ExportStats JSON objects for testing / demo.
+   */
+  function getSampleExportStats(presetName) {
+    if (presetName === 'late_ob45') {
+      var skillsLate = new Array(69).fill(0);
+      for (var i = 0; i <= 47; i++) skillsLate[i] = 1;
+      for (var j = 42; j <= 45; j++) skillsLate[j] = 3;
+      skillsLate[48] = 2;
+
+      var idolsLate = new Array(37).fill(0);
+      idolsLate[0] = 180;
+      idolsLate[5] = 120;
+      idolsLate[7] = 5;   // Minos maxed
+      idolsLate[9] = 14;  // Poseidon
+      idolsLate[12] = 5;  // Dionysus maxed
+      idolsLate[14] = 10; // Nyx
+
+      return {
+        version: 'v2.2.23',
+        time: 46280.5,
+        stats: {
+          obelisk_level: 45,
+          worlds_unlocked: 3,
+          current_floor: 84,
+          drone_count: 3,
+          black_hole_level: 4,
+          void_fuel_grade: 16,
+          game_speed_multi: 2.15,
+          star_spawn_rate: 8.5,
+          star_auto_catch_chance: 85,
+          star_double_spawn_chance: 45,
+          star_triple_spawn_chance: 12,
+          star_supernova_chance: 18,
+          star_supernova_multi: 45,
+          star_supergiant_chance: 5,
+          star_supergiant_multi: 6,
+          star_radiant_chance: 0,
+          star_radiant_multi: 10,
+          novagiant_combo_multi: 1.5,
+          all_star_multi: 4.2,
+          drones_suit_owned_array: [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+          drones_suit_level_array: [15, 15, 15, 15, 15, 15, 15, 15, 10, 0, 0],
+          gem_upgrades_array: [14, 9, 9, 6, 14, 6],
+          pet_array: [20, 20, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12, 10, 0, 0, 0],
+          skill_tree_nodes_array: skillsLate,
+          challenge_upgrades_array: new Array(52).fill(0).map(function (_, idx) { return idx < 22 ? 3 : 0; }),
+          stars_star_level_array: [22, 20, 24, 22, 3, 25, 20, 50, 15, 20, 12, 4, 4, 15, 12, 8, 4, 2, 0, 0, 0, 0, 0],
+          stars_regular_upgrades_array: [16, 15, 18, 16, 18, 15, 12, 10, 0, 0, 0, 0, 0, 0, 0, 0],
+          stars_super_star_upgrades_array: [10, 10, 10, 10, 10, 2, 3, 3, 12, 5, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          idols_array: idolsLate,
+          fishing_upgrades_array: [35, 30, 4, 25, 18, 12, 12, 15, 12, 10, 10, 8, 0, 0, 0, 0, 0, 0],
+          fishing_enhance_array: [25, 15, 10, 10, 10, 8, 6, 5, 4, 0, 0, 0, 0, 0, 0],
+          fishing_notices_array: [15, 15, 12, 10, 1, 12, 8, 8, 6, 1, 5, 4, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          fishing_legendary_tribute_levels_array: [2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          statue_0_set1: 3, statue_1_set1: 3, statue_2_set1: 3,
+          statue_3_set1: 3, statue_4_set1: 3, statue_5_set1: 3,
+          statue_6_set1: 3, statue_7_set1: 3, statue_8_set1: 3,
+          statue_0_set2: 1, statue_1_set2: 1, statue_2_set2: 1,
+          statue_3_set2: 1, statue_4_set2: 1, statue_5_set2: 0,
+          statue_6_set2: 0, statue_7_set2: 0, statue_8_set2: 0,
+          statue_0_set3: 0, statue_1_set3: 0, statue_2_set3: 0,
+          statue_3_set3: 0, statue_4_set3: 0, statue_5_set3: 0,
+          statue_6_set3: 0, statue_7_set3: 0, statue_8_set3: 0
+        }
+      };
+    }
+
+    // Default: 'mid_ob28'
+    var skillsMid = new Array(69).fill(0);
+    for (var m = 0; m <= 36; m++) skillsMid[m] = 1;
+
+    return {
+      version: 'v2.2.23',
+      time: 46280.25,
+      stats: {
+        obelisk_level: 28,
+        worlds_unlocked: 2,
+        current_floor: 58,
+        drone_count: 2,
+        black_hole_level: 0,
+        void_fuel_grade: 4,
+        game_speed_multi: 1.45,
+        star_spawn_rate: 3.2,
+        star_auto_catch_chance: 45,
+        star_double_spawn_chance: 20,
+        star_triple_spawn_chance: 5,
+        star_supernova_chance: 4,
+        star_supernova_multi: 15,
+        star_supergiant_chance: 0,
+        star_supergiant_multi: 3,
+        star_radiant_chance: 0,
+        star_radiant_multi: 10,
+        novagiant_combo_multi: 1,
+        all_star_multi: 1.6,
+        drones_suit_owned_array: [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+        drones_suit_level_array: [10, 10, 10, 10, 10, 10, 10, 8, 0, 0, 0],
+        gem_upgrades_array: [10, 5, 5, 2, 10, 2],
+        pet_array: [15, 15, 10, 10, 10, 10, 10, 10, 10, 5, 0, 0, 0, 0, 0, 0],
+        skill_tree_nodes_array: skillsMid,
+        challenge_upgrades_array: new Array(52).fill(0).map(function (_, idx) { return idx < 15 ? 3 : 0; }),
+        stars_star_level_array: [14, 12, 15, 8, 2, 10, 6, 18, 4, 6, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        stars_regular_upgrades_array: [12, 10, 12, 8, 8, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        stars_super_star_upgrades_array: [8, 6, 5, 5, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        idols_array: new Array(37).fill(0),
+        fishing_upgrades_array: new Array(18).fill(0),
+        fishing_enhance_array: new Array(15).fill(0),
+        fishing_notices_array: new Array(23).fill(0),
+        fishing_legendary_tribute_levels_array: new Array(11).fill(0),
+        statue_0_set1: 2, statue_1_set1: 2, statue_2_set1: 2,
+        statue_3_set1: 2, statue_4_set1: 2, statue_5_set1: 2,
+        statue_6_set1: 2, statue_7_set1: 2, statue_8_set1: 2,
+        statue_0_set2: 0, statue_1_set2: 0, statue_2_set2: 0,
+        statue_3_set2: 0, statue_4_set2: 0, statue_5_set2: 0,
+        statue_6_set2: 0, statue_7_set2: 0, statue_8_set2: 0,
+        statue_0_set3: 0, statue_1_set3: 0, statue_2_set3: 0,
+        statue_3_set3: 0, statue_4_set3: 0, statue_5_set3: 0,
+        statue_6_set3: 0, statue_7_set3: 0, statue_8_set3: 0
+      }
+    };
+  }
+
+  var IOMAdvisor = {
+    parseImportJson: parseImportJson,
+    computeRecommendations: computeRecommendations,
+    getSampleExportStats: getSampleExportStats
+  };
+
+  if (typeof window !== 'undefined') {
+    window.IOMAdvisor = IOMAdvisor;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = IOMAdvisor;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);

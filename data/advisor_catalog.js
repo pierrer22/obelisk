@@ -1,0 +1,8332 @@
+window.IOM_ADVISOR_CATALOG = {
+  "meta": {
+    "version": "1.0",
+    "generatedAt": "2026-12-21",
+    "wikiVersionRef": "v2.2.23"
+  },
+  "exportMappings": {
+    "drones": [
+      "Bear",
+      "Chain",
+      "Midas",
+      "Frogger",
+      "Elixir",
+      "Starburst",
+      "Veinseeker",
+      "Void",
+      "Angler",
+      "Prism",
+      "Minotaur"
+    ],
+    "gemUpgrades": [
+      {
+        "index": 0,
+        "id": "pickaxe-damage",
+        "name": "Pickaxe Damage",
+        "baseMax": 10,
+        "costFormula": "200 base (Store table order #1)",
+        "notes": "+0.20x per level. Array index order in stats.gem_upgrades_array[6] is unverified vs Store table; example_export.json shows [22, 17, 17, 14, 22, 14] (two base-10 at [0],[4], two base-5 at [1],[2], two base-2 at [3],[5])."
+      },
+      {
+        "index": 1,
+        "id": "bomb-damage-capacity",
+        "name": "Bomb Damage & Bomb Capacity",
+        "baseMax": 10,
+        "costFormula": "225 base (Store table order #2)",
+        "notes": "+20% bomb damage & +10 capacity per level. Array index order in stats.gem_upgrades_array[6] is unverified vs Store table (likely index 4 in export)."
+      },
+      {
+        "index": 2,
+        "id": "banked-freebie-cap",
+        "name": "Banked Freebie Cap",
+        "baseMax": 2,
+        "costFormula": "250 base (Store table order #3)",
+        "notes": "+1 Freebie per level. Array index order in stats.gem_upgrades_array[6] is unverified vs Store table (likely index 3 or 5 in export)."
+      },
+      {
+        "index": 3,
+        "id": "chest-meter-fill-rate",
+        "name": "Chest Meter Fill Rate",
+        "baseMax": 5,
+        "costFormula": "300 base (Store table order #4)",
+        "notes": "5x per level (multiplicative). Array index order in stats.gem_upgrades_array[6] is unverified vs Store table (likely index 1 or 2 in export)."
+      },
+      {
+        "index": 4,
+        "id": "items-in-chests",
+        "name": "Items Contained In Chests",
+        "baseMax": 5,
+        "costFormula": "650 base (Store table order #5)",
+        "notes": "+1 item per level. Save chests until x13 (requires Minos Lv 5). Array index order in stats.gem_upgrades_array[6] is unverified vs Store table (likely index 1 or 2 in export)."
+      },
+      {
+        "index": 5,
+        "id": "ore-sell-price",
+        "name": "Ore Sell Price",
+        "baseMax": 2,
+        "costFormula": "850 base (Store table order #6)",
+        "notes": "+100% per level. Array index order in stats.gem_upgrades_array[6] is unverified vs Store table (likely index 3 or 5 in export)."
+      }
+    ],
+    "pets": [
+      {
+        "index": 0,
+        "id": "crab",
+        "name": "Crab",
+        "unlockReq": "OB17 (Pets unlock)"
+      },
+      {
+        "index": 1,
+        "id": "dwarf",
+        "name": "Dwarf",
+        "unlockReq": "OB17 + Total Pet Levels"
+      },
+      {
+        "index": 2,
+        "id": "duck",
+        "name": "Duck",
+        "unlockReq": "OB17 + Total Pet Levels"
+      },
+      {
+        "index": 3,
+        "id": "rabbit",
+        "name": "Rabbit",
+        "unlockReq": "OB17 + Total Pet Levels"
+      },
+      {
+        "index": 4,
+        "id": "penguin",
+        "name": "Penguin",
+        "unlockReq": "OB17 + Total Pet Levels"
+      },
+      {
+        "index": 5,
+        "id": "axolotl",
+        "name": "Axolotl",
+        "unlockReq": "World 2 recommended (Total Pet Levels)"
+      },
+      {
+        "index": 6,
+        "id": "whale",
+        "name": "Whale",
+        "unlockReq": "Total Pet Levels"
+      },
+      {
+        "index": 7,
+        "id": "totem",
+        "name": "Totem",
+        "unlockReq": "Total Pet Levels"
+      },
+      {
+        "index": 8,
+        "id": "happybot",
+        "name": "Happy-Bot",
+        "unlockReq": "Total Pet Levels"
+      },
+      {
+        "index": 9,
+        "id": "leprechaun",
+        "name": "Leprechaun",
+        "unlockReq": "Total Pet Levels (easiest via 12th Star in Stargazing)"
+      },
+      {
+        "index": 10,
+        "id": "starfish",
+        "name": "Starfish",
+        "unlockReq": "Total Pet Levels"
+      },
+      {
+        "index": 11,
+        "id": "dino",
+        "name": "Dino",
+        "unlockReq": "Total Pet Levels"
+      },
+      {
+        "index": 12,
+        "id": "mr-nibbles",
+        "name": "Mr Nibbles",
+        "unlockReq": "Total Pet Levels (World 3)"
+      },
+      {
+        "index": 13,
+        "id": "nagini",
+        "name": "Nagini",
+        "unlockReq": "Total Pet Levels"
+      },
+      {
+        "index": 14,
+        "id": "butterfly",
+        "name": "Butterfly",
+        "unlockReq": "310 Total Pet Levels (requires BH12 or Storm Serpent T1)"
+      },
+      {
+        "index": 15,
+        "id": "rhino",
+        "name": "Rhino",
+        "unlockReq": "Max Butterfly + DC13 (+5 Dwarf) or WQ19 (+5 Butterfly)"
+      }
+    ],
+    "statues": [
+      {
+        "index": 0,
+        "keyPrefix": "statue_0",
+        "name": "Statue of Rhythm (Xanz)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 1,
+        "keyPrefix": "statue_1",
+        "name": "Statue of Awareness (Tor)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 2,
+        "keyPrefix": "statue_2",
+        "name": "Statue of Slaying (Dark)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 3,
+        "keyPrefix": "statue_3",
+        "name": "Statue of Appetite (Frozen)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 4,
+        "keyPrefix": "statue_4",
+        "name": "Statue of Friendship (Caulwik)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 5,
+        "keyPrefix": "statue_5",
+        "name": "Statue of Hygiene (Totefm)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 6,
+        "keyPrefix": "statue_6",
+        "name": "Statue of Artistry (Celio)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 7,
+        "keyPrefix": "statue_7",
+        "name": "Statue of Randomness (Jolly)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      },
+      {
+        "index": 8,
+        "keyPrefix": "statue_8",
+        "name": "Statue of Childhood (Salutem)",
+        "set1GemCost": 900,
+        "gildGemCost": 1600,
+        "platGemCost": 3500
+      }
+    ],
+    "autoCheckRules": [
+      {
+        "itemId": "buy-tier1-economy-skills",
+        "rule": {
+          "type": "skill_owned",
+          "index": 21,
+          "value": 1
+        }
+      },
+      {
+        "itemId": "unlock-early-suits-and-artifacts",
+        "rule": {
+          "type": "drone_owned",
+          "index": 0,
+          "value": 1
+        }
+      },
+      {
+        "itemId": "unlock-stonks-and-treasure-hunter",
+        "rule": {
+          "type": "skill_owned",
+          "index": 30,
+          "value": 1
+        }
+      },
+      {
+        "itemId": "ob18-coal-upgrades-and-chain-drone",
+        "rule": {
+          "type": "obelisk_gte",
+          "index": null,
+          "value": 18
+        }
+      },
+      {
+        "itemId": "ob19-push-checklist",
+        "rule": {
+          "type": "obelisk_gte",
+          "index": null,
+          "value": 19
+        }
+      },
+      {
+        "itemId": "unlock-stone-veins-and-statues",
+        "rule": {
+          "type": "statues_built_gte",
+          "index": 1,
+          "value": 9
+        }
+      },
+      {
+        "itemId": "reach-challenge-39-and-max-coal",
+        "rule": {
+          "type": "challenges_gte",
+          "index": null,
+          "value": 39
+        }
+      },
+      {
+        "itemId": "build-world-2-monument",
+        "rule": {
+          "type": "world_gte",
+          "index": null,
+          "value": 2
+        }
+      },
+      {
+        "itemId": "gild-all-9-w1-statues",
+        "rule": {
+          "type": "statues_gilded_gte",
+          "index": 1,
+          "value": 9
+        }
+      },
+      {
+        "itemId": "launch-stargazing-and-priority-stars",
+        "rule": {
+          "type": "obelisk_gte",
+          "index": null,
+          "value": 23
+        }
+      },
+      {
+        "itemId": "buy-veinmorpher-ctrlf-and-gen16",
+        "rule": {
+          "type": "skill_owned",
+          "index": 38,
+          "value": 1
+        }
+      },
+      {
+        "itemId": "ob26-poly-and-3rd-drone",
+        "rule": {
+          "type": "skill_owned",
+          "index": 40,
+          "value": 1
+        }
+      },
+      {
+        "itemId": "arch-a0-initial-and-minos-lv5",
+        "rule": {
+          "type": "obelisk_gte",
+          "index": null,
+          "value": 30
+        }
+      },
+      {
+        "itemId": "prep-void-drone-and-leprechaun",
+        "rule": {
+          "type": "drone_owned",
+          "index": 7,
+          "value": 1
+        }
+      },
+      {
+        "itemId": "execute-plat-strat-loop",
+        "rule": {
+          "type": "statues_plat_gte",
+          "index": 1,
+          "value": 9
+        }
+      },
+      {
+        "itemId": "hygiene-statue-workshop-trigger",
+        "rule": {
+          "type": "statues_plat_gte",
+          "index": 1,
+          "value": 9
+        }
+      },
+      {
+        "itemId": "start-fishing-and-poly-guppy",
+        "rule": {
+          "type": "obelisk_gte",
+          "index": null,
+          "value": 37
+        }
+      },
+      {
+        "itemId": "build-world-3-monument",
+        "rule": {
+          "type": "world_gte",
+          "index": null,
+          "value": 3
+        }
+      },
+      {
+        "itemId": "ob60-infernal-veins-stars-and-ob64",
+        "rule": {
+          "type": "obelisk_gte",
+          "index": null,
+          "value": 64
+        }
+      },
+      {
+        "itemId": "w3-statues-and-cthulhu-4th-drone",
+        "rule": {
+          "type": "statues_built_gte",
+          "index": 2,
+          "value": 9
+        }
+      },
+      {
+        "itemId": "fuel-gen-30-and-black-hole-butterfly",
+        "rule": {
+          "type": "black_hole_gte",
+          "index": null,
+          "value": 12
+        }
+      },
+      {
+        "itemId": "prepare-w4-monument-and-infernals",
+        "rule": {
+          "type": "world_gte",
+          "index": null,
+          "value": 4
+        }
+      },
+      {
+        "itemId": "arcanist-ob70-unlock-and-prep",
+        "rule": {
+          "type": "obelisk_gte",
+          "index": null,
+          "value": 70
+        }
+      }
+    ]
+  },
+  "gemPriority": [
+    {
+      "id": "t1-perm-drone",
+      "order": 1,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 0,
+      "maxObelisk": 17,
+      "title": "Permanent Drone",
+      "costGems": 250,
+      "costDisplay": "250 Gems",
+      "category": "Gem Unlock",
+      "reason": "More damage early and more skins later.",
+      "check": {
+        "type": "drone_count_gte",
+        "index": null,
+        "value": 2
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-pickaxe-dmg-10",
+      "order": 2,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 0,
+      "maxObelisk": 17,
+      "title": "Pickaxe Damage → Level 10",
+      "costGems": 2000,
+      "costDisplay": "2,000 Gems",
+      "category": "Gem Upgrade",
+      "reason": "Early baseline damage requirement.",
+      "check": {
+        "type": "gem_upgrade_gte",
+        "index": 0,
+        "value": 10
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-battery-bomb",
+      "order": 3,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 0,
+      "maxObelisk": 17,
+      "title": "Unlock Battery Bomb",
+      "costGems": 1000,
+      "costDisplay": "1,000 Gems",
+      "category": "Gem Unlock",
+      "reason": "Work on Bomb Capacity ASAP via Cherry + Battery loop.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-transmuter-bomb",
+      "order": 4,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 0,
+      "maxObelisk": 17,
+      "title": "Unlock Transmuter Bomb",
+      "costGems": 750,
+      "costDisplay": "750 Gems",
+      "category": "Gem Unlock",
+      "reason": "Marks ores to drop bars; essential for crafting.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-megabomb",
+      "order": 5,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 0,
+      "maxObelisk": 17,
+      "title": "Unlock Megabomb",
+      "costGems": 500,
+      "costDisplay": "500 Gems",
+      "category": "Gem Unlock",
+      "reason": "Required for Challenge 6.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-gems-chests",
+      "order": 6,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Gems & Chests",
+      "costGems": 1000,
+      "costDisplay": "250 (+750 prereqs)",
+      "category": "Skill",
+      "reason": "Direct gem income increase (+1 Freebie Gem, +1% Relic Chest).",
+      "check": {
+        "type": "skill_owned",
+        "index": 10,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-easy-progressor",
+      "order": 7,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Easy Progressor",
+      "costGems": 375,
+      "costDisplay": "375 Gems",
+      "category": "Skill",
+      "reason": "Faster overall progression (-10% floor req, 1.2x PP & sell price).",
+      "check": {
+        "type": "skill_owned",
+        "index": 7,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-just-wait-faster",
+      "order": 8,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Just Wait Faster",
+      "costGems": 500,
+      "costDisplay": "500 Gems",
+      "category": "Skill",
+      "reason": "Direct gem income increase (-60s Freebie Pack timer).",
+      "check": {
+        "type": "skill_owned",
+        "index": 12,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-chronokeeper",
+      "order": 9,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Chronokeeper",
+      "costGems": 1775,
+      "costDisplay": "650 (+1,125 prereqs)",
+      "category": "Skill",
+      "reason": "Increases offline rewards (2x offline items & relics, +1 banked freebie).",
+      "check": {
+        "type": "skill_owned",
+        "index": 15,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-auto-bomber",
+      "order": 10,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Auto-Bomber",
+      "costGems": 2000,
+      "costDisplay": "1,250 (+750 prereqs)",
+      "category": "Skill",
+      "reason": "Critical for overnight/offline play.",
+      "check": {
+        "type": "skill_owned",
+        "index": 21,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-free-great-price",
+      "order": 11,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Free? That's A Great Price!",
+      "costGems": 3000,
+      "costDisplay": "1,500 (+1,500 prereqs)",
+      "category": "Skill",
+      "reason": "More gems (-60s Freebie timer, +2% Relic chance, 5% instant refresh).",
+      "check": {
+        "type": "skill_owned",
+        "index": 25,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-gem-bomb",
+      "order": 12,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Gem Bomb",
+      "costGems": 1000,
+      "costDisplay": "625 (+375 prereqs)",
+      "category": "Skill",
+      "reason": "Major gem generation source (3% chance to drop a gem).",
+      "check": {
+        "type": "skill_owned",
+        "index": 16,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-stonks",
+      "order": 13,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 17,
+      "maxObelisk": 17,
+      "title": "Skill: Stonks",
+      "costGems": 9875,
+      "costDisplay": "2,750 (+7,125 prereqs)",
+      "category": "Skill",
+      "reason": "More gems (+200 jackpot), items, and relics from Freebies.",
+      "check": {
+        "type": "skill_owned",
+        "index": 30,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t1-skill-treasure-hunter",
+      "order": 14,
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 4,
+      "maxObelisk": 17,
+      "title": "Skill: Treasure Hunter",
+      "costGems": 875,
+      "costDisplay": "875 Gems",
+      "category": "Skill",
+      "reason": "Main source of Relic Chests for the rest of the game.",
+      "check": {
+        "type": "skill_owned",
+        "index": 18,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t2-buy-pets",
+      "order": 15,
+      "tier": "Tier 2 (OB 17-29)",
+      "minObelisk": 17,
+      "maxObelisk": 29,
+      "title": "Buy Pets as soon as they can be leveled",
+      "costGems": 7851,
+      "costDisplay": "7,851 (*9,601) Gems",
+      "category": "Pets",
+      "reason": "Skip Axolotl unless World 2 is unlocked.",
+      "check": {
+        "type": "pet_owned",
+        "index": 4,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t2-gild-bomb-cards",
+      "order": 16,
+      "tier": "Tier 2 (OB 17-29)",
+      "minObelisk": 17,
+      "maxObelisk": 29,
+      "title": "Gild Bomb Cards (Gem, Cherry, Battery, D20)",
+      "costGems": 1250,
+      "costDisplay": "1,250 Gems",
+      "category": "Cards",
+      "reason": "Highest ROI bomb cards for gem & capacity scaling.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t2-generators-16",
+      "order": 17,
+      "tier": "Tier 2 (OB 17-29)",
+      "minObelisk": 18,
+      "maxObelisk": 29,
+      "title": "Upgrade Fuel Generators (target Lv 16)",
+      "costGems": 4885,
+      "costDisplay": "4,885 Gems",
+      "category": "Drones",
+      "reason": "Avoid over-investing early; can pause at Lv 11-13 and finish Lv 16 + Gasoline Guzzler later.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t2-stone-veins",
+      "order": 18,
+      "tier": "Tier 2 (OB 17-29)",
+      "minObelisk": 19,
+      "maxObelisk": 29,
+      "title": "Unlock Stone Veins ASAP",
+      "costGems": 0,
+      "costDisplay": "—",
+      "category": "Construct",
+      "reason": "Alternate Statue → Vein → Statue; buy 2x Vein Spawn Rate if vein-bottlenecked.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t2-start-statues",
+      "order": 19,
+      "tier": "Tier 2 (OB 17-29)",
+      "minObelisk": 19,
+      "maxObelisk": 29,
+      "title": "Build World 1 Statues",
+      "costGems": 8100,
+      "costDisplay": "8,100 Gems (all 9)",
+      "category": "Construct",
+      "reason": "Best order: Middle, Bottom-Left, Bottom-Middle, Middle-Right, Top-Left. Smoothest transition to W2.",
+      "check": {
+        "type": "statues_built_gte",
+        "index": 1,
+        "value": 9
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t2-world-2",
+      "order": 20,
+      "tier": "Tier 2 (OB 17-29)",
+      "minObelisk": 19,
+      "maxObelisk": 29,
+      "title": "Build World 2 Monument",
+      "costGems": 2000,
+      "costDisplay": "2,000 Gems",
+      "category": "Construct",
+      "reason": "Unlocks cheap Contracts, Workshop, and Upgrades after 9 statues + 39 challenges.",
+      "check": {
+        "type": "world_gte",
+        "index": null,
+        "value": 2
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-gild-bar-ore-cards",
+      "order": 21,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Gild Bar & Ore cards for Statue/Challenge goals",
+      "costGems": 0,
+      "costDisplay": "—",
+      "category": "Cards",
+      "reason": "15 bar & ore cards required later (Extreme Challenge 5).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-gild-9-statues",
+      "order": 22,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Gild all 9 World 1 Statues",
+      "costGems": 14400,
+      "costDisplay": "14,400 Gems",
+      "category": "Construct",
+      "reason": "Massive progression boost and required for Extreme Challenge 6.",
+      "check": {
+        "type": "statues_gilded_gte",
+        "index": 1,
+        "value": 9
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-gen-16",
+      "order": 23,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Finish Generator Level 16",
+      "costGems": 4885,
+      "costDisplay": "4,885 Gems",
+      "category": "Drones",
+      "reason": "Supports sustained drone fueling.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-unlock-taurus-gemini",
+      "order": 24,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 23,
+      "maxObelisk": 36,
+      "title": "Unlock Taurus and Gemini Stars",
+      "costGems": 1250,
+      "costDisplay": "1,250 Gems",
+      "category": "Stargazing",
+      "reason": "Fuel Stargazing (Starburst) Drone early to speed up.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-skill-veinmorpher",
+      "order": 25,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Skill: Veinmorpher",
+      "costGems": 11250,
+      "costDisplay": "11,250 Gems",
+      "category": "Skill",
+      "reason": "Active play with autobombing & Stargazing jumpstart.",
+      "check": {
+        "type": "skill_owned",
+        "index": 33,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-skill-ctrlf",
+      "order": 26,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Skill: Ctrl+F 'Stars'",
+      "costGems": 15000,
+      "costDisplay": "15,000 Gems",
+      "category": "Skill",
+      "reason": "Automates star following for better offline gains.",
+      "check": {
+        "type": "skill_owned",
+        "index": 38,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-buy-all-pets",
+      "order": 27,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Buy all available Pets",
+      "costGems": 4750,
+      "costDisplay": "4,750 Gems",
+      "category": "Pets",
+      "reason": "Unlocks key multipliers and builds toward Leprechaun.",
+      "check": {
+        "type": "pet_owned",
+        "index": 9,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-unlock-stars-4-12",
+      "order": 28,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Unlock Stars 4-12 (Virgo, Scorpio, Pisces)",
+      "costGems": 18000,
+      "costDisplay": "18,000 Gems",
+      "category": "Stargazing",
+      "reason": "Mainly Virgo & Scorpio; 12th Star helps unlock 10th pet.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-gild-elixir-drone",
+      "order": 29,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Gild Elixir Drone Card",
+      "costGems": 1000,
+      "costDisplay": "1,000 Gems",
+      "category": "Cards",
+      "reason": "Elixir card is top drone card priority.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-crab-quest-skin",
+      "order": 30,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Crab Quest Skin (Optional)",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Pets",
+      "reason": "Only relevant quest at this point (not strictly necessary).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-items-in-chests-13",
+      "order": 31,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Gem Upgrade: Items in Chests to x13",
+      "costGems": 7800,
+      "costDisplay": "7,800 Gems",
+      "category": "Gem Upgrade",
+      "reason": "Save Chests until x13 — requires Minos Lv 5 from Archaeology.",
+      "check": {
+        "type": "gem_upgrade_gte",
+        "index": 4,
+        "value": 13
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-skill-tons-of-damage",
+      "order": 32,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Skill: Tons of Damage (+ prereq)",
+      "costGems": 8700,
+      "costDisplay": "8,700 Gems (4,500 + 4,200)",
+      "category": "Skill",
+      "reason": "Prereq for Polychrome Cards and 2x Pickaxe Damage.",
+      "check": {
+        "type": "skill_owned",
+        "index": 37,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-skill-poly-cards",
+      "order": 33,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Skill: This Is Gonna Take A While..",
+      "costGems": 5000,
+      "costDisplay": "5,000 Gems",
+      "category": "Skill",
+      "reason": "Unlocks Polychrome Cards (2x → 4x multipliers).",
+      "check": {
+        "type": "skill_owned",
+        "index": 39,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-gild-ore-f60",
+      "order": 34,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Gild Ore Cards up to Floor 60",
+      "costGems": 9000,
+      "costDisplay": "~9,000 Gems (8,930 exact)",
+      "category": "Cards",
+      "reason": "Step 1 of Plat Statues prep.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-gild-bar-f60",
+      "order": 35,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Gild Bar Cards up to Floor 60",
+      "costGems": 9000,
+      "costDisplay": "~9,000 Gems (8,930 exact)",
+      "category": "Cards",
+      "reason": "Step 2 of Plat Statues prep.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-skill-threes-a-crowd",
+      "order": 36,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 30,
+      "maxObelisk": 36,
+      "title": "Skill: Three's a Crowd",
+      "costGems": 5000,
+      "costDisplay": "5,000 Gems",
+      "category": "Skill",
+      "reason": "3rd Drone slot (run Void + Chain + Elixir for Plat Strat).",
+      "check": {
+        "type": "skill_owned",
+        "index": 40,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-plat-strat",
+      "order": 37,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 35,
+      "maxObelisk": 36,
+      "title": "Execute Plat Strat (All 9 W1 Statues)",
+      "costGems": 32500,
+      "costDisplay": "31,500–32,500 Gems",
+      "category": "Construct",
+      "reason": "Platinize all 9 W1 Statues per Platinize Statues Guide.",
+      "check": {
+        "type": "statues_plat_gte",
+        "index": 1,
+        "value": 9
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t3-skill-poly-power",
+      "order": 38,
+      "tier": "Tier 3 (OB 30-36)",
+      "minObelisk": 35,
+      "maxObelisk": 36,
+      "title": "Skill: Polychrome Power",
+      "costGems": 6250,
+      "costDisplay": "6,250 Gems",
+      "category": "Skill",
+      "reason": "Scales Pickaxe Damage, Ore Sell Price, and Exp per Poly Card.",
+      "check": {
+        "type": "skill_owned",
+        "index": 41,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "gild-void-misc-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild Void Portal Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Void Portal Multiplier 1.05x → 1.10x Gilded → 1.20x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 39
+    },
+    {
+      "id": "gild-world1-misc-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild World 1 Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Golden Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 40
+    },
+    {
+      "id": "gild-world2-misc-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild World 2 Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Rainbow Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 41
+    },
+    {
+      "id": "gild-penguin-pet-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild Penguin Pet Card",
+      "costGems": 1350,
+      "costDisplay": "1,350 Gems",
+      "category": "Cards",
+      "reason": "Golden Floor Multi +1x → +2x Gilded → +4x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 42
+    },
+    {
+      "id": "gild-axolotl-pet-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild Axolotl Pet Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Bar Craft Cost -3% → -6% Gilded → -10% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 43
+    },
+    {
+      "id": "buy-axolotl-skin",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Buy Axolotl Skin (Dorp)",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Pets",
+      "reason": "Fuel Duration +10% & Axolotl Level Up Chance +15% (unlocks at Axolotl Lv 5).",
+      "check": {
+        "type": "pet_skin_a_owned",
+        "index": 5,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 5,
+        "minLevel": 5
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 44
+    },
+    {
+      "id": "gild-leprechaun-pet-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild Leprechaun Pet Card",
+      "costGems": 2100,
+      "costDisplay": "2,100 Gems",
+      "category": "Cards",
+      "reason": "Rainbow Floor Multiplier +10% → +20% Gilded → +30% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 9,
+        "minLevel": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 45
+    },
+    {
+      "id": "buy-leprechaun-skin",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Buy Leprechaun Skin (Plutonium Paddy)",
+      "costGems": 1900,
+      "costDisplay": "1,900 Gems",
+      "category": "Pets",
+      "reason": "Rainbow Floor Chance +1% & Leprechaun Level Up Chance +15% (unlocks at Leprechaun Lv 5).",
+      "check": {
+        "type": "pet_skin_a_owned",
+        "index": 9,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 9,
+        "minLevel": 5
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 46
+    },
+    {
+      "id": "buy-penguin-quest",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Buy Penguin Quest (Count Waddle — Optional)",
+      "costGems": 3500,
+      "costDisplay": "3,500 Gems",
+      "category": "Pets",
+      "reason": "Golden Floor Multi +2%/Rank & Rainbow Floor Chance +0.25%/Rank (unlocks at Penguin Lv 10).",
+      "check": {
+        "type": "pet_quest_owned",
+        "index": 4,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 4,
+        "minLevel": 10
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 47
+    },
+    {
+      "id": "t4-lootbug-buffs",
+      "order": 48,
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Lootbug Buffs: 10x Bomb, Relics & Enable Arch Seconds",
+      "costGems": 115,
+      "costDisplay": "115+ Gems (ongoing)",
+      "category": "Lootbugs",
+      "reason": "Enable Arch Seconds from Lootbugs at OB37; keep buying 10x Bomb Recharge, Relic Chests, and Arch Seconds (add Fishing Ticks after 30–50k Fishing gems).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "buy-whale-skin",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Buy Whale Skin (Meltdown Moby)",
+      "costGems": 1600,
+      "costDisplay": "1,600 Gems",
+      "category": "Pets",
+      "reason": "Lootbug Gem Cost -2 & Whale Level Up Chance +15% (unlocks at Whale Lv 5).",
+      "check": {
+        "type": "pet_skin_a_owned",
+        "index": 6,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 6,
+        "minLevel": 5
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 49
+    },
+    {
+      "id": "buy-whale-quest",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Buy Whale Quest (Blubbercore)",
+      "costGems": 4500,
+      "costDisplay": "4,500 Gems",
+      "category": "Pets",
+      "reason": "Gem Bomb Gem Chance +0.10%/Rank & Banked Lootbugs (unlocks at Whale Lv 10).",
+      "check": {
+        "type": "pet_quest_owned",
+        "index": 6,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 6,
+        "minLevel": 10
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 50
+    },
+    {
+      "id": "gild-whale-pet-card",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Whale Pet Card",
+      "costGems": 1650,
+      "costDisplay": "1,650 Gems",
+      "category": "Cards",
+      "reason": "Triple Lootbug Chance +5% → +10% Gilded → +15% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 51
+    },
+    {
+      "id": "gild-duck-pet-card",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Duck Pet Card",
+      "costGems": 1050,
+      "costDisplay": "1,050 Gems",
+      "category": "Cards",
+      "reason": "Lootbug Spawn Rate +5% → +10% Gilded → +15% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 52
+    },
+    {
+      "id": "gild-lootbug-misc-card",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Lootbug Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Lootbug Loot Multiplier +10% → +20% Gilded → +30% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 53
+    },
+    {
+      "id": "gild-freebie-misc-card",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Freebie Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Freebie Gems +1 → +2 Gilded → +4 Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 54
+    },
+    {
+      "id": "gild-relic-misc-card",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Relic Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Freebie Bonus Relic Chance +1% → +2% Gilded → +4% Polychrome (very easy Polychrome).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 55
+    },
+    {
+      "id": "gild-store-misc-card",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Store Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Freebie Timer -2s → -4s Gilded → -6s Polychrome (very easy Polychrome).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 56
+    },
+    {
+      "id": "gild-remaining-misc-cards",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Remaining Misc Cards (skip Celio's Hat & Julk)",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems each",
+      "category": "Cards",
+      "reason": "Finish remaining useful Misc cards; defer Celio's Hat & Julk until later.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 57
+    },
+    {
+      "id": "gild-remaining-all-cards",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Remaining Ore, Bar, Bomb, Drone, Pet, Vein, Star, Arch & Fishing Cards",
+      "costGems": 0,
+      "costDisplay": "Varies",
+      "category": "Cards",
+      "reason": "Complete remaining category card gilds in any order alongside Obelisk pushes.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 58
+    },
+    {
+      "id": "t4-orion-star",
+      "order": 59,
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 42,
+      "maxObelisk": 59,
+      "title": "Quick W3 Dip: 63,663 Jurassic Veins → Telescope 14 → Orion Star",
+      "costGems": 3500,
+      "costDisplay": "3,500 Gems",
+      "category": "Stargazing",
+      "reason": "Gather 63,663 Jurassic Veins (Veinseeker + Bear w/ Chaos Totems), upgrade Telescope to Lv 14, and buy Orion Star (farm W2 floors 65/69, avoid 67 penalty).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t4-arch-gem-upgrades",
+      "order": 60,
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Arch Gem Upgrades: Fragment → Stamina → XP (Save Arch Seconds)",
+      "costGems": 78327,
+      "costDisplay": "~78,327 Gems",
+      "category": "Archaeology",
+      "reason": "Exact order: Fragment (20,790) → Stamina (39,320) → XP (18,217). Save Arch seconds until all 3 are maxed.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t4-gen-20",
+      "order": 61,
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Upgrade Generator to Level 20 + Vydn Misc Card",
+      "costGems": 18105,
+      "costDisplay": "18,105 Gems",
+      "category": "Drones",
+      "reason": "Needed for Dionysus Lv 5, Nyx Legendary Idol, and Lv 15 drones (~1 upgrade/day); grab & gild Vydn Misc card.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t4-fishing-30k-50k",
+      "order": 62,
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Spend 30–50k Gems on Fishing → Enable Lootbug Fishing Ticks",
+      "costGems": 40000,
+      "costDisplay": "30,000–50,000 Gems",
+      "category": "Fishing",
+      "reason": "After Lv60 Arch, dump gems into Fishing via Let's Go Fishing sheet; enable Fishing Ticks from Lootbugs at 30–50k spent.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Fishing"
+    },
+    {
+      "id": "t4-fishing-enhance",
+      "order": 63,
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 42,
+      "maxObelisk": 59,
+      "title": "~200k Fishing Gems → Notice Token Stimulus → Remove W3 Debuff",
+      "costGems": 200000,
+      "costDisplay": "~200,000+ Gems",
+      "category": "Fishing",
+      "reason": "At Motley School Lv 1–2 (~200k gems, Minnie DLC on), turn in Notices FIRST then buy Token Multiplier (+5%/lvl stimulus) to remove W3 -30% speed debuff.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-w3-statues",
+      "order": 64,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 60,
+      "maxObelisk": 65,
+      "title": "Build all 9 World 3 Statues",
+      "costGems": 54000,
+      "costDisplay": "54,000 Gems",
+      "category": "Construct",
+      "reason": "Build all 9 W3 statues before touching fishing tributes.",
+      "check": {
+        "type": "statues_built_gte",
+        "index": 2,
+        "value": 9
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-tributes-p1",
+      "order": 65,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 60,
+      "maxObelisk": 65,
+      "title": "Tributes Phase 1 & Leg Card Gilds",
+      "costGems": 290000,
+      "costDisplay": "290,000 Gems",
+      "category": "Fishing",
+      "reason": "Order: D1T1 → D2T1 → Gild D2 Leg Card → Gild D1 Leg Card → D1T2.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-w3-gild-plat-2-4",
+      "order": 66,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 60,
+      "maxObelisk": 65,
+      "title": "W3 Statue Gilds & 2-4 Statue Plats",
+      "costGems": 382500,
+      "costDisplay": "295,000–470,000 Gems",
+      "category": "Construct",
+      "reason": "Should have Dino Lv 10 by now (Plats 3-4 harder for F2P).",
+      "check": {
+        "type": "statues_gilded_gte",
+        "index": 2,
+        "value": 9
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-tributes-p2",
+      "order": 67,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 60,
+      "maxObelisk": 65,
+      "title": "Tributes Phase 2 (D2T2 & D5T1)",
+      "costGems": 225000,
+      "costDisplay": "150,000–300,000 Gems",
+      "category": "Fishing",
+      "reason": "D2T2 (Elixir crits), then D5T1 if caught. Should have Mr. Nibbles unlocked.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-fishing-enhance-2m",
+      "order": 68,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 60,
+      "maxObelisk": 65,
+      "title": "Fishing Enhance Upgrades (~2M total)",
+      "costGems": 1050000,
+      "costDisplay": "900,000–1,200,000 Gems",
+      "category": "Fishing",
+      "reason": "Aim for ~2M total gems invested in fishing before Cthulhu.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-cthulhu-t1-t2",
+      "order": 69,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 60,
+      "maxObelisk": 65,
+      "title": "Cthulhu T1 & T2 (4th Drone)",
+      "costGems": 925000,
+      "costDisplay": "925,000 Gems",
+      "category": "Fishing",
+      "reason": "D6T1 (-10% Dock Ticks) & D6T2 (+1 Mining Drone).",
+      "check": {
+        "type": "drone_count_gte",
+        "index": null,
+        "value": 4
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-gild-rest-leg-fish",
+      "order": 70,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 60,
+      "maxObelisk": 65,
+      "title": "Gild remaining Legendary Fish Cards",
+      "costGems": 0,
+      "costDisplay": "—",
+      "category": "Cards",
+      "reason": "Gild all before entering Tier 2 Fishing (~OB 62).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "t5-w3-plat-5-9",
+      "order": 71,
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 62,
+      "maxObelisk": 65,
+      "title": "W3 Statue Plats 5-9 & T2 Fishing",
+      "costGems": 700000,
+      "costDisplay": "700,000 Gems",
+      "category": "Construct",
+      "reason": "Do alongside T2 notice upgrades and early T2 Legendary Tributes.",
+      "check": {
+        "type": "statues_plat_gte",
+        "index": 2,
+        "value": 9
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    }
+  ],
+  "skillTree": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Skill-Tree",
+    "nodes": [
+      {
+        "index": 0,
+        "id": "lucky-strikes",
+        "name": "Lucky Strikes",
+        "spCost": 1,
+        "minObelisk": 4,
+        "prereqs": [],
+        "effect": "Pickaxe Crit Chance +5%; Pickaxe Crit Damage +15%",
+        "tier": "B",
+        "priorityRank": 40,
+        "reason": "Root node."
+      },
+      {
+        "index": 1,
+        "id": "bigger-blasts",
+        "name": "Bigger Blasts",
+        "spCost": 1,
+        "minObelisk": 4,
+        "prereqs": [
+          "lucky-strikes"
+        ],
+        "effect": "Bomb Damage +25%",
+        "tier": "B",
+        "priorityRank": 41,
+        "reason": "Left branch root."
+      },
+      {
+        "index": 2,
+        "id": "ore-efficiency",
+        "name": "Ore Efficiency",
+        "spCost": 1,
+        "minObelisk": 4,
+        "prereqs": [
+          "lucky-strikes"
+        ],
+        "effect": "Double Craft Chance +10%",
+        "tier": "A",
+        "priorityRank": 10,
+        "reason": "Right branch root toward Easy Progressor & Gems."
+      },
+      {
+        "index": 3,
+        "id": "swing-harder",
+        "name": "Swing Harder",
+        "spCost": 1,
+        "minObelisk": 4,
+        "prereqs": [
+          "bigger-blasts"
+        ],
+        "effect": "Pickaxe Damage +20%",
+        "tier": "B",
+        "priorityRank": 42,
+        "reason": "Left branch prereq."
+      },
+      {
+        "index": 4,
+        "id": "ingot-intuition",
+        "name": "Ingot Intuition",
+        "spCost": 1,
+        "minObelisk": 4,
+        "prereqs": [
+          "ore-efficiency"
+        ],
+        "effect": "Pickaxe Bar Cost -10",
+        "tier": "A",
+        "priorityRank": 11,
+        "reason": "Prereq for Easy Progressor & Gems & Chests."
+      },
+      {
+        "index": 5,
+        "id": "all-round-bomber",
+        "name": "All-Round Bomber",
+        "spCost": 2,
+        "minObelisk": 4,
+        "prereqs": [
+          "swing-harder"
+        ],
+        "effect": "Bomb Damage +40%; Bomb Recharge Speed +10%; Bomb Crit Chance +5%",
+        "tier": "B",
+        "priorityRank": 43,
+        "reason": "Left branch prereq for PP Go Up."
+      },
+      {
+        "index": 6,
+        "id": "arsenal-advancement",
+        "name": "Arsenal Advancement",
+        "spCost": 3,
+        "minObelisk": 4,
+        "prereqs": [
+          "swing-harder"
+        ],
+        "effect": "Bomb Capacity +10; Bomb Damage +10%; Free Bomb Chance +1%",
+        "tier": "C",
+        "priorityRank": 60,
+        "reason": "Side node; skip early."
+      },
+      {
+        "index": 7,
+        "id": "easy-progressor",
+        "name": "Easy Progressor",
+        "spCost": 3,
+        "minObelisk": 4,
+        "prereqs": [
+          "ingot-intuition"
+        ],
+        "effect": "Floor Clear Requirement -10%; Prestige Point Gain 1.2x; Ore Sell Price 1.2x",
+        "tier": "S",
+        "priorityRank": 2,
+        "reason": "Top early priority (#2) for faster prestiges & floors."
+      },
+      {
+        "index": 8,
+        "id": "wait-my-crits-can-crit",
+        "name": "Wait My Crits Can Crit?",
+        "spCost": 2,
+        "minObelisk": 4,
+        "prereqs": [
+          "ingot-intuition"
+        ],
+        "effect": "Pickaxe Super Crit Chance +10%",
+        "tier": "A",
+        "priorityRank": 12,
+        "reason": "Prereq for Gems & Chests."
+      },
+      {
+        "index": 9,
+        "id": "pp-go-up",
+        "name": "PP Go Up",
+        "spCost": 2,
+        "minObelisk": 4,
+        "prereqs": [
+          "all-round-bomber"
+        ],
+        "effect": "Prestige Point Gain +25%; Exp Gain +25%",
+        "tier": "B",
+        "priorityRank": 44,
+        "reason": "Prereq for Chronokeeper."
+      },
+      {
+        "index": 10,
+        "id": "gems-and-chests",
+        "name": "Gems & Chests",
+        "spCost": 2,
+        "minObelisk": 4,
+        "prereqs": [
+          "wait-my-crits-can-crit"
+        ],
+        "effect": "Freebie Pack Gives +1 Gem; +1% chance for a Relic Chest",
+        "tier": "S",
+        "priorityRank": 1,
+        "reason": "Top early priority (#1) for gem income."
+      },
+      {
+        "index": 11,
+        "id": "super-damage",
+        "name": "Super Damage",
+        "spCost": 4,
+        "minObelisk": 4,
+        "prereqs": [
+          "pp-go-up"
+        ],
+        "effect": "Pickaxe Damage +40%; Pickaxe Crit Damage +20%; Pickaxe Radius +15%",
+        "tier": "C",
+        "priorityRank": 55,
+        "reason": "Side path; only needed if taking Mechanical Evolution."
+      },
+      {
+        "index": 12,
+        "id": "just-wait-faster",
+        "name": "Just Wait Faster",
+        "spCost": 4,
+        "minObelisk": 4,
+        "prereqs": [
+          "gems-and-chests"
+        ],
+        "effect": "Freebie Pack Timer -60s",
+        "tier": "S",
+        "priorityRank": 3,
+        "reason": "Top early priority (#3) for faster Freebies."
+      },
+      {
+        "index": 13,
+        "id": "hefty-hammers",
+        "name": "Hefty Hammers",
+        "spCost": 3,
+        "minObelisk": 4,
+        "prereqs": [
+          "pp-go-up"
+        ],
+        "effect": "Triple Craft Chance",
+        "tier": "B",
+        "priorityRank": 45,
+        "reason": "Prereq for Chronokeeper."
+      },
+      {
+        "index": 14,
+        "id": "relic-rampage",
+        "name": "Relic Rampage",
+        "spCost": 3,
+        "minObelisk": 4,
+        "prereqs": [
+          "gems-and-chests"
+        ],
+        "effect": "+0.1% Pickaxe Damage Per Relic Chest Opened",
+        "tier": "A",
+        "priorityRank": 13,
+        "reason": "Prereq for Gem Bomb."
+      },
+      {
+        "index": 15,
+        "id": "chronokeeper",
+        "name": "Chronokeeper",
+        "spCost": 5,
+        "minObelisk": 4,
+        "prereqs": [
+          "hefty-hammers"
+        ],
+        "effect": "Offline Items And Relics Doubled; Banked Freebie Cap +1; Bomb Capacity +10",
+        "tier": "S",
+        "priorityRank": 4,
+        "reason": "Top early priority (#4) for offline rewards & freebie cap."
+      },
+      {
+        "index": 16,
+        "id": "gem-bomb",
+        "name": "Gem Bomb",
+        "spCost": 5,
+        "minObelisk": 4,
+        "prereqs": [
+          "relic-rampage"
+        ],
+        "effect": "Deals damage based on gems owned; 3% chance to give a gem",
+        "tier": "S",
+        "priorityRank": 7,
+        "reason": "Major gem generation source (#7)."
+      },
+      {
+        "index": 17,
+        "id": "mechanical-evolution",
+        "name": "Mechanical Evolution",
+        "spCost": 7,
+        "minObelisk": 4,
+        "prereqs": [
+          "super-damage"
+        ],
+        "effect": "Drone Suit Upgrade Cap +3",
+        "tier": "B",
+        "priorityRank": 46,
+        "reason": "Mid-game drone cap boost."
+      },
+      {
+        "index": 18,
+        "id": "treasure-hunter",
+        "name": "Treasure Hunter",
+        "spCost": 7,
+        "minObelisk": 4,
+        "prereqs": [
+          "just-wait-faster"
+        ],
+        "effect": "Freebie Pack Relic Chest Chance +1%; Freebie Relic Chance Per 250 Relics Opened +1%",
+        "tier": "S",
+        "priorityRank": 9,
+        "reason": "Main source of Relic Chests (#9)."
+      },
+      {
+        "index": 19,
+        "id": "demolition-expert",
+        "name": "Demolition Expert",
+        "spCost": 5,
+        "minObelisk": 4,
+        "prereqs": [
+          "chronokeeper",
+          "mechanical-evolution"
+        ],
+        "effect": "+0.5% Bomb Crit Damage per Bomb Crit Chance; +20% Bomb Super Crit Chance; +3% Free Bomb Chance",
+        "tier": "A",
+        "priorityRank": 14,
+        "reason": "Prereq for Auto-Bomber."
+      },
+      {
+        "index": 20,
+        "id": "wait-my-super-crits-can-crit",
+        "name": "Wait My Super Crits Can Crit?",
+        "spCost": 5,
+        "minObelisk": 4,
+        "prereqs": [
+          "gem-bomb",
+          "treasure-hunter"
+        ],
+        "effect": "Pickaxe Ultra Crit Chance +20%",
+        "tier": "A",
+        "priorityRank": 15,
+        "reason": "Prereq for Stonks branch."
+      },
+      {
+        "index": 21,
+        "id": "auto-bomber",
+        "name": "Auto-Bomber",
+        "spCost": 10,
+        "minObelisk": 4,
+        "prereqs": [
+          "demolition-expert"
+        ],
+        "effect": "Select any bomb to automatically fire every 1.25 seconds",
+        "tier": "S",
+        "priorityRank": 5,
+        "reason": "Critical for overnight/offline play (#5)."
+      },
+      {
+        "index": 22,
+        "id": "perfect-gold",
+        "name": "Perfect Gold",
+        "spCost": 10,
+        "minObelisk": 4,
+        "prereqs": [
+          "wait-my-super-crits-can-crit"
+        ],
+        "effect": "Golden Floor Ore Multiplier +2x",
+        "tier": "A",
+        "priorityRank": 16,
+        "reason": "Prereq for Stonks branch."
+      },
+      {
+        "index": 23,
+        "id": "flamboyant-bombs",
+        "name": "Flamboyant Bombs",
+        "spCost": 12,
+        "minObelisk": 4,
+        "prereqs": [
+          "auto-bomber"
+        ],
+        "effect": "+150% Bomb Damage; +10% Bomb Ultra Crit Chance; +5 Bomb Capacity",
+        "tier": "A",
+        "priorityRank": 17,
+        "reason": "Prereq for Free? That's A Great Price!"
+      },
+      {
+        "index": 24,
+        "id": "more-ore-more-problems",
+        "name": "More Ore More Problems",
+        "spCost": 12,
+        "minObelisk": 4,
+        "prereqs": [
+          "perfect-gold"
+        ],
+        "effect": "+2 Ores Appear Per Screen; -10% Bar Craft Costs",
+        "tier": "A",
+        "priorityRank": 18,
+        "reason": "Prereq for Stonks branch."
+      },
+      {
+        "index": 25,
+        "id": "free-thats-a-great-price",
+        "name": "Free? That's A Great Price!",
+        "spCost": 12,
+        "minObelisk": 4,
+        "prereqs": [
+          "flamboyant-bombs"
+        ],
+        "effect": "-60s Freebie Pack Timer; +2% Freebie Relic Chance; 5% for Freebie timer to instantly refresh after looting",
+        "tier": "S",
+        "priorityRank": 6,
+        "reason": "Top early priority (#6) for Freebie gem income."
+      },
+      {
+        "index": 26,
+        "id": "wait-my-ultra-crits-can-crit",
+        "name": "Wait My Ultra Crits Can Crit?",
+        "spCost": 12,
+        "minObelisk": 4,
+        "prereqs": [
+          "more-ore-more-problems"
+        ],
+        "effect": "+200% Pickaxe Damage; +10% Pickaxe Omega Crit Chance",
+        "tier": "A",
+        "priorityRank": 19,
+        "reason": "Prereq for Stonks branch."
+      },
+      {
+        "index": 27,
+        "id": "do-these-upgrades-ever-end",
+        "name": "Do These Upgrades Ever End",
+        "spCost": 18,
+        "minObelisk": 4,
+        "prereqs": [
+          "free-thats-a-great-price"
+        ],
+        "effect": "+1 Cap to all Artifacts Upgrades; +1 Cap to all Workshop Upgrades",
+        "tier": "A",
+        "priorityRank": 20,
+        "reason": "Strong mid-game cap boost."
+      },
+      {
+        "index": 28,
+        "id": "optical-phenomenon",
+        "name": "Optical Phenomenon",
+        "spCost": 18,
+        "minObelisk": 4,
+        "prereqs": [
+          "wait-my-ultra-crits-can-crit"
+        ],
+        "effect": "+1% Rainbow Floor Chance (Gives 50x Ores)",
+        "tier": "A",
+        "priorityRank": 21,
+        "reason": "Prereq for Stonks."
+      },
+      {
+        "index": 29,
+        "id": "have-you-tried-getting-luckier",
+        "name": "Have You Tried Getting Luckier?",
+        "spCost": 22,
+        "minObelisk": 17,
+        "prereqs": [
+          "do-these-upgrades-ever-end"
+        ],
+        "effect": "All Pets level up chance +15%; Chest Meter Fill Rate 15x",
+        "tier": "A",
+        "priorityRank": 22,
+        "reason": "Great pet & chest scaling at OB17."
+      },
+      {
+        "index": 30,
+        "id": "stonks",
+        "name": "Stonks",
+        "spCost": 22,
+        "minObelisk": 17,
+        "prereqs": [
+          "optical-phenomenon"
+        ],
+        "effect": "1% for +200 Gems from freebie; 1% for +20 Items from freebie; 1% for +10 Relics from freebie",
+        "tier": "S",
+        "priorityRank": 8,
+        "reason": "Massive gem/item/relic jackpot (#8)."
+      },
+      {
+        "index": 31,
+        "id": "gasoline-guzzler",
+        "name": "Gasoline Guzzler",
+        "spCost": 25,
+        "minObelisk": 18,
+        "prereqs": [
+          "have-you-tried-getting-luckier"
+        ],
+        "effect": "Fuel Duration +20%; Coal Production -10s; Coal Capacity +25%",
+        "tier": "S",
+        "priorityRank": 23,
+        "reason": "Required for sustained drone fueling (OB18)."
+      },
+      {
+        "index": 32,
+        "id": "i-have-wares-if-you-have-coin",
+        "name": "I Have Wares, If You Have Coin",
+        "spCost": 25,
+        "minObelisk": 18,
+        "prereqs": [
+          "stonks"
+        ],
+        "effect": "Ore Sell Price 2.00x; Golden Floor Multiplier +20%",
+        "tier": "A",
+        "priorityRank": 24,
+        "reason": "Prereq for Saving For A Rainy Day."
+      },
+      {
+        "index": 33,
+        "id": "yall-got-any-more-of-them-veins",
+        "name": "Y'all Got Any More Of Them Veins?",
+        "spCost": 28,
+        "minObelisk": 19,
+        "prereqs": [
+          "gasoline-guzzler"
+        ],
+        "effect": "Unlocks the Veinmorpher Bomb - Can turn ores into veins; veins into golden veins",
+        "tier": "S",
+        "priorityRank": 25,
+        "reason": "Essential for Construct & Stargazing veins."
+      },
+      {
+        "index": 34,
+        "id": "saving-for-a-rainy-day",
+        "name": "Saving For A Rainy Day",
+        "spCost": 28,
+        "minObelisk": 19,
+        "prereqs": [
+          "i-have-wares-if-you-have-coin"
+        ],
+        "effect": "Banked Freebie Cap +2; Banked Lootbug Cap +2; Lootbug Gem cost -1",
+        "tier": "S",
+        "priorityRank": 26,
+        "reason": "Cuts Lootbug gem cost and boosts banked caps."
+      },
+      {
+        "index": 35,
+        "id": "whos-asking-for-all-these-bars",
+        "name": "Who's Asking For All These Bars?",
+        "spCost": 32,
+        "minObelisk": 20,
+        "prereqs": [
+          "yall-got-any-more-of-them-veins"
+        ],
+        "effect": "Contract Points Earned +2; Triple Contract Point Chance +8%; +1 Contract Upgrade Refund per Prestige",
+        "tier": "A",
+        "priorityRank": 27,
+        "reason": "Prereq for Tons Of Damage."
+      },
+      {
+        "index": 36,
+        "id": "im-running-out-of-creative-names",
+        "name": "I'm Running Out Of Creative Names",
+        "spCost": 32,
+        "minObelisk": 20,
+        "prereqs": [
+          "saving-for-a-rainy-day"
+        ],
+        "effect": "Rainbow Floor Chance +1%; 10x Craft Chance",
+        "tier": "A",
+        "priorityRank": 28,
+        "reason": "Prereq for Ctrl+F 'Stars'."
+      },
+      {
+        "index": 37,
+        "id": "tons-of-damage",
+        "name": "Tons Of Damage",
+        "spCost": 36,
+        "minObelisk": 23,
+        "prereqs": [
+          "whos-asking-for-all-these-bars"
+        ],
+        "effect": "Pickaxe Damage x2.00; Pickaxe Ultra Crit Chance +15%; Experience Gain +100%",
+        "tier": "S",
+        "priorityRank": 29,
+        "reason": "Prereq for Polychrome Cards."
+      },
+      {
+        "index": 38,
+        "id": "ctrl-f-stars",
+        "name": "Ctrl+F 'Stars'",
+        "spCost": 36,
+        "minObelisk": 23,
+        "prereqs": [
+          "im-running-out-of-creative-names"
+        ],
+        "effect": "Unlocks ability to follow Stars; Star Supernova Multi +20%; Super Star Supernova Multi +20%",
+        "tier": "S",
+        "priorityRank": 30,
+        "reason": "Automates Star following every 30m."
+      },
+      {
+        "index": 39,
+        "id": "this-is-gonna-take-a-while",
+        "name": "This Is Gonna Take A While..",
+        "spCost": 40,
+        "minObelisk": 26,
+        "prereqs": [
+          "tons-of-damage"
+        ],
+        "effect": "Unlocks the ability to earn Polychrome Cards",
+        "tier": "S",
+        "priorityRank": 31,
+        "reason": "Mandatory for Plat Strat."
+      },
+      {
+        "index": 40,
+        "id": "threes-a-crowd",
+        "name": "Three's A Crowd",
+        "spCost": 40,
+        "minObelisk": 26,
+        "prereqs": [
+          "ctrl-f-stars"
+        ],
+        "effect": "+1 Drone",
+        "tier": "S",
+        "priorityRank": 32,
+        "reason": "3rd Drone slot (required for Plat Strat)."
+      },
+      {
+        "index": 41,
+        "id": "polychrome-power",
+        "name": "Polychrome Power",
+        "spCost": 50,
+        "minObelisk": 26,
+        "prereqs": [
+          "this-is-gonna-take-a-while"
+        ],
+        "effect": "Pickaxe Damage per Poly Card +0.03x; Ore Sell Price per Poly Card +0.03x; Exp Gain per Poly Card +0.03x",
+        "tier": "S",
+        "priorityRank": 33,
+        "reason": "Buy right after Plat Strat."
+      },
+      {
+        "index": 42,
+        "id": "fishing-with-friends",
+        "name": "Fishing With Friends",
+        "spCost": [
+          40,
+          50,
+          63
+        ],
+        "minObelisk": 37,
+        "prereqs": [
+          "gasoline-guzzler"
+        ],
+        "effect": "Fishing Drones +5; Fishing Drone Power Multi +10%; Fish Multiplier +3%",
+        "tier": "A",
+        "priorityRank": 34,
+        "reason": "Take if Poseidon Idol is maxed ('Slow' Dock 4 method)."
+      },
+      {
+        "index": 43,
+        "id": "friendship-ended-with-tier-1-items",
+        "name": "Friendship Ended With Tier 1 Items",
+        "spCost": [
+          50,
+          63,
+          78
+        ],
+        "minObelisk": 37,
+        "prereqs": [
+          "fishing-with-friends"
+        ],
+        "effect": "Tier 2 Items From Expert Notices +2; Item Duration +15%; Notice Fish Req -10%",
+        "tier": "A",
+        "priorityRank": 36,
+        "reason": "Strong Fishing T2 & Item boost."
+      },
+      {
+        "index": 44,
+        "id": "lets-pick-up-the-pace",
+        "name": "Let's Pick Up The Pace",
+        "spCost": [
+          40,
+          50,
+          63
+        ],
+        "minObelisk": 37,
+        "prereqs": [
+          "i-have-wares-if-you-have-coin"
+        ],
+        "effect": "Fishing Tick Speed -2s; Fishing Double Tick Chance +2%; Fishing Triple Tick Chance +1%",
+        "tier": "A",
+        "priorityRank": 37,
+        "reason": "Prereq for With This Fish."
+      },
+      {
+        "index": 45,
+        "id": "with-this-fish-i-summon-two-more-fish",
+        "name": "With This Fish I Summon Two More Fish",
+        "spCost": [
+          50,
+          63,
+          78
+        ],
+        "minObelisk": 37,
+        "prereqs": [
+          "lets-pick-up-the-pace"
+        ],
+        "effect": "+1% Fish Multiplier Per Fish Card; +0.1% Shiny Fish Chance Per Fish Card",
+        "tier": "A",
+        "priorityRank": 35,
+        "reason": "Take for 'Quick' Dock 4 method."
+      },
+      {
+        "index": 46,
+        "id": "block-bonker",
+        "name": "Block Bonker",
+        "spCost": 50,
+        "minObelisk": 30,
+        "prereqs": [
+          "tons-of-damage"
+        ],
+        "effect": "Damage per Highest Stage +1%; Max Stamina per Highest Stage +1%; Speed Mod Gain +15 (cap Stage 100)",
+        "tier": "S",
+        "priorityRank": 38,
+        "reason": "#1 Arch gem/skill priority post-Plat."
+      },
+      {
+        "index": 47,
+        "id": "avada-keda",
+        "name": "Avada Keda-'",
+        "spCost": 50,
+        "minObelisk": 30,
+        "prereqs": [
+          "ctrl-f-stars"
+        ],
+        "effect": "Ability Duration +5s; Ability Cooldown -10s; Ability Instacharge Chance +3%",
+        "tier": "A",
+        "priorityRank": 39,
+        "reason": "Buy after Arch Gem Upgrades."
+      },
+      {
+        "index": 48,
+        "id": "please-sir-dont-make-me-prestige-again",
+        "name": "Please Sir Don't Make Me Prestige Again",
+        "spCost": [
+          65,
+          81,
+          102
+        ],
+        "minObelisk": 43,
+        "prereqs": [
+          "polychrome-power"
+        ],
+        "effect": "Contract Upgrade Refunds per Prestige +1; 10x Contract Point Chance +0.25%",
+        "tier": "A",
+        "priorityRank": 47,
+        "reason": "Unlocks Contract re-spec in W3."
+      },
+      {
+        "index": 49,
+        "id": "insane-in-the-vein-gain",
+        "name": "Insane In The Vein Gain",
+        "spCost": [
+          70,
+          88,
+          109
+        ],
+        "minObelisk": 44,
+        "prereqs": [
+          "leprechauns-legacy"
+        ],
+        "effect": "Vein Polychrome Card Bonus +1x; Rainbow Vein Multi +6%",
+        "tier": "B",
+        "priorityRank": 50,
+        "reason": "Prereq for Flaming Veins."
+      },
+      {
+        "index": 50,
+        "id": "ctrl-c-ctrl-v-stars",
+        "name": "Ctrl+C Ctrl+V Stars",
+        "spCost": [
+          75,
+          94,
+          117
+        ],
+        "minObelisk": 45,
+        "prereqs": [
+          "insane-in-the-vein-gain"
+        ],
+        "effect": "Orion Star Cap +2; Star Supernova Multi +6%; Super Star 10x Chance +1%",
+        "tier": "B",
+        "priorityRank": 52,
+        "reason": "Late W3 star boost."
+      },
+      {
+        "index": 51,
+        "id": "motley-school",
+        "name": "Motley School",
+        "spCost": [
+          100,
+          125,
+          156
+        ],
+        "minObelisk": 50,
+        "prereqs": [
+          "friendship-ended-with-tier-1-items"
+        ],
+        "effect": "Fishing Rod Power Multi +10%; Abyss Dock Tick Req -2; Tier 2 Dock Tick Req -1; Fishing Drones +5",
+        "tier": "A",
+        "priorityRank": 48,
+        "reason": "Strong T2 Fishing boost."
+      },
+      {
+        "index": 52,
+        "id": "completionist-gatekeeper",
+        "name": "Completionist Gatekeeper",
+        "spCost": [
+          100,
+          125,
+          156
+        ],
+        "minObelisk": 50,
+        "prereqs": [
+          "with-this-fish-i-summon-two-more-fish"
+        ],
+        "effect": "Per Legendary Fish Found: Tier 2 Dock Power +3%; Fishing Drone Power Multi +2%; Super Shiny Fish Chance +1%",
+        "tier": "A",
+        "priorityRank": 49,
+        "reason": "Strong T2 Fishing boost."
+      },
+      {
+        "index": 53,
+        "id": "flaming-veins",
+        "name": "Flaming Veins",
+        "spCost": 500,
+        "minObelisk": 60,
+        "prereqs": [
+          "insane-in-the-vein-gain"
+        ],
+        "effect": "Unlocks Infernal Veins",
+        "tier": "S",
+        "priorityRank": 53,
+        "reason": "Buy ASAP at OB60 (needed for W4 Monument)."
+      },
+      {
+        "index": 54,
+        "id": "astral-forge",
+        "name": "Astral Forge",
+        "spCost": 500,
+        "minObelisk": 60,
+        "prereqs": [
+          "ctrl-c-ctrl-v-stars"
+        ],
+        "effect": "Unlocks Infernal Stars",
+        "tier": "S",
+        "priorityRank": 54,
+        "reason": "Buy ASAP at OB60 (needed for Black Hole)."
+      },
+      {
+        "index": 55,
+        "id": "leprechauns-legacy",
+        "name": "Leprechaun's Legacy",
+        "spCost": 45,
+        "minObelisk": 26,
+        "prereqs": [
+          "polychrome-power"
+        ],
+        "effect": "x1.10 All Stars Multi; x1.10 Vein Income Multi; x1.10 Golden Floor Multi; x1.10 Bomb Recharge Rate",
+        "tier": "B",
+        "priorityRank": 51,
+        "reason": "Gateway to OB60+ nodes."
+      },
+      {
+        "index": 56,
+        "id": "anyone-up-lootin-they-bugs",
+        "name": "Anyone Up Lootin' They Bugs",
+        "spCost": [
+          225,
+          281,
+          352
+        ],
+        "minObelisk": 60,
+        "prereqs": [
+          "leprechauns-legacy"
+        ],
+        "effect": "Banked Lootbug Cap +3 per level; Lootbug Loot Multi +4% per level",
+        "tier": "B",
+        "priorityRank": 56,
+        "reason": "Lootbug scaling."
+      },
+      {
+        "index": 57,
+        "id": "call-of-the-void",
+        "name": "Call Of The Void",
+        "spCost": [
+          250,
+          313,
+          391
+        ],
+        "minObelisk": 60,
+        "prereqs": [
+          "anyone-up-lootin-they-bugs"
+        ],
+        "effect": "Void Portal Multi +5% per level; Void Drone Grade Cap +4 per level",
+        "tier": "B",
+        "priorityRank": 57,
+        "reason": "Void Drone scaling."
+      },
+      {
+        "index": 58,
+        "id": "pond-yield",
+        "name": "Pond Yield",
+        "spCost": 750,
+        "minObelisk": 60,
+        "prereqs": [
+          "call-of-the-void"
+        ],
+        "effect": "Golden Frog Multiplier +0.001x per Golden Frog Caught",
+        "tier": "B",
+        "priorityRank": 58,
+        "reason": "Prereq for Astral Forge."
+      },
+      {
+        "index": 59,
+        "id": "frog-frenzy",
+        "name": "Frog Frenzy",
+        "spCost": [
+          750,
+          938,
+          1172
+        ],
+        "minObelisk": 62,
+        "prereqs": [
+          "call-of-the-void"
+        ],
+        "effect": "Frogger Drone Grade Cap +2; Triple Lootfrog Chance +1%; Frog Capacity +1",
+        "tier": "B",
+        "priorityRank": 59,
+        "reason": "Frogger scaling."
+      },
+      {
+        "index": 60,
+        "id": "idle-obelisk-mincer",
+        "name": "Idle Obelisk Mincer",
+        "spCost": 2000,
+        "minObelisk": 64,
+        "prereqs": [
+          "pond-yield"
+        ],
+        "effect": "Pickaxe Damage 2.50x; Scorpio Star Cap +5; Contract Upgrade Cap +2; Workshop Upgrade Cap +1",
+        "tier": "S",
+        "priorityRank": 61,
+        "reason": "Required for D20 Cherry Bomb transition."
+      },
+      {
+        "index": 61,
+        "id": "why-are-there-stars-in-my-mining-game",
+        "name": "Why Are There Stars In My Mining Game",
+        "spCost": [
+          950,
+          1188,
+          1484
+        ],
+        "minObelisk": 64,
+        "prereqs": [
+          "pond-yield"
+        ],
+        "effect": "Novagiant Combo Multi +5%; Star Supergiant Chance +1%; Capricorn Cap +3; Gemini Cap +2",
+        "tier": "B",
+        "priorityRank": 62,
+        "reason": "Late star scaling."
+      },
+      {
+        "index": 62,
+        "id": "i-buried-it-here",
+        "name": "I Buried It Here (55.251920, -6.483423)",
+        "spCost": [
+          950,
+          1188,
+          1484
+        ],
+        "minObelisk": 64,
+        "prereqs": [
+          "why-are-there-stars-in-my-mining-game"
+        ],
+        "effect": "Golden Void Portal Chance +2%; Galactic Floor Chance +2%; Golden Ore Chance +1%; Chain Drone Cap +5",
+        "tier": "B",
+        "priorityRank": 63,
+        "reason": "W4 ore & portal scaling."
+      },
+      {
+        "index": 63,
+        "id": "take-it-back-now-yall",
+        "name": "Take it back now y'all",
+        "spCost": 65,
+        "minObelisk": 30,
+        "prereqs": [
+          "avada-keda"
+        ],
+        "effect": "Unlocks the Auto-Prestige system (online only)",
+        "tier": "C",
+        "priorityRank": 64,
+        "reason": "QoL automation."
+      },
+      {
+        "index": 64,
+        "id": "portal-schmortal",
+        "name": "Portal Schmortal",
+        "spCost": 12345,
+        "minObelisk": 70,
+        "prereqs": [
+          "astral-forge"
+        ],
+        "effect": "Galactic Portal Chance +1%; Void Portal Chance +5%; Void Drone Grade Cap +20",
+        "tier": "B",
+        "priorityRank": 65,
+        "reason": "OB70+ portal node."
+      },
+      {
+        "index": 65,
+        "id": "mess-with-the-bull",
+        "name": "Mess With The Bull",
+        "spCost": 23456,
+        "minObelisk": 70,
+        "prereqs": [
+          "idle-obelisk-mincer"
+        ],
+        "effect": "Minotaur Drone Grade Cap +3; Galactic Portal Multi +10%; Prismatic Floor Chance +3%",
+        "tier": "B",
+        "priorityRank": 66,
+        "reason": "OB70+ Minotaur node."
+      },
+      {
+        "index": 66,
+        "id": "straight-outta-yanille",
+        "name": "Straight Outta Yanille",
+        "spCost": 34567,
+        "minObelisk": 71,
+        "prereqs": [
+          "i-buried-it-here"
+        ],
+        "effect": "Arcanist Mana Regen +10%; Essence Shiny Chance +1%; Essence Brittle Chance +1%",
+        "tier": "B",
+        "priorityRank": 67,
+        "reason": "OB71+ Arcanist node."
+      },
+      {
+        "index": 67,
+        "id": "fronks",
+        "name": "Fronks",
+        "spCost": 99999,
+        "minObelisk": 72,
+        "prereqs": [
+          "straight-outta-yanille"
+        ],
+        "effect": "Massive Lootfrog Chance +2%",
+        "tier": "C",
+        "priorityRank": 69,
+        "reason": "OB72+ endgame node."
+      },
+      {
+        "index": 68,
+        "id": "ctrl-s-stars",
+        "name": "Ctrl+S Stars",
+        "spCost": 100,
+        "minObelisk": 55,
+        "prereqs": [
+          "leprechauns-legacy"
+        ],
+        "effect": "Unlocks Wish for a Star (lock a Star floor location)",
+        "tier": "S",
+        "priorityRank": 55,
+        "reason": "Essential for W4 Floor 115 Eridanus wish-lock."
+      },
+      {
+        "index": 69,
+        "id": "look-mom-no-hands",
+        "name": "Look Mom, No Hands!",
+        "spCost": 44444,
+        "minObelisk": 72,
+        "prereqs": [
+          "straight-outta-yanille"
+        ],
+        "effect": "Unlocks Spell Auto-Casting! (Online only; v2.2.23)",
+        "tier": "B",
+        "priorityRank": 68,
+        "reason": "OB72+ Arcanist QoL."
+      }
+    ],
+    "recommendedOrder": [
+      "gems-and-chests",
+      "easy-progressor",
+      "just-wait-faster",
+      "chronokeeper",
+      "auto-bomber",
+      "free-thats-a-great-price",
+      "gem-bomb",
+      "stonks",
+      "treasure-hunter",
+      "gasoline-guzzler",
+      "yall-got-any-more-of-them-veins",
+      "saving-for-a-rainy-day",
+      "tons-of-damage",
+      "ctrl-f-stars",
+      "this-is-gonna-take-a-while",
+      "threes-a-crowd",
+      "polychrome-power",
+      "block-bonker",
+      "avada-keda",
+      "fishing-with-friends",
+      "with-this-fish-i-summon-two-more-fish",
+      "flaming-veins",
+      "astral-forge",
+      "ctrl-s-stars",
+      "idle-obelisk-mincer"
+    ],
+    "recommendedSteps": [
+      {
+        "id": "gems-and-chests",
+        "targetLevel": 1,
+        "note": "First skill: unlocks Gem & Chest progression."
+      },
+      {
+        "id": "easy-progressor",
+        "targetLevel": 1,
+        "note": "Early progression boost."
+      },
+      {
+        "id": "just-wait-faster",
+        "targetLevel": 1,
+        "note": "Game speed multiplier."
+      },
+      {
+        "id": "chronokeeper",
+        "targetLevel": 1,
+        "note": "Offline/speed utility."
+      },
+      {
+        "id": "auto-bomber",
+        "targetLevel": 1,
+        "note": "Automates bomb firing."
+      },
+      {
+        "id": "free-thats-a-great-price",
+        "targetLevel": 1,
+        "note": "Improves Freebie value."
+      },
+      {
+        "id": "gem-bomb",
+        "targetLevel": 1,
+        "note": "Unlocks Gem Bomb (primary gem income later)."
+      },
+      {
+        "id": "stonks",
+        "targetLevel": 1,
+        "note": "Ore sell price / economy."
+      },
+      {
+        "id": "treasure-hunter",
+        "targetLevel": 1,
+        "note": "Chest / relic value."
+      },
+      {
+        "id": "gasoline-guzzler",
+        "targetLevel": 1,
+        "note": "Drone fuel efficiency."
+      },
+      {
+        "id": "yall-got-any-more-of-them-veins",
+        "targetLevel": 1,
+        "note": "Vein spawn & income."
+      },
+      {
+        "id": "saving-for-a-rainy-day",
+        "targetLevel": 1,
+        "note": "Banked / saving utility."
+      },
+      {
+        "id": "tons-of-damage",
+        "targetLevel": 1,
+        "note": "Pickaxe/bomb damage."
+      },
+      {
+        "id": "ctrl-f-stars",
+        "targetLevel": 1,
+        "note": "Stargazing efficiency."
+      },
+      {
+        "id": "this-is-gonna-take-a-while",
+        "targetLevel": 1,
+        "note": "Polychrome card progress."
+      },
+      {
+        "id": "threes-a-crowd",
+        "targetLevel": 1,
+        "note": "Third active drone slot."
+      },
+      {
+        "id": "polychrome-power",
+        "targetLevel": 1,
+        "note": "Pre/Post Plat: +0.03x Pickaxe Dmg, Ore Sell Price & XP per Poly card."
+      },
+      {
+        "id": "leprechauns-legacy",
+        "targetLevel": 1,
+        "note": "OB37–42 Gem Sprint: 1.10x All Star, Vein Income, Golden Floor & Bomb Recharge."
+      },
+      {
+        "id": "block-bonker",
+        "targetLevel": 1,
+        "note": "Priority during Lv55 Archaeology Dionysus grind."
+      },
+      {
+        "id": "lets-pick-up-the-pace",
+        "targetLevel": 1,
+        "note": "Fishing Step 1: Unlock Lv 1 only."
+      },
+      {
+        "id": "with-this-fish-i-summon-two-more-fish",
+        "targetLevel": 3,
+        "note": "Fishing Step 2: Max Lv 1–3."
+      },
+      {
+        "id": "lets-pick-up-the-pace",
+        "targetLevel": 3,
+        "note": "Fishing Step 3: Finish Lv 2–3."
+      },
+      {
+        "id": "fishing-with-friends",
+        "targetLevel": 1,
+        "note": "Fishing Step 4: Unlock Lv 1 only."
+      },
+      {
+        "id": "friendship-ended-with-tier-1-items",
+        "targetLevel": 1,
+        "note": "Fishing Step 5: Unlock Lv 1 only."
+      },
+      {
+        "id": "fishing-with-friends",
+        "targetLevel": 3,
+        "note": "Fishing Step 6: Finish Lv 2–3."
+      },
+      {
+        "id": "motley-school",
+        "targetLevel": 2,
+        "note": "Fishing Step 7: Unlock Lv 1–2 (~200k gems → Notice Stimulus → Remove W3 Debuff → T1 Docks)."
+      },
+      {
+        "id": "friendship-ended-with-tier-1-items",
+        "targetLevel": 3,
+        "note": "Fishing Step 8: Finish Lv 2–3 after T1 Docks."
+      },
+      {
+        "id": "motley-school",
+        "targetLevel": 3,
+        "note": "Fishing Step 9: Finish Lv 3."
+      },
+      {
+        "id": "completionist-gatekeeper",
+        "targetLevel": 3,
+        "note": "Fishing Step 10: Max Lv 1–3."
+      },
+      {
+        "id": "flaming-veins",
+        "targetLevel": 1,
+        "note": "Post-Fishing W3+ vein scaling."
+      },
+      {
+        "id": "astral-forge",
+        "targetLevel": 1,
+        "note": "Stargazing / W3+ scaling."
+      },
+      {
+        "id": "ctrl-s-stars",
+        "targetLevel": 1,
+        "note": "Stargazing cap/efficiency."
+      },
+      {
+        "id": "idle-obelisk-mincer",
+        "targetLevel": 1,
+        "note": "Late-game damage scaling."
+      },
+      {
+        "id": "avada-keda",
+        "targetLevel": 1,
+        "note": "Optional later: skip during Lv55–60 Arch push to save SP for Fishing."
+      }
+    ]
+  },
+  "stargazing": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Stargazing",
+    "unlockObelisk": 23,
+    "stars": [
+      {
+        "index": 0,
+        "id": "aries",
+        "name": "Aries",
+        "floors": {
+          "A": 19,
+          "B": 8,
+          "C": 12,
+          "D": 26,
+          "E": 22
+        },
+        "unlockCost": 1,
+        "baseCap": 20,
+        "costBase": 150,
+        "costGrowth": 1.25,
+        "costTable": "Standard exp 1.25x, round",
+        "effectPerLevel": "Vein Spawn Rate +3%, Golden Vein Chance +1%",
+        "economyWeight": 6,
+        "progressionWeight": 8,
+        "milestoneNote": "1st fixed star.",
+        "targetLevel": 20
+      },
+      {
+        "index": 1,
+        "id": "taurus",
+        "name": "Taurus",
+        "floors": {
+          "A": 9,
+          "B": 6,
+          "C": 27,
+          "D": 36,
+          "E": 3
+        },
+        "unlockCost": 500,
+        "baseCap": 20,
+        "costBase": 150,
+        "costGrowth": 1.25,
+        "costTable": "Standard exp 1.25x, round",
+        "effectPerLevel": "Pickaxe Damage +12%, Auto catch Stars +2%",
+        "economyWeight": 9,
+        "progressionWeight": 9,
+        "milestoneNote": "2nd fixed star; priority for Auto-catch.",
+        "targetLevel": 20
+      },
+      {
+        "index": 2,
+        "id": "gemini",
+        "name": "Gemini",
+        "floors": {
+          "A": 29,
+          "B": 40,
+          "C": 18,
+          "D": 60,
+          "E": 9
+        },
+        "unlockCost": 750,
+        "baseCap": 20,
+        "costBase": 150,
+        "costGrowth": 1.25,
+        "costTable": "Lv 29=352b; Lv 35=30t & scaling=1.3",
+        "effectPerLevel": "Golden Floor Multi 1.02x, Star Spawn Rate +2%",
+        "economyWeight": 10,
+        "progressionWeight": 9,
+        "milestoneNote": "3rd fixed star; priority for Star Spawn Rate.",
+        "targetLevel": 20
+      },
+      {
+        "index": 3,
+        "id": "cancer",
+        "name": "Cancer",
+        "floors": {
+          "A": 39,
+          "B": 28,
+          "C": 4,
+          "D": 47,
+          "E": 41
+        },
+        "unlockCost": 1000,
+        "baseCap": 20,
+        "costBase": 300,
+        "costGrowth": 1.25,
+        "costTable": "Standard exp 1.25x, round",
+        "effectPerLevel": "Double Contract Point Chance +1%, Contract Upgrade Cost -1%",
+        "economyWeight": 7,
+        "progressionWeight": 7,
+        "milestoneNote": "Random 4th-11th; indirect star gain via contracts.",
+        "targetLevel": 20
+      },
+      {
+        "index": 4,
+        "id": "leo",
+        "name": "Leo",
+        "floors": {
+          "A": 43,
+          "B": 58,
+          "C": 5,
+          "D": 13,
+          "E": 26
+        },
+        "unlockCost": 1250,
+        "baseCap": 3,
+        "costBase": 10000,
+        "costGrowth": 3.0,
+        "costTable": "Exp 3.00x, round",
+        "effectPerLevel": "Workshop Cap +1, Triple Super Star Chance +4%",
+        "economyWeight": 8,
+        "progressionWeight": 8,
+        "milestoneNote": "Random 4th-11th; Workshop cap & Super Stars.",
+        "targetLevel": 3
+      },
+      {
+        "index": 5,
+        "id": "virgo",
+        "name": "Virgo",
+        "floors": {
+          "A": 17,
+          "B": 23,
+          "C": 58,
+          "D": 41,
+          "E": 12
+        },
+        "unlockCost": 1500,
+        "baseCap": 25,
+        "costBase": 300,
+        "costGrowth": 1.25,
+        "costTable": "Lv 31=500t & scaling=1.3",
+        "effectPerLevel": "Bomb Recharge Rate +1%, Super Star Spawn Rate +1%",
+        "economyWeight": 9,
+        "progressionWeight": 9,
+        "milestoneNote": "Priority for Super Stars & Bomb Recharge.",
+        "targetLevel": 25
+      },
+      {
+        "index": 6,
+        "id": "libra",
+        "name": "Libra",
+        "floors": {
+          "A": 42,
+          "B": 13,
+          "C": 39,
+          "D": 4,
+          "E": 17
+        },
+        "unlockCost": 1750,
+        "baseCap": 20,
+        "costBase": 300,
+        "costGrowth": 1.25,
+        "costTable": "Standard exp 1.25x, round",
+        "effectPerLevel": "Prestige Points Gain +5%, Triple Lootbug Chance +1%",
+        "economyWeight": 8,
+        "progressionWeight": 7,
+        "milestoneNote": "Indirect gem gain via Triple Lootbug.",
+        "targetLevel": 20
+      },
+      {
+        "index": 7,
+        "id": "scorpio",
+        "name": "Scorpio",
+        "floors": {
+          "A": 27,
+          "B": 59,
+          "C": 44,
+          "D": 21,
+          "E": 36
+        },
+        "unlockCost": 2000,
+        "baseCap": 50,
+        "costBase": 150,
+        "costGrowth": 1.15,
+        "costTable": "Lv 53=3.48b & scaling=1.18; Lv 109=36.8t; Lv 114=84.3t",
+        "effectPerLevel": "Pickaxe Damage +15%, All Star Multi +0.5%",
+        "economyWeight": 9,
+        "progressionWeight": 10,
+        "milestoneNote": "Main early W2/W3 All Star Multi source.",
+        "targetLevel": 50
+      },
+      {
+        "index": 8,
+        "id": "sagittarius",
+        "name": "Sagittarius",
+        "floors": {
+          "A": 59,
+          "B": 17,
+          "C": 21,
+          "D": 7,
+          "E": 46
+        },
+        "unlockCost": 2250,
+        "baseCap": 15,
+        "costBase": 500,
+        "costGrowth": 1.25,
+        "costTable": "Standard exp 1.25x, round",
+        "effectPerLevel": "Lootbug Spawn Rate +2%, Triple Star Chance +1%",
+        "economyWeight": 8,
+        "progressionWeight": 7,
+        "milestoneNote": "Boosts Lootbug & Triple Star.",
+        "targetLevel": 15
+      },
+      {
+        "index": 9,
+        "id": "capricorn",
+        "name": "Capricorn",
+        "floors": {
+          "A": 2,
+          "B": 30,
+          "C": 57,
+          "D": 54,
+          "E": 5
+        },
+        "unlockCost": 2500,
+        "baseCap": 20,
+        "costBase": 300,
+        "costGrowth": 1.25,
+        "costTable": "Lv 24=136m; Lv 34=59.9b & 1.18; Lv 44=313b; Lv 46=436b; Lv 47=515b",
+        "effectPerLevel": "Experience Gain +15%, Item Duration +1%",
+        "economyWeight": 6,
+        "progressionWeight": 7,
+        "milestoneNote": "Item Duration helps Starfruit/Ice Cream.",
+        "targetLevel": 20
+      },
+      {
+        "index": 10,
+        "id": "aquarius",
+        "name": "Aquarius",
+        "floors": {
+          "A": 12,
+          "B": 51,
+          "C": 34,
+          "D": 17,
+          "E": 29
+        },
+        "unlockCost": 2750,
+        "baseCap": 10,
+        "costBase": 3000,
+        "costGrowth": 1.4,
+        "costTable": "Exp 1.40x, round",
+        "effectPerLevel": "Bar Craft Costs -1%, Golden Lootbug Chance +1%",
+        "economyWeight": 7,
+        "progressionWeight": 7,
+        "milestoneNote": "Lv 10 required for Eros Idol.",
+        "targetLevel": 10
+      },
+      {
+        "index": 11,
+        "id": "pisces",
+        "name": "Pisces",
+        "floors": {
+          "A": 60,
+          "B": 50,
+          "C": 46,
+          "D": 53,
+          "E": 55
+        },
+        "unlockCost": 3000,
+        "baseCap": 2,
+        "costBase": 100000,
+        "costGrowth": 1.69,
+        "costTable": "Exp 1.69x, round",
+        "effectPerLevel": "Pet Level Cap +1, Rainbow Floor Multi +10x",
+        "economyWeight": 7,
+        "progressionWeight": 9,
+        "milestoneNote": "12th Star goal to unlock 10th pet (Leprechaun).",
+        "targetLevel": 4
+      },
+      {
+        "index": 12,
+        "id": "ophiuchus",
+        "name": "Ophiuchus",
+        "floors": {
+          "A": 48,
+          "B": 45,
+          "C": 52,
+          "D": 56,
+          "E": 64
+        },
+        "unlockCost": 3250,
+        "baseCap": 2,
+        "costBase": 125000,
+        "costGrowth": 1.8,
+        "costTable": "Lv 9=715m & scaling=1.25",
+        "effectPerLevel": "Banked Freebie Cap +1, Banked Lootbug Cap +1",
+        "economyWeight": 9,
+        "progressionWeight": 8,
+        "milestoneNote": "Direct banked gem/lootbug cap.",
+        "targetLevel": 2
+      },
+      {
+        "index": 13,
+        "id": "orion",
+        "name": "Orion",
+        "floors": {
+          "A": 65,
+          "B": 67,
+          "C": 69,
+          "D": 73,
+          "E": 75
+        },
+        "unlockCost": 3500,
+        "baseCap": 20,
+        "costBase": 125000,
+        "costGrowth": 1.27,
+        "costTable": "Lv 39=82.6b & scaling=1.3",
+        "effectPerLevel": "100x Craft Chance +0.10%, Golden Ore Chance +0.25%",
+        "economyWeight": 7,
+        "progressionWeight": 8,
+        "milestoneNote": "Unlock in W3; farm on F65/69.",
+        "targetLevel": 20
+      },
+      {
+        "index": 14,
+        "id": "hercules",
+        "name": "Hercules",
+        "floors": {
+          "A": 68,
+          "B": 73,
+          "C": 76,
+          "D": 78,
+          "E": 83
+        },
+        "unlockCost": 3750,
+        "baseCap": 20,
+        "costBase": 175000,
+        "costGrowth": 1.29,
+        "costTable": "Lv 36=374.36b & scaling=1.3",
+        "effectPerLevel": "Star Supernova Chance +0.15%, Golden Ore Multi +8%",
+        "economyWeight": 8,
+        "progressionWeight": 9,
+        "milestoneNote": "W3 Supernova priority.",
+        "targetLevel": 20
+      },
+      {
+        "index": 15,
+        "id": "draco",
+        "name": "Draco",
+        "floors": {
+          "A": 86,
+          "B": 84,
+          "C": 82,
+          "D": 88,
+          "E": 90
+        },
+        "unlockCost": 4000,
+        "baseCap": 20,
+        "costBase": 250000,
+        "costGrowth": 1.3,
+        "costTable": "Lv 26=66.2b; Lv 31=25t",
+        "effectPerLevel": "Galactic Rainbow Chance +0.25%, Galactic Rainbow Multi +10%",
+        "economyWeight": 6,
+        "progressionWeight": 8,
+        "milestoneNote": "W3 late-star.",
+        "targetLevel": 20
+      },
+      {
+        "index": 16,
+        "id": "cetus",
+        "name": "Cetus",
+        "floors": {
+          "A": 95,
+          "B": 94,
+          "C": 91,
+          "D": 98,
+          "E": 99
+        },
+        "unlockCost": 4250,
+        "baseCap": 20,
+        "costBase": 1025000,
+        "costGrowth": 1.3,
+        "costTable": "Lv 23=2.48b",
+        "effectPerLevel": "Polychrome Ore Card Multi +0.15x, Fish Income Multi +2%",
+        "economyWeight": 7,
+        "progressionWeight": 8,
+        "milestoneNote": "Polychrome Cetus unlocks Astraeus Idol.",
+        "targetLevel": 20
+      },
+      {
+        "index": 17,
+        "id": "phoenix",
+        "name": "Phoenix",
+        "floors": {
+          "A": 92,
+          "B": 97,
+          "C": 100,
+          "D": 93,
+          "E": 102
+        },
+        "unlockCost": 4500,
+        "baseCap": 18,
+        "costBase": 2025000,
+        "costGrowth": 1.3,
+        "costTable": "Exp 1.30x, round",
+        "effectPerLevel": "Chain, Midas, Veinseeker, Starburst grade caps +1",
+        "economyWeight": 8,
+        "progressionWeight": 9,
+        "milestoneNote": "W3 Starburst grade cap priority.",
+        "targetLevel": 18
+      },
+      {
+        "index": 18,
+        "id": "eridanus",
+        "name": "Eridanus",
+        "floors": {
+          "A": 105,
+          "B": 106,
+          "C": 110,
+          "D": 113,
+          "E": 115
+        },
+        "unlockCost": 4750,
+        "baseCap": 20,
+        "costBase": 500000000000,
+        "costGrowth": 1.3,
+        "costTable": "Lv 23=247t",
+        "effectPerLevel": "All Floor Multi +2%, Stonks Multi +2%, Super Stonks Chance +0.10%",
+        "economyWeight": 8,
+        "progressionWeight": 9,
+        "milestoneNote": "Wish-lock on Floor 115 in W4.",
+        "targetLevel": 20
+      },
+      {
+        "index": 19,
+        "id": "lynx",
+        "name": "Lynx",
+        "floors": {
+          "A": 121,
+          "B": 125,
+          "C": 127,
+          "D": 129,
+          "E": 131
+        },
+        "unlockCost": 1000000,
+        "baseCap": 48,
+        "costBase": 10000000000000,
+        "costGrowth": 1.25,
+        "costTable": "Exp 1.25x, round",
+        "effectPerLevel": "Star Radiant Multi +1%, Infernal Card Bonus +0.25%",
+        "economyWeight": 6,
+        "progressionWeight": 8,
+        "milestoneNote": "1m Gem unlock; W4 late.",
+        "targetLevel": 48
+      },
+      {
+        "index": 20,
+        "id": "vulpecula",
+        "name": "Vulpecula",
+        "floors": {
+          "A": 122,
+          "B": 124,
+          "C": 128,
+          "D": 130,
+          "E": 132
+        },
+        "unlockCost": 2000000,
+        "baseCap": 38,
+        "costBase": 16000000000000,
+        "costGrowth": 1.25,
+        "costTable": "Exp 1.25x, round",
+        "effectPerLevel": "Galactic Portal Chance +0.25%, Galactic Portal Multi +1%",
+        "economyWeight": 6,
+        "progressionWeight": 8,
+        "milestoneNote": "2m Gem unlock; W4 late.",
+        "targetLevel": 38
+      },
+      {
+        "index": 21,
+        "id": "corvus",
+        "name": "Corvus",
+        "floors": {
+          "A": 126,
+          "B": 129,
+          "C": 116,
+          "D": 122,
+          "E": 105
+        },
+        "unlockCost": 3000000,
+        "baseCap": 48,
+        "costBase": 65000000000000,
+        "costGrowth": 1.25,
+        "costTable": "Exp 1.25x, floor",
+        "effectPerLevel": "Golden Portal Chance +0.75%, Mana Capacity +2",
+        "economyWeight": 6,
+        "progressionWeight": 8,
+        "milestoneNote": "3m Gem unlock; Arcanist Mana.",
+        "targetLevel": 48
+      },
+      {
+        "index": 22,
+        "id": "hydra",
+        "name": "Hydra",
+        "floors": {
+          "A": 129,
+          "B": 114,
+          "C": 107,
+          "D": 109,
+          "E": 128
+        },
+        "unlockCost": 4000000,
+        "baseCap": 48,
+        "costBase": 125000000000000,
+        "costGrowth": 1.25,
+        "costTable": "Exp 1.25x, floor",
+        "effectPerLevel": "All Portal Multi +0.75%, Arcanist Spell Power +0.25%",
+        "economyWeight": 6,
+        "progressionWeight": 8,
+        "milestoneNote": "4m Gem unlock; Arcanist Spell Power.",
+        "targetLevel": 48
+      }
+    ],
+    "regularUpgrades": [
+      {
+        "index": 0,
+        "id": "upgrade-telescope",
+        "name": "Upgrade Telescope",
+        "maxLevel": 23,
+        "usesSuperStars": true,
+        "priorityRank": 1,
+        "costNote": "Base 1, 1.25x (SS at Lv 5, 9, 12)",
+        "effect": "Unlocks ability to discover +1 Star",
+        "avoidEarly": false,
+        "reason": "Required to unlock new Stars."
+      },
+      {
+        "index": 1,
+        "id": "auto-catch-stars",
+        "name": "Auto-catch Stars",
+        "maxLevel": 15,
+        "usesSuperStars": true,
+        "priorityRank": 2,
+        "costNote": "Base 5,500, 1.25x (SS at Lv 5, 10, 15)",
+        "effect": "Auto-catch chance +3%",
+        "avoidEarly": false,
+        "reason": "Top priority for offline/AFK Star farming."
+      },
+      {
+        "index": 2,
+        "id": "star-spawn-rate",
+        "name": "Star Spawn Rate",
+        "maxLevel": 20,
+        "usesSuperStars": true,
+        "priorityRank": 3,
+        "costNote": "Base 6,500, 1.25x (SS at Lv 5, 10, 15)",
+        "effect": "Star spawn rate +5% (also boosts Super Stars)",
+        "avoidEarly": false,
+        "reason": "Top priority for both Star and Super Star rates."
+      },
+      {
+        "index": 3,
+        "id": "double-star-chance",
+        "name": "Double Star Chance",
+        "maxLevel": 20,
+        "usesSuperStars": true,
+        "priorityRank": 4,
+        "costNote": "Base 7,500, 1.25x (SS at Lv 5, 10, 15)",
+        "effect": "Chance for 2 Stars at once +5%",
+        "avoidEarly": false,
+        "reason": "Doubles regular Star yield."
+      },
+      {
+        "index": 4,
+        "id": "super-star-spawn-rate",
+        "name": "Super Star Spawn Rate",
+        "maxLevel": 25,
+        "usesSuperStars": true,
+        "priorityRank": 5,
+        "costNote": "Base 9,500, 1.25x (SS at Lv 5, 10, 15)",
+        "effect": "Super Star spawn rate +2%",
+        "avoidEarly": false,
+        "reason": "Core Super Star income."
+      },
+      {
+        "index": 5,
+        "id": "star-supernova-chance",
+        "name": "Star Supernova Chance",
+        "maxLevel": 25,
+        "usesSuperStars": true,
+        "priorityRank": 6,
+        "costNote": "Base 50,000, 1.30x (SS at Lv 5, 10, 15)",
+        "effect": "Stars can Supernova (10x) +0.5%",
+        "avoidEarly": false,
+        "reason": "Huge 10x multiplier."
+      },
+      {
+        "index": 6,
+        "id": "super-star-10x-chance",
+        "name": "Super Star 10x Chance",
+        "maxLevel": 25,
+        "usesSuperStars": false,
+        "priorityRank": 7,
+        "costNote": "Base 95,000, 1.30x (Mixed Veins)",
+        "effect": "Chance for 10x Super Stars +0.2%",
+        "avoidEarly": false,
+        "reason": "Strong Super Star burst."
+      },
+      {
+        "index": 7,
+        "id": "star-supergiant-chance",
+        "name": "Star Supergiant Chance",
+        "maxLevel": 25,
+        "usesSuperStars": false,
+        "priorityRank": 8,
+        "costNote": "Base 1,000,000, 1.30x (Mixed Veins)",
+        "effect": "Stars can Supergiant (3x) +0.2%",
+        "avoidEarly": false,
+        "reason": "Enables Novagiant combos."
+      },
+      {
+        "index": 8,
+        "id": "capper-upper",
+        "name": "Capper Upper",
+        "maxLevel": 5,
+        "usesSuperStars": false,
+        "priorityRank": 9,
+        "costNote": "Base 500,000,000, 1.30x (W3 Veins)",
+        "effect": "Increases cap of upgrades 4-7 by +1/lv (+5 total)",
+        "avoidEarly": false,
+        "reason": "Unlocks extra levels on core star rates."
+      },
+      {
+        "index": 9,
+        "id": "super-star-supergiant-chance",
+        "name": "Super Star Supergiant Chance",
+        "maxLevel": 20,
+        "usesSuperStars": false,
+        "priorityRank": 15,
+        "costNote": "Base 35b, 1.30x (W2/W3 Veins)",
+        "effect": "Super Stars can Supergiant +0.15%",
+        "avoidEarly": true,
+        "reason": "Too expensive early in W3; avoid until late W3."
+      },
+      {
+        "index": 10,
+        "id": "all-star-multiplier",
+        "name": "All Star Multiplier",
+        "maxLevel": 30,
+        "usesSuperStars": false,
+        "priorityRank": 16,
+        "costNote": "Base 60b, 1.45x (W3 Veins)",
+        "effect": "Value of all Stars +0.01x",
+        "avoidEarly": true,
+        "reason": "Too expensive early in W3; avoid until late W3."
+      },
+      {
+        "index": 11,
+        "id": "super-star-radiant-chance",
+        "name": "Super Star Radiant Chance",
+        "maxLevel": 25,
+        "usesSuperStars": false,
+        "priorityRank": 10,
+        "costNote": "Base 10t, 1.45x (W4 Veins)",
+        "effect": "Super Stars can be Radiant +0.15%",
+        "avoidEarly": false,
+        "reason": "W4 Radiant scaling."
+      },
+      {
+        "index": 12,
+        "id": "star-radiant-multi",
+        "name": "Star Radiant Multi",
+        "maxLevel": 25,
+        "usesSuperStars": false,
+        "priorityRank": 11,
+        "costNote": "Base 5qi, 1.35x (Enchanted)",
+        "effect": "Radiant Star Multiplier +1%",
+        "avoidEarly": false,
+        "reason": "W4 late scaling."
+      },
+      {
+        "index": 13,
+        "id": "novagiant-combo-multi",
+        "name": "Novagiant Combo Multi",
+        "maxLevel": 30,
+        "usesSuperStars": false,
+        "priorityRank": 12,
+        "costNote": "Base 10qi, 1.30x (Candyland)",
+        "effect": "Novagiant Combo Multiplier +1.5%",
+        "avoidEarly": false,
+        "reason": "W4 late scaling."
+      },
+      {
+        "index": 14,
+        "id": "super-star-radiant-multi",
+        "name": "Super Star Radiant Multi",
+        "maxLevel": 30,
+        "usesSuperStars": false,
+        "priorityRank": 13,
+        "costNote": "Base 5sx, 1.30x (Enchanted)",
+        "effect": "Super Star Radiant Multiplier +1.5%",
+        "avoidEarly": false,
+        "reason": "W4 late scaling."
+      },
+      {
+        "index": 15,
+        "id": "all-supergiant-multi",
+        "name": "All Supergiant Multi",
+        "maxLevel": 30,
+        "usesSuperStars": false,
+        "priorityRank": 14,
+        "costNote": "Base 30sx, 1.30x (Candyland)",
+        "effect": "All Supergiant Multipliers +0.75%",
+        "avoidEarly": false,
+        "reason": "W4 late scaling."
+      }
+    ],
+    "superStarUpgrades": [
+      {
+        "index": 0,
+        "id": "rainbow-vein-chance",
+        "name": "Rainbow Vein Chance",
+        "maxLevel": 10,
+        "priorityRank": 2,
+        "costNote": "Base 15 SS, 1.30x",
+        "effect": "+1% Rainbow Vein Chance",
+        "avoidEarly": true,
+        "reason": "Avoid SS tab until Regular Upgrades needing SS are bought."
+      },
+      {
+        "index": 1,
+        "id": "double-contract-points",
+        "name": "Double Contract Points",
+        "maxLevel": 10,
+        "priorityRank": 3,
+        "costNote": "Base 20 SS, 1.30x",
+        "effect": "+2% Double Contract Points",
+        "avoidEarly": true,
+        "reason": "Unlock gate (5) for later SS upgrades."
+      },
+      {
+        "index": 2,
+        "id": "experience-gain",
+        "name": "Experience Gain",
+        "maxLevel": 10,
+        "priorityRank": 4,
+        "costNote": "Base 25 SS, 1.30x",
+        "effect": "+25% Experience Gain",
+        "avoidEarly": true,
+        "reason": "Unlock gate (5) for later SS upgrades."
+      },
+      {
+        "index": 3,
+        "id": "item-duration",
+        "name": "Item Duration",
+        "maxLevel": 10,
+        "priorityRank": 5,
+        "costNote": "Base 30 SS, 1.30x",
+        "effect": "+3% Item Duration",
+        "avoidEarly": true,
+        "reason": "Helps Starfruit/Ice Cream uptime."
+      },
+      {
+        "index": 4,
+        "id": "base-game-speed",
+        "name": "Base Game Speed",
+        "maxLevel": 10,
+        "priorityRank": 1,
+        "costNote": "Base 150 SS, 1.30x",
+        "effect": "+2% Base Game Speed",
+        "avoidEarly": true,
+        "reason": "Strong global speed boost once SS tab is started."
+      },
+      {
+        "index": 5,
+        "id": "star-level-caps",
+        "name": "Star Level Caps",
+        "maxLevel": 2,
+        "priorityRank": 6,
+        "costNote": "Base 1,500 SS, 4.60x",
+        "effect": "+1 to all Stars",
+        "avoidEarly": true,
+        "reason": "Unlocks +2 cap on every Star."
+      },
+      {
+        "index": 6,
+        "id": "aries-gemini-cancer-cap",
+        "name": "Aries, Gemini, Cancer Cap",
+        "maxLevel": 3,
+        "priorityRank": 7,
+        "costNote": "Base 2,000 SS, 1.75x",
+        "effect": "+2 Cap to Aries, Gemini, Cancer",
+        "avoidEarly": true,
+        "reason": "Extends Gemini Star Spawn Rate."
+      },
+      {
+        "index": 7,
+        "id": "virgo-aqua-ophi-cap",
+        "name": "Virgo, Aqua, Ophi Cap",
+        "maxLevel": 3,
+        "priorityRank": 8,
+        "costNote": "Base 3,500 SS, 1.75x (Lv3=9,750)",
+        "effect": "+1 Cap to Virgo, Aquarius, Ophiuchus",
+        "avoidEarly": true,
+        "reason": "Extends Virgo & Ophiuchus."
+      },
+      {
+        "index": 8,
+        "id": "supergiant-star-multiplier",
+        "name": "Supergiant Star Multiplier",
+        "maxLevel": 20,
+        "priorityRank": 9,
+        "costNote": "Base 3,000 SS, 1.30x",
+        "effect": "+10% Supergiant Star Multiplier",
+        "avoidEarly": true,
+        "reason": "Scales Supergiant & Novagiant."
+      },
+      {
+        "index": 9,
+        "id": "golden-ore-multiplier",
+        "name": "Golden Ore Multiplier",
+        "maxLevel": 15,
+        "priorityRank": 10,
+        "costNote": "Base 50,000 SS, 1.25x",
+        "effect": "+0.06x Golden Ore Multiplier",
+        "avoidEarly": true,
+        "reason": "Solid ore scaling."
+      },
+      {
+        "index": 10,
+        "id": "banked-freebies-lootbugs",
+        "name": "Banked Freebies & Lootbugs",
+        "maxLevel": 5,
+        "priorityRank": 11,
+        "costNote": "Base 100,000 SS, 1.30x",
+        "effect": "+1 Banked Freebies & Lootbugs",
+        "avoidEarly": true,
+        "reason": "Great QoL & offline gem cap."
+      },
+      {
+        "index": 11,
+        "id": "elixir-void-grade-cap",
+        "name": "Elixir & Void Grade Cap",
+        "maxLevel": 5,
+        "priorityRank": 12,
+        "costNote": "Base 175,000 SS, 1.30x",
+        "effect": "+2 Elixir & Void Grade Cap",
+        "avoidEarly": true,
+        "reason": "Boosts Elixir & Void drones."
+      },
+      {
+        "index": 12,
+        "id": "unlock-black-hole",
+        "name": "Unlock the Black Hole",
+        "maxLevel": 1,
+        "priorityRank": 13,
+        "costNote": "2,500,000 SS",
+        "effect": "Unlocks Black Hole",
+        "avoidEarly": true,
+        "reason": "Major W3 milestone (OB60+ / between 8th Gilded & 3rd Plat)."
+      },
+      {
+        "index": 13,
+        "id": "lootbug-loot-multiplier",
+        "name": "Lootbug Loot Multiplier",
+        "maxLevel": 20,
+        "priorityRank": 14,
+        "costNote": "Base 875,000 SS, 1.35x",
+        "effect": "+1.5% Lootbug Loot Multiplier",
+        "avoidEarly": true,
+        "reason": "Boosts Lootbug rewards."
+      },
+      {
+        "index": 14,
+        "id": "novagiant-combo-multiplier",
+        "name": "Novagiant Combo Multiplier",
+        "maxLevel": 15,
+        "priorityRank": 15,
+        "costNote": "Base 1,150,000 SS, 1.35x",
+        "effect": "+2% Novagiant Combo Multiplier",
+        "avoidEarly": true,
+        "reason": "Star scaling."
+      },
+      {
+        "index": 15,
+        "id": "fish-income-multiplier",
+        "name": "Fish Income Multiplier",
+        "maxLevel": 15,
+        "priorityRank": 16,
+        "costNote": "Base 1,350,000 SS, 1.35x",
+        "effect": "+1.25% Fish Income Multiplier",
+        "avoidEarly": true,
+        "reason": "Fishing scaling."
+      },
+      {
+        "index": 16,
+        "id": "galactic-floor-chance",
+        "name": "Galactic Floor Chance",
+        "maxLevel": 20,
+        "priorityRank": 17,
+        "costNote": "2.75m*(1.30+0.01n)^n",
+        "effect": "+0.25% Galactic Floor Chance",
+        "avoidEarly": true,
+        "reason": "W4 floor scaling."
+      },
+      {
+        "index": 17,
+        "id": "golden-ore-chance",
+        "name": "Golden Ore Chance",
+        "maxLevel": 20,
+        "priorityRank": 18,
+        "costNote": "3.5m*(1.30+0.01n)^n",
+        "effect": "+0.3% Golden Ore Chance",
+        "avoidEarly": true,
+        "reason": "W4 ore scaling."
+      },
+      {
+        "index": 18,
+        "id": "star-radiant-chance",
+        "name": "Star Radiant Chance",
+        "maxLevel": 20,
+        "priorityRank": 19,
+        "costNote": "4.75m*(1.30+0.01n)^n",
+        "effect": "+0.1% Star Radiant Chance",
+        "avoidEarly": true,
+        "reason": "W4 radiant scaling."
+      },
+      {
+        "index": 19,
+        "id": "galactic-portal-multi",
+        "name": "Galactic Portal Multi",
+        "maxLevel": 20,
+        "priorityRank": 20,
+        "costNote": "425m*(1.30+0.01n)^n",
+        "effect": "+2% Galactic Portal Multi",
+        "avoidEarly": true,
+        "reason": "W4 portal scaling."
+      },
+      {
+        "index": 20,
+        "id": "arcanist-mana-regen",
+        "name": "Arcanist Mana Regen",
+        "maxLevel": 20,
+        "priorityRank": 21,
+        "costNote": "875m*(1.30+0.01n)^n",
+        "effect": "+1.25% Arcanist Mana Regen",
+        "avoidEarly": true,
+        "reason": "OB70+ Arcanist scaling."
+      },
+      {
+        "index": 21,
+        "id": "unlock-spell-blue-giant",
+        "name": "Unlock Spell: Blue Giant",
+        "maxLevel": 1,
+        "priorityRank": 22,
+        "costNote": "10b SS",
+        "effect": "Unlocks Blue Giant Spell",
+        "avoidEarly": true,
+        "reason": "OB70+ Arcanist spell."
+      }
+    ]
+  },
+  "archaeology": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Archaeology",
+    "unlockObelisk": 30,
+    "upgrades": [
+      {
+        "id": "gem-fragment-gain",
+        "name": "Gem Upgrade: Fragment Gain & Loot Mod Chance",
+        "currency": "gems",
+        "priorityRank": 1,
+        "minObelisk": 37,
+        "phase": "post_plat_gems",
+        "costNote": "20,790 Gems (A0, 25 lvls); 25x A1; 50x A2",
+        "reason": "Buy 1st among Arch Gem Upgrades (20,790 Gems A0). Save Arch seconds until Fragment, Stamina & XP are all maxed."
+      },
+      {
+        "id": "gem-max-stamina",
+        "name": "Gem Upgrade: Max Stamina & Stamina Mod Chance",
+        "currency": "gems",
+        "priorityRank": 2,
+        "minObelisk": 37,
+        "phase": "post_plat_gems",
+        "costNote": "39,320 Gems (A0, 50 lvls); 25x A1; 50x A2",
+        "reason": "Buy 2nd among Arch Gem Upgrades (39,320 Gems A0). Keep saving Arch seconds until XP is also maxed."
+      },
+      {
+        "id": "gem-arch-exp",
+        "name": "Gem Upgrade: Arch Exp Gain & Exp Mod Chance",
+        "currency": "gems",
+        "priorityRank": 3,
+        "minObelisk": 37,
+        "phase": "post_plat_gems",
+        "costNote": "18,217 Gems (A0, 25 lvls); 25x A1; 50x A2",
+        "reason": "Buy 3rd among Arch Gem Upgrades (18,217 Gems A0). Once all 3 are maxed, spend saved Arch seconds; pair with Gen Lv 20, Vydn Misc card & Dionysus Lv 5."
+      },
+      {
+        "id": "a0-unlock-ability",
+        "name": "Unlock New Ability",
+        "currency": "fragments",
+        "priorityRank": 4,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Common/Rare/Epic (0.10/0.75/1.5)",
+        "reason": "Max upgrades before buying Idols."
+      },
+      {
+        "id": "a0-flat-dmg-1",
+        "name": "Flat Damage (+1/lv)",
+        "currency": "fragments",
+        "priorityRank": 5,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Common (0.5, 1.2x)",
+        "reason": "Early 1-hit KO dirt blocks."
+      },
+      {
+        "id": "a0-armor-pen-1",
+        "name": "Armor Penetration (+1/lv)",
+        "currency": "fragments",
+        "priorityRank": 6,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Common (0.75, 1.2x)",
+        "reason": "Push higher stages."
+      },
+      {
+        "id": "a0-exp-gain-1",
+        "name": "Archaeology Exp Gain (+2%/lv)",
+        "currency": "fragments",
+        "priorityRank": 7,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Common (1, 1.2x)",
+        "reason": "Faster Arch levels."
+      },
+      {
+        "id": "a0-crit-1",
+        "name": "Crit Chance & Crit Damage",
+        "currency": "fragments",
+        "priorityRank": 8,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Common (2, 1.2x)",
+        "reason": "Damage scaling."
+      },
+      {
+        "id": "a0-stam-1",
+        "name": "Max Stamina & Stamina Mod Chance",
+        "currency": "fragments",
+        "priorityRank": 9,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Rare (2, 1.2x)",
+        "reason": "Longer runs."
+      },
+      {
+        "id": "a0-flat-dmg-2",
+        "name": "Flat Damage (+2/lv)",
+        "currency": "fragments",
+        "priorityRank": 10,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Rare (3, 1.2x)",
+        "reason": "Damage scaling."
+      },
+      {
+        "id": "a0-loot-mod-1",
+        "name": "Loot Mod Gain Multi (+0.30x/lv)",
+        "currency": "fragments",
+        "priorityRank": 11,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Rare (4.5, 1.2x)",
+        "reason": "Boosts fragment income."
+      },
+      {
+        "id": "a0-enrage",
+        "name": "Enrage Damage/Crit Dmg & Cooldown",
+        "currency": "fragments",
+        "priorityRank": 12,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Rare (6, 1.2x)",
+        "reason": "Ability scaling."
+      },
+      {
+        "id": "a0-flat-dmg-super-crit",
+        "name": "Flat Damage & Super Crit Chance",
+        "currency": "fragments",
+        "priorityRank": 13,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Epic (3.5, 1.2x)",
+        "reason": "High-value Epic upgrade."
+      },
+      {
+        "id": "a0-exp-frag-gain",
+        "name": "Archaeology Exp Gain & Fragment Gain",
+        "currency": "fragments",
+        "priorityRank": 14,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Epic (5, 1.2x)",
+        "reason": "High priority for fragment gain."
+      },
+      {
+        "id": "a0-flurry",
+        "name": "Flurry Stamina Gain & Cooldown",
+        "currency": "fragments",
+        "priorityRank": 15,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Epic (7.5, 1.2x)",
+        "reason": "More stamina per run."
+      },
+      {
+        "id": "a0-max-stam-mod-gain",
+        "name": "Max Stamina & Stamina Mod Gain",
+        "currency": "fragments",
+        "priorityRank": 16,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Epic (25, 1.2x)",
+        "reason": "Stamina scaling."
+      },
+      {
+        "id": "a0-strength-buff",
+        "name": "Strength Skill Buff: Flat Dmg & Dmg",
+        "currency": "fragments",
+        "priorityRank": 17,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Common (100, 1.2x)",
+        "reason": "Skill scaling."
+      },
+      {
+        "id": "a0-agility-buff",
+        "name": "Agility Skill Buff: Max Stam & Mod Ch.",
+        "currency": "fragments",
+        "priorityRank": 18,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Rare (50, 1.2x)",
+        "reason": "Skill scaling."
+      },
+      {
+        "id": "a0-exp-max-stam-pct",
+        "name": "Arch Exp Gain & Maximum Stamina %",
+        "currency": "fragments",
+        "priorityRank": 19,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Legendary (7, 1.2x)",
+        "reason": "Legendary tier scaling."
+      },
+      {
+        "id": "a0-armor-pen-cd",
+        "name": "Armor Penetration & Ability Cooldown",
+        "currency": "fragments",
+        "priorityRank": 20,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Legendary (9, 1.2x)",
+        "reason": "Ability uptime."
+      },
+      {
+        "id": "a0-crit-super-crit-dmg",
+        "name": "Crit Damage & Super Crit Damage",
+        "currency": "fragments",
+        "priorityRank": 21,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Legendary (12, 1.2x)",
+        "reason": "Crit scaling."
+      },
+      {
+        "id": "a0-quake",
+        "name": "Quake Attacks & Quake Cooldown",
+        "currency": "fragments",
+        "priorityRank": 22,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Legendary (15, 1.2x)",
+        "reason": "Faster stage clears."
+      },
+      {
+        "id": "a0-perception-buff",
+        "name": "Perception Skill Buff: Mod Ch. & Armor Pen",
+        "currency": "fragments",
+        "priorityRank": 23,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Rare (150, 1.2x)",
+        "reason": "Skill scaling."
+      },
+      {
+        "id": "a0-intellect-buff",
+        "name": "Intellect Skill Buff: Exp Gain & Mod Ch.",
+        "currency": "fragments",
+        "priorityRank": 24,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Epic (125, 1.2x)",
+        "reason": "Skill scaling."
+      },
+      {
+        "id": "a0-dmg-armor-pen",
+        "name": "Damage & Armor Penetration",
+        "currency": "fragments",
+        "priorityRank": 25,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Mythic (6, 1.2x)",
+        "reason": "Mythic tier scaling."
+      },
+      {
+        "id": "a0-super-ultra-crit",
+        "name": "Super & Ultra Crit Chance",
+        "currency": "fragments",
+        "priorityRank": 26,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Mythic (10, 1.2x)",
+        "reason": "Crit scaling."
+      },
+      {
+        "id": "a0-exp-mod",
+        "name": "EXP Mod Gain / Chance",
+        "currency": "fragments",
+        "priorityRank": 27,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Mythic (15, 1.2x)",
+        "reason": "EXP scaling."
+      },
+      {
+        "id": "a0-instacharge-stam",
+        "name": "Ability Instacharge / Max Stamina",
+        "currency": "fragments",
+        "priorityRank": 28,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Mythic (20, 1.2x)",
+        "reason": "Ability uptime."
+      },
+      {
+        "id": "a0-poly-arch-card",
+        "name": "Polychrome Archaeology Card Bonus (+15%)",
+        "currency": "fragments",
+        "priorityRank": 29,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Common (10,000)",
+        "reason": "One-time cap upgrade."
+      },
+      {
+        "id": "a0-frag-gain-x125",
+        "name": "Fragment Gain (1.25x)",
+        "currency": "fragments",
+        "priorityRank": 30,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Rare (9,000)",
+        "reason": "One-time cap upgrade."
+      },
+      {
+        "id": "a0-stam-mod-gain-2",
+        "name": "Stamina Mod Gain (+2)",
+        "currency": "fragments",
+        "priorityRank": 31,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Epic (8,000)",
+        "reason": "One-time cap upgrade."
+      },
+      {
+        "id": "a0-all-mod-chances",
+        "name": "All Mod Chances (+1.50%)",
+        "currency": "fragments",
+        "priorityRank": 32,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Legendary (7,000)",
+        "reason": "One-time cap upgrade."
+      },
+      {
+        "id": "a0-exp-stat-caps",
+        "name": "Exp Gain (2.00x) / All Stat Point Caps (+5)",
+        "currency": "fragments",
+        "priorityRank": 33,
+        "minObelisk": 30,
+        "phase": "early_fragments",
+        "costNote": "Mythic (5,000)",
+        "reason": "One-time cap upgrade."
+      },
+      {
+        "id": "a1-stat-points",
+        "name": "Stat Points (+1/lv)",
+        "currency": "fragments",
+        "priorityRank": 34,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Common (5x A0)",
+        "reason": "A1 Stage 4."
+      },
+      {
+        "id": "a1-crosshair-fairies",
+        "name": "Unlock Crosshair Fairies & Armor Pen",
+        "currency": "fragments",
+        "priorityRank": 35,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Rare (5x A0)",
+        "reason": "A1 Stage 7."
+      },
+      {
+        "id": "a1-all-mod-chances",
+        "name": "All Mod Chances (+0.02%/lv)",
+        "currency": "fragments",
+        "priorityRank": 36,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Epic (5x A0)",
+        "reason": "A1 Stage 12."
+      },
+      {
+        "id": "a1-flat-dmg-enrage",
+        "name": "Flat Damage & Enrage Cooldown",
+        "currency": "fragments",
+        "priorityRank": 37,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Legendary (225)",
+        "reason": "A1 Stage 21."
+      },
+      {
+        "id": "a1-ultra-crit-stam",
+        "name": "Ultra Crit Damage & Stamina Mod Chance",
+        "currency": "fragments",
+        "priorityRank": 38,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Mythic (175)",
+        "reason": "A1 Stage 33."
+      },
+      {
+        "id": "a1-strength-buff",
+        "name": "Strength Skill Buff: Dmg & Crit Dmg",
+        "currency": "fragments",
+        "priorityRank": 39,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Divine (10)",
+        "reason": "A1 Stage 50."
+      },
+      {
+        "id": "a1-gold-crosshair",
+        "name": "Gold Crosshair Ch. & Auto-Tap Ch.",
+        "currency": "fragments",
+        "priorityRank": 40,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Divine (7.5)",
+        "reason": "A1 Stage 55."
+      },
+      {
+        "id": "a1-flat-dmg-ultra",
+        "name": "Flat Damage & Ultra Crit Chance",
+        "currency": "fragments",
+        "priorityRank": 41,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Divine (12.5)",
+        "reason": "A1 Stage 60."
+      },
+      {
+        "id": "a1-instacharge-stam",
+        "name": "Ability Instacharge & Stamina Mod Ch.",
+        "currency": "fragments",
+        "priorityRank": 42,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Divine (25)",
+        "reason": "A1 Stage 65."
+      },
+      {
+        "id": "a1-dmg-exp",
+        "name": "Damage & Archaeology Exp Gain",
+        "currency": "fragments",
+        "priorityRank": 43,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Divine (250, 2x)",
+        "reason": "A1 Stage 70."
+      },
+      {
+        "id": "a1-super-crit-exp",
+        "name": "Super Crit Damage & Exp Mod Gain",
+        "currency": "fragments",
+        "priorityRank": 44,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Legendary (375)",
+        "reason": "A1 Stage 85."
+      },
+      {
+        "id": "a1-max-stam-crosshair",
+        "name": "Max Stamina & Crosshair Auto-Tap Ch.",
+        "currency": "fragments",
+        "priorityRank": 45,
+        "minObelisk": 66,
+        "phase": "ascension_1",
+        "costNote": "Mythic (475)",
+        "reason": "A1 Stage 90."
+      },
+      {
+        "id": "a2-gleaming-chance",
+        "name": "Gleaming Floor Chance (+0.10%/lv)",
+        "currency": "fragments",
+        "priorityRank": 46,
+        "minObelisk": 66,
+        "phase": "ascension_2",
+        "costNote": "Common (10x A0)",
+        "reason": "A2 Stage 8."
+      },
+      {
+        "id": "a2-ability-fairy",
+        "name": "Unlock Ability Fairy & Loot Mod Gain",
+        "currency": "fragments",
+        "priorityRank": 47,
+        "minObelisk": 66,
+        "phase": "ascension_2",
+        "costNote": "Rare (10x A0)",
+        "reason": "A2 Stage 16."
+      },
+      {
+        "id": "a2-buff-divinity",
+        "name": "Buff Divinity: All Div Stats (+0.20/lv)",
+        "currency": "fragments",
+        "priorityRank": 48,
+        "minObelisk": 66,
+        "phase": "ascension_2",
+        "costNote": "Epic (5,000)",
+        "reason": "A2 Stage 23."
+      },
+      {
+        "id": "a2-gleaming-multi",
+        "name": "Gleaming Floor Multi (+3%/lv)",
+        "currency": "fragments",
+        "priorityRank": 49,
+        "minObelisk": 66,
+        "phase": "ascension_2",
+        "costNote": "Legendary (2,500)",
+        "reason": "A2 Stage 45. Stop at Lv 15 (trap to max)."
+      },
+      {
+        "id": "a2-corruption-buff",
+        "name": "Corruption Buff: Damage & Speed Mod",
+        "currency": "fragments",
+        "priorityRank": 50,
+        "minObelisk": 66,
+        "phase": "ascension_2",
+        "costNote": "Mythic (8,000)",
+        "reason": "A2 Stage 72. Key A2 push upgrade."
+      },
+      {
+        "id": "a2-all-mod-multis",
+        "name": "All Mod Multis (+2%/lv)",
+        "currency": "fragments",
+        "priorityRank": 51,
+        "minObelisk": 66,
+        "phase": "ascension_2",
+        "costNote": "Divine (7,500)",
+        "reason": "A2 Stage 92."
+      }
+    ],
+    "idols": [
+      {
+        "index": 0,
+        "id": "athena",
+        "name": "Athena",
+        "rarity": "Common",
+        "maxLevel": 500,
+        "priorityRank": 12,
+        "minObelisk": 30,
+        "targetLevel": 500,
+        "reason": "Apple +1% Exp; Primal Meat +0.05% Super Star Spawn Rate."
+      },
+      {
+        "index": 1,
+        "id": "cassandra",
+        "name": "Cassandra",
+        "rarity": "Common",
+        "maxLevel": 150,
+        "priorityRank": 15,
+        "minObelisk": 30,
+        "targetLevel": 150,
+        "reason": "Rock Cake gives Bomb Super & Ultra Crit Chance +0.10%."
+      },
+      {
+        "index": 2,
+        "id": "demeter",
+        "name": "Demeter",
+        "rarity": "Common",
+        "maxLevel": 100,
+        "priorityRank": 16,
+        "minObelisk": 30,
+        "targetLevel": 100,
+        "reason": "Strawberries increase Golden Vein Multi by 2%."
+      },
+      {
+        "index": 3,
+        "id": "eros",
+        "name": "Eros",
+        "rarity": "Common",
+        "maxLevel": 50,
+        "priorityRank": 14,
+        "minObelisk": 30,
+        "targetLevel": 50,
+        "reason": "Bread increases Lootbug Spawn Rate by +0.40%."
+      },
+      {
+        "index": 4,
+        "id": "hera",
+        "name": "Hera",
+        "rarity": "Common",
+        "maxLevel": 3,
+        "priorityRank": 6,
+        "minObelisk": 35,
+        "targetLevel": 3,
+        "reason": "Contract Upgrade Cap +1."
+      },
+      {
+        "index": 5,
+        "id": "apollo",
+        "name": "Apollo",
+        "rarity": "Rare",
+        "maxLevel": 500,
+        "priorityRank": 13,
+        "minObelisk": 30,
+        "targetLevel": 500,
+        "reason": "Transmuter Bomb Multi +0.20x (helps Plat Strat)."
+      },
+      {
+        "index": 6,
+        "id": "iris",
+        "name": "Iris",
+        "rarity": "Rare",
+        "maxLevel": 100,
+        "priorityRank": 11,
+        "minObelisk": 30,
+        "targetLevel": 100,
+        "reason": "Eye of Newt gives +0.25% Golden Floor Multi (helps Plat Strat)."
+      },
+      {
+        "index": 7,
+        "id": "minos",
+        "name": "Minos",
+        "rarity": "Rare",
+        "maxLevel": 5,
+        "priorityRank": 1,
+        "minObelisk": 30,
+        "targetLevel": 5,
+        "reason": "Gem Upgrade Cap +1 (Lv 5 needed for Chests x13; A0 Lv 55 break priority)."
+      },
+      {
+        "index": 8,
+        "id": "leto",
+        "name": "Leto",
+        "rarity": "Rare",
+        "maxLevel": 10,
+        "priorityRank": 17,
+        "minObelisk": 30,
+        "targetLevel": 10,
+        "reason": "Pet Skin Level Up Chance +1%."
+      },
+      {
+        "index": 9,
+        "id": "poseidon",
+        "name": "Poseidon",
+        "rarity": "Rare",
+        "maxLevel": 20,
+        "priorityRank": 3,
+        "minObelisk": 37,
+        "targetLevel": 20,
+        "reason": "Pike gives +0.25 Fishing Drone Base Power (+166% with Poly Guppy)."
+      },
+      {
+        "index": 10,
+        "id": "pandora",
+        "name": "Pandora",
+        "rarity": "Epic",
+        "maxLevel": 500,
+        "priorityRank": 18,
+        "minObelisk": 30,
+        "targetLevel": 500,
+        "reason": "Star Supernova Multi +0.50%."
+      },
+      {
+        "index": 11,
+        "id": "cephalus",
+        "name": "Cephalus",
+        "rarity": "Epic",
+        "maxLevel": 100,
+        "priorityRank": 19,
+        "minObelisk": 30,
+        "targetLevel": 100,
+        "reason": "Banana Coffee gives +0.10% Game Speed."
+      },
+      {
+        "index": 12,
+        "id": "dionysus",
+        "name": "Dionysus",
+        "rarity": "Epic",
+        "maxLevel": 5,
+        "priorityRank": 2,
+        "minObelisk": 37,
+        "targetLevel": 5,
+        "reason": "Coal Upgrade Cap +1; Drone Grade Cap +1 (A0 Lv 55 break priority)."
+      },
+      {
+        "index": 13,
+        "id": "andromeda",
+        "name": "Andromeda",
+        "rarity": "Legendary",
+        "maxLevel": 300,
+        "priorityRank": 20,
+        "minObelisk": 30,
+        "targetLevel": 300,
+        "reason": "Polychrome Bar Cards give +0.05x Bar Bonus."
+      },
+      {
+        "index": 14,
+        "id": "nyx",
+        "name": "Nyx",
+        "rarity": "Legendary",
+        "maxLevel": 20,
+        "priorityRank": 4,
+        "minObelisk": 35,
+        "targetLevel": 20,
+        "reason": "Void Drone Grade Cap +1 (helps reach Grade 15 Void for Dionysus)."
+      },
+      {
+        "index": 15,
+        "id": "castor",
+        "name": "Castor",
+        "rarity": "Legendary",
+        "maxLevel": 5,
+        "priorityRank": 7,
+        "minObelisk": 35,
+        "targetLevel": 5,
+        "reason": "Aqua Star Cap +2; Cancer Star Cap +2."
+      },
+      {
+        "index": 16,
+        "id": "zeus",
+        "name": "Zeus",
+        "rarity": "Mythic",
+        "maxLevel": 150,
+        "priorityRank": 21,
+        "minObelisk": 30,
+        "targetLevel": 150,
+        "reason": "Legendary Vein & Star, Mythic Pet & Supernova Relic Caps +1."
+      },
+      {
+        "index": 17,
+        "id": "atlas",
+        "name": "Atlas",
+        "rarity": "Mythic",
+        "maxLevel": 10,
+        "priorityRank": 8,
+        "minObelisk": 42,
+        "targetLevel": 10,
+        "reason": "Orion Star Cap +1; Hercules Star Cap +1."
+      },
+      {
+        "index": 18,
+        "id": "xanthe",
+        "name": "Xanthe",
+        "rarity": "Mythic",
+        "maxLevel": 5,
+        "priorityRank": 9,
+        "minObelisk": 42,
+        "targetLevel": 5,
+        "reason": "Starfish Pet Cap +1; Dino Pet Cap +1."
+      },
+      {
+        "index": 19,
+        "id": "astraeus",
+        "name": "Astraeus",
+        "rarity": "Common",
+        "maxLevel": 1100,
+        "priorityRank": 22,
+        "minObelisk": 46,
+        "targetLevel": 500,
+        "reason": "Star Supernova Multi +0.05%; Fishing Double Tick Chance +0.03%."
+      },
+      {
+        "index": 20,
+        "id": "aphrodite",
+        "name": "Aphrodite",
+        "rarity": "Legendary",
+        "maxLevel": 1860,
+        "priorityRank": 10,
+        "minObelisk": 52,
+        "targetLevel": 400,
+        "reason": "Rainbow Lollipop Effect 1.002x (~400 before Dino Quest build)."
+      },
+      {
+        "index": 21,
+        "id": "talos",
+        "name": "Talos",
+        "rarity": "Epic",
+        "maxLevel": 750,
+        "priorityRank": 5,
+        "minObelisk": 50,
+        "targetLevel": 600,
+        "reason": "Drone Exp Gain +0.05%; Coal Capacity +50 (~600 needed for Infernal Drones)."
+      },
+      {
+        "index": 22,
+        "id": "chione",
+        "name": "Chione",
+        "rarity": "Rare",
+        "maxLevel": 900,
+        "priorityRank": 23,
+        "minObelisk": 48,
+        "targetLevel": 300,
+        "reason": "Ice Cream gives +0.10% Vein Income Multiplier."
+      },
+      {
+        "index": 23,
+        "id": "tethys",
+        "name": "Tethys",
+        "rarity": "Mythic",
+        "maxLevel": 860,
+        "priorityRank": 24,
+        "minObelisk": 54,
+        "targetLevel": 500,
+        "reason": "Tier 2 Dock Power +0.05%; Drone Power Multi +0.05%; Super Shiny Multi +0.05%."
+      },
+      {
+        "index": 24,
+        "id": "hestia",
+        "name": "Hestia",
+        "rarity": "Common",
+        "maxLevel": 3000,
+        "priorityRank": 25,
+        "minObelisk": 66,
+        "targetLevel": 1500,
+        "reason": "Unlocks Infernal Misc Cards; Fragment Gain +0.01% (A1)."
+      },
+      {
+        "index": 25,
+        "id": "hermes",
+        "name": "Hermes",
+        "rarity": "Common",
+        "maxLevel": 1000,
+        "priorityRank": 31,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Contract Upgrade Cap +1; 10x Contract Chance +0.005% (A2)."
+      },
+      {
+        "index": 26,
+        "id": "ares",
+        "name": "Ares",
+        "rarity": "Rare",
+        "maxLevel": 5000,
+        "priorityRank": 26,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Fishing Drones +50; Fishing Drone Power +0.010% (A1)."
+      },
+      {
+        "index": 27,
+        "id": "theseus",
+        "name": "Theseus",
+        "rarity": "Rare",
+        "maxLevel": 3000,
+        "priorityRank": 32,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Banked Lootbug Cap +15; Lootbug Loot Multi +0.01% (A2)."
+      },
+      {
+        "index": 28,
+        "id": "hephaestus",
+        "name": "Hephaestus",
+        "rarity": "Epic",
+        "maxLevel": 3000,
+        "priorityRank": 27,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Fuel Coal Cost -10; Drone Juice gives Coal Production +0.015% (A1)."
+      },
+      {
+        "index": 29,
+        "id": "mnemosyne",
+        "name": "Mnemosyne",
+        "rarity": "Epic",
+        "maxLevel": 5000,
+        "priorityRank": 33,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Prism Drone Grade Cap +5; Prismatic Multi +0.01% (A2)."
+      },
+      {
+        "index": 30,
+        "id": "hyperion",
+        "name": "Hyperion",
+        "rarity": "Legendary",
+        "maxLevel": 2500,
+        "priorityRank": 28,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Draco Star Cap +10; Star Supergiant Multi +0.015% (A1, req BH18)."
+      },
+      {
+        "index": 31,
+        "id": "themis",
+        "name": "Themis",
+        "rarity": "Legendary",
+        "maxLevel": 5000,
+        "priorityRank": 34,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Void Portal Chance +10%; Golden Void Portal Multi +0.01% (A2)."
+      },
+      {
+        "index": 32,
+        "id": "cronus",
+        "name": "Cronus",
+        "rarity": "Mythic",
+        "maxLevel": 2000,
+        "priorityRank": 29,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Rainbow Void Portal Multi +20%; Rainbow Void Portal Chance +0.005% (A1)."
+      },
+      {
+        "index": 33,
+        "id": "charon",
+        "name": "Charon",
+        "rarity": "Mythic",
+        "maxLevel": 3000,
+        "priorityRank": 35,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Ultra Stonks Chance +1%; Super Stonks Multi +0.01% (A2)."
+      },
+      {
+        "index": 34,
+        "id": "hades",
+        "name": "Hades",
+        "rarity": "Divine",
+        "maxLevel": 6666,
+        "priorityRank": 30,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Unlocks Infernal Arch Cards; Infernal Card Bonus +0.0045% (A1)."
+      },
+      {
+        "index": 35,
+        "id": "prometheus",
+        "name": "Prometheus",
+        "rarity": "Divine",
+        "maxLevel": 1000,
+        "priorityRank": 36,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "All Radiant Star Chances +3%; All Radiant Star Multis +0.125% (A2)."
+      },
+      {
+        "index": 36,
+        "id": "sisyphus",
+        "name": "Sisyphus",
+        "rarity": "Divine",
+        "maxLevel": 7777,
+        "priorityRank": 37,
+        "minObelisk": 66,
+        "targetLevel": 1000,
+        "reason": "Big Lootfrog Chance +1%; Galactic Floor Chance +0.003%; Ultra Stonks +0.0002% (A2, index 36 in example.json)."
+      }
+    ]
+  },
+  "fishing": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Fishing",
+    "unlockObelisk": 37,
+    "docks": [
+      {
+        "dock": 0,
+        "name": "Lake (T1)",
+        "minObelisk": 37,
+        "legendaryIndex": 0,
+        "legendaryName": "Rainbow Trout"
+      },
+      {
+        "dock": 1,
+        "name": "Desert (T1)",
+        "minObelisk": 37,
+        "legendaryIndex": 1,
+        "legendaryName": "Dune's Eelworm"
+      },
+      {
+        "dock": 2,
+        "name": "Tundra (T1)",
+        "minObelisk": 37,
+        "legendaryIndex": 2,
+        "legendaryName": "Glacial Shellstealer"
+      },
+      {
+        "dock": 3,
+        "name": "Ocean (T1)",
+        "minObelisk": 37,
+        "legendaryIndex": 3,
+        "legendaryName": "Megalodon"
+      },
+      {
+        "dock": 4,
+        "name": "Nuclear (T1)",
+        "minObelisk": 37,
+        "legendaryIndex": 4,
+        "legendaryName": "Radioactive Slug"
+      },
+      {
+        "dock": 5,
+        "name": "Abyss (T1)",
+        "minObelisk": 37,
+        "legendaryIndex": 5,
+        "legendaryName": "Cthulhu"
+      },
+      {
+        "dock": 6,
+        "name": "Cave (T2)",
+        "minObelisk": 62,
+        "legendaryIndex": 6,
+        "legendaryName": "Glimmering Geoduck"
+      },
+      {
+        "dock": 7,
+        "name": "Volcano (T2)",
+        "minObelisk": 62,
+        "legendaryIndex": 7,
+        "legendaryName": "Laviathan"
+      },
+      {
+        "dock": 8,
+        "name": "Sky (T2)",
+        "minObelisk": 62,
+        "legendaryIndex": 8,
+        "legendaryName": "Storm Serpent"
+      },
+      {
+        "dock": 9,
+        "name": "Solaris (T2)",
+        "minObelisk": 62,
+        "legendaryIndex": 9,
+        "legendaryName": "Melting Gibbous"
+      },
+      {
+        "dock": 10,
+        "name": "Galaxy (T2)",
+        "minObelisk": 62,
+        "legendaryIndex": 10,
+        "legendaryName": "Blackened Basker"
+      }
+    ],
+    "upgrades": [
+      {
+        "index": 0,
+        "id": "fishing-rod",
+        "name": "Fishing Rod",
+        "dock": 0,
+        "maxLevel": 60,
+        "priorityRank": 1,
+        "costNote": "Base 10 Guppy, 1.23x",
+        "effect": "x1.16 rod power",
+        "reason": "Core catch chance; push Lv 50 in W3."
+      },
+      {
+        "index": 1,
+        "id": "fishing-drone-1",
+        "name": "Fishing Drone (+1)",
+        "dock": 0,
+        "maxLevel": 50,
+        "priorityRank": 2,
+        "costNote": "Base 12 Bass, 1.22x",
+        "effect": "+1 drone",
+        "reason": "Core passive catches."
+      },
+      {
+        "index": 2,
+        "id": "upgrade-boat",
+        "name": "Upgrade Boat",
+        "dock": 0,
+        "maxLevel": 5,
+        "priorityRank": 3,
+        "costNote": "Base 15 Golden Trout, 3.00x",
+        "effect": "+1 T1 Boat",
+        "reason": "Unlocks Docks 2-6."
+      },
+      {
+        "index": 3,
+        "id": "tick-speed",
+        "name": "Tick Speed",
+        "dock": 1,
+        "maxLevel": 40,
+        "priorityRank": 4,
+        "costNote": "Base 40 Bass, 1.24x",
+        "effect": "+0.50s reduction",
+        "reason": "Faster ticks across all docks."
+      },
+      {
+        "index": 4,
+        "id": "fish-multiplier",
+        "name": "Fish Multiplier",
+        "dock": 1,
+        "maxLevel": 30,
+        "priorityRank": 5,
+        "costNote": "Base 55 Guppy, 1.25x",
+        "effect": "+0.03x fish gain",
+        "reason": "More fish per catch."
+      },
+      {
+        "index": 5,
+        "id": "fishing-rod-power-multi",
+        "name": "Fishing Rod Power Multi",
+        "dock": 2,
+        "maxLevel": 20,
+        "priorityRank": 6,
+        "costNote": "Base 75 Sandscale Carp, 1.30x",
+        "effect": "+0.04x rod power",
+        "reason": "Scales rod power."
+      },
+      {
+        "index": 6,
+        "id": "drone-multiplier",
+        "name": "Drone Multiplier",
+        "dock": 2,
+        "maxLevel": 20,
+        "priorityRank": 7,
+        "costNote": "Base 95 Armored Roller, 1.30x",
+        "effect": "+0.06x drone power",
+        "reason": "Scales drone power."
+      },
+      {
+        "index": 7,
+        "id": "double-tick-chance",
+        "name": "Double Tick Chance",
+        "dock": 3,
+        "maxLevel": 30,
+        "priorityRank": 8,
+        "costNote": "Base 125 Snow-bellied Swarmer, 1.22x",
+        "effect": "+0.50% Double Tick",
+        "reason": "Extra tick procs."
+      },
+      {
+        "index": 8,
+        "id": "fishing-drone-2",
+        "name": "Fishing Drone (+2)",
+        "dock": 3,
+        "maxLevel": 30,
+        "priorityRank": 9,
+        "costNote": "Base 145 Guppy, 1.22x",
+        "effect": "+2 drones",
+        "reason": "More drones."
+      },
+      {
+        "index": 9,
+        "id": "shiny-fish-chance",
+        "name": "Shiny Fish Chance",
+        "dock": 4,
+        "maxLevel": 25,
+        "priorityRank": 10,
+        "costNote": "Base 175 Catfish, 1.23x",
+        "effect": "+0.50% Shiny Chance",
+        "reason": "Shiny fish multiplier."
+      },
+      {
+        "index": 10,
+        "id": "drone-base-power",
+        "name": "Drone Base Power",
+        "dock": 4,
+        "maxLevel": 30,
+        "priorityRank": 11,
+        "costNote": "Base 205 Guppy, 1.20x",
+        "effect": "+0.25 base power",
+        "reason": "Scales with Poseidon Idol."
+      },
+      {
+        "index": 11,
+        "id": "triple-tick-chance",
+        "name": "Triple Tick Chance",
+        "dock": 4,
+        "maxLevel": 25,
+        "priorityRank": 12,
+        "costNote": "Base 245 Golden Trout, 1.23x",
+        "effect": "+0.35% Triple Tick",
+        "reason": "Extra tick procs."
+      },
+      {
+        "index": 12,
+        "id": "upgrade-tier-2-boat",
+        "name": "Upgrade Tier 2 Boat",
+        "dock": 5,
+        "maxLevel": 5,
+        "priorityRank": 13,
+        "costNote": "Base 2M Wreckshell Pilferer, 1.50x",
+        "effect": "+1 T2 Boat",
+        "reason": "Use 2/3 Notice Lock on Wreckshell Pilferer for Lv 1."
+      },
+      {
+        "index": 13,
+        "id": "shiny-multiplier",
+        "name": "Shiny Multiplier",
+        "dock": 6,
+        "maxLevel": 20,
+        "priorityRank": 14,
+        "costNote": "Base 215k Stonescale Carp, 1.20x",
+        "effect": "+0.05x Shiny Multi",
+        "reason": "T2 fish scaling."
+      },
+      {
+        "index": 14,
+        "id": "tier-2-dock-power",
+        "name": "Tier 2 Dock Power",
+        "dock": 7,
+        "maxLevel": 20,
+        "priorityRank": 15,
+        "costNote": "Base 325k Molten Archerfish, 1.20x",
+        "effect": "+0.05x T2 Dock Power",
+        "reason": "T2 catch rate."
+      },
+      {
+        "index": 15,
+        "id": "super-shiny-chance",
+        "name": "Super Shiny Chance",
+        "dock": 8,
+        "maxLevel": 20,
+        "priorityRank": 16,
+        "costNote": "Base 475k Sunglazed Flying Fish, 1.20x",
+        "effect": "+1% Super Shiny",
+        "reason": "T2 fish scaling."
+      },
+      {
+        "index": 16,
+        "id": "poly-card-multi",
+        "name": "Poly Card Multi",
+        "dock": 9,
+        "maxLevel": 25,
+        "priorityRank": 17,
+        "costNote": "Base 625k Lanternfish Comet, 1.20x",
+        "effect": "+0.08x Poly Card Multi",
+        "reason": "T2 card scaling."
+      },
+      {
+        "index": 17,
+        "id": "drone-cloner",
+        "name": "Drone Cloner",
+        "dock": 10,
+        "maxLevel": 30,
+        "priorityRank": 18,
+        "costNote": "Base 850k Lanternfish Comet, 1.20x",
+        "effect": "+0.05x total drones",
+        "reason": "Endgame drone multiplier."
+      }
+    ],
+    "enhancements": [
+      {
+        "index": 0,
+        "id": "enh-fish-multiplier",
+        "name": "Fish Multiplier",
+        "maxLevel": 255,
+        "priorityRank": 1,
+        "effect": "+0.05x (500 + 500*lv, cap 99,999)",
+        "reason": "Core fish gain."
+      },
+      {
+        "index": 1,
+        "id": "enh-fishing-drone",
+        "name": "Fishing Drone (+1)",
+        "maxLevel": 25,
+        "priorityRank": 2,
+        "effect": "+1 drone (500 + 750*lv)",
+        "reason": "Early drone count."
+      },
+      {
+        "index": 2,
+        "id": "enh-rod-power-multi",
+        "name": "Fishing Rod Power Multi",
+        "maxLevel": 20,
+        "priorityRank": 3,
+        "effect": "+0.05x (750 + 850*lv)",
+        "reason": "Core catch chance."
+      },
+      {
+        "index": 3,
+        "id": "enh-tick-speed",
+        "name": "Tick Speed",
+        "maxLevel": 20,
+        "priorityRank": 4,
+        "effect": "-0.5s (750 + 1,000*lv)",
+        "reason": "Faster ticks."
+      },
+      {
+        "index": 4,
+        "id": "enh-drone-multiplier",
+        "name": "Drone Multiplier",
+        "maxLevel": 25,
+        "priorityRank": 5,
+        "effect": "+0.08x (850 + 1,150*lv)",
+        "reason": "Drone power."
+      },
+      {
+        "index": 5,
+        "id": "enh-token-multiplier",
+        "name": "Token Multiplier",
+        "maxLevel": 20,
+        "priorityRank": 6,
+        "effect": "+0.05x retroactive (950 + 1,250*lv)",
+        "reason": "Helps remove W3 -30% speed debuff."
+      },
+      {
+        "index": 6,
+        "id": "enh-double-tick",
+        "name": "Double Tick Chance",
+        "maxLevel": 20,
+        "priorityRank": 7,
+        "effect": "+0.5% (1,050 + 1,450*lv)",
+        "reason": "More ticks."
+      },
+      {
+        "index": 7,
+        "id": "enh-tiny-notice",
+        "name": "Tiny Notice Chance",
+        "maxLevel": 20,
+        "priorityRank": 8,
+        "effect": "+0.5% (-90% fish req) (1,125 + 1,750*lv)",
+        "reason": "Easier notices."
+      },
+      {
+        "index": 8,
+        "id": "enh-shiny-multi",
+        "name": "Shiny Multiplier",
+        "maxLevel": 20,
+        "priorityRank": 9,
+        "effect": "+0.05x (1,325 + 1,950*lv)",
+        "reason": "More fish."
+      },
+      {
+        "index": 9,
+        "id": "enh-fishing-drone-3",
+        "name": "Fishing Drone (+3)",
+        "maxLevel": 20,
+        "priorityRank": 10,
+        "effect": "+3 drones (1,775 + 2,450*lv)",
+        "reason": "Big drone jump at Boat 5."
+      },
+      {
+        "index": 10,
+        "id": "enh-t2-dock-ticks",
+        "name": "Tier 2 Dock Ticks",
+        "maxLevel": 10,
+        "priorityRank": 11,
+        "effect": "-1 tick req (5,000 + 15,000*lv)",
+        "reason": "Speeds up T2 docks."
+      },
+      {
+        "index": 11,
+        "id": "enh-triple-tick",
+        "name": "Triple Tick Chance",
+        "maxLevel": 20,
+        "priorityRank": 12,
+        "effect": "+0.4% (3,475 + 4,450*lv)",
+        "reason": "T2 tick speed."
+      },
+      {
+        "index": 12,
+        "id": "enh-super-shiny-multi",
+        "name": "Super Shiny Multi",
+        "maxLevel": 20,
+        "priorityRank": 13,
+        "effect": "+0.15x (4,250 + 5,550*lv)",
+        "reason": "T2 fish gain."
+      },
+      {
+        "index": 13,
+        "id": "enh-t2-dock-power",
+        "name": "Tier 2 Dock Power",
+        "maxLevel": 20,
+        "priorityRank": 14,
+        "effect": "+0.05x (4,950 + 7,550*lv)",
+        "reason": "T2 catch chance."
+      },
+      {
+        "index": 14,
+        "id": "enh-poly-card-multi",
+        "name": "Poly Card Multi",
+        "maxLevel": 20,
+        "priorityRank": 15,
+        "effect": "+0.10x (6,250 + 9,550*lv)",
+        "reason": "T2 endgame scaling."
+      }
+    ],
+    "tributes": [
+      {
+        "index": 0,
+        "name": "Rainbow Trout",
+        "dock": 0,
+        "maxRank": 3,
+        "priorityRank": 1,
+        "effect": "T1: Leprechaun Cap +3, Rainbow Floor Multi 1.15x. T2: Mr Nibbles Cap +3, All Floor Multis 1.10x."
+      },
+      {
+        "index": 1,
+        "name": "Dune's Eelworm",
+        "dock": 1,
+        "maxRank": 3,
+        "priorityRank": 2,
+        "effect": "T1: Golden Void Portal Chance 5%, Hercules & Draco Cap +3. T2: Elixir Buff Crit Chance +10% (3x duration), Golden Void Portal Multi 1.50x."
+      },
+      {
+        "index": 2,
+        "name": "Glacial Shellstealer",
+        "dock": 2,
+        "maxRank": 3,
+        "priorityRank": 6,
+        "effect": "T1: Gleaming Vein Chance +5%, Totem Cap +5. T2: Gleaming Vein Multi +10x, Void Drone Grade Cap +15. (Skip initially unless vein-starved.)"
+      },
+      {
+        "index": 3,
+        "name": "Megalodon",
+        "dock": 3,
+        "maxRank": 3,
+        "priorityRank": 4,
+        "effect": "T1: Cancer Cap +10, Triple Star Chance +5%, Galactic Floor Multi 1.15x. T2: All Supernova Multis 1.25x, Super Star 10x Chance +5%."
+      },
+      {
+        "index": 4,
+        "name": "Radioactive Slug",
+        "dock": 4,
+        "maxRank": 3,
+        "priorityRank": 5,
+        "effect": "T1: All Bomb Crit Multis 2.00x, Workshop Cap +3. T2: Unlock Golden Plenty Bomb."
+      },
+      {
+        "index": 5,
+        "name": "Cthulhu",
+        "dock": 5,
+        "maxRank": 3,
+        "priorityRank": 3,
+        "effect": "T1: All Dock Ticks Reqs -10%, Super Shiny Multi +3x. T2: Unlock +1 Mining Drone (4th Drone — top priority!)."
+      },
+      {
+        "index": 6,
+        "name": "Glimmering Geoduck",
+        "dock": 6,
+        "maxRank": 3,
+        "priorityRank": 7,
+        "effect": "T1: Fragment Gain/Mythic Chest +0.25%, Poly Star Card Multi 1.25x. T2: Unlock Golden Gem Bomb, Poly Ore Card Multi 1.30x."
+      },
+      {
+        "index": 7,
+        "name": "Laviathan",
+        "dock": 7,
+        "maxRank": 3,
+        "priorityRank": 8,
+        "effect": "T1: Unlock Infernal Ore & Bar Cards. T2: Unlock Infernal Fish & Legendary Fish Cards."
+      },
+      {
+        "index": 8,
+        "name": "Storm Serpent",
+        "dock": 8,
+        "maxRank": 3,
+        "priorityRank": 9,
+        "effect": "T1: Unlock Golden Exp Bomb, Crab Cap +5, Lootbug Banked Cap +10. T2: Unlock Golden Eye of Newt, Cetus Cap +10, Lootbug Loot Multi 1.20x."
+      },
+      {
+        "index": 9,
+        "name": "Melting Gibbous",
+        "dock": 9,
+        "maxRank": 3,
+        "priorityRank": 10,
+        "effect": "T1: All Star Multi 1.20x, Rainbow Portal Chance +2%, Notice Upgrade Cap +5. T2: Pet Quest Cap +1, Golden Lootbug Lantern, Golden Frog Chance +1%."
+      },
+      {
+        "index": 10,
+        "name": "Blackened Basker",
+        "dock": 10,
+        "maxRank": 3,
+        "priorityRank": 11,
+        "effect": "T1: All Drone Grade Caps +5, Radiant Super Star Chance +2%, Golden Hamburger. T2: Unlock +1 Mining Drone, Radiant Star Chance +2%."
+      }
+    ],
+    "poseidonIdolIndex": 9,
+    "obefish": {
+      "sourceSheet": "Let's Go Fishing - V2.0.6",
+      "dockTicks": [
+        5,
+        8,
+        12,
+        16,
+        22,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80
+      ],
+      "fish": [
+        {
+          "index": 0,
+          "name": "Guppy",
+          "dock": 1,
+          "powerRating": 100
+        },
+        {
+          "index": 1,
+          "name": "Bass",
+          "dock": 1,
+          "powerRating": 170
+        },
+        {
+          "index": 2,
+          "name": "Catfish",
+          "dock": 1,
+          "powerRating": 290
+        },
+        {
+          "index": 3,
+          "name": "Golden Trout",
+          "dock": 1,
+          "powerRating": 490
+        },
+        {
+          "index": 4,
+          "name": "Sandscale Carp",
+          "dock": 2,
+          "powerRating": 240
+        },
+        {
+          "index": 5,
+          "name": "Armored Roller",
+          "dock": 2,
+          "powerRating": 410
+        },
+        {
+          "index": 6,
+          "name": "Spiny Puffer",
+          "dock": 2,
+          "powerRating": 690
+        },
+        {
+          "index": 7,
+          "name": "Scarabshoe Crab",
+          "dock": 2,
+          "powerRating": 1170
+        },
+        {
+          "index": 8,
+          "name": "Snow-bellied Swarmer",
+          "dock": 3,
+          "powerRating": 570
+        },
+        {
+          "index": 9,
+          "name": "Frostshell Crab",
+          "dock": 3,
+          "powerRating": 970
+        },
+        {
+          "index": 10,
+          "name": "Frostdrip Spearfish",
+          "dock": 3,
+          "powerRating": 1650
+        },
+        {
+          "index": 11,
+          "name": "Auroreel",
+          "dock": 3,
+          "powerRating": 2800
+        },
+        {
+          "index": 12,
+          "name": "Coral Star",
+          "dock": 4,
+          "powerRating": 1360
+        },
+        {
+          "index": 13,
+          "name": "Anchorfin Stingray",
+          "dock": 4,
+          "powerRating": 2310
+        },
+        {
+          "index": 14,
+          "name": "Pearlescent Tetra",
+          "dock": 4,
+          "powerRating": 3930
+        },
+        {
+          "index": 15,
+          "name": "Gem Whale",
+          "dock": 4,
+          "powerRating": 6680
+        },
+        {
+          "index": 16,
+          "name": "Ionizing Eel",
+          "dock": 5,
+          "powerRating": 3240
+        },
+        {
+          "index": 17,
+          "name": "Gammangler Fish",
+          "dock": 5,
+          "powerRating": 5510
+        },
+        {
+          "index": 18,
+          "name": "Elephant's Blob",
+          "dock": 5,
+          "powerRating": 9370
+        },
+        {
+          "index": 19,
+          "name": "Wastefish",
+          "dock": 5,
+          "powerRating": 15930
+        },
+        {
+          "index": 20,
+          "name": "Hadal Crusher",
+          "dock": 6,
+          "powerRating": 7740
+        },
+        {
+          "index": 21,
+          "name": "Live Sea Mine",
+          "dock": 6,
+          "powerRating": 13150
+        },
+        {
+          "index": 22,
+          "name": "Ventilator Remora",
+          "dock": 6,
+          "powerRating": 22360
+        },
+        {
+          "index": 23,
+          "name": "Wreckshell Pilferer",
+          "dock": 6,
+          "powerRating": 38020
+        },
+        {
+          "index": 24,
+          "name": "Stonescale Carp",
+          "dock": 7,
+          "powerRating": 27700
+        },
+        {
+          "index": 25,
+          "name": "Sturgem",
+          "dock": 7,
+          "powerRating": 47090
+        },
+        {
+          "index": 26,
+          "name": "Conductive Eel",
+          "dock": 7,
+          "powerRating": 80060
+        },
+        {
+          "index": 27,
+          "name": "Arapaim-al",
+          "dock": 7,
+          "powerRating": 136080
+        },
+        {
+          "index": 28,
+          "name": "Molten Archerfish",
+          "dock": 8,
+          "powerRating": 66090
+        },
+        {
+          "index": 29,
+          "name": "Lava Snail",
+          "dock": 8,
+          "powerRating": 112360
+        },
+        {
+          "index": 30,
+          "name": "Obsidian-Tooth Barracuda",
+          "dock": 8,
+          "powerRating": 191030
+        },
+        {
+          "index": 31,
+          "name": "Basalturtle",
+          "dock": 8,
+          "powerRating": 324740
+        },
+        {
+          "index": 32,
+          "name": "Sunglazed Flying Fish",
+          "dock": 9,
+          "powerRating": 157720
+        },
+        {
+          "index": 33,
+          "name": "Cloudcutter Manta",
+          "dock": 9,
+          "powerRating": 268140
+        },
+        {
+          "index": 34,
+          "name": "Shocksailfish",
+          "dock": 9,
+          "powerRating": 455830
+        },
+        {
+          "index": 35,
+          "name": "Lunar Sunfish",
+          "dock": 9,
+          "powerRating": 774930
+        },
+        {
+          "index": 36,
+          "name": "Lanternfish Comet",
+          "dock": 10,
+          "powerRating": 376390
+        },
+        {
+          "index": 37,
+          "name": "UFO",
+          "dock": 10,
+          "powerRating": 639870
+        },
+        {
+          "index": 38,
+          "name": "Sub-Solar Squid",
+          "dock": 10,
+          "powerRating": 1090000
+        },
+        {
+          "index": 39,
+          "name": "Planetary Jellyfish",
+          "dock": 10,
+          "powerRating": 1850000
+        },
+        {
+          "index": 40,
+          "name": "Heliocentric Clam",
+          "dock": 11,
+          "powerRating": 898180
+        },
+        {
+          "index": 41,
+          "name": "Gamma Rayburst Shrimp",
+          "dock": 11,
+          "powerRating": 1530000
+        },
+        {
+          "index": 42,
+          "name": "Galaxia Whale",
+          "dock": 11,
+          "powerRating": 2600000
+        },
+        {
+          "index": 43,
+          "name": "Dark Matter Blackdragon",
+          "dock": 11,
+          "powerRating": 4410000
+        }
+      ],
+      "upgradeLevelCosts": {
+        "0": [
+          {
+            "level": 1,
+            "fishIndex": 0,
+            "cost": 10
+          },
+          {
+            "level": 2,
+            "fishIndex": 0,
+            "cost": 12
+          },
+          {
+            "level": 3,
+            "fishIndex": 1,
+            "cost": 15
+          },
+          {
+            "level": 4,
+            "fishIndex": 1,
+            "cost": 18
+          },
+          {
+            "level": 5,
+            "fishIndex": 2,
+            "cost": 22
+          },
+          {
+            "level": 6,
+            "fishIndex": 2,
+            "cost": 28
+          },
+          {
+            "level": 7,
+            "fishIndex": 3,
+            "cost": 34
+          },
+          {
+            "level": 8,
+            "fishIndex": 3,
+            "cost": 42
+          },
+          {
+            "level": 9,
+            "fishIndex": 4,
+            "cost": 52
+          },
+          {
+            "level": 10,
+            "fishIndex": 4,
+            "cost": 64
+          },
+          {
+            "level": 11,
+            "fishIndex": 5,
+            "cost": 79
+          },
+          {
+            "level": 12,
+            "fishIndex": 5,
+            "cost": 97
+          },
+          {
+            "level": 13,
+            "fishIndex": 6,
+            "cost": 119
+          },
+          {
+            "level": 14,
+            "fishIndex": 6,
+            "cost": 147
+          },
+          {
+            "level": 15,
+            "fishIndex": 7,
+            "cost": 181
+          },
+          {
+            "level": 16,
+            "fishIndex": 7,
+            "cost": 223
+          },
+          {
+            "level": 17,
+            "fishIndex": 8,
+            "cost": 274
+          },
+          {
+            "level": 18,
+            "fishIndex": 8,
+            "cost": 337
+          },
+          {
+            "level": 19,
+            "fishIndex": 9,
+            "cost": 415
+          },
+          {
+            "level": 20,
+            "fishIndex": 9,
+            "cost": 510
+          },
+          {
+            "level": 21,
+            "fishIndex": 10,
+            "cost": 628
+          },
+          {
+            "level": 22,
+            "fishIndex": 10,
+            "cost": 772
+          },
+          {
+            "level": 23,
+            "fishIndex": 11,
+            "cost": 950
+          },
+          {
+            "level": 24,
+            "fishIndex": 11,
+            "cost": 1169
+          },
+          {
+            "level": 25,
+            "fishIndex": 12,
+            "cost": 1437
+          },
+          {
+            "level": 26,
+            "fishIndex": 12,
+            "cost": 1768
+          },
+          {
+            "level": 27,
+            "fishIndex": 13,
+            "cost": 2175
+          },
+          {
+            "level": 28,
+            "fishIndex": 13,
+            "cost": 2675
+          },
+          {
+            "level": 29,
+            "fishIndex": 14,
+            "cost": 3291
+          },
+          {
+            "level": 30,
+            "fishIndex": 14,
+            "cost": 4048
+          },
+          {
+            "level": 31,
+            "fishIndex": 15,
+            "cost": 4979
+          },
+          {
+            "level": 32,
+            "fishIndex": 15,
+            "cost": 6124
+          },
+          {
+            "level": 33,
+            "fishIndex": 16,
+            "cost": 7532
+          },
+          {
+            "level": 34,
+            "fishIndex": 16,
+            "cost": 9265
+          },
+          {
+            "level": 35,
+            "fishIndex": 17,
+            "cost": 11396
+          },
+          {
+            "level": 36,
+            "fishIndex": 17,
+            "cost": 14017
+          },
+          {
+            "level": 37,
+            "fishIndex": 18,
+            "cost": 17241
+          },
+          {
+            "level": 38,
+            "fishIndex": 18,
+            "cost": 21207
+          },
+          {
+            "level": 39,
+            "fishIndex": 19,
+            "cost": 26085
+          },
+          {
+            "level": 40,
+            "fishIndex": 19,
+            "cost": 32084
+          },
+          {
+            "level": 41,
+            "fishIndex": 20,
+            "cost": 39464
+          },
+          {
+            "level": 42,
+            "fishIndex": 15,
+            "cost": 48541
+          },
+          {
+            "level": 43,
+            "fishIndex": 16,
+            "cost": 59705
+          },
+          {
+            "level": 44,
+            "fishIndex": 17,
+            "cost": 73437
+          },
+          {
+            "level": 45,
+            "fishIndex": 14,
+            "cost": 90328
+          },
+          {
+            "level": 46,
+            "fishIndex": 10,
+            "cost": 111104
+          },
+          {
+            "level": 47,
+            "fishIndex": 4,
+            "cost": 136658
+          },
+          {
+            "level": 48,
+            "fishIndex": 15,
+            "cost": 168089
+          },
+          {
+            "level": 49,
+            "fishIndex": 18,
+            "cost": 206749
+          },
+          {
+            "level": 50,
+            "fishIndex": 19,
+            "cost": 254302
+          },
+          {
+            "level": 51,
+            "fishIndex": 25,
+            "cost": 1560000
+          },
+          {
+            "level": 52,
+            "fishIndex": 26,
+            "cost": 1920000
+          },
+          {
+            "level": 53,
+            "fishIndex": 29,
+            "cost": 2370000
+          },
+          {
+            "level": 54,
+            "fishIndex": 30,
+            "cost": 2910000
+          },
+          {
+            "level": 55,
+            "fishIndex": 33,
+            "cost": 3580000
+          },
+          {
+            "level": 56,
+            "fishIndex": 34,
+            "cost": 4400000
+          },
+          {
+            "level": 57,
+            "fishIndex": 37,
+            "cost": 5420000
+          },
+          {
+            "level": 58,
+            "fishIndex": 38,
+            "cost": 6660000
+          },
+          {
+            "level": 59,
+            "fishIndex": 41,
+            "cost": 8190000
+          },
+          {
+            "level": 60,
+            "fishIndex": 42,
+            "cost": 10080000
+          }
+        ],
+        "1": [
+          {
+            "level": 1,
+            "fishIndex": 1,
+            "cost": 12
+          },
+          {
+            "level": 2,
+            "fishIndex": 0,
+            "cost": 14
+          },
+          {
+            "level": 3,
+            "fishIndex": 1,
+            "cost": 17
+          },
+          {
+            "level": 4,
+            "fishIndex": 0,
+            "cost": 21
+          },
+          {
+            "level": 5,
+            "fishIndex": 2,
+            "cost": 26
+          },
+          {
+            "level": 6,
+            "fishIndex": 0,
+            "cost": 32
+          },
+          {
+            "level": 7,
+            "fishIndex": 2,
+            "cost": 39
+          },
+          {
+            "level": 8,
+            "fishIndex": 3,
+            "cost": 48
+          },
+          {
+            "level": 9,
+            "fishIndex": 4,
+            "cost": 58
+          },
+          {
+            "level": 10,
+            "fishIndex": 5,
+            "cost": 71
+          },
+          {
+            "level": 11,
+            "fishIndex": 1,
+            "cost": 87
+          },
+          {
+            "level": 12,
+            "fishIndex": 4,
+            "cost": 106
+          },
+          {
+            "level": 13,
+            "fishIndex": 3,
+            "cost": 130
+          },
+          {
+            "level": 14,
+            "fishIndex": 6,
+            "cost": 159
+          },
+          {
+            "level": 15,
+            "fishIndex": 3,
+            "cost": 194
+          },
+          {
+            "level": 16,
+            "fishIndex": 5,
+            "cost": 236
+          },
+          {
+            "level": 17,
+            "fishIndex": 7,
+            "cost": 289
+          },
+          {
+            "level": 18,
+            "fishIndex": 4,
+            "cost": 352
+          },
+          {
+            "level": 19,
+            "fishIndex": 5,
+            "cost": 430
+          },
+          {
+            "level": 20,
+            "fishIndex": 6,
+            "cost": 524
+          },
+          {
+            "level": 21,
+            "fishIndex": 7,
+            "cost": 640
+          },
+          {
+            "level": 22,
+            "fishIndex": 8,
+            "cost": 781
+          },
+          {
+            "level": 23,
+            "fishIndex": 8,
+            "cost": 953
+          },
+          {
+            "level": 24,
+            "fishIndex": 8,
+            "cost": 1162
+          },
+          {
+            "level": 25,
+            "fishIndex": 0,
+            "cost": 1418
+          },
+          {
+            "level": 26,
+            "fishIndex": 9,
+            "cost": 1730
+          },
+          {
+            "level": 27,
+            "fishIndex": 9,
+            "cost": 2111
+          },
+          {
+            "level": 28,
+            "fishIndex": 9,
+            "cost": 2575
+          },
+          {
+            "level": 29,
+            "fishIndex": 10,
+            "cost": 3142
+          },
+          {
+            "level": 30,
+            "fishIndex": 10,
+            "cost": 3833
+          },
+          {
+            "level": 31,
+            "fishIndex": 12,
+            "cost": 4677
+          },
+          {
+            "level": 32,
+            "fishIndex": 12,
+            "cost": 5706
+          },
+          {
+            "level": 33,
+            "fishIndex": 12,
+            "cost": 6961
+          },
+          {
+            "level": 34,
+            "fishIndex": 13,
+            "cost": 8492
+          },
+          {
+            "level": 35,
+            "fishIndex": 13,
+            "cost": 10361
+          },
+          {
+            "level": 36,
+            "fishIndex": 13,
+            "cost": 12640
+          },
+          {
+            "level": 37,
+            "fishIndex": 3,
+            "cost": 15421
+          },
+          {
+            "level": 38,
+            "fishIndex": 3,
+            "cost": 18814
+          },
+          {
+            "level": 39,
+            "fishIndex": 3,
+            "cost": 22953
+          },
+          {
+            "level": 40,
+            "fishIndex": 6,
+            "cost": 28003
+          },
+          {
+            "level": 41,
+            "fishIndex": 6,
+            "cost": 34164
+          },
+          {
+            "level": 42,
+            "fishIndex": 6,
+            "cost": 41680
+          },
+          {
+            "level": 43,
+            "fishIndex": 16,
+            "cost": 50850
+          },
+          {
+            "level": 44,
+            "fishIndex": 3,
+            "cost": 62037
+          },
+          {
+            "level": 45,
+            "fishIndex": 16,
+            "cost": 75685
+          },
+          {
+            "level": 46,
+            "fishIndex": 7,
+            "cost": 92336
+          },
+          {
+            "level": 47,
+            "fishIndex": 16,
+            "cost": 112650
+          },
+          {
+            "level": 48,
+            "fishIndex": 17,
+            "cost": 137433
+          },
+          {
+            "level": 49,
+            "fishIndex": 17,
+            "cost": 167669
+          },
+          {
+            "level": 50,
+            "fishIndex": 17,
+            "cost": 204556
+          }
+        ],
+        "2": [
+          {
+            "level": 1,
+            "fishIndex": 3,
+            "cost": 15
+          },
+          {
+            "level": 2,
+            "fishIndex": 7,
+            "cost": 45
+          },
+          {
+            "level": 3,
+            "fishIndex": 11,
+            "cost": 135
+          },
+          {
+            "level": 4,
+            "fishIndex": 15,
+            "cost": 405
+          },
+          {
+            "level": 5,
+            "fishIndex": 19,
+            "cost": 1215
+          }
+        ],
+        "3": [
+          {
+            "level": 1,
+            "fishIndex": 1,
+            "cost": 40
+          },
+          {
+            "level": 2,
+            "fishIndex": 2,
+            "cost": 49
+          },
+          {
+            "level": 3,
+            "fishIndex": 3,
+            "cost": 61
+          },
+          {
+            "level": 4,
+            "fishIndex": 4,
+            "cost": 76
+          },
+          {
+            "level": 5,
+            "fishIndex": 5,
+            "cost": 94
+          },
+          {
+            "level": 6,
+            "fishIndex": 4,
+            "cost": 117
+          },
+          {
+            "level": 7,
+            "fishIndex": 3,
+            "cost": 145
+          },
+          {
+            "level": 8,
+            "fishIndex": 2,
+            "cost": 180
+          },
+          {
+            "level": 9,
+            "fishIndex": 1,
+            "cost": 223
+          },
+          {
+            "level": 10,
+            "fishIndex": 5,
+            "cost": 277
+          },
+          {
+            "level": 11,
+            "fishIndex": 6,
+            "cost": 343
+          },
+          {
+            "level": 12,
+            "fishIndex": 7,
+            "cost": 426
+          },
+          {
+            "level": 13,
+            "fishIndex": 8,
+            "cost": 528
+          },
+          {
+            "level": 14,
+            "fishIndex": 9,
+            "cost": 655
+          },
+          {
+            "level": 15,
+            "fishIndex": 10,
+            "cost": 812
+          },
+          {
+            "level": 16,
+            "fishIndex": 9,
+            "cost": 1007
+          },
+          {
+            "level": 17,
+            "fishIndex": 8,
+            "cost": 1249
+          },
+          {
+            "level": 18,
+            "fishIndex": 7,
+            "cost": 1549
+          },
+          {
+            "level": 19,
+            "fishIndex": 9,
+            "cost": 1921
+          },
+          {
+            "level": 20,
+            "fishIndex": 11,
+            "cost": 2382
+          },
+          {
+            "level": 21,
+            "fishIndex": 12,
+            "cost": 2954
+          },
+          {
+            "level": 22,
+            "fishIndex": 13,
+            "cost": 3663
+          },
+          {
+            "level": 23,
+            "fishIndex": 14,
+            "cost": 4542
+          },
+          {
+            "level": 24,
+            "fishIndex": 15,
+            "cost": 5633
+          },
+          {
+            "level": 25,
+            "fishIndex": 14,
+            "cost": 6985
+          },
+          {
+            "level": 26,
+            "fishIndex": 13,
+            "cost": 8661
+          },
+          {
+            "level": 27,
+            "fishIndex": 12,
+            "cost": 10740
+          },
+          {
+            "level": 28,
+            "fishIndex": 11,
+            "cost": 13318
+          },
+          {
+            "level": 29,
+            "fishIndex": 10,
+            "cost": 16514
+          },
+          {
+            "level": 30,
+            "fishIndex": 9,
+            "cost": 20478
+          },
+          {
+            "level": 31,
+            "fishIndex": 8,
+            "cost": 25392
+          },
+          {
+            "level": 32,
+            "fishIndex": 7,
+            "cost": 31487
+          },
+          {
+            "level": 33,
+            "fishIndex": 6,
+            "cost": 39043
+          },
+          {
+            "level": 34,
+            "fishIndex": 5,
+            "cost": 48414
+          },
+          {
+            "level": 35,
+            "fishIndex": 4,
+            "cost": 60034
+          },
+          {
+            "level": 36,
+            "fishIndex": 3,
+            "cost": 74442
+          },
+          {
+            "level": 37,
+            "fishIndex": 2,
+            "cost": 92308
+          },
+          {
+            "level": 38,
+            "fishIndex": 1,
+            "cost": 114462
+          },
+          {
+            "level": 39,
+            "fishIndex": 0,
+            "cost": 141933
+          },
+          {
+            "level": 40,
+            "fishIndex": 1,
+            "cost": 175997
+          }
+        ],
+        "4": [
+          {
+            "level": 1,
+            "fishIndex": 0,
+            "cost": 55
+          },
+          {
+            "level": 2,
+            "fishIndex": 1,
+            "cost": 68
+          },
+          {
+            "level": 3,
+            "fishIndex": 2,
+            "cost": 85
+          },
+          {
+            "level": 4,
+            "fishIndex": 3,
+            "cost": 107
+          },
+          {
+            "level": 5,
+            "fishIndex": 4,
+            "cost": 134
+          },
+          {
+            "level": 6,
+            "fishIndex": 5,
+            "cost": 167
+          },
+          {
+            "level": 7,
+            "fishIndex": 6,
+            "cost": 209
+          },
+          {
+            "level": 8,
+            "fishIndex": 7,
+            "cost": 262
+          },
+          {
+            "level": 9,
+            "fishIndex": 0,
+            "cost": 327
+          },
+          {
+            "level": 10,
+            "fishIndex": 1,
+            "cost": 409
+          },
+          {
+            "level": 11,
+            "fishIndex": 2,
+            "cost": 512
+          },
+          {
+            "level": 12,
+            "fishIndex": 3,
+            "cost": 640
+          },
+          {
+            "level": 13,
+            "fishIndex": 4,
+            "cost": 800
+          },
+          {
+            "level": 14,
+            "fishIndex": 5,
+            "cost": 1000
+          },
+          {
+            "level": 15,
+            "fishIndex": 6,
+            "cost": 1250
+          },
+          {
+            "level": 16,
+            "fishIndex": 7,
+            "cost": 1563
+          },
+          {
+            "level": 17,
+            "fishIndex": 0,
+            "cost": 1953
+          },
+          {
+            "level": 18,
+            "fishIndex": 1,
+            "cost": 2442
+          },
+          {
+            "level": 19,
+            "fishIndex": 2,
+            "cost": 3053
+          },
+          {
+            "level": 20,
+            "fishIndex": 3,
+            "cost": 3816
+          },
+          {
+            "level": 21,
+            "fishIndex": 4,
+            "cost": 4770
+          },
+          {
+            "level": 22,
+            "fishIndex": 5,
+            "cost": 5963
+          },
+          {
+            "level": 23,
+            "fishIndex": 6,
+            "cost": 7453
+          },
+          {
+            "level": 24,
+            "fishIndex": 7,
+            "cost": 9317
+          },
+          {
+            "level": 25,
+            "fishIndex": 0,
+            "cost": 11646
+          },
+          {
+            "level": 26,
+            "fishIndex": 1,
+            "cost": 14558
+          },
+          {
+            "level": 27,
+            "fishIndex": 2,
+            "cost": 18197
+          },
+          {
+            "level": 28,
+            "fishIndex": 3,
+            "cost": 22747
+          },
+          {
+            "level": 29,
+            "fishIndex": 4,
+            "cost": 28434
+          },
+          {
+            "level": 30,
+            "fishIndex": 5,
+            "cost": 35542
+          }
+        ],
+        "5": [
+          {
+            "level": 1,
+            "fishIndex": 4,
+            "cost": 75
+          },
+          {
+            "level": 2,
+            "fishIndex": 4,
+            "cost": 97
+          },
+          {
+            "level": 3,
+            "fishIndex": 5,
+            "cost": 126
+          },
+          {
+            "level": 4,
+            "fishIndex": 5,
+            "cost": 164
+          },
+          {
+            "level": 5,
+            "fishIndex": 3,
+            "cost": 214
+          },
+          {
+            "level": 6,
+            "fishIndex": 3,
+            "cost": 278
+          },
+          {
+            "level": 7,
+            "fishIndex": 4,
+            "cost": 362
+          },
+          {
+            "level": 8,
+            "fishIndex": 4,
+            "cost": 470
+          },
+          {
+            "level": 9,
+            "fishIndex": 5,
+            "cost": 611
+          },
+          {
+            "level": 10,
+            "fishIndex": 5,
+            "cost": 795
+          },
+          {
+            "level": 11,
+            "fishIndex": 6,
+            "cost": 1033
+          },
+          {
+            "level": 12,
+            "fishIndex": 6,
+            "cost": 1344
+          },
+          {
+            "level": 13,
+            "fishIndex": 8,
+            "cost": 1747
+          },
+          {
+            "level": 14,
+            "fishIndex": 8,
+            "cost": 2271
+          },
+          {
+            "level": 15,
+            "fishIndex": 8,
+            "cost": 2953
+          },
+          {
+            "level": 16,
+            "fishIndex": 8,
+            "cost": 3838
+          },
+          {
+            "level": 17,
+            "fishIndex": 9,
+            "cost": 4990
+          },
+          {
+            "level": 18,
+            "fishIndex": 9,
+            "cost": 6487
+          },
+          {
+            "level": 19,
+            "fishIndex": 9,
+            "cost": 8434
+          },
+          {
+            "level": 20,
+            "fishIndex": 9,
+            "cost": 10964
+          }
+        ],
+        "6": [
+          {
+            "level": 1,
+            "fishIndex": 5,
+            "cost": 95
+          },
+          {
+            "level": 2,
+            "fishIndex": 5,
+            "cost": 123
+          },
+          {
+            "level": 3,
+            "fishIndex": 6,
+            "cost": 160
+          },
+          {
+            "level": 4,
+            "fishIndex": 6,
+            "cost": 208
+          },
+          {
+            "level": 5,
+            "fishIndex": 8,
+            "cost": 271
+          },
+          {
+            "level": 6,
+            "fishIndex": 8,
+            "cost": 352
+          },
+          {
+            "level": 7,
+            "fishIndex": 9,
+            "cost": 458
+          },
+          {
+            "level": 8,
+            "fishIndex": 9,
+            "cost": 596
+          },
+          {
+            "level": 9,
+            "fishIndex": 3,
+            "cost": 774
+          },
+          {
+            "level": 10,
+            "fishIndex": 3,
+            "cost": 1007
+          },
+          {
+            "level": 11,
+            "fishIndex": 7,
+            "cost": 1309
+          },
+          {
+            "level": 12,
+            "fishIndex": 7,
+            "cost": 1702
+          },
+          {
+            "level": 13,
+            "fishIndex": 10,
+            "cost": 2213
+          },
+          {
+            "level": 14,
+            "fishIndex": 10,
+            "cost": 2877
+          },
+          {
+            "level": 15,
+            "fishIndex": 8,
+            "cost": 3740
+          },
+          {
+            "level": 16,
+            "fishIndex": 8,
+            "cost": 4862
+          },
+          {
+            "level": 17,
+            "fishIndex": 6,
+            "cost": 6321
+          },
+          {
+            "level": 18,
+            "fishIndex": 0,
+            "cost": 8217
+          },
+          {
+            "level": 19,
+            "fishIndex": 3,
+            "cost": 10683
+          },
+          {
+            "level": 20,
+            "fishIndex": 3,
+            "cost": 13888
+          }
+        ],
+        "7": [
+          {
+            "level": 1,
+            "fishIndex": 8,
+            "cost": 125
+          },
+          {
+            "level": 2,
+            "fishIndex": 8,
+            "cost": 152
+          },
+          {
+            "level": 3,
+            "fishIndex": 8,
+            "cost": 186
+          },
+          {
+            "level": 4,
+            "fishIndex": 9,
+            "cost": 226
+          },
+          {
+            "level": 5,
+            "fishIndex": 9,
+            "cost": 276
+          },
+          {
+            "level": 6,
+            "fishIndex": 9,
+            "cost": 337
+          },
+          {
+            "level": 7,
+            "fishIndex": 8,
+            "cost": 412
+          },
+          {
+            "level": 8,
+            "fishIndex": 8,
+            "cost": 502
+          },
+          {
+            "level": 9,
+            "fishIndex": 8,
+            "cost": 613
+          },
+          {
+            "level": 10,
+            "fishIndex": 9,
+            "cost": 748
+          },
+          {
+            "level": 11,
+            "fishIndex": 9,
+            "cost": 913
+          },
+          {
+            "level": 12,
+            "fishIndex": 9,
+            "cost": 1113
+          },
+          {
+            "level": 13,
+            "fishIndex": 10,
+            "cost": 1359
+          },
+          {
+            "level": 14,
+            "fishIndex": 10,
+            "cost": 1658
+          },
+          {
+            "level": 15,
+            "fishIndex": 10,
+            "cost": 2022
+          },
+          {
+            "level": 16,
+            "fishIndex": 6,
+            "cost": 2467
+          },
+          {
+            "level": 17,
+            "fishIndex": 6,
+            "cost": 3010
+          },
+          {
+            "level": 18,
+            "fishIndex": 6,
+            "cost": 3673
+          },
+          {
+            "level": 19,
+            "fishIndex": 12,
+            "cost": 4481
+          },
+          {
+            "level": 20,
+            "fishIndex": 12,
+            "cost": 5466
+          },
+          {
+            "level": 21,
+            "fishIndex": 12,
+            "cost": 6669
+          },
+          {
+            "level": 22,
+            "fishIndex": 13,
+            "cost": 8137
+          },
+          {
+            "level": 23,
+            "fishIndex": 13,
+            "cost": 9927
+          },
+          {
+            "level": 24,
+            "fishIndex": 13,
+            "cost": 12111
+          },
+          {
+            "level": 25,
+            "fishIndex": 12,
+            "cost": 14775
+          },
+          {
+            "level": 26,
+            "fishIndex": 12,
+            "cost": 18026
+          },
+          {
+            "level": 27,
+            "fishIndex": 12,
+            "cost": 21992
+          },
+          {
+            "level": 28,
+            "fishIndex": 13,
+            "cost": 26830
+          },
+          {
+            "level": 29,
+            "fishIndex": 0,
+            "cost": 32732
+          },
+          {
+            "level": 30,
+            "fishIndex": 0,
+            "cost": 39934
+          }
+        ],
+        "8": [
+          {
+            "level": 1,
+            "fishIndex": 0,
+            "cost": 145
+          },
+          {
+            "level": 2,
+            "fishIndex": 1,
+            "cost": 176
+          },
+          {
+            "level": 3,
+            "fishIndex": 2,
+            "cost": 215
+          },
+          {
+            "level": 4,
+            "fishIndex": 3,
+            "cost": 263
+          },
+          {
+            "level": 5,
+            "fishIndex": 4,
+            "cost": 321
+          },
+          {
+            "level": 6,
+            "fishIndex": 5,
+            "cost": 391
+          },
+          {
+            "level": 7,
+            "fishIndex": 6,
+            "cost": 478
+          },
+          {
+            "level": 8,
+            "fishIndex": 7,
+            "cost": 583
+          },
+          {
+            "level": 9,
+            "fishIndex": 8,
+            "cost": 711
+          },
+          {
+            "level": 10,
+            "fishIndex": 9,
+            "cost": 868
+          },
+          {
+            "level": 11,
+            "fishIndex": 10,
+            "cost": 1059
+          },
+          {
+            "level": 12,
+            "fishIndex": 11,
+            "cost": 1292
+          },
+          {
+            "level": 13,
+            "fishIndex": 0,
+            "cost": 1576
+          },
+          {
+            "level": 14,
+            "fishIndex": 1,
+            "cost": 1923
+          },
+          {
+            "level": 15,
+            "fishIndex": 2,
+            "cost": 2346
+          },
+          {
+            "level": 16,
+            "fishIndex": 3,
+            "cost": 2862
+          },
+          {
+            "level": 17,
+            "fishIndex": 4,
+            "cost": 3492
+          },
+          {
+            "level": 18,
+            "fishIndex": 5,
+            "cost": 4260
+          },
+          {
+            "level": 19,
+            "fishIndex": 6,
+            "cost": 5198
+          },
+          {
+            "level": 20,
+            "fishIndex": 7,
+            "cost": 6341
+          },
+          {
+            "level": 21,
+            "fishIndex": 8,
+            "cost": 7736
+          },
+          {
+            "level": 22,
+            "fishIndex": 9,
+            "cost": 9438
+          },
+          {
+            "level": 23,
+            "fishIndex": 10,
+            "cost": 11515
+          },
+          {
+            "level": 24,
+            "fishIndex": 11,
+            "cost": 14048
+          },
+          {
+            "level": 25,
+            "fishIndex": 0,
+            "cost": 17139
+          },
+          {
+            "level": 26,
+            "fishIndex": 1,
+            "cost": 20910
+          },
+          {
+            "level": 27,
+            "fishIndex": 2,
+            "cost": 25510
+          },
+          {
+            "level": 28,
+            "fishIndex": 3,
+            "cost": 31123
+          },
+          {
+            "level": 29,
+            "fishIndex": 4,
+            "cost": 37970
+          },
+          {
+            "level": 30,
+            "fishIndex": 5,
+            "cost": 46323
+          }
+        ],
+        "9": [
+          {
+            "level": 1,
+            "fishIndex": 2,
+            "cost": 175
+          },
+          {
+            "level": 2,
+            "fishIndex": 6,
+            "cost": 215
+          },
+          {
+            "level": 3,
+            "fishIndex": 10,
+            "cost": 264
+          },
+          {
+            "level": 4,
+            "fishIndex": 2,
+            "cost": 325
+          },
+          {
+            "level": 5,
+            "fishIndex": 6,
+            "cost": 400
+          },
+          {
+            "level": 6,
+            "fishIndex": 10,
+            "cost": 492
+          },
+          {
+            "level": 7,
+            "fishIndex": 12,
+            "cost": 605
+          },
+          {
+            "level": 8,
+            "fishIndex": 13,
+            "cost": 745
+          },
+          {
+            "level": 9,
+            "fishIndex": 10,
+            "cost": 916
+          },
+          {
+            "level": 10,
+            "fishIndex": 2,
+            "cost": 1127
+          },
+          {
+            "level": 11,
+            "fishIndex": 6,
+            "cost": 1387
+          },
+          {
+            "level": 12,
+            "fishIndex": 10,
+            "cost": 1706
+          },
+          {
+            "level": 13,
+            "fishIndex": 6,
+            "cost": 2098
+          },
+          {
+            "level": 14,
+            "fishIndex": 10,
+            "cost": 2581
+          },
+          {
+            "level": 15,
+            "fishIndex": 14,
+            "cost": 3174
+          },
+          {
+            "level": 16,
+            "fishIndex": 12,
+            "cost": 3904
+          },
+          {
+            "level": 17,
+            "fishIndex": 0,
+            "cost": 4803
+          },
+          {
+            "level": 18,
+            "fishIndex": 0,
+            "cost": 5907
+          },
+          {
+            "level": 19,
+            "fishIndex": 12,
+            "cost": 7266
+          },
+          {
+            "level": 20,
+            "fishIndex": 10,
+            "cost": 8937
+          },
+          {
+            "level": 21,
+            "fishIndex": 14,
+            "cost": 10993
+          },
+          {
+            "level": 22,
+            "fishIndex": 12,
+            "cost": 13522
+          },
+          {
+            "level": 23,
+            "fishIndex": 10,
+            "cost": 16632
+          },
+          {
+            "level": 24,
+            "fishIndex": 14,
+            "cost": 20457
+          },
+          {
+            "level": 25,
+            "fishIndex": 12,
+            "cost": 25162
+          }
+        ],
+        "10": [
+          {
+            "level": 1,
+            "fishIndex": 0,
+            "cost": 205
+          },
+          {
+            "level": 2,
+            "fishIndex": 4,
+            "cost": 246
+          },
+          {
+            "level": 3,
+            "fishIndex": 8,
+            "cost": 295
+          },
+          {
+            "level": 4,
+            "fishIndex": 12,
+            "cost": 354
+          },
+          {
+            "level": 5,
+            "fishIndex": 0,
+            "cost": 425
+          },
+          {
+            "level": 6,
+            "fishIndex": 4,
+            "cost": 510
+          },
+          {
+            "level": 7,
+            "fishIndex": 8,
+            "cost": 612
+          },
+          {
+            "level": 8,
+            "fishIndex": 12,
+            "cost": 734
+          },
+          {
+            "level": 9,
+            "fishIndex": 0,
+            "cost": 881
+          },
+          {
+            "level": 10,
+            "fishIndex": 4,
+            "cost": 1057
+          },
+          {
+            "level": 11,
+            "fishIndex": 8,
+            "cost": 1269
+          },
+          {
+            "level": 12,
+            "fishIndex": 12,
+            "cost": 1523
+          },
+          {
+            "level": 13,
+            "fishIndex": 0,
+            "cost": 1827
+          },
+          {
+            "level": 14,
+            "fishIndex": 4,
+            "cost": 2193
+          },
+          {
+            "level": 15,
+            "fishIndex": 8,
+            "cost": 2632
+          },
+          {
+            "level": 16,
+            "fishIndex": 12,
+            "cost": 3158
+          },
+          {
+            "level": 17,
+            "fishIndex": 8,
+            "cost": 3790
+          },
+          {
+            "level": 18,
+            "fishIndex": 8,
+            "cost": 4548
+          },
+          {
+            "level": 19,
+            "fishIndex": 9,
+            "cost": 5457
+          },
+          {
+            "level": 20,
+            "fishIndex": 9,
+            "cost": 6549
+          },
+          {
+            "level": 21,
+            "fishIndex": 10,
+            "cost": 7859
+          },
+          {
+            "level": 22,
+            "fishIndex": 10,
+            "cost": 9431
+          },
+          {
+            "level": 23,
+            "fishIndex": 11,
+            "cost": 11317
+          },
+          {
+            "level": 24,
+            "fishIndex": 11,
+            "cost": 13580
+          },
+          {
+            "level": 25,
+            "fishIndex": 12,
+            "cost": 16296
+          },
+          {
+            "level": 26,
+            "fishIndex": 0,
+            "cost": 19556
+          },
+          {
+            "level": 27,
+            "fishIndex": 1,
+            "cost": 23467
+          },
+          {
+            "level": 28,
+            "fishIndex": 2,
+            "cost": 28160
+          },
+          {
+            "level": 29,
+            "fishIndex": 3,
+            "cost": 33793
+          },
+          {
+            "level": 30,
+            "fishIndex": 14,
+            "cost": 40551
+          }
+        ],
+        "11": [
+          {
+            "level": 1,
+            "fishIndex": 3,
+            "cost": 245
+          },
+          {
+            "level": 2,
+            "fishIndex": 3,
+            "cost": 301
+          },
+          {
+            "level": 3,
+            "fishIndex": 3,
+            "cost": 370
+          },
+          {
+            "level": 4,
+            "fishIndex": 7,
+            "cost": 455
+          },
+          {
+            "level": 5,
+            "fishIndex": 7,
+            "cost": 560
+          },
+          {
+            "level": 6,
+            "fishIndex": 7,
+            "cost": 689
+          },
+          {
+            "level": 7,
+            "fishIndex": 11,
+            "cost": 848
+          },
+          {
+            "level": 8,
+            "fishIndex": 11,
+            "cost": 1043
+          },
+          {
+            "level": 9,
+            "fishIndex": 11,
+            "cost": 1283
+          },
+          {
+            "level": 10,
+            "fishIndex": 12,
+            "cost": 1578
+          },
+          {
+            "level": 11,
+            "fishIndex": 12,
+            "cost": 1941
+          },
+          {
+            "level": 12,
+            "fishIndex": 12,
+            "cost": 2388
+          },
+          {
+            "level": 13,
+            "fishIndex": 13,
+            "cost": 2937
+          },
+          {
+            "level": 14,
+            "fishIndex": 13,
+            "cost": 3613
+          },
+          {
+            "level": 15,
+            "fishIndex": 13,
+            "cost": 4444
+          },
+          {
+            "level": 16,
+            "fishIndex": 14,
+            "cost": 5466
+          },
+          {
+            "level": 17,
+            "fishIndex": 14,
+            "cost": 6724
+          },
+          {
+            "level": 18,
+            "fishIndex": 14,
+            "cost": 8270
+          },
+          {
+            "level": 19,
+            "fishIndex": 16,
+            "cost": 10173
+          },
+          {
+            "level": 20,
+            "fishIndex": 16,
+            "cost": 12513
+          },
+          {
+            "level": 21,
+            "fishIndex": 17,
+            "cost": 15391
+          },
+          {
+            "level": 22,
+            "fishIndex": 17,
+            "cost": 18930
+          },
+          {
+            "level": 23,
+            "fishIndex": 18,
+            "cost": 23285
+          },
+          {
+            "level": 24,
+            "fishIndex": 18,
+            "cost": 28640
+          },
+          {
+            "level": 25,
+            "fishIndex": 18,
+            "cost": 35228
+          }
+        ],
+        "12": [
+          {
+            "level": 1,
+            "fishIndex": 23,
+            "cost": 2000000
+          },
+          {
+            "level": 2,
+            "fishIndex": 27,
+            "cost": 3000000
+          },
+          {
+            "level": 3,
+            "fishIndex": 31,
+            "cost": 4500000
+          },
+          {
+            "level": 4,
+            "fishIndex": 35,
+            "cost": 6750000
+          },
+          {
+            "level": 5,
+            "fishIndex": 39,
+            "cost": 10120000
+          }
+        ],
+        "13": [
+          {
+            "level": 1,
+            "fishIndex": 24,
+            "cost": 215000
+          },
+          {
+            "level": 2,
+            "fishIndex": 25,
+            "cost": 258000
+          },
+          {
+            "level": 3,
+            "fishIndex": 26,
+            "cost": 309600
+          },
+          {
+            "level": 4,
+            "fishIndex": 27,
+            "cost": 371520
+          },
+          {
+            "level": 5,
+            "fishIndex": 24,
+            "cost": 445820
+          },
+          {
+            "level": 6,
+            "fishIndex": 25,
+            "cost": 534990
+          },
+          {
+            "level": 7,
+            "fishIndex": 26,
+            "cost": 641990
+          },
+          {
+            "level": 8,
+            "fishIndex": 27,
+            "cost": 770380
+          },
+          {
+            "level": 9,
+            "fishIndex": 28,
+            "cost": 924460
+          },
+          {
+            "level": 10,
+            "fishIndex": 29,
+            "cost": 1110000
+          },
+          {
+            "level": 11,
+            "fishIndex": 30,
+            "cost": 1330000
+          },
+          {
+            "level": 12,
+            "fishIndex": 31,
+            "cost": 1600000
+          },
+          {
+            "level": 13,
+            "fishIndex": 28,
+            "cost": 1920000
+          },
+          {
+            "level": 14,
+            "fishIndex": 29,
+            "cost": 2300000
+          },
+          {
+            "level": 15,
+            "fishIndex": 30,
+            "cost": 2760000
+          },
+          {
+            "level": 16,
+            "fishIndex": 31,
+            "cost": 3310000
+          },
+          {
+            "level": 17,
+            "fishIndex": 33,
+            "cost": 3980000
+          },
+          {
+            "level": 18,
+            "fishIndex": 34,
+            "cost": 4770000
+          },
+          {
+            "level": 19,
+            "fishIndex": 35,
+            "cost": 5720000
+          },
+          {
+            "level": 20,
+            "fishIndex": 31,
+            "cost": 6870000
+          }
+        ],
+        "14": [
+          {
+            "level": 1,
+            "fishIndex": 28,
+            "cost": 325000
+          },
+          {
+            "level": 2,
+            "fishIndex": 29,
+            "cost": 390000
+          },
+          {
+            "level": 3,
+            "fishIndex": 30,
+            "cost": 468000
+          },
+          {
+            "level": 4,
+            "fishIndex": 31,
+            "cost": 561600
+          },
+          {
+            "level": 5,
+            "fishIndex": 24,
+            "cost": 673920
+          },
+          {
+            "level": 6,
+            "fishIndex": 25,
+            "cost": 808704
+          },
+          {
+            "level": 7,
+            "fishIndex": 26,
+            "cost": 970445
+          },
+          {
+            "level": 8,
+            "fishIndex": 27,
+            "cost": 1164534
+          },
+          {
+            "level": 9,
+            "fishIndex": 28,
+            "cost": 1397441
+          },
+          {
+            "level": 10,
+            "fishIndex": 29,
+            "cost": 1676929
+          },
+          {
+            "level": 11,
+            "fishIndex": 30,
+            "cost": 2012314
+          },
+          {
+            "level": 12,
+            "fishIndex": 31,
+            "cost": 2414777
+          },
+          {
+            "level": 13,
+            "fishIndex": 32,
+            "cost": 2897733
+          },
+          {
+            "level": 14,
+            "fishIndex": 33,
+            "cost": 3477279
+          },
+          {
+            "level": 15,
+            "fishIndex": 34,
+            "cost": 4172735
+          },
+          {
+            "level": 16,
+            "fishIndex": 35,
+            "cost": 5007282
+          },
+          {
+            "level": 17,
+            "fishIndex": 36,
+            "cost": 6008738
+          },
+          {
+            "level": 18,
+            "fishIndex": 37,
+            "cost": 7210486
+          },
+          {
+            "level": 19,
+            "fishIndex": 38,
+            "cost": 8652583
+          },
+          {
+            "level": 20,
+            "fishIndex": 39,
+            "cost": 10383100
+          }
+        ],
+        "15": [
+          {
+            "level": 1,
+            "fishIndex": 32,
+            "cost": 475000
+          },
+          {
+            "level": 2,
+            "fishIndex": 33,
+            "cost": 570000
+          },
+          {
+            "level": 3,
+            "fishIndex": 34,
+            "cost": 684000
+          },
+          {
+            "level": 4,
+            "fishIndex": 35,
+            "cost": 820800
+          },
+          {
+            "level": 5,
+            "fishIndex": 32,
+            "cost": 984960
+          },
+          {
+            "level": 6,
+            "fishIndex": 33,
+            "cost": 1181952
+          },
+          {
+            "level": 7,
+            "fishIndex": 34,
+            "cost": 1418342
+          },
+          {
+            "level": 8,
+            "fishIndex": 35,
+            "cost": 1702011
+          },
+          {
+            "level": 9,
+            "fishIndex": 36,
+            "cost": 2042413
+          },
+          {
+            "level": 10,
+            "fishIndex": 37,
+            "cost": 2450896
+          },
+          {
+            "level": 11,
+            "fishIndex": 38,
+            "cost": 2941075
+          },
+          {
+            "level": 12,
+            "fishIndex": 39,
+            "cost": 3529290
+          },
+          {
+            "level": 13,
+            "fishIndex": 40,
+            "cost": 4235148
+          },
+          {
+            "level": 14,
+            "fishIndex": 41,
+            "cost": 5082177
+          },
+          {
+            "level": 15,
+            "fishIndex": 42,
+            "cost": 6098613
+          },
+          {
+            "level": 16,
+            "fishIndex": 43,
+            "cost": 7318335
+          },
+          {
+            "level": 17,
+            "fishIndex": 35,
+            "cost": 8782002
+          },
+          {
+            "level": 18,
+            "fishIndex": 36,
+            "cost": 10538403
+          },
+          {
+            "level": 19,
+            "fishIndex": 37,
+            "cost": 12646083
+          },
+          {
+            "level": 20,
+            "fishIndex": 38,
+            "cost": 15175300
+          }
+        ],
+        "16": [
+          {
+            "level": 1,
+            "fishIndex": 36,
+            "cost": 625000
+          },
+          {
+            "level": 2,
+            "fishIndex": 36,
+            "cost": 750000
+          },
+          {
+            "level": 3,
+            "fishIndex": 37,
+            "cost": 900000
+          },
+          {
+            "level": 4,
+            "fishIndex": 37,
+            "cost": 1080000
+          },
+          {
+            "level": 5,
+            "fishIndex": 38,
+            "cost": 1296000
+          },
+          {
+            "level": 6,
+            "fishIndex": 38,
+            "cost": 1555200
+          },
+          {
+            "level": 7,
+            "fishIndex": 39,
+            "cost": 1866240
+          },
+          {
+            "level": 8,
+            "fishIndex": 39,
+            "cost": 2239488
+          },
+          {
+            "level": 9,
+            "fishIndex": 28,
+            "cost": 2687386
+          },
+          {
+            "level": 10,
+            "fishIndex": 28,
+            "cost": 3224863
+          },
+          {
+            "level": 11,
+            "fishIndex": 29,
+            "cost": 3869835
+          },
+          {
+            "level": 12,
+            "fishIndex": 29,
+            "cost": 4643802
+          },
+          {
+            "level": 13,
+            "fishIndex": 30,
+            "cost": 5572563
+          },
+          {
+            "level": 14,
+            "fishIndex": 30,
+            "cost": 6687075
+          },
+          {
+            "level": 15,
+            "fishIndex": 31,
+            "cost": 8024490
+          },
+          {
+            "level": 16,
+            "fishIndex": 31,
+            "cost": 9629388
+          },
+          {
+            "level": 17,
+            "fishIndex": 39,
+            "cost": 11555266
+          },
+          {
+            "level": 18,
+            "fishIndex": 39,
+            "cost": 13866319
+          },
+          {
+            "level": 19,
+            "fishIndex": 40,
+            "cost": 16639583
+          },
+          {
+            "level": 20,
+            "fishIndex": 40,
+            "cost": 19967500
+          },
+          {
+            "level": 21,
+            "fishIndex": 41,
+            "cost": 23961000
+          },
+          {
+            "level": 22,
+            "fishIndex": 41,
+            "cost": 28753200
+          },
+          {
+            "level": 23,
+            "fishIndex": 42,
+            "cost": 34503840
+          },
+          {
+            "level": 24,
+            "fishIndex": 42,
+            "cost": 41404608
+          },
+          {
+            "level": 25,
+            "fishIndex": 43,
+            "cost": 49685530
+          }
+        ],
+        "17": [
+          {
+            "level": 1,
+            "fishIndex": 36,
+            "cost": 850000
+          },
+          {
+            "level": 2,
+            "fishIndex": 37,
+            "cost": 1020000
+          },
+          {
+            "level": 3,
+            "fishIndex": 38,
+            "cost": 1224000
+          },
+          {
+            "level": 4,
+            "fishIndex": 39,
+            "cost": 1468800
+          },
+          {
+            "level": 5,
+            "fishIndex": 32,
+            "cost": 1762560
+          },
+          {
+            "level": 6,
+            "fishIndex": 33,
+            "cost": 2115072
+          },
+          {
+            "level": 7,
+            "fishIndex": 34,
+            "cost": 2538086
+          },
+          {
+            "level": 8,
+            "fishIndex": 35,
+            "cost": 3045704
+          },
+          {
+            "level": 9,
+            "fishIndex": 40,
+            "cost": 3654844
+          },
+          {
+            "level": 10,
+            "fishIndex": 41,
+            "cost": 4385813
+          },
+          {
+            "level": 11,
+            "fishIndex": 42,
+            "cost": 5262976
+          },
+          {
+            "level": 12,
+            "fishIndex": 43,
+            "cost": 6315571
+          },
+          {
+            "level": 13,
+            "fishIndex": 40,
+            "cost": 7578685
+          },
+          {
+            "level": 14,
+            "fishIndex": 41,
+            "cost": 9094422
+          },
+          {
+            "level": 15,
+            "fishIndex": 42,
+            "cost": 10913307
+          },
+          {
+            "level": 16,
+            "fishIndex": 43,
+            "cost": 13095968
+          },
+          {
+            "level": 17,
+            "fishIndex": 40,
+            "cost": 15715162
+          },
+          {
+            "level": 18,
+            "fishIndex": 41,
+            "cost": 18858194
+          },
+          {
+            "level": 19,
+            "fishIndex": 42,
+            "cost": 22629833
+          },
+          {
+            "level": 20,
+            "fishIndex": 35,
+            "cost": 27155800
+          },
+          {
+            "level": 21,
+            "fishIndex": 28,
+            "cost": 32586960
+          },
+          {
+            "level": 22,
+            "fishIndex": 34,
+            "cost": 39104352
+          },
+          {
+            "level": 23,
+            "fishIndex": 25,
+            "cost": 46925222
+          },
+          {
+            "level": 24,
+            "fishIndex": 29,
+            "cost": 56310267
+          },
+          {
+            "level": 25,
+            "fishIndex": 35,
+            "cost": 67572320
+          },
+          {
+            "level": 26,
+            "fishIndex": 43,
+            "cost": 81086784
+          },
+          {
+            "level": 27,
+            "fishIndex": 40,
+            "cost": 97304141
+          },
+          {
+            "level": 28,
+            "fishIndex": 37,
+            "cost": 116764969
+          },
+          {
+            "level": 29,
+            "fishIndex": 34,
+            "cost": 140117963
+          },
+          {
+            "level": 30,
+            "fishIndex": 36,
+            "cost": 168141556
+          }
+        ]
+      },
+      "enhanceGemCosts": {
+        "0": {
+          "name": "Fish Multiplier",
+          "base": 500,
+          "step": 500,
+          "cap": 99999,
+          "maxLevel": 255,
+          "unlockBoat": 0,
+          "unlockT2Boat": 0,
+          "effectType": "fish_multi",
+          "perLevel": 0.05
+        },
+        "1": {
+          "name": "Fishing Drone (x1)",
+          "base": 750,
+          "step": 500,
+          "maxLevel": 25,
+          "unlockBoat": 0,
+          "unlockT2Boat": 0,
+          "effectType": "drone_capacity",
+          "perLevel": 1
+        },
+        "2": {
+          "name": "Rod Multiplier",
+          "base": 850,
+          "step": 750,
+          "maxLevel": 20,
+          "unlockBoat": 0,
+          "unlockT2Boat": 0,
+          "effectType": "rod_power_multi",
+          "perLevel": 0.05
+        },
+        "3": {
+          "name": "Tick Speed",
+          "base": 1000,
+          "step": 750,
+          "maxLevel": 20,
+          "unlockBoat": 1,
+          "unlockT2Boat": 0,
+          "effectType": "tick_reduction_sec",
+          "perLevel": 0.5
+        },
+        "4": {
+          "name": "Drone Multiplier",
+          "base": 1150,
+          "step": 850,
+          "maxLevel": 25,
+          "unlockBoat": 1,
+          "unlockT2Boat": 0,
+          "effectType": "drone_power_multi",
+          "perLevel": 0.08
+        },
+        "5": {
+          "name": "Token Multiplier",
+          "base": 1250,
+          "step": 950,
+          "maxLevel": 20,
+          "unlockBoat": 1,
+          "unlockT2Boat": 0,
+          "effectType": "token_multi",
+          "perLevel": 0.05
+        },
+        "6": {
+          "name": "Double Tick Chance",
+          "base": 1450,
+          "step": 1050,
+          "maxLevel": 20,
+          "unlockBoat": 2,
+          "unlockT2Boat": 0,
+          "effectType": "double_tick_chance",
+          "perLevel": 0.005
+        },
+        "7": {
+          "name": "Tiny Notice Chance",
+          "base": 1750,
+          "step": 1125,
+          "maxLevel": 20,
+          "unlockBoat": 3,
+          "unlockT2Boat": 0,
+          "effectType": "tiny_notice_chance",
+          "perLevel": 0.005
+        },
+        "8": {
+          "name": "Shiny Multiplier",
+          "base": 1950,
+          "step": 1325,
+          "maxLevel": 20,
+          "unlockBoat": 4,
+          "unlockT2Boat": 0,
+          "effectType": "shiny_multi",
+          "perLevel": 0.05
+        },
+        "9": {
+          "name": "Fishing Drone (x3)",
+          "base": 2450,
+          "step": 1775,
+          "maxLevel": 20,
+          "unlockBoat": 5,
+          "unlockT2Boat": 0,
+          "effectType": "drone_capacity",
+          "perLevel": 3
+        },
+        "10": {
+          "name": "Tier 2 Dock Ticks",
+          "base": 15000,
+          "step": 5000,
+          "maxLevel": 10,
+          "unlockBoat": 5,
+          "unlockT2Boat": 1,
+          "effectType": "t2_dock_ticks",
+          "perLevel": -1
+        },
+        "11": {
+          "name": "Triple Tick Chance",
+          "base": 4450,
+          "step": 3475,
+          "maxLevel": 20,
+          "unlockBoat": 5,
+          "unlockT2Boat": 2,
+          "effectType": "triple_tick_chance",
+          "perLevel": 0.004
+        },
+        "12": {
+          "name": "Super Shiny Multi",
+          "base": 5550,
+          "step": 4250,
+          "maxLevel": 20,
+          "unlockBoat": 5,
+          "unlockT2Boat": 3,
+          "effectType": "super_shiny_multi",
+          "perLevel": 0.15
+        },
+        "13": {
+          "name": "Tier 2 Dock Power",
+          "base": 7550,
+          "step": 4950,
+          "maxLevel": 20,
+          "unlockBoat": 5,
+          "unlockT2Boat": 4,
+          "effectType": "t2_dock_power",
+          "perLevel": 0.05
+        },
+        "14": {
+          "name": "Poly Card Multi",
+          "base": 9550,
+          "step": 6250,
+          "maxLevel": 20,
+          "unlockBoat": 5,
+          "unlockT2Boat": 5,
+          "effectType": "poly_card_multi",
+          "perLevel": 0.1
+        }
+      },
+      "fishingSkills": [
+        {
+          "skillId": "fishing-with-friends",
+          "index": 42,
+          "name": "Fishing With Friends",
+          "maxLevel": 3,
+          "spCosts": [
+            40,
+            50,
+            63
+          ],
+          "gemPerSp": 125
+        },
+        {
+          "skillId": "friendship-ended-with-tier-1-items",
+          "index": 43,
+          "name": "Friendship Ended With Tier 1 Items",
+          "maxLevel": 3,
+          "spCosts": [
+            50,
+            63,
+            78
+          ],
+          "gemPerSp": 125
+        },
+        {
+          "skillId": "lets-pick-up-the-pace",
+          "index": 44,
+          "name": "Let's Pick Up The Pace",
+          "maxLevel": 3,
+          "spCosts": [
+            40,
+            50,
+            63
+          ],
+          "gemPerSp": 125
+        },
+        {
+          "skillId": "with-this-fish-i-summon-two-more-fish",
+          "index": 45,
+          "name": "With This Fish I Summon Two More Fish",
+          "maxLevel": 3,
+          "spCosts": [
+            50,
+            63,
+            78
+          ],
+          "gemPerSp": 125
+        },
+        {
+          "skillId": "motley-school",
+          "index": 51,
+          "name": "Motley School",
+          "maxLevel": 3,
+          "spCosts": [
+            100,
+            125,
+            156
+          ],
+          "gemPerSp": 125
+        },
+        {
+          "skillId": "completionist-gatekeeper",
+          "index": 52,
+          "name": "Completionist Gatekeeper",
+          "maxLevel": 3,
+          "spCosts": [
+            100,
+            125,
+            156
+          ],
+          "gemPerSp": 125
+        }
+      ]
+    }
+  }
+};

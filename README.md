@@ -1,0 +1,48 @@
+# Idle Obelisk Miner — Progression Checklist
+
+**Live App:** [https://pierrer22.github.io/obelisk/](https://pierrer22.github.io/obelisk/)
+
+Interactive web checklist and standalone Markdown guide synthesized from the [Idle Obelisk Miner Wiki Guides](https://shminer.miraheze.org/wiki/Guides) (covering **OB 0 through OB 70+** across Worlds 1–4).
+
+## Opening the Interactive Web App
+
+You can use the checklist offline in any modern browser:
+
+1. **Direct file open:** Open `index.html` directly in your browser (it loads `data/progression.js` via `window.IOM_DATA`, so no server is required).
+2. **Local HTTP server (optional):**
+   ```bash
+   python3 -m http.server 8000
+   ```
+   Then open [http://localhost:8000](http://localhost:8000) in your browser.
+
+Progress, current Obelisk level, imported ExportStats snapshots, and theme preferences are saved automatically in browser `localStorage`.
+
+## ExportStats JSON Import & Next Steps Advisor
+
+You can import your in-game **ExportStats** JSON (from the in-game Settings -> Export Stats button) directly into the web app to power the **Next Steps Advisor** and automatic checklist completion:
+
+1. **Import Save:** Paste your ExportStats JSON or upload a `.json` file in the **Import ExportStats** panel.
+2. **Auto-Checked Progress:** Imported stats automatically update your Obelisk level and auto-check matching checklist milestones (`autoCheckRules` in `data/advisor_catalog.json`).
+3. **Next Steps Advisor:** View personalized recommendations across:
+   - **Gem Spending Priority** (Tier 1–5 roadmap, including Post-OB37 Whale/Lootbug/Arch/Fishing order)
+   - **Skill Tree** (recommended S-tier, milestone & multi-level Fishing interleaving order via `recommendedSteps`)
+   - **Stargazing** (23 Stars, 16 Regular Upgrades, 22 Super Star Upgrades, and active floor sets)
+   - **Archaeology** (Fragment & Gem upgrade phases + all 37 Idols)
+   - **Fishing** (11 Docks, 18 Upgrades, 15 Enhancements, 11 Tributes, Poseidon Idol criteria, and `obefish` V2.0.6 fish/cost tables)
+
+## Using `PROGRESSION_CHECKLIST.md`
+
+[PROGRESSION_CHECKLIST.md](PROGRESSION_CHECKLIST.md) is a standalone GitHub-flavored Markdown version of the full checklist:
+- Use the **Quick-Jump Table of Contents** at the top to jump straight to your current Obelisk range.
+- Each phase lists **Focus Now** priorities, **Avoid / Common Traps** warnings, and `- [ ]` checklist items tagged with `[Category | OB Range]` and source wiki links.
+- Check the **Strategy Reference Appendix** at the bottom for condensed summaries of all 13 guides (Progression, Gem Spending, Cards & Secret Misc Cards, Platinize Statues, Cherry Bomb, Grainbow, Full & DerSucher Archaeology, Events post-V2.2.61, PC Play, ExportStats, Post-OB37 Plat Strat Roadmap, and Let's Go Fishing Dock 1–3 Cadence & Notice Token Trick).
+
+## Rebuilding Outputs
+
+`data/progression.json` and `data/advisor_catalog.json` are the single sources of truth. After editing either JSON file, validate the schemas and regenerate `data/progression.js`, `data/advisor_catalog.js`, and `PROGRESSION_CHECKLIST.md` using Python 3 (standard library only):
+
+```bash
+python3 scripts/build_outputs.py
+```
+
+The script validates all required keys, unique IDs, contiguous indices, category/priority values, numeric Obelisk ranges, `autoCheckRules` references against `data/progression.json`, and `https://` source URLs before writing outputs.
