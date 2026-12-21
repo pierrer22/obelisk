@@ -24,6 +24,7 @@
       ownedArchUpgrades: {},
     },
     starOptMode: 'balanced',
+    obeliskItemMode: 'all',
     platStrat: {
       tinRemainingQ: 10,
       currentGems: 0,
@@ -135,6 +136,13 @@
       ) {
         state.starOptMode = parsed.starOptMode;
       }
+      if (
+        parsed.obeliskItemMode === 'none' ||
+        parsed.obeliskItemMode === 'basic' ||
+        parsed.obeliskItemMode === 'all'
+      ) {
+        state.obeliskItemMode = parsed.obeliskItemMode;
+      }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
           tinRemainingQ: Math.max(0, Number(parsed.platStrat.tinRemainingQ ?? 10) || 0),
@@ -169,6 +177,7 @@
         exportStats: state.exportStats,
         manualState: state.manualState,
         starOptMode: state.starOptMode,
+        obeliskItemMode: state.obeliskItemMode,
         platStrat: state.platStrat,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -280,6 +289,7 @@
         exportStats: state.exportStats,
         manualState: state.manualState,
         starOptMode: state.starOptMode,
+        obeliskItemMode: state.obeliskItemMode,
         platStrat: state.platStrat,
       },
       state.data,
@@ -837,6 +847,18 @@
     bar.hidden = false;
   }
 
+  function jumpToAdvisorDomain(domain) {
+    state.activeTab = 'advisor';
+    saveState();
+    renderTabs();
+    const target = $(`advisor-card-${domain || 'gem'}`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('is-highlighted');
+      setTimeout(() => target.classList.remove('is-highlighted'), 1800);
+    }
+  }
+
   function renderDoThisNext(recs) {
     const banner = $('do-this-next-banner');
     if (!banner) return;
@@ -847,8 +869,70 @@
     }
     $('do-next-domain-badge').textContent = h.badge || 'Advisor';
     $('do-next-cost').textContent = h.cost || 'Varies';
+    const subBadge = $('do-next-substep-badge');
+    if (subBadge) {
+      if (h.subStepLabel) {
+        subBadge.textContent = h.subStepLabel;
+        subBadge.hidden = false;
+      } else {
+        subBadge.hidden = true;
+      }
+    }
+    const parentEl = $('do-next-parent');
+    if (parentEl) {
+      if (h.parentStep) {
+        parentEl.textContent = `Part of: ${h.parentStep}`;
+        parentEl.hidden = false;
+      } else {
+        parentEl.hidden = true;
+      }
+    }
     $('do-next-title').textContent = h.title || '';
     $('do-next-reason').textContent = h.reason || '';
+
+    const subListEl = $('do-next-substeps');
+    if (subListEl) {
+      const rem = Array.isArray(h.remainingSubSteps) ? h.remainingSubSteps : [];
+      subListEl.replaceChildren();
+      if (rem.length > 0) {
+        for (const stepText of rem) {
+          subListEl.appendChild(el('li', { textContent: `Then: ${stepText}` }));
+        }
+        subListEl.hidden = false;
+      } else {
+        subListEl.hidden = true;
+      }
+    }
+
+    const stripEl = $('do-next-domain-strip');
+    if (stripEl) {
+      const summaries = Array.isArray(h.domainSummaries) ? h.domainSummaries : [];
+      stripEl.replaceChildren();
+      if (summaries.length > 0) {
+        for (const s of summaries) {
+          stripEl.appendChild(
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'domain-summary-pill',
+                title: `Jump to ${s.label}`,
+                onClick: () => jumpToAdvisorDomain(s.domain),
+              },
+              [
+                el('span', { textContent: `${s.icon} ` }),
+                el('strong', { textContent: `${s.label}:` }),
+                el('span', { textContent: ` ${s.action}` }),
+              ]
+            )
+          );
+        }
+        stripEl.hidden = false;
+      } else {
+        stripEl.hidden = true;
+      }
+    }
+
     $('btn-do-next-jump').dataset.domain = h.domain || 'gem';
     banner.hidden = false;
   }
@@ -1424,12 +1508,82 @@
           ])
         : null;
 
+      const vu = r.veinUpgrades;
+      const veinSectionEl =
+        vu && vu.unlocked
+          ? el('div', { className: 'vein-upgrades-section', id: 'stargazing-vein-upgrades' }, [
+              el('div', { className: 'vein-section-header' }, [
+                el('span', { textContent: '🪨 Vein Upgrades (Construct Research)' }),
+                el('span', {
+                  className: 'badge badge-muted',
+                  textContent: `${vu.researchedCount}/${vu.totalVeins} unlocked • ${vu.spawn2xCount}/${vu.totalVeins} 2x`,
+                }),
+              ]),
+              vu.veinBlocker
+                ? el('div', { className: 'hold-warning-badge', textContent: `⚠ ${vu.veinBlocker}` })
+                : null,
+              vu.statsSummary
+                ? el('div', { className: 'vein-stats-row' }, [
+                    el('span', { className: 'badge badge-ob', textContent: `Spawn ${Number(vu.statsSummary.spawnRateMulti || 1).toFixed(2)}x` }),
+                    el('span', { className: 'badge badge-ob', textContent: `Income ${Number(vu.statsSummary.incomeMulti || 1).toFixed(2)}x` }),
+                    el('span', { className: 'badge badge-ob', textContent: `Gold ${Number(vu.statsSummary.goldenChance || 0).toFixed(1)}%` }),
+                    el('span', { className: 'badge badge-ob', textContent: `Rainbow ${Number(vu.statsSummary.rainbowChance || 0).toFixed(1)}%` }),
+                  ])
+                : null,
+              el('div', { className: 'advisor-subgrid' }, [
+                el('div', { className: 'advisor-subbox' }, [
+                  el('div', { className: 'advisor-subbox-label', textContent: 'Next Vein Research' }),
+                  el('div', {
+                    className: 'advisor-subbox-title',
+                    textContent: vu.nextResearch
+                      ? `${vu.nextResearch.name} (W${vu.nextResearch.world}${vu.nextResearch.worldLocked ? ' — Locked' : ''})`
+                      : 'All Veins Researched',
+                  }),
+                  vu.nextResearch
+                    ? el('div', { className: 'advisor-subbox-note', textContent: vu.nextResearch.unlockCost })
+                    : null,
+                ]),
+                el('div', { className: 'advisor-subbox' }, [
+                  el('div', { className: 'advisor-subbox-label', textContent: 'Next 2x Vein Spawn' }),
+                  el('div', {
+                    className: 'advisor-subbox-title',
+                    textContent: vu.next2xSpawn
+                      ? `${vu.next2xSpawn.name} (W${vu.next2xSpawn.world}${vu.next2xSpawn.worldLocked ? ' — Locked' : ''})`
+                      : 'All 2x Spawns Bought',
+                  }),
+                  vu.next2xSpawn
+                    ? el('div', {
+                        className: 'advisor-subbox-note',
+                        textContent: `${vu.next2xSpawn.needsResearch ? 'Research first • ' : ''}${vu.next2xSpawn.spawn2xCost}`,
+                      })
+                    : null,
+                ]),
+              ]),
+              Array.isArray(vu.veinsList) && vu.veinsList.length > 0
+                ? el('details', { className: 'arch-checklist-details' }, [
+                    el('summary', { textContent: `Vein Research & 2x Spawn (${vu.researchedCount}/${vu.veinsList.length} shown)` }),
+                    el(
+                      'div',
+                      { className: 'arch-checklist-list' },
+                      vu.veinsList.map((v) =>
+                        el('div', { className: `arch-check-row ${v.researched && v.has2xSpawn ? 'is-owned' : ''}` }, [
+                          el('span', {
+                            textContent: `${v.researched ? '✅' : '⬜'} ${v.name} (W${v.world}) — ${v.has2xSpawn ? '2x ✓' : `2x: ${v.spawn2xCost}`}`,
+                          }),
+                        ])
+                      )
+                    ),
+                  ])
+                : null,
+            ])
+          : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-stargazing', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
         [
           el('div', { className: 'advisor-card-header' }, [
-            el('h3', { className: 'advisor-card-title', textContent: '🔭 Next Stargazing Upgrade' }),
+            el('h3', { className: 'advisor-card-title', textContent: '🔭 Next Stargazing & Vein Upgrades' }),
             el('span', {
               className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
               textContent: r.unlocked ? 'Unlocked' : `Locked (OB ${r.unlockObelisk})`,
@@ -1438,9 +1592,122 @@
           holdBadge,
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
           subGrid,
+          veinSectionEl,
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
+      grid.appendChild(card);
+    }
+
+    // 4b. Next Obelisk Pickaxe Calculator Card
+    if (recs.obelisk) {
+      const r = recs.obelisk;
+      const modeButtons = [
+        { id: 'none', label: 'No Items (1x)' },
+        { id: 'basic', label: 'Rock + Primal (2.6x)' },
+        { id: 'all', label: `All Items (${Number(r.selectedItemMult && r.itemMode === 'all' ? r.selectedItemMult : 7.8).toFixed(1)}x)` },
+      ];
+      const modePills = el(
+        'div',
+        { className: 'mode-pills' },
+        modeButtons.map((m) =>
+          el('button', {
+            type: 'button',
+            className: `mode-pill ${state.obeliskItemMode === m.id ? 'is-active' : ''}`,
+            textContent: m.label,
+            onClick: () => {
+              state.obeliskItemMode = m.id;
+              saveState();
+              renderAll();
+            },
+          })
+        )
+      );
+
+      const fmtSci = (num) => {
+        if (!Number.isFinite(num)) return '—';
+        if (Math.abs(num) < 1e15) return formatCompactNumber(num);
+        const exp = Math.floor(Math.log10(Math.abs(num)));
+        return `${(num / Math.pow(10, exp)).toFixed(2)}e${exp}`;
+      };
+
+      const metricsGrid = r.hasExportStats
+        ? el('div', { className: 'obelisk-metrics-grid' }, [
+            el('div', { className: 'plat-metric-pill' }, [
+              el('span', { className: 'plat-metric-label', textContent: `OB ${r.targetObelisk} Armor` }),
+              el('strong', { textContent: fmtSci(r.effArmor) }),
+            ]),
+            el('div', { className: 'plat-metric-pill' }, [
+              el('span', { className: 'plat-metric-label', textContent: `OB ${r.targetObelisk} HP` }),
+              el('strong', { textContent: fmtSci(r.baseHp) }),
+            ]),
+            el('div', { className: 'plat-metric-pill' }, [
+              el('span', { className: 'plat-metric-label', textContent: 'Pickaxe Dmg' }),
+              el('strong', { textContent: fmtSci(r.effectiveDmg) }),
+            ]),
+            el('div', { className: `plat-metric-pill ${r.fightsNow <= 3 ? 'is-highlight' : ''}` }, [
+              el('span', { className: 'plat-metric-label', textContent: 'Fights Now' }),
+              el('strong', { textContent: Number.isFinite(r.fightsNow) ? String(r.fightsNow) : '0 dmg' }),
+            ]),
+          ])
+        : null;
+
+      const reqList = Array.isArray(r.requiredUpgrades) ? r.requiredUpgrades : [];
+      const reqBody =
+        r.hasExportStats && reqList.length > 0
+          ? el(
+              'ul',
+              { className: 'pickaxe-plan-list' },
+              reqList.map((u) =>
+                el('li', { className: 'pickaxe-plan-item' }, [
+                  el('strong', { textContent: `${u.name} (Lv ${u.currentLevel} → ${u.targetLevel})` }),
+                  el('div', { className: 'pickaxe-plan-meta' }, [
+                    el('span', { className: 'badge badge-repeatable', textContent: u.note }),
+                    el('span', { className: 'badge badge-muted', textContent: u.costBar }),
+                  ]),
+                ])
+              )
+            )
+          : r.hasExportStats && r.fightsNow <= 3
+            ? el('p', { className: 'plat-hold-note', textContent: `No extra Pickaxe upgrades needed — defeat OB ${r.targetObelisk} now!` })
+            : null;
+
+      const shortfallNote =
+        r.hasExportStats && !r.canDefeatWithUpgrades
+          ? el('p', {
+              className: 'obelisk-shortfall-note',
+              textContent: `Shortfall after maxing unlocked Pickaxe upgrades: ${r.remainingShortfallMult.toFixed(2)}x. Focus permanent damage (Polychrome Power, Statues, Relics, Pickaxe Gem Upgrade, Hamburger Bonus).`,
+            })
+          : null;
+
+      const card = el('article', { id: 'advisor-card-obelisk', className: 'advisor-card' }, [
+        el('div', { className: 'advisor-card-header' }, [
+          el('h3', { className: 'advisor-card-title', textContent: `⛏️ Next Obelisk (OB ${r.targetObelisk}) Pickaxe Plan` }),
+          el('span', {
+            className: `badge ${r.fightsNow <= 3 ? 'badge-repeatable' : 'badge-current'}`,
+            textContent: r.hasExportStats
+              ? r.fightsNow <= 3
+                ? 'Ready Now'
+                : `${r.multNeeded1Fight.toFixed(1)}x needed`
+              : 'Import Save',
+          }),
+        ]),
+        modePills,
+        renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+        metricsGrid,
+        reqBody,
+        shortfallNote,
+        el('div', { className: 'advisor-card-footer' }, [
+          el('span', { className: 'badge badge-ob', textContent: `Crit avg ${Number(r.avgCritMult || 1).toFixed(1)}x • ${r.hitsPerFight || 0} hits` }),
+          el('a', {
+            href: r.sourceUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'item-source-link',
+            textContent: 'Wiki Guide ↗',
+          }),
+        ]),
+      ]);
       grid.appendChild(card);
     }
 
@@ -1766,6 +2033,7 @@
       checkedIds: Array.from(state.checkedSet),
       manualState: state.manualState,
       starOptMode: state.starOptMode,
+      obeliskItemMode: state.obeliskItemMode,
       platStrat: state.platStrat,
       ...(state.exportStats ? { exportStats: state.exportStats } : {}),
     };
@@ -1869,6 +2137,13 @@
       ) {
         state.starOptMode = p.starOptMode;
       }
+      if (
+        p.obeliskItemMode === 'none' ||
+        p.obeliskItemMode === 'basic' ||
+        p.obeliskItemMode === 'all'
+      ) {
+        state.obeliskItemMode = p.obeliskItemMode;
+      }
       if (p.platStrat && typeof p.platStrat === 'object') {
         state.platStrat = {
           tinRemainingQ: Math.max(0, Number(p.platStrat.tinRemainingQ ?? 10) || 0),
@@ -1942,16 +2217,7 @@
     });
 
     $('btn-do-next-jump').addEventListener('click', (e) => {
-      const domain = e.currentTarget.dataset.domain || 'gem';
-      state.activeTab = 'advisor';
-      saveState();
-      renderTabs();
-      const target = $(`advisor-card-${domain}`);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        target.classList.add('is-highlighted');
-        setTimeout(() => target.classList.remove('is-highlighted'), 1800);
-      }
+      jumpToAdvisorDomain(e.currentTarget.dataset.domain || 'gem');
     });
 
     $('checklist-search').addEventListener('input', (e) => {

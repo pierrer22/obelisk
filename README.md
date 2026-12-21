@@ -25,9 +25,11 @@ You can import your in-game **ExportStats** JSON (from the in-game Settings -> E
 1. **Import Save:** Paste your ExportStats JSON or upload a `.json` file in the **Import ExportStats** panel.
 2. **Auto-Checked Progress:** Imported stats automatically update your Obelisk level and auto-check matching checklist milestones (`autoCheckRules` in `data/advisor_catalog.json`).
 3. **Next Steps Advisor:** View personalized recommendations across:
-   - **Gem Spending Priority** (Tier 1–5 roadmap, including Post-OB37 Whale/Lootbug/Arch/Fishing order)
+   - **Ultimate Next Step** banner (summarizes all 7 advisor domains and automatically breaks multi-step guide entries down to the exact next immediate sub-step)
+   - **Gem Spending Priority** (Tier 1–5 roadmap, including Post-OB37 Whale/Lootbug/Arch/Fishing order & Plat Strat Gem Bomb/10x Bomb Recharge budget)
+   - **Next Obelisk Pickaxe Plan** (exact OB HP/Armor calculation with combat item toggles and greedy Pickaxe/Armor upgrade roadmap)
    - **Skill Tree** (recommended S-tier, milestone & multi-level Fishing interleaving order via `recommendedSteps`)
-   - **Stargazing** (23 Stars, 16 Regular Upgrades, 22 Super Star Upgrades, and active floor sets)
+   - **Stargazing & Vein Upgrades** (23 Stars, 16 Regular Upgrades with exact Super Star hold amounts, 22 Super Star Upgrades, and all 21 Construct Vein Research / 2x Spawn upgrades)
    - **Archaeology** (Fragment & Gem upgrade phases + all 37 Idols)
    - **Fishing** (11 Docks, 18 Upgrades, 15 Enhancements, 11 Tributes, Poseidon Idol criteria, and `obefish` V2.0.6 fish/cost tables)
 

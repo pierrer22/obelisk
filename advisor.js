@@ -1410,11 +1410,77 @@
         pendingSSTargets.join('; ') + '. Keep buying Regular Upgrades with Veins meanwhile.'
       : '';
 
+    // Vein Upgrades (Construct Research & 2x Spawn)
+    var sStats = ctx.statsLower || {};
+    var veins = Array.isArray(sgCatalog.veins) ? sgCatalog.veins : [];
+    var veinUnlocked = ctx.obeliskLevel >= 19;
+    var researchedCount = (veinUnlocked && ctx.statsLower)
+      ? Math.min(veins.length, Math.max(0, Math.floor(toNum(sStats.vein_researched_array, -1)) + 1))
+      : 0;
+    var spawn2xCount = (veinUnlocked && ctx.statsLower)
+      ? Math.min(veins.length, Math.max(0, Math.floor(toNum(sStats.vein_2x_spawn_array, -1)) + 1))
+      : 0;
+    var nextResearch = (veinUnlocked && researchedCount < veins.length)
+      ? Object.assign({}, veins[researchedCount], { worldLocked: veins[researchedCount].world > ctx.world })
+      : null;
+    var next2xSpawn = (veinUnlocked && spawn2xCount < veins.length)
+      ? Object.assign({}, veins[spawn2xCount], {
+          needsResearch: veins[spawn2xCount].index >= researchedCount,
+          worldLocked: veins[spawn2xCount].world > ctx.world
+        })
+      : null;
+    var veinsList = veins
+      .filter(function (v) { return v.world <= Math.min(4, ctx.world + 1); })
+      .map(function (v) {
+        return {
+          index: v.index,
+          name: v.name,
+          world: v.world,
+          unlockCost: v.unlockCost,
+          spawn2xCost: v.spawn2xCost,
+          researched: v.index < researchedCount,
+          has2xSpawn: v.index < spawn2xCount,
+          worldLocked: v.world > ctx.world
+        };
+      });
+    var veinUpgrades = {
+      unlocked: veinUnlocked,
+      researchedCount: researchedCount,
+      spawn2xCount: spawn2xCount,
+      totalVeins: veins.length,
+      nextResearch: nextResearch,
+      next2xSpawn: next2xSpawn,
+      statsSummary: {
+        spawnRateMulti: toNum(sStats.vein_spawn_rate_multi, 1),
+        incomeMulti: toNum(sStats.vein_income_multi, 1),
+        goldenChance: toNum(sStats.golden_vein_chance, 0),
+        rainbowChance: toNum(sStats.rainbow_vein_chance, 0)
+      },
+      veinBlocker: '',
+      veinsList: veinsList
+    };
+
     // Defer avoidEarly ("Super Star Supergiant Chance", "All Star Multiplier") when non-deferred upgrades remain
     var nonDeferredReg = unmaxedRegular.filter(function (u) { return !u.avoidEarly; });
     var regPool = nonDeferredReg.length > 0 ? nonDeferredReg : unmaxedRegular;
     regPool.sort(function (a, b) { return a.priorityRank - b.priorityRank; });
     var nextRegular = regPool.length > 0 ? regPool[0] : null;
+
+    // Check if Upgrade Telescope next level is blocked by an unresearched Vein
+    var teleVeinMap = sgCatalog.telescopeVeinByLevel || {};
+    if (nextRegular && nextRegular.id === 'upgrade-telescope') {
+      var reqVeinIdx = teleVeinMap[String(nextRegular.currentLevel + 1)];
+      if (typeof reqVeinIdx === 'number' && reqVeinIdx >= researchedCount && veins[reqVeinIdx]) {
+        var reqVein = veins[reqVeinIdx];
+        var reqWorldLocked = reqVein.world > ctx.world;
+        veinUpgrades.veinBlocker = 'Telescope Lv ' + (nextRegular.currentLevel + 1) + ' needs ' +
+          reqVein.name + ' (#' + (reqVein.index + 1) + ', World ' + reqVein.world +
+          (reqWorldLocked ? ' — unlock World ' + reqVein.world + ' first' : ' — research it in Construct') + ').';
+        if (reqWorldLocked && regPool.length > 1) {
+          nextRegular = regPool[1];
+        }
+      }
+    }
 
     // Super Star upgrades (only genuinely unlocked ones)
     var unmaxedSS = [];
@@ -1513,9 +1579,278 @@
       holdSuperStarsCost: totalPendingSSCost,
       holdSuperStarsTargets: pendingSSTargets,
       holdSuperStarsExplanation: holdSuperStarsExplanation,
+      veinUpgrades: veinUpgrades,
       cost: cost,
       reason: reason,
       queue: queue,
+      sourceUrl: sourceUrl
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Domain 4b: Next Obelisk Pickaxe Upgrade Calculator                        */
+  /* ------------------------------------------------------------------------ */
+
+  function formatSci(num) {
+    if (!Number.isFinite(num)) return '0';
+    var abs = Math.abs(num);
+    if (abs < 1000) return Math.round(num).toLocaleString('en-US');
+    if (abs < 1e15) return formatCompactNumber(num);
+    var exp = Math.floor(Math.log10(abs));
+    var mant = num / Math.pow(10, exp);
+    return mant.toFixed(2) + 'e' + exp;
+  }
+
+  function buildObeliskPickaxeRecommendation(ctx, catalog) {
+    var pickCat = (catalog && catalog.obeliskPickaxe) ? catalog.obeliskPickaxe : {};
+    var sourceUrl = pickCat.sourceUrl || 'https://shminer.miraheze.org/wiki/Obelisk';
+    var targetOb = Math.max(1, ctx.obeliskLevel + 1);
+    var baseArmor = targetOb === 1
+      ? 5
+      : (targetOb <= 60
+          ? Math.round(10 * Math.pow(2.8, targetOb - 1))
+          : Math.round(10 * Math.pow(2.8, 60) * Math.pow(9.5, targetOb - 60)));
+    var baseHp = targetOb <= 60
+      ? Math.round(100000 * Math.pow(2.8, targetOb - 1))
+      : Math.round(100000 * Math.pow(2.8, 60) * Math.pow(30, targetOb - 60));
+
+    var itemMode = (ctx.obeliskItemMode === 'none' || ctx.obeliskItemMode === 'basic') ? ctx.obeliskItemMode : 'all';
+    if (!ctx.statsLower) {
+      return {
+        hasExportStats: false,
+        targetObelisk: targetOb,
+        itemMode: itemMode,
+        baseArmor: baseArmor,
+        effArmor: baseArmor,
+        baseHp: baseHp,
+        armorMult: 1,
+        selectedItemMult: itemMode === 'none' ? 1 : (itemMode === 'basic' ? 2.6 : 7.8),
+        unbuffedDmg: 0,
+        effectiveDmg: 0,
+        avgCritMult: 1,
+        hitsPerFight: 0,
+        fightDuration: 30,
+        fightsNow: Infinity,
+        reqBasePierce: baseArmor * 1.001,
+        reqBase1Fight: baseArmor,
+        multNeededPierce: 0,
+        multNeeded1Fight: 0,
+        requiredUpgrades: [],
+        allAvailableUpgrades: [],
+        remainingShortfallMult: 1,
+        canDefeatWithUpgrades: false,
+        nextAction: 'Import ExportStats JSON to calculate OB ' + targetOb + ' requirements',
+        cost: 'OB ' + targetOb + ' Armor: ' + formatSci(baseArmor),
+        reason: 'Needs your current Pickaxe Damage, Armor Reduction, Crit stats, and Regular Upgrade levels.',
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var s = ctx.statsLower;
+    var armorMult = Math.max(0.01, toNum(s.obelisk_armor_reduction, 1));
+    var effArmor = baseArmor * armorMult;
+
+    var itemUptime = toArray(s.item_uptime_array);
+    var workshopArr = toArray(s.workshop_array);
+    var burgerMult = 3.0 + 0.12 * toNum(workshopArr[22], 0);
+    var rockOn = toNum(itemUptime[2], 0) > 0;
+    var primalOn = toNum(itemUptime[3], 0) > 0;
+    var burgerOn = toNum(itemUptime[14], 0) > 0;
+    var activeItemMult = (rockOn ? 1.3 : 1) * (primalOn ? 2.0 : 1) * (burgerOn ? burgerMult : 1);
+
+    var rawPickDmg = Math.max(1, toNum(s.pickaxe_damage, 1));
+    var unbuffedDmg = rawPickDmg / Math.max(1, activeItemMult);
+    var selectedItemMult = itemMode === 'none' ? 1 : (itemMode === 'basic' ? 2.6 : 2.6 * burgerMult);
+    var effectiveDmg = unbuffedDmg * selectedItemMult;
+
+    // Expected crit multiplier (crit -> super -> ultra -> omega chain)
+    var p1 = Math.min(1, Math.max(0, toNum(s.pickaxe_crit_chance, 0) / 100));
+    var p2 = p1 * Math.min(1, Math.max(0, toNum(s.pickaxe_super_crit_chance, 0) / 100));
+    var p3 = p2 * Math.min(1, Math.max(0, toNum(s.pickaxe_ultra_crit_chance, 0) / 100));
+    var p4 = p3 * Math.min(1, Math.max(0, toNum(s.pickaxe_omega_crit_chance, 0) / 100));
+    var cd = Math.max(1, toNum(s.pickaxe_crit_damage, 2));
+    var sd = Math.max(1, toNum(s.pickaxe_super_crit_damage, 2));
+    var ud = Math.max(1, toNum(s.pickaxe_ultra_crit_damage, 3));
+    var od = Math.max(1, toNum(s.pickaxe_omega_crit_damage, 3));
+    var avgCritMult = (1 - p1) + (p1 - p2) * cd + (p2 - p3) * cd * sd + (p3 - p4) * cd * sd * ud + p4 * cd * sd * ud * od;
+
+    var fightDuration = 30 + toNum(s.obelisk_timer_add, 0);
+    var hitsPerFight = Math.max(1, toNum(s.pickaxe_attack_speed_per_second, 2) * toNum(s.game_speed_multi, 1) * fightDuration);
+    var dmgPerFightNow = effectiveDmg > effArmor ? (effectiveDmg - effArmor) * avgCritMult * hitsPerFight : 0;
+    var fightsNow = dmgPerFightNow > 0 ? Math.ceil(baseHp / dmgPerFightNow) : Infinity;
+
+    var reqBasePierce = effArmor * 1.001;
+    var reqBase1Fight = effArmor + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
+    var multNeededPierce = effectiveDmg > 0 ? Math.max(1, reqBasePierce / effectiveDmg) : 0;
+    var multNeeded1Fight = effectiveDmg > 0 ? Math.max(1, reqBase1Fight / effectiveDmg) : 0;
+
+    // Greedy calculation of required Pickaxe & Armor upgrades
+    var regArr = toArray(s.regular_upgrades_array);
+    var statueScore = 0;
+    for (var st = 0; st < 9; st++) {
+      statueScore += toNum(s['statue_' + st + '_set1'], 0) + toNum(s['statue_' + st + '_set2'], 0) + toNum(s['statue_' + st + '_set3'], 0);
+    }
+    statueScore = Math.max(1, statueScore);
+    var cardEst = Math.max(20, ctx.obeliskLevel * 3);
+    var polyEst = Math.max(10, Math.round(ctx.obeliskLevel / 2));
+
+    function calcUpgradeFactor(u, fromLv, toLv) {
+      if (toLv <= fromLv) return 1;
+      if (u.type === 'base_pickaxe') {
+        return ((toLv + 1) * (toLv + 2)) / ((fromLv + 1) * (fromLv + 2));
+      }
+      if (u.type === 'pct' || u.type === 'mult') {
+        return (1 + toLv * u.step) / (1 + fromLv * u.step);
+      }
+      if (u.type === 'per_card') {
+        return (1 + toLv * u.step * cardEst) / (1 + fromLv * u.step * cardEst);
+      }
+      if (u.type === 'per_statue') {
+        return (1 + toLv * u.step * statueScore) / (1 + fromLv * u.step * statueScore);
+      }
+      if (u.type === 'per_poly') {
+        return (1 + toLv * u.step * polyEst) / (1 + fromLv * u.step * polyEst);
+      }
+      return 1;
+    }
+
+    var catalogUpgs = Array.isArray(pickCat.upgrades) ? pickCat.upgrades : [];
+    var available = [];
+    for (var ui = 0; ui < catalogUpgs.length; ui++) {
+      var u = catalogUpgs[ui];
+      if (u.world > ctx.world) continue;
+      var curLv = Math.min(u.maxLevel, Math.max(0, Math.floor(toNum(regArr[u.index], 0))));
+      if (curLv >= u.maxLevel) continue;
+      available.push({
+        id: u.id,
+        index: u.index,
+        name: u.name,
+        type: u.type,
+        step: toNum(u.step, 0),
+        currentLevel: curLv,
+        maxLevel: u.maxLevel,
+        world: u.world,
+        xpReq: u.xpReq,
+        costBar: u.costBar,
+        maxFactor: u.type === 'armor_red' ? 1.5 : calcUpgradeFactor(u, curLv, u.maxLevel)
+      });
+    }
+
+    available.sort(function (a, b) {
+      if (a.type === 'armor_red' && b.type !== 'armor_red') return -1;
+      if (b.type === 'armor_red' && a.type !== 'armor_red') return 1;
+      if (a.type === 'base_pickaxe' && b.type !== 'base_pickaxe') return -1;
+      if (b.type === 'base_pickaxe' && a.type !== 'base_pickaxe') return 1;
+      return b.maxFactor - a.maxFactor;
+    });
+
+    var projDmg = effectiveDmg;
+    var projArmorMult = armorMult;
+    var requiredUpgrades = [];
+    function getProjReq1Fight() {
+      return baseArmor * projArmorMult + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
+    }
+
+    if (projDmg < getProjReq1Fight()) {
+      for (var ai = 0; ai < available.length; ai++) {
+        var au = available[ai];
+        var reqNow = getProjReq1Fight();
+        if (projDmg >= reqNow) break;
+        var targetLv = au.currentLevel;
+        if (au.type === 'armor_red') {
+          while (targetLv < au.maxLevel && projDmg < getProjReq1Fight()) {
+            targetLv++;
+            projArmorMult = Math.max(0.05, projArmorMult - au.step);
+          }
+          if (targetLv > au.currentLevel) {
+            requiredUpgrades.push({
+              id: au.id, index: au.index, name: au.name,
+              currentLevel: au.currentLevel, targetLevel: targetLv, maxLevel: au.maxLevel,
+              levelsAdded: targetLv - au.currentLevel, gainMult: 1,
+              note: '-' + Math.round((targetLv - au.currentLevel) * au.step * 100) + '% Armor',
+              costBar: au.costBar, xpReq: au.xpReq
+            });
+          }
+        } else {
+          var beforeDmg = projDmg;
+          while (targetLv < au.maxLevel && projDmg < reqNow) {
+            var nextStepGain = calcUpgradeFactor(au, targetLv, targetLv + 1);
+            projDmg *= nextStepGain;
+            targetLv++;
+          }
+          if (targetLv > au.currentLevel) {
+            requiredUpgrades.push({
+              id: au.id, index: au.index, name: au.name,
+              currentLevel: au.currentLevel, targetLevel: targetLv, maxLevel: au.maxLevel,
+              levelsAdded: targetLv - au.currentLevel,
+              gainMult: projDmg / Math.max(1, beforeDmg),
+              note: (projDmg / Math.max(1, beforeDmg)).toFixed(2) + 'x Dmg',
+              costBar: au.costBar, xpReq: au.xpReq
+            });
+          }
+        }
+      }
+    }
+
+    var finalReq1Fight = getProjReq1Fight();
+    var canDefeatWithUpgrades = projDmg >= finalReq1Fight;
+    var remainingShortfallMult = canDefeatWithUpgrades ? 1 : (finalReq1Fight / Math.max(1, projDmg));
+
+    var nextAction;
+    var cost;
+    var reason;
+    if (fightsNow <= 1) {
+      nextAction = 'Fight OB ' + targetOb + ' now (1-fight kill!)';
+      cost = itemMode === 'all' ? 'Rock + Primal + Burger' : (itemMode === 'basic' ? 'Rock + Primal' : 'No Items');
+      reason = 'Your projected damage (' + formatSci(effectiveDmg) + ') beats OB ' + targetOb + ' armor (' + formatSci(effArmor) + ') and kills it in 1 fight.';
+    } else if (fightsNow <= 3) {
+      nextAction = 'Fight OB ' + targetOb + ' now (' + fightsNow + ' fights)';
+      cost = itemMode === 'all' ? 'Rock + Primal + Burger' : (itemMode === 'basic' ? 'Rock + Primal' : 'No Items');
+      reason = 'You pierce OB ' + targetOb + ' armor (' + formatSci(effArmor) + ') now — takes ' + fightsNow + ' fights (~' + (fightsNow * Math.round(fightDuration)) + 's total fight time).';
+    } else if (requiredUpgrades.length > 0 && canDefeatWithUpgrades) {
+      var topUpg = requiredUpgrades[0];
+      nextAction = 'Level ' + topUpg.name + ' (Lv ' + topUpg.currentLevel + ' → ' + topUpg.targetLevel + ')';
+      cost = topUpg.costBar + ' • ' + requiredUpgrades.length + ' upgrade(s) total';
+      reason = 'Need ' + multNeeded1Fight.toFixed(2) + 'x base damage to 1-shot OB ' + targetOb + ' with current item mode.';
+    } else {
+      nextAction = 'Need ' + remainingShortfallMult.toFixed(2) + 'x more permanent damage for OB ' + targetOb;
+      cost = (requiredUpgrades.length > 0 ? requiredUpgrades.length + ' pickaxe upgs + permanent dmg' : 'Permanent damage sources');
+      reason = 'Even maxing all unlocked World ' + ctx.world + ' Pickaxe upgrades leaves a ' + remainingShortfallMult.toFixed(2) + 'x shortfall. Push Polychrome Power, Statues, Relics, Pickaxe Gem Upgrade, or Hamburger Bonus.';
+    }
+
+    return {
+      hasExportStats: true,
+      targetObelisk: targetOb,
+      itemMode: itemMode,
+      baseArmor: baseArmor,
+      effArmor: effArmor,
+      baseHp: baseHp,
+      armorMult: armorMult,
+      burgerMult: burgerMult,
+      selectedItemMult: selectedItemMult,
+      activeItemMult: activeItemMult,
+      unbuffedDmg: unbuffedDmg,
+      effectiveDmg: effectiveDmg,
+      avgCritMult: avgCritMult,
+      hitsPerFight: Math.round(hitsPerFight),
+      fightDuration: fightDuration,
+      fightsNow: fightsNow,
+      reqBasePierce: reqBasePierce,
+      reqBase1Fight: reqBase1Fight,
+      multNeededPierce: multNeededPierce,
+      multNeeded1Fight: multNeeded1Fight,
+      requiredUpgrades: requiredUpgrades,
+      allAvailableUpgrades: available.map(function (au) {
+        return {
+          name: au.name, currentLevel: au.currentLevel, maxLevel: au.maxLevel,
+          maxFactor: au.maxFactor, costBar: au.costBar, xpReq: au.xpReq
+        };
+      }),
+      remainingShortfallMult: remainingShortfallMult,
+      canDefeatWithUpgrades: canDefeatWithUpgrades,
+      nextAction: nextAction,
+      cost: cost,
+      reason: reason,
       sourceUrl: sourceUrl
     };
   }
@@ -2289,77 +2624,292 @@
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Headline Next Step Selector                                               */
+  /* Headline Next Step Selector (with Composite Sub-Step Decomposition)       */
   /* ------------------------------------------------------------------------ */
 
+  function decomposeCompositeStep(ctx, domains) {
+    var gemId = domains.gem.manualToggleId;
+    var s = ctx.statsLower || {};
+    var platDone = ctx.statsLower ? countStatues(ctx.statsLower, 3, 1) : 0;
+
+    if (gemId === 't3-plat-strat' && domains.gem.platStratBudget) {
+      var pb = domains.gem.platStratBudget;
+      var picks = Array.isArray(pb.affordablePicks) ? pb.affordablePicks : [];
+      if (picks.length > 0) {
+        var first = picks[0];
+        var rem = picks.slice(1, 3).map(function (p) { return 'Buy ' + p.title + ' (' + p.costDisplay + ')'; });
+        rem.push('Farm ' + pb.tinRemainingQ + 'q Tin Bars (ETA ' + pb.etaLabel + ')');
+        rem.push('Platinize Statue #' + (platDone + 1) + '→9 (' + pb.gemReserve.toLocaleString('en-US') + ' Gems reserved)');
+        return {
+          domain: 'gem',
+          badge: 'Gems • Sub-step',
+          parentStep: domains.gem.nextAction,
+          subStepLabel: 'Sub-step 1 of ' + (picks.length + 2),
+          title: 'Buy ' + first.title,
+          cost: first.costDisplay,
+          reason: first.reason || ('Fits inside your ' + pb.spendableNow.toLocaleString('en-US') + ' Gem safe budget while keeping ' + pb.gemReserve.toLocaleString('en-US') + ' Gems reserved.'),
+          remainingSubSteps: rem,
+          targetId: first.id
+        };
+      }
+      return {
+        domain: 'gem',
+        badge: 'Gems • Sub-step',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Sub-step: Farm & Hold',
+        title: 'Farm ' + pb.tinRemainingQ + 'q Tin Bars & hold ' + pb.gemReserve.toLocaleString('en-US') + ' Gems',
+        cost: 'ETA ' + pb.etaLabel + ' (' + pb.tinBarsPerHrLabel + ')',
+        reason: 'Save Gems until your ' + pb.gemReserve.toLocaleString('en-US') + ' Gem reserve for Statue #' + (platDone + 1) + '→9 is covered.',
+        remainingSubSteps: ['Platinize final W1 Statue (' + pb.platDone + '/9 done)'],
+        targetId: gemId
+      };
+    }
+
+    if (gemId === 't4-orion-star') {
+      var sg = domains.stargazing;
+      var vu = sg.veinUpgrades || {};
+      var jurassicDone = (vu.researchedCount || 0) >= 12;
+      var regArr = toArray(s.stars_regular_upgrades_array);
+      var teleLv = toNum(regArr[0], 0);
+      var orionSteps = [
+        { done: ctx.world >= 3, label: 'Build World 3 Monument' },
+        { done: jurassicDone, label: 'Research Jurassic Vein (Construct)' },
+        { done: teleLv >= 14, label: 'Farm 63,663 Jurassic Veins → Telescope Lv 14' },
+        { done: false, label: 'Discover Orion Star' }
+      ];
+      var idx = orionSteps.findIndex(function (st) { return !st.done; });
+      if (idx < 0) idx = orionSteps.length - 1;
+      return {
+        domain: 'stargazing',
+        badge: 'Stargazing • Sub-step',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Sub-step ' + (idx + 1) + ' of ' + orionSteps.length,
+        title: orionSteps[idx].label,
+        cost: domains.gem.cost,
+        reason: domains.gem.reason,
+        remainingSubSteps: orionSteps.slice(idx + 1).map(function (st) { return st.label; }),
+        targetId: gemId
+      };
+    }
+
+    if (gemId === 't4-arch-gem-upgrades') {
+      var owned = (ctx.manualState && ctx.manualState.ownedArchUpgrades) || {};
+      var archSteps = [
+        { done: Boolean(owned['gem-fragment-gain']), label: 'Fragment Gain & Loot Mod Chance (20,790 Gems)' },
+        { done: Boolean(owned['gem-max-stamina']), label: 'Max Stamina & Stamina Mod Chance (39,320 Gems)' },
+        { done: Boolean(owned['gem-arch-exp']), label: 'Arch Exp Gain & Exp Mod Chance (18,217 Gems)' },
+        { done: false, label: 'Spend saved Archaeology Seconds' }
+      ];
+      var ai = archSteps.findIndex(function (st) { return !st.done; });
+      if (ai < 0) ai = archSteps.length - 1;
+      return {
+        domain: 'archaeology',
+        badge: 'Arch • Sub-step',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Sub-step ' + (ai + 1) + ' of ' + archSteps.length,
+        title: 'Buy ' + archSteps[ai].label,
+        cost: archSteps[ai].label.includes('Gems') ? archSteps[ai].label.match(/\(([^)]+)\)/)[1] : 'Saved Seconds',
+        reason: 'Keep Arch seconds paused until Fragment, Stamina & XP are all maxed.',
+        remainingSubSteps: archSteps.slice(ai + 1).map(function (st) { return st.label; }),
+        targetId: gemId
+      };
+    }
+
+    if (gemId === 't5-tributes-p1') {
+      var tr = toArray(s.fishing_legendary_tribute_levels_array);
+      var tSteps = [
+        { done: toNum(tr[0], 0) >= 1, label: 'Dock 1 Tribute 1' },
+        { done: toNum(tr[1], 0) >= 1, label: 'Dock 2 Tribute 1' },
+        { done: false, label: 'Gild Dock 2 Legendary Card' },
+        { done: false, label: 'Gild Dock 1 Legendary Card' },
+        { done: toNum(tr[0], 0) >= 2, label: 'Dock 1 Tribute 2' }
+      ];
+      var ti = tSteps.findIndex(function (st) { return !st.done; });
+      if (ti < 0) ti = tSteps.length - 1;
+      return {
+        domain: 'fishing',
+        badge: 'Fishing • Sub-step',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Sub-step ' + (ti + 1) + ' of ' + tSteps.length,
+        title: tSteps[ti].label,
+        cost: domains.gem.cost,
+        reason: domains.gem.reason,
+        remainingSubSteps: tSteps.slice(ti + 1).map(function (st) { return st.label; }),
+        targetId: gemId
+      };
+    }
+
+    if (gemId === 't2-gild-bomb-cards') {
+      return {
+        domain: 'gem',
+        badge: 'Gems • Sub-step',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Sub-step 1 of 4',
+        title: 'Gild Gem Bomb Card',
+        cost: domains.gem.cost,
+        reason: 'Gild bomb cards in order: Gem → Cherry → Battery → D20.',
+        remainingSubSteps: ['Gild Cherry Bomb Card', 'Gild Battery Bomb Card', 'Gild D20 Bomb Card'],
+        targetId: gemId
+      };
+    }
+
+    if (gemId === 't2-start-statues' || gemId === 't3-gild-9-statues' || gemId === 't5-w3-statues') {
+      var minTier = gemId === 't3-gild-9-statues' ? 2 : 1;
+      var setNum = gemId === 't5-w3-statues' ? 2 : 1;
+      var doneCount = ctx.statsLower ? countStatues(ctx.statsLower, minTier, setNum) : 0;
+      var verb = gemId === 't3-gild-9-statues' ? 'Gild' : 'Build';
+      var wLabel = setNum === 2 ? 'World 3' : 'World 1';
+      return {
+        domain: 'gem',
+        badge: 'Gems • Sub-step',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Sub-step ' + (Math.min(9, doneCount + 1)) + ' of 9',
+        title: verb + ' ' + wLabel + ' Statue #' + Math.min(9, doneCount + 1) + '/9',
+        cost: domains.gem.cost,
+        reason: domains.gem.reason,
+        remainingSubSteps: doneCount < 8 ? ['Finish remaining ' + (8 - doneCount) + ' ' + wLabel + ' statue(s)'] : [],
+        targetId: gemId
+      };
+    }
+
+    return null;
+  }
+
+  function buildDomainSummaries(domains) {
+    var items = [
+      { domain: 'gem', icon: '💎', label: 'Gems', action: domains.gem.nextAction },
+      { domain: 'obelisk', icon: '⛏️', label: 'OB ' + domains.obelisk.targetObelisk, action: domains.obelisk.nextAction },
+      { domain: 'skillTree', icon: '🌳', label: 'Skill', action: domains.skillTree.nextAction },
+      { domain: 'bestStar', icon: '⭐', label: 'Star', action: domains.bestStar.nextAction },
+      { domain: 'stargazing', icon: '🔭', label: 'SG/Vein', action: domains.stargazing.nextAction },
+      { domain: 'archaeology', icon: '🏺', label: 'Arch', action: domains.archaeology.nextAction },
+      { domain: 'fishing', icon: '🎣', label: 'Fish', action: domains.fishing.nextAction }
+    ];
+    return items.map(function (it) {
+      var act = String(it.action || '—');
+      return {
+        domain: it.domain,
+        icon: it.icon,
+        label: it.label,
+        action: act.length > 34 ? act.slice(0, 32) + '…' : act
+      };
+    });
+  }
+
   function selectHeadlineNextStep(ctx, domains) {
-    // Prioritize early/mid critical Gem & Skill-Tree unlocks, then Fishing/Star/Arch bottlenecks
+    var domainSummaries = buildDomainSummaries(domains);
+
+    function finish(h) {
+      return Object.assign({
+        parentStep: null,
+        subStepLabel: null,
+        remainingSubSteps: [],
+        domainSummaries: domainSummaries
+      }, h);
+    }
+
+    // 1. Critical early/mid Skill-Tree unlocks (with prereq sub-step decomposition)
     if (ctx.obeliskLevel >= 4 && domains.skillTree.unlocked && domains.skillTree.manualToggleId) {
       var sName = domains.skillTree.nextAction;
+      var sPath = Array.isArray(domains.skillTree.pathToGoal) ? domains.skillTree.pathToGoal : [];
       if (sName === 'Gems & Chests' || sName === 'Auto-Bomber' || sName === 'This Is Gonna Take A While..' || sName === "Three's A Crowd") {
-        return {
+        if (sPath.length > 1) {
+          return finish({
+            domain: 'skillTree',
+            badge: 'Skill-Tree • Sub-step',
+            parentStep: 'Unlock ' + sPath[sPath.length - 1].name,
+            subStepLabel: 'Sub-step 1 of ' + sPath.length,
+            title: 'Buy ' + sPath[0].name,
+            cost: domains.skillTree.cost,
+            reason: domains.skillTree.reason,
+            remainingSubSteps: sPath.slice(1).map(function (p) { return p.name; }),
+            targetId: domains.skillTree.manualToggleId
+          });
+        }
+        return finish({
           domain: 'skillTree',
           badge: 'Skill-Tree',
           title: 'Unlock ' + sName,
           cost: domains.skillTree.cost,
           reason: domains.skillTree.reason,
           targetId: domains.skillTree.manualToggleId
-        };
+        });
       }
     }
 
+    // 2. Defeat next Obelisk right now if already in 1-3 fights!
+    if (domains.obelisk && domains.obelisk.hasExportStats && domains.obelisk.fightsNow <= 3) {
+      return finish({
+        domain: 'obelisk',
+        badge: 'Obelisk Ready',
+        title: domains.obelisk.nextAction,
+        cost: domains.obelisk.cost,
+        reason: domains.obelisk.reason,
+        targetId: null
+      });
+    }
+
+    // 3. Cthulhu Tribute 2 (4th Mining Drone)
     if (domains.fishing.unlocked && domains.fishing.nextTribute && domains.fishing.nextTribute.index === 5 && domains.fishing.nextTribute.currentRank < 3) {
-      return {
+      return finish({
         domain: 'fishing',
-        badge: 'Fishing',
+        badge: 'Fishing • Sub-step',
+        parentStep: 'Cthulhu Tribute 2 (+1 Mining Drone)',
+        subStepLabel: 'Rank ' + (domains.fishing.nextTribute.currentRank + 1) + ' of 3',
         title: 'Push Cthulhu Tribute 2 (+1 Mining Drone)',
         cost: '750k Gems + Fish',
         reason: 'Cthulhu (Dock 6) Tribute 2 unlocks the 4th Mining Drone.',
         targetId: null
-      };
+      });
+    }
+
+    // 4. Composite Gem guide step decomposition
+    var decomposed = decomposeCompositeStep(ctx, domains);
+    if (decomposed) {
+      return finish(decomposed);
     }
 
     if (domains.gem.manualToggleId) {
-      return {
+      return finish({
         domain: 'gem',
         badge: 'Gems',
         title: domains.gem.nextAction,
         cost: domains.gem.cost,
         reason: domains.gem.reason,
         targetId: domains.gem.manualToggleId
-      };
+      });
     }
 
     if (domains.bestStar.unlocked && domains.bestStar.starName) {
-      return {
+      return finish({
         domain: 'bestStar',
         badge: 'Stargazing',
         title: domains.bestStar.nextAction,
         cost: formatCompactNumber(domains.bestStar.nextCost) + ' Stars (' + domains.bestStar.estTimeLabel + ')',
         reason: domains.bestStar.reason,
         targetId: null
-      };
+      });
     }
 
     if (domains.skillTree.unlocked && domains.skillTree.manualToggleId) {
-      return {
+      return finish({
         domain: 'skillTree',
         badge: 'Skill-Tree',
         title: domains.skillTree.nextAction,
         cost: domains.skillTree.cost,
         reason: domains.skillTree.reason,
         targetId: domains.skillTree.manualToggleId
-      };
+      });
     }
 
-    return {
+    return finish({
       domain: 'gem',
       badge: 'Advisor',
       title: domains.gem.nextAction,
       cost: domains.gem.cost,
       reason: domains.gem.reason,
       targetId: null
-    };
+    });
   }
 
   /**
@@ -2378,6 +2928,7 @@
       statsLower: statsLower,
       manualState: opts.manualState || {},
       starOptMode: opts.starOptMode || 'balanced',
+      obeliskItemMode: opts.obeliskItemMode || 'all',
       platStrat: opts.platStrat || {}
     };
 
@@ -2385,11 +2936,13 @@
     var skillTree = buildSkillTreeRecommendation(ctx, catalog);
     var bestStar = buildBestStarRecommendation(ctx, catalog);
     var stargazing = buildStargazingRecommendation(ctx, catalog);
+    var obelisk = buildObeliskPickaxeRecommendation(ctx, catalog);
     var archaeology = buildArchaeologyRecommendation(ctx, catalog);
     var fishing = buildFishingRecommendation(ctx, catalog);
 
     var headlineNextStep = selectHeadlineNextStep(ctx, {
       gem: gem,
+      obelisk: obelisk,
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,
@@ -2421,6 +2974,7 @@
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,
+      obelisk: obelisk,
       archaeology: archaeology,
       fishing: fishing
     };

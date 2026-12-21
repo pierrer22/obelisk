@@ -4063,7 +4063,220 @@ window.IOM_ADVISOR_CATALOG = {
         "telescopeReq": 21,
         "unlockPrevLevel": 5
       }
-    ]
+    ],
+    "veins": [
+      {
+        "index": 0,
+        "id": "stone",
+        "name": "Stone Vein",
+        "world": 1,
+        "unlockCost": "75k Adamant + 75k Runite",
+        "spawn2xCost": "100 Gems + 7.50m Copper + 7.50m Mithril",
+        "spawn2xGems": 100
+      },
+      {
+        "index": 1,
+        "id": "magma",
+        "name": "Magma Vein",
+        "world": 1,
+        "unlockCost": "425 Stone Veins + 925k Obsidian + 925k Demonite",
+        "spawn2xCost": "120 Gems + 11.25m Amethyst + 11.25m Topaz",
+        "spawn2xGems": 120
+      },
+      {
+        "index": 2,
+        "id": "virtual",
+        "name": "Virtual Vein",
+        "world": 1,
+        "unlockCost": "745 Magma Veins + 2.95m VR-Demonite + 2.95m VR-ERROR",
+        "spawn2xCost": "140 Gems + 16.85m VR-Tin + 16.85m VR-Amethyst",
+        "spawn2xGems": 140
+      },
+      {
+        "index": 3,
+        "id": "space",
+        "name": "Space Vein",
+        "world": 1,
+        "unlockCost": "1,050 Virtual Veins + 5.85m Meteorite + 5.85m Singularity",
+        "spawn2xCost": "160 Gems + 25.25m Lunarium + 25.25m Earth-C-137",
+        "spawn2xGems": 160
+      },
+      {
+        "index": 4,
+        "id": "cloud",
+        "name": "Cloud Vein",
+        "world": 1,
+        "unlockCost": "1,350 Space Veins + 9.5m Angelite + 9.5m Elysium",
+        "spawn2xCost": "180 Gems + 37.95m Halium + 37.95m Blasphemite",
+        "spawn2xGems": 180
+      },
+      {
+        "index": 5,
+        "id": "atomic",
+        "name": "Atomic Vein",
+        "world": 1,
+        "unlockCost": "1,850 Cloud Veins + 14.7m Radion-73 + 14.7m Cranium",
+        "spawn2xCost": "200 Gems + 56.85m Enemite + 56.85m Beepboopium",
+        "spawn2xGems": 200
+      },
+      {
+        "index": 6,
+        "id": "deepsea",
+        "name": "Deepsea Vein",
+        "world": 2,
+        "unlockCost": "7,550 Atomic Veins + 82.25m Lapis + 82.25m Quartz",
+        "spawn2xCost": "500 Gems + 85.25m Glacialite + 85.25m Twinklestone",
+        "spawn2xGems": 500
+      },
+      {
+        "index": 7,
+        "id": "beach",
+        "name": "Beach Vein",
+        "world": 2,
+        "unlockCost": "11.28k Deepsea Veins + 125.5m Sandcasium + 125.5m Clamite",
+        "spawn2xCost": "600 Gems + 128.5m Thunderstone + 128.5m Crabrock",
+        "spawn2xGems": 600
+      },
+      {
+        "index": 8,
+        "id": "valley",
+        "name": "Valley Vein",
+        "world": 2,
+        "unlockCost": "16.96k Beach Veins + 195.5m Hailstone + 195.5m Frostbite",
+        "spawn2xCost": "700 Gems + 195.5m Icebloom + 195.5m Pinguinus",
+        "spawn2xGems": 700
+      },
+      {
+        "index": 9,
+        "id": "jungle",
+        "name": "Jungle Vein",
+        "world": 2,
+        "unlockCost": "385k Valley Veins + 2.85b Macawrock + 2.85b Cocore",
+        "spawn2xCost": "800 Gems + 2.90b Rafflenium + 2.90b Carnivorian",
+        "spawn2xGems": 800
+      },
+      {
+        "index": 10,
+        "id": "volcano",
+        "name": "Volcano Vein",
+        "world": 2,
+        "unlockCost": "585k Jungle Veins + 8.55b Infernite + 8.55b Blood-Onyx",
+        "spawn2xCost": "900 Gems + 8.75b Cyrogem + 8.75b Pinnaclite",
+        "spawn2xGems": 900
+      },
+      {
+        "index": 11,
+        "id": "jurassic",
+        "name": "Jurassic Vein",
+        "world": 3,
+        "unlockCost": "5.5m Volcano Veins + 750b Omeletite + 750b Resinite",
+        "spawn2xCost": "1,500 Gems + 25.5t Impactium + 25.5t Tricerastone",
+        "spawn2xGems": 1500
+      },
+      {
+        "index": 12,
+        "id": "roman",
+        "name": "Roman Vein",
+        "world": 3,
+        "unlockCost": "20.5m Jurassic Veins + 7.5t Duelysium + 7.5t Arcusite",
+        "spawn2xCost": "1,600 Gems + 125.5t Phalanxite + 125.5t Guardium",
+        "spawn2xGems": 1600
+      },
+      {
+        "index": 13,
+        "id": "industrial",
+        "name": "Industrial Vein",
+        "world": 3,
+        "unlockCost": "92.5m Roman Veins + 52.5t Cognite + 52.5t Telophite",
+        "spawn2xCost": "1,700 Gems + 350.5t Steamstone + 350.5t Equinine",
+        "spawn2xGems": 1700
+      },
+      {
+        "index": 14,
+        "id": "warfront",
+        "name": "Warfront Vein",
+        "world": 3,
+        "unlockCost": "250m Industrial Veins + 5.5q Dynamite + 5.5q Genevium",
+        "spawn2xCost": "1,800 Gems + 25.5q Manhattite + 25.5q Rationium",
+        "spawn2xGems": 1800
+      },
+      {
+        "index": 15,
+        "id": "neon",
+        "name": "Neon Vein",
+        "world": 3,
+        "unlockCost": "550.5m Warfront Veins + 25.12q Vaporium + 25.12q Palmite",
+        "spawn2xCost": "1,900 Gems + 325.5q Ransomite + 325.5q MVPD-1988",
+        "spawn2xGems": 1900
+      },
+      {
+        "index": 16,
+        "id": "wonderland",
+        "name": "Wonderland Vein",
+        "world": 4,
+        "unlockCost": "1.25q Neon Veins + 4.75oc Chronite + 4.25oc Hattium",
+        "spawn2xCost": "100k Gems + 126oc Pishalvite + 116oc Teatimium",
+        "spawn2xGems": 100000
+      },
+      {
+        "index": 17,
+        "id": "pirate",
+        "name": "Pirate Vein",
+        "world": 4,
+        "unlockCost": "150.5t Wonderland Veins + 275oc Rumium + 265oc Anchorium",
+        "spawn2xCost": "200k Gems + 40.5no Mateyum + 40no Hookite",
+        "spawn2xGems": 200000
+      },
+      {
+        "index": 18,
+        "id": "arabian",
+        "name": "Arabian Vein",
+        "world": 4,
+        "unlockCost": "2.5q Pirate Veins + 90.1no Carpetite + 80.1no Djinnium",
+        "spawn2xCost": "300k Gems + 951no Sinbadium + 901no Turbanite",
+        "spawn2xGems": 300000
+      },
+      {
+        "index": 19,
+        "id": "enchanted",
+        "name": "Enchanted Vein",
+        "world": 4,
+        "unlockCost": "1.85qi Arabian Veins + 75.5udc Carriagum + 60.5udc Crystal-Rose",
+        "spawn2xCost": "400k Gems + 950udc Frogstone + 900udc Slipperite",
+        "spawn2xGems": 400000
+      },
+      {
+        "index": 20,
+        "id": "candyland",
+        "name": "Candyland Vein",
+        "world": 4,
+        "unlockCost": "3.55qi Enchanted Veins + 50.5ddc Jellystone + 30.5ddc Lollipopite",
+        "spawn2xCost": "500k Gems + 950ddc Mintium + 900ddc Neopolium",
+        "spawn2xGems": 500000
+      }
+    ],
+    "telescopeVeinByLevel": {
+      "1": 0,
+      "2": 1,
+      "3": 2,
+      "4": 3,
+      "6": 5,
+      "7": 4,
+      "8": 7,
+      "10": 8,
+      "11": 4,
+      "13": 8,
+      "14": 11,
+      "15": 12,
+      "16": 13,
+      "17": 14,
+      "18": 15,
+      "19": 16,
+      "20": 19,
+      "21": 20,
+      "22": 20,
+      "23": 19
+    }
   },
   "archaeology": {
     "sourceUrl": "https://shminer.miraheze.org/wiki/Archaeology",
@@ -8472,5 +8685,196 @@ window.IOM_ADVISOR_CATALOG = {
         }
       ]
     }
+  },
+  "obeliskPickaxe": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Obelisk",
+    "upgrades": [
+      {
+        "index": 0,
+        "id": "upgrade-pickaxe",
+        "name": "Upgrade Pickaxe",
+        "type": "base_pickaxe",
+        "maxLevel": 171,
+        "world": 1,
+        "xpReq": 1,
+        "costBar": "Bars + Gold"
+      },
+      {
+        "index": 8,
+        "id": "runite-dmg",
+        "name": "Runite Pickaxe Damage",
+        "type": "pct",
+        "step": 0.1,
+        "maxLevel": 16,
+        "world": 1,
+        "xpReq": 32,
+        "costBar": "Runite Bar"
+      },
+      {
+        "index": 12,
+        "id": "amethyst-dmg",
+        "name": "Amethyst Pickaxe Damage",
+        "type": "pct",
+        "step": 0.15,
+        "maxLevel": 16,
+        "world": 1,
+        "xpReq": 48,
+        "costBar": "Amethyst Bar"
+      },
+      {
+        "index": 16,
+        "id": "demonite-dmg",
+        "name": "Demonite Pickaxe Damage",
+        "type": "pct",
+        "step": 0.2,
+        "maxLevel": 16,
+        "world": 1,
+        "xpReq": 62,
+        "costBar": "Demonite Bar + Gold"
+      },
+      {
+        "index": 22,
+        "id": "earth-c137-dmg",
+        "name": "Earth-C-137 Pickaxe Damage",
+        "type": "pct",
+        "step": 0.28,
+        "maxLevel": 16,
+        "world": 1,
+        "xpReq": 78,
+        "costBar": "Earth-C-137 Bar + Gold"
+      },
+      {
+        "index": 26,
+        "id": "blasphemite-dmg",
+        "name": "Blasphemite Pickaxe Damage",
+        "type": "pct",
+        "step": 0.35,
+        "maxLevel": 21,
+        "world": 1,
+        "xpReq": 88,
+        "costBar": "Blasphemite Bar + Gold"
+      },
+      {
+        "index": 27,
+        "id": "obelisk-armor-red",
+        "name": "Obelisk Armor Reduction",
+        "type": "armor_red",
+        "step": 0.02,
+        "maxLevel": 16,
+        "world": 1,
+        "xpReq": 90,
+        "costBar": "Angelite Bar + Gold"
+      },
+      {
+        "index": 32,
+        "id": "dmg-per-card",
+        "name": "Pickaxe Damage Per Card Owned",
+        "type": "per_card",
+        "step": 0.01,
+        "maxLevel": 16,
+        "world": 1,
+        "xpReq": 102,
+        "costBar": "Cranium Bar + Gold"
+      },
+      {
+        "index": 36,
+        "id": "dmg-per-statue-1",
+        "name": "Pickaxe Damage Per Statue Owned #1",
+        "type": "per_statue",
+        "step": 0.05,
+        "maxLevel": 100,
+        "world": 2,
+        "xpReq": 120,
+        "costBar": "Twinklestone Bar + Gold"
+      },
+      {
+        "index": 43,
+        "id": "dmg-per-statue-2",
+        "name": "Pickaxe Damage Per Statue Owned #2",
+        "type": "per_statue",
+        "step": 0.08,
+        "maxLevel": 100,
+        "world": 2,
+        "xpReq": 155,
+        "costBar": "Icebloom Bar + Gold"
+      },
+      {
+        "index": 45,
+        "id": "macawrock-dmg",
+        "name": "Macawrock Pickaxe Damage",
+        "type": "mult",
+        "step": 0.02,
+        "maxLevel": 50,
+        "world": 2,
+        "xpReq": 165,
+        "costBar": "Macawrock Bar + Gold"
+      },
+      {
+        "index": 50,
+        "id": "dmg-per-poly",
+        "name": "Pickaxe Damage Per Poly Card",
+        "type": "per_poly",
+        "step": 0.02,
+        "maxLevel": 50,
+        "world": 2,
+        "xpReq": 190,
+        "costBar": "Blood-Onyx Bar + Gold"
+      },
+      {
+        "index": 53,
+        "id": "omeletite-dmg",
+        "name": "Omeletite Pickaxe Damage",
+        "type": "mult",
+        "step": 0.04,
+        "maxLevel": 50,
+        "world": 3,
+        "xpReq": 205,
+        "costBar": "Omeletite Bar + Gold"
+      },
+      {
+        "index": 61,
+        "id": "cognite-dmg",
+        "name": "Cognite Pickaxe & Bomb Damage",
+        "type": "mult",
+        "step": 0.06,
+        "maxLevel": 50,
+        "world": 3,
+        "xpReq": 245,
+        "costBar": "Cognite Bar + Gold"
+      },
+      {
+        "index": 73,
+        "id": "chronite-dmg",
+        "name": "Chronite Pickaxe Damage",
+        "type": "mult",
+        "step": 0.1,
+        "maxLevel": 50,
+        "world": 4,
+        "xpReq": 305,
+        "costBar": "Chronite Bar + Gold"
+      },
+      {
+        "index": 81,
+        "id": "carpetite-dmg",
+        "name": "Carpetite Pickaxe & Bomb Damage",
+        "type": "mult",
+        "step": 0.08,
+        "maxLevel": 50,
+        "world": 4,
+        "xpReq": 345,
+        "costBar": "Carpetite Bar + Gold"
+      },
+      {
+        "index": 85,
+        "id": "carriagum-dmg",
+        "name": "Carriagum Pickaxe & Bomb Damage",
+        "type": "mult",
+        "step": 0.1,
+        "maxLevel": 50,
+        "world": 4,
+        "xpReq": 365,
+        "costBar": "Carriagum Bar + Gold"
+      }
+    ]
   }
 };
