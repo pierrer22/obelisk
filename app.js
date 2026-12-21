@@ -25,6 +25,7 @@
     },
     starOptMode: 'balanced',
     obeliskItemMode: 'all',
+    obeliskIncludeGems: true,
     platStrat: {
       tinRemainingQ: 10,
       currentGems: 0,
@@ -143,6 +144,9 @@
       ) {
         state.obeliskItemMode = parsed.obeliskItemMode;
       }
+      if (typeof parsed.obeliskIncludeGems === 'boolean') {
+        state.obeliskIncludeGems = parsed.obeliskIncludeGems;
+      }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
           tinRemainingQ: Math.max(0, Number(parsed.platStrat.tinRemainingQ ?? 10) || 0),
@@ -178,6 +182,7 @@
         manualState: state.manualState,
         starOptMode: state.starOptMode,
         obeliskItemMode: state.obeliskItemMode,
+        obeliskIncludeGems: state.obeliskIncludeGems,
         platStrat: state.platStrat,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -290,6 +295,7 @@
         manualState: state.manualState,
         starOptMode: state.starOptMode,
         obeliskItemMode: state.obeliskItemMode,
+        obeliskIncludeGems: state.obeliskIncludeGems,
         platStrat: state.platStrat,
       },
       state.data,
@@ -1660,7 +1666,12 @@
               { className: 'pickaxe-plan-list' },
               reqList.map((u) =>
                 el('li', { className: 'pickaxe-plan-item' }, [
-                  el('strong', { textContent: `${u.name} (Lv ${u.currentLevel} → ${u.targetLevel})` }),
+                  el('div', { className: 'pickaxe-plan-meta' }, [
+                    u.category ? el('span', { className: 'plat-tag', textContent: u.category }) : null,
+                    el('strong', {
+                      textContent: u.maxLevel === 1 ? u.name : `${u.name} (${u.levelLabel || `Lv ${u.currentLevel} → ${u.targetLevel}`})`,
+                    }),
+                  ]),
                   el('div', { className: 'pickaxe-plan-meta' }, [
                     el('span', { className: 'badge badge-repeatable', textContent: u.note }),
                     el('span', { className: 'badge badge-muted', textContent: u.costBar }),
@@ -1672,11 +1683,33 @@
             ? el('p', { className: 'plat-hold-note', textContent: `No extra Pickaxe upgrades needed — defeat OB ${r.targetObelisk} now!` })
             : null;
 
+      const gemToggle = el('label', { className: 'arch-check-row', style: 'margin-top: 0.1rem;' }, [
+        el('input', {
+          type: 'checkbox',
+          id: 'obelisk-include-gems',
+          checked: state.obeliskIncludeGems !== false,
+          onChange: (e) => {
+            state.obeliskIncludeGems = e.target.checked;
+            saveState();
+            renderAll();
+          },
+        }),
+        el('span', { textContent: 'Include Gem / Armor / Skill purchases (Duck Skin, Store, Skills)' }),
+      ]);
+
+      const capNote =
+        r.hasExportStats && r.pickaxeWorldCap
+          ? el('p', {
+              className: 'plat-budget-footnote',
+              textContent: `Upgrade Pickaxe capped at Lv ${r.pickaxeWorldCap} in current world; higher levels require later World bars.`,
+            })
+          : null;
+
       const shortfallNote =
         r.hasExportStats && !r.canDefeatWithUpgrades
           ? el('p', {
               className: 'obelisk-shortfall-note',
-              textContent: `Shortfall after maxing unlocked Pickaxe upgrades: ${r.remainingShortfallMult.toFixed(2)}x. Focus permanent damage (Polychrome Power, Statues, Relics, Pickaxe Gem Upgrade, Hamburger Bonus).`,
+              textContent: `Shortfall after maxing feasible upgrades: ${r.remainingShortfallMult.toFixed(2)}x. Focus permanent damage (Statues, Relics, Dwarf pet, Hamburger Bonus).`,
             })
           : null;
 
@@ -1693,10 +1726,12 @@
           }),
         ]),
         modePills,
+        gemToggle,
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),
         metricsGrid,
         reqBody,
         shortfallNote,
+        capNote,
         el('div', { className: 'advisor-card-footer' }, [
           el('span', { className: 'badge badge-ob', textContent: `Crit avg ${Number(r.avgCritMult || 1).toFixed(1)}x • ${r.hitsPerFight || 0} hits` }),
           el('a', {
@@ -2143,6 +2178,9 @@
         p.obeliskItemMode === 'all'
       ) {
         state.obeliskItemMode = p.obeliskItemMode;
+      }
+      if (typeof p.obeliskIncludeGems === 'boolean') {
+        state.obeliskIncludeGems = p.obeliskIncludeGems;
       }
       if (p.platStrat && typeof p.platStrat === 'object') {
         state.platStrat = {

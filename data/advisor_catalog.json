@@ -8697,7 +8697,13 @@
         "maxLevel": 171,
         "world": 1,
         "xpReq": 1,
-        "costBar": "Bars + Gold"
+        "costBar": "Bars + Gold",
+        "worldCaps": {
+          "1": 55,
+          "2": 96,
+          "3": 138,
+          "4": 171
+        }
       },
       {
         "index": 8,
@@ -8874,6 +8880,66 @@
         "world": 4,
         "xpReq": 365,
         "costBar": "Carriagum Bar + Gold"
+      }
+    ],
+    "extraSources": [
+      {
+        "id": "duck-pet-skin",
+        "name": "Duck Pet Skin (Not A Duck)",
+        "category": "Armor • Gem",
+        "type": "armor_red",
+        "step": 0.1,
+        "costLabel": "1,200 Gems",
+        "petIndex": 2,
+        "minPetLevel": 5
+      },
+      {
+        "id": "challenge-obelisk-armor",
+        "name": "Challenge: Obelisk Armor",
+        "category": "Armor • Challenge",
+        "type": "armor_red",
+        "step": 0.12,
+        "costLabel": "30 Challenge Coins",
+        "challengeIndex": 13
+      },
+      {
+        "id": "store-pickaxe-dmg",
+        "name": "Store: Pickaxe Damage (+0.20x/lv)",
+        "category": "Gem",
+        "type": "store_pickaxe",
+        "step": 0.2,
+        "costPerLevelGems": 200,
+        "baseCap": 10
+      },
+      {
+        "id": "dwarf-pet-skin",
+        "name": "Dwarf Pet Skin (Torvald the Tiny)",
+        "category": "Gem",
+        "type": "flat_mult",
+        "mult": 1.5,
+        "costLabel": "1,100 Gems",
+        "petIndex": 1,
+        "minPetLevel": 1
+      },
+      {
+        "id": "skill-tons-of-damage",
+        "name": "Skill: Tons of Damage",
+        "category": "Skill",
+        "type": "flat_mult",
+        "mult": 2.0,
+        "costLabel": "Skill Points (OB 23+)",
+        "skillIndex": 32,
+        "minObelisk": 23
+      },
+      {
+        "id": "skill-poly-power",
+        "name": "Skill: Polychrome Power",
+        "category": "Skill",
+        "type": "poly_skill",
+        "step": 0.03,
+        "costLabel": "25 SP (~3,125 Gems)",
+        "skillIndex": 41,
+        "minObelisk": 26
       }
     ]
   }

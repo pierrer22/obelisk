@@ -1715,32 +1715,166 @@
     }
 
     var catalogUpgs = Array.isArray(pickCat.upgrades) ? pickCat.upgrades : [];
+    var includeGemPurchases = ctx.obeliskIncludeGems !== false;
+    var worldMaxPickaxeLv = 171;
     var available = [];
+
     for (var ui = 0; ui < catalogUpgs.length; ui++) {
       var u = catalogUpgs[ui];
       if (u.world > ctx.world) continue;
-      var curLv = Math.min(u.maxLevel, Math.max(0, Math.floor(toNum(regArr[u.index], 0))));
-      if (curLv >= u.maxLevel) continue;
+      var effectiveMax = u.worldCaps && u.worldCaps[String(ctx.world)]
+        ? Math.min(u.maxLevel, toNum(u.worldCaps[String(ctx.world)], u.maxLevel))
+        : u.maxLevel;
+      if (u.id === 'upgrade-pickaxe') worldMaxPickaxeLv = effectiveMax;
+      var curLv = Math.min(effectiveMax, Math.max(0, Math.floor(toNum(regArr[u.index], 0))));
+      if (curLv >= effectiveMax) continue;
       available.push({
         id: u.id,
         index: u.index,
         name: u.name,
+        category: u.type === 'armor_red' ? 'Armor • Bar' : 'Bar',
+        priorityTier: u.type === 'armor_red' ? 1 : 2,
         type: u.type,
         step: toNum(u.step, 0),
         currentLevel: curLv,
-        maxLevel: u.maxLevel,
+        maxLevel: effectiveMax,
         world: u.world,
         xpReq: u.xpReq,
         costBar: u.costBar,
-        maxFactor: u.type === 'armor_red' ? 1.5 : calcUpgradeFactor(u, curLv, u.maxLevel)
+        maxFactor: u.type === 'armor_red' ? 1.5 : calcUpgradeFactor(u, curLv, effectiveMax)
       });
     }
 
+    // Extra verified Armor Reduction, Gem, and Skill-Tree sources
+    var chArr = toArray(s.challenge_upgrades_array);
+    var petArr = toArray(s.pet_array);
+    var petSkinA = toArray(s.pet_skin_set_a_array);
+    var gemArr = toArray(s.gem_upgrades_array);
+    var skillArr = toArray(s.skill_tree_nodes_array);
+    var ownedGemsMap = (ctx.manualState && ctx.manualState.ownedGems) || {};
+    var ownedSkillsMap = (ctx.manualState && ctx.manualState.ownedSkills) || {};
+
+    // Challenge: Obelisk Armor (-12%, 30 Challenge Coins)
+    if (ctx.obeliskLevel >= 10 && toNum(chArr[13], 0) < 1) {
+      available.push({
+        id: 'challenge-obelisk-armor',
+        index: 13,
+        name: 'Challenge: Obelisk Armor',
+        category: 'Armor • Challenge',
+        priorityTier: 1,
+        type: 'armor_red',
+        step: 0.12,
+        currentLevel: 0,
+        maxLevel: 1,
+        world: 1,
+        xpReq: 0,
+        costBar: '30 Challenge Coins',
+        maxFactor: 1.5
+      });
+    }
+
+    if (includeGemPurchases) {
+      // Duck Pet Skin (Not A Duck): -10% Obelisk Armor (1,200 Gems, requires Duck Lv 5)
+      if (toNum(petSkinA[2], 0) < 1 && !ownedGemsMap['buy-duck-skin'] && toNum(petArr[2], 0) >= 5) {
+        available.push({
+          id: 'duck-pet-skin',
+          index: 2,
+          name: 'Duck Pet Skin (Not A Duck)',
+          category: 'Armor • Gem',
+          priorityTier: 1,
+          type: 'armor_red',
+          step: 0.10,
+          currentLevel: 0,
+          maxLevel: 1,
+          world: 1,
+          xpReq: 0,
+          costBar: '1,200 Gems',
+          maxFactor: 1.5
+        });
+      }
+
+      // Store: Pickaxe Damage (+0.20x/lv, 200 Gems/lv)
+      var storeCap = 10 + toNum(s.gem_upgrade_cap_increase, 0);
+      var storeCur = Math.min(storeCap, Math.max(0, Math.floor(toNum(gemArr[0], 0))));
+      if (storeCur < storeCap) {
+        available.push({
+          id: 'store-pickaxe-dmg',
+          index: 0,
+          name: 'Store: Pickaxe Damage (+0.20x/lv)',
+          category: 'Gem',
+          priorityTier: 3,
+          type: 'mult',
+          step: 0.20,
+          currentLevel: storeCur,
+          maxLevel: storeCap,
+          world: 1,
+          xpReq: 0,
+          costBar: '200 Gems/lv',
+          maxFactor: (1 + storeCap * 0.20) / (1 + storeCur * 0.20)
+        });
+      }
+
+      // Dwarf Pet Skin (Torvald the Tiny): +50% Pickaxe Damage (1,100 Gems)
+      if (toNum(petSkinA[1], 0) < 1 && !ownedGemsMap['buy-dwarf-skin'] && toNum(petArr[1], 0) >= 1) {
+        available.push({
+          id: 'dwarf-pet-skin',
+          index: 1,
+          name: 'Dwarf Pet Skin (Torvald the Tiny)',
+          category: 'Gem',
+          priorityTier: 3,
+          type: 'flat_mult',
+          mult: 1.50,
+          currentLevel: 0,
+          maxLevel: 1,
+          world: 1,
+          xpReq: 0,
+          costBar: '1,100 Gems',
+          maxFactor: 1.50
+        });
+      }
+
+      // Skill: Tons of Damage (2.0x Pickaxe Damage)
+      if (ctx.obeliskLevel >= 23 && toNum(skillArr[32], 0) < 1 && !ownedSkillsMap['tons-of-damage']) {
+        available.push({
+          id: 'skill-tons-of-damage',
+          index: 32,
+          name: 'Skill: Tons of Damage',
+          category: 'Skill',
+          priorityTier: 3,
+          type: 'flat_mult',
+          mult: 2.00,
+          currentLevel: 0,
+          maxLevel: 1,
+          world: 2,
+          xpReq: 0,
+          costBar: 'Skill Points',
+          maxFactor: 2.00
+        });
+      }
+
+      // Skill: Polychrome Power (+0.03x Pickaxe Damage per Poly Card)
+      if (ctx.obeliskLevel >= 26 && toNum(skillArr[41], 0) < 1 && !ownedSkillsMap['polychrome-power']) {
+        var polySkillMult = 1 + 0.03 * polyEst;
+        available.push({
+          id: 'skill-poly-power',
+          index: 41,
+          name: 'Skill: Polychrome Power',
+          category: 'Skill',
+          priorityTier: 3,
+          type: 'flat_mult',
+          mult: polySkillMult,
+          currentLevel: 0,
+          maxLevel: 1,
+          world: 2,
+          xpReq: 0,
+          costBar: '25 SP (~3,125 Gems)',
+          maxFactor: polySkillMult
+        });
+      }
+    }
+
     available.sort(function (a, b) {
-      if (a.type === 'armor_red' && b.type !== 'armor_red') return -1;
-      if (b.type === 'armor_red' && a.type !== 'armor_red') return 1;
-      if (a.type === 'base_pickaxe' && b.type !== 'base_pickaxe') return -1;
-      if (b.type === 'base_pickaxe' && a.type !== 'base_pickaxe') return 1;
+      if (a.priorityTier !== b.priorityTier) return a.priorityTier - b.priorityTier;
       return b.maxFactor - a.maxFactor;
     });
 
@@ -1764,13 +1898,24 @@
           }
           if (targetLv > au.currentLevel) {
             requiredUpgrades.push({
-              id: au.id, index: au.index, name: au.name,
+              id: au.id, index: au.index, name: au.name, category: au.category,
               currentLevel: au.currentLevel, targetLevel: targetLv, maxLevel: au.maxLevel,
+              levelLabel: au.maxLevel === 1 ? 'Buy' : ('Lv ' + au.currentLevel + ' → ' + targetLv),
               levelsAdded: targetLv - au.currentLevel, gainMult: 1,
               note: '-' + Math.round((targetLv - au.currentLevel) * au.step * 100) + '% Armor',
               costBar: au.costBar, xpReq: au.xpReq
             });
           }
+        } else if (au.type === 'flat_mult') {
+          projDmg *= au.mult;
+          requiredUpgrades.push({
+            id: au.id, index: au.index, name: au.name, category: au.category,
+            currentLevel: 0, targetLevel: 1, maxLevel: 1,
+            levelLabel: au.category === 'Skill' ? 'Unlock' : 'Buy',
+            levelsAdded: 1, gainMult: au.mult,
+            note: au.mult.toFixed(2) + 'x Dmg',
+            costBar: au.costBar, xpReq: au.xpReq
+          });
         } else {
           var beforeDmg = projDmg;
           while (targetLv < au.maxLevel && projDmg < reqNow) {
@@ -1780,8 +1925,9 @@
           }
           if (targetLv > au.currentLevel) {
             requiredUpgrades.push({
-              id: au.id, index: au.index, name: au.name,
+              id: au.id, index: au.index, name: au.name, category: au.category,
               currentLevel: au.currentLevel, targetLevel: targetLv, maxLevel: au.maxLevel,
+              levelLabel: 'Lv ' + au.currentLevel + ' → ' + targetLv,
               levelsAdded: targetLv - au.currentLevel,
               gainMult: projDmg / Math.max(1, beforeDmg),
               note: (projDmg / Math.max(1, beforeDmg)).toFixed(2) + 'x Dmg',
@@ -1809,19 +1955,23 @@
       reason = 'You pierce OB ' + targetOb + ' armor (' + formatSci(effArmor) + ') now — takes ' + fightsNow + ' fights (~' + (fightsNow * Math.round(fightDuration)) + 's total fight time).';
     } else if (requiredUpgrades.length > 0 && canDefeatWithUpgrades) {
       var topUpg = requiredUpgrades[0];
-      nextAction = 'Level ' + topUpg.name + ' (Lv ' + topUpg.currentLevel + ' → ' + topUpg.targetLevel + ')';
+      nextAction = topUpg.maxLevel === 1
+        ? (topUpg.levelLabel + ' ' + topUpg.name + ' (' + topUpg.note + ')')
+        : ('Level ' + topUpg.name + ' (' + topUpg.levelLabel + ')');
       cost = topUpg.costBar + ' • ' + requiredUpgrades.length + ' upgrade(s) total';
-      reason = 'Need ' + multNeeded1Fight.toFixed(2) + 'x base damage to 1-shot OB ' + targetOb + ' with current item mode.';
+      reason = 'Need ' + multNeeded1Fight.toFixed(2) + 'x base damage to 1-shot OB ' + targetOb + ' with current item mode (Upgrade Pickaxe capped at Lv ' + worldMaxPickaxeLv + ' in World ' + ctx.world + ').';
     } else {
       nextAction = 'Need ' + remainingShortfallMult.toFixed(2) + 'x more permanent damage for OB ' + targetOb;
-      cost = (requiredUpgrades.length > 0 ? requiredUpgrades.length + ' pickaxe upgs + permanent dmg' : 'Permanent damage sources');
-      reason = 'Even maxing all unlocked World ' + ctx.world + ' Pickaxe upgrades leaves a ' + remainingShortfallMult.toFixed(2) + 'x shortfall. Push Polychrome Power, Statues, Relics, Pickaxe Gem Upgrade, or Hamburger Bonus.';
+      cost = (requiredUpgrades.length > 0 ? requiredUpgrades.length + ' upgrades + permanent dmg' : 'Permanent damage sources');
+      reason = 'Even maxing all feasible World ' + ctx.world + ' Bar/Armor' + (includeGemPurchases ? '/Gem/Skill' : '') + ' upgrades (Pickaxe cap Lv ' + worldMaxPickaxeLv + ') leaves a ' + remainingShortfallMult.toFixed(2) + 'x shortfall. Push Statues, Relics, Dwarf pet, or Hamburger Bonus.';
     }
 
     return {
       hasExportStats: true,
       targetObelisk: targetOb,
       itemMode: itemMode,
+      includeGemPurchases: includeGemPurchases,
+      pickaxeWorldCap: worldMaxPickaxeLv,
       baseArmor: baseArmor,
       effArmor: effArmor,
       baseHp: baseHp,
@@ -2929,6 +3079,7 @@
       manualState: opts.manualState || {},
       starOptMode: opts.starOptMode || 'balanced',
       obeliskItemMode: opts.obeliskItemMode || 'all',
+      obeliskIncludeGems: opts.obeliskIncludeGems !== false,
       platStrat: opts.platStrat || {}
     };
 
