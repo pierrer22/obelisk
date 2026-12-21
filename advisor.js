@@ -886,6 +886,10 @@
       cardGildChecklist: cardGildChecklist,
       platStratBudget: platStratBudget,
       manualToggleId: nextStep.id,
+      externalTools: [
+        { label: 'Transmuter vs BoP ↗', url: 'https://tabatkins.com/obelisk/transmuter/' },
+        { label: 'Cherry Calc ↗', url: 'https://tabatkins.com/obelisk/cherry/' }
+      ],
       sourceUrl: nextStep.sourceUrl || 'https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide'
     };
   }
@@ -1253,9 +1257,13 @@
     var world = toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel));
     var worldMax = world >= 4 ? 132 : world >= 3 ? 102 : world >= 2 ? 72 : 42;
     var maxFloor = Math.max(toNum(statsLower.current_floor, 1), worldMax);
+    var lbUptime = toArray(statsLower.lootbug_and_elixir_uptime_array);
+    var has2xStarBuff = toNum(lbUptime[3], 0) > 0;
+    var rawStarSpawn = toNum(statsLower.star_spawn_rate, 1);
 
     return {
-      starSpawnRate: toNum(statsLower.star_spawn_rate, 1),
+      starSpawnRate: has2xStarBuff ? rawStarSpawn / 2 : rawStarSpawn,
+      stripped2xStarBuff: has2xStarBuff,
       doubleChance: toNum(statsLower.star_double_spawn_chance, 0),
       tripleChance: toNum(statsLower.star_triple_spawn_chance, 0),
       autoCatchChance: toNum(statsLower.star_auto_catch_chance, 0),
@@ -1453,6 +1461,12 @@
       reason: top.reason,
       ranked: candidates.slice(0, 5),
       statsSummary: statsSummary,
+      normalizedBuffNote: fStats.stripped2xStarBuff
+        ? 'Temporary 2x Star Spawn buff active at export — normalized to base rate for sustained ETAs.'
+        : null,
+      externalTools: [
+        { label: 'Star Gain Calc ↗', url: 'https://docs.google.com/spreadsheets/d/1hrz1gyygojuvnDYtHilvaAIM1DOrXS5CkVPWWZxfmSA/edit?usp=sharing' }
+      ],
       sourceUrl: sourceUrl
     };
   }
@@ -2198,6 +2212,9 @@
       nextAction: nextAction,
       cost: cost,
       reason: reason,
+      externalTools: [
+        { label: 'Obelisk Fight Calc ↗', url: 'https://idle-obelisk-ledger.vercel.app/' }
+      ],
       sourceUrl: sourceUrl
     };
   }
@@ -2451,6 +2468,10 @@
       recommendedBuild: recommendedBuild,
       builds: visibleBuilds,
       respecNote: 'Respec is free anytime (removing Agility drains current Stamina proportionally).',
+      externalTools: [
+        { label: 'Arch Simulator ↗', url: 'https://iom-arch-optimizer-web.pages.dev/#/welcome' },
+        { label: 'Hits Calc ↗', url: 'https://aizome.itch.io/iom-archaeology-calculator' }
+      ],
       sourceUrl: sourceUrl
     };
   }
@@ -2627,13 +2648,20 @@
     var rawSSM = 3 + 0.15 * baseEnh[12];
     if (liveSSM > 0 && rawSSM > 0) cal.ssMultiScale = liveSSM / rawSSM;
 
+    var uptimeArr = toArray(statsLower.lootbug_and_elixir_uptime_array);
+    var has3xFishBuff = toNum(uptimeArr[9], 0) > 0;
+    var has5xFishBuff = toNum(uptimeArr[12], 0) > 0;
     if (typeof statsLower.fishing_tick_reduction_seconds === 'number') {
       var rawRed = 0.5 * baseUpg[3] + 0.5 * baseEnh[3] + 2 * ST_LPU;
-      cal.tickRedExtra = Math.max(0, statsLower.fishing_tick_reduction_seconds - rawRed);
+      var liveTickSec = Math.max(1, 60 - statsLower.fishing_tick_reduction_seconds);
+      // When temporary 3x Fishing Tick Speed buff (uptimeArr[9] > 0) was active at export,
+      // fishing_tick_reduction_seconds reflects (baseTickSec / 3); undo *3 for sustained ETA.
+      var unbuffedTickSec = has3xFishBuff ? Math.min(60, liveTickSec * 3) : liveTickSec;
+      var unbuffedRed = Math.max(0, 60 - unbuffedTickSec);
+      cal.tickRedExtra = Math.max(0, unbuffedRed - rawRed);
     }
-    if (typeof statsLower.fishing_tick_speed === 'number' && statsLower.fishing_tick_speed >= 300) {
-      cal.tickDiv = 3;
-    }
+    // Note: fishing_tick_speed in ExportStats is in frames at 60 fps, NOT a speed multiplier.
+    cal.tickDiv = 1;
     if (typeof statsLower.fishing_double_tick_chance === 'number') {
       var rawP2 = 0.005 * baseUpg[7] + 0.005 * baseEnh[6] + 0.02 * ST_LPU;
       cal.p2Extra = Math.max(0, statsLower.fishing_double_tick_chance / 100 - rawP2);
@@ -2643,8 +2671,11 @@
       cal.p3Extra = Math.max(0, statsLower.fishing_triple_tick_chance / 100 - rawP3);
     }
     if (typeof statsLower.fishing_5x_tick_chance === 'number') {
-      cal.p5 = Math.min(1, Math.max(0, statsLower.fishing_5x_tick_chance / 100));
+      var rawP5 = statsLower.fishing_5x_tick_chance / 100 - (has5xFishBuff ? 0.25 : 0);
+      cal.p5 = Math.min(1, Math.max(0, rawP5));
     }
+    cal.stripped3xFishBuff = has3xFishBuff;
+    cal.stripped5xFishBuff = has5xFishBuff;
 
     return cal;
   }
@@ -2757,6 +2788,7 @@
     var obefishRankedEnhances = [];
     var fallbackBoatUpgrade = null;
     var fishPerHourByIndex = {};
+    var activeExportBuffs = [];
 
     if (obefish && Array.isArray(obefish.fish) && obefish.upgradeLevelCosts) {
       var dockTicks = Array.isArray(obefish.dockTicks) ? obefish.dockTicks : [5, 8, 12, 16, 22, 30, 40, 50, 60, 70, 80];
@@ -2771,6 +2803,8 @@
       }
 
       var liveCal = buildLiveFishingCalibration(upgArr, enhArr, skillArr, cardArr, legCount, ctx.statsLower);
+      if (liveCal.stripped3xFishBuff) activeExportBuffs.push('3x Fish Tick (normalized)');
+      if (liveCal.stripped5xFishBuff) activeExportBuffs.push('5x Fish Ticks (normalized)');
       var baseMetrics = computeObefishMetrics(upgArr, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
 
       // Fish / Hour for every unlocked fish
@@ -3302,6 +3336,13 @@
       obefishRankedUpgrades: obefishRankedUpgrades,
       obefishRankedEnhances: obefishRankedEnhances,
       noticeTip: noticeTip,
+      activeExportBuffs: activeExportBuffs,
+      normalizedBuffNote: activeExportBuffs.length > 0
+        ? 'Temporary export buffs stripped for sustained ETAs: ' + activeExportBuffs.join(', ') + '.'
+        : null,
+      externalTools: [
+        { label: "Let's Go Fishing Sheet ↗", url: 'https://docs.google.com/spreadsheets/d/1HcEtCtFqJp4zIG9xg-jMf1JaDdPGO6EqV0Fk2GEff_E/edit?usp=drivesdk' }
+      ],
       cost: cost,
       reason: reason,
       queue: queue,
@@ -3640,20 +3681,36 @@
       fishing: fishing
     });
 
+    var activeBuffs = [];
+    if (statsLower) {
+      var lbU = toArray(statsLower.lootbug_and_elixir_uptime_array);
+      var itU = toArray(statsLower.item_uptime_array);
+      var lbLabels = [[0, '2x Ore'], [2, '10x Bomb'], [3, '2x Star Spawn'], [8, '3x Super Star'], [9, '3x Fish Tick'], [11, '5x Arch Frags'], [12, '5x Fish Ticks']];
+      var itLabels = [[3, 'Primal Meat'], [9, 'Chaos Totem'], [11, 'Eye of Newt'], [13, 'Blue Cow'], [14, 'Hamburger'], [16, 'Rainbow Lollipop']];
+      for (var bi = 0; bi < lbLabels.length; bi++) {
+        if (toNum(lbU[lbLabels[bi][0]], 0) > 0) activeBuffs.push(lbLabels[bi][1]);
+      }
+      for (var ii = 0; ii < itLabels.length; ii++) {
+        if (toNum(itU[itLabels[ii][0]], 0) > 0) activeBuffs.push(itLabels[ii][1]);
+      }
+    }
+
     var saveMeta = statsLower
       ? {
           obeliskLevel: obeliskLevel,
           world: world,
           currentFloor: toNum(statsLower.current_floor, 1),
           version: (opts.exportStats && (opts.exportStats.version || (opts.exportStats.snapshot && opts.exportStats.snapshot.version))) || 'unknown',
-          ageLabel: (opts.exportStats && opts.exportStats.summary && opts.exportStats.summary.ageLabel) || 'loaded'
+          ageLabel: (opts.exportStats && opts.exportStats.summary && opts.exportStats.summary.ageLabel) || 'loaded',
+          activeBuffs: activeBuffs
         }
       : {
           obeliskLevel: obeliskLevel,
           world: world,
           currentFloor: null,
           version: null,
-          ageLabel: 'manual'
+          ageLabel: 'manual',
+          activeBuffs: []
         };
 
     return {

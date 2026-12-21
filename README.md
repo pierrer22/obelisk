@@ -23,8 +23,8 @@ Progress, current Obelisk level, imported ExportStats snapshots, and theme prefe
 You can import your in-game **ExportStats** JSON (from the in-game Settings -> Export Stats button) directly into the web app to power the **Next Steps Advisor** and automatic checklist completion:
 
 1. **Import Save:** Paste your ExportStats JSON or upload a `.json` file in the **Import ExportStats** panel.
-2. **Auto-Checked Progress:** Imported stats automatically update your Obelisk level and auto-check matching checklist milestones (`autoCheckRules` in `data/advisor_catalog.json`).
-3. **Next Steps Advisor:** View personalized recommendations across:
+2. **Auto-Checked Progress:** Imported stats automatically update your Obelisk level, normalize temporary export buffs (`3x Fish Tick`, `5x Fish Ticks`, `2x Star Spawn`, `10x Bomb`, `2x Ore`) for accurate sustained ETAs, and auto-check matching checklist milestones (`autoCheckRules` in `data/advisor_catalog.json`).
+3. **Next Steps Advisor:** View personalized recommendations (with links to Checkbox-verified companion calculators & simulators) across:
    - **Ultimate Next Step** banner (summarizes all 7 advisor domains and automatically breaks multi-step guide entries down to the exact next immediate sub-step)
    - **Gem Spending Priority** (Tier 1–5 roadmap, including Post-OB37 Whale/Lootbug/Arch/Fishing order & Plat Strat budget with Gilded/Poly BoP card, Battery/D20 refills, 10x Bomb Recharge, and live completed-goal stat boosts)
    - **Next Obelisk Pickaxe Plan** (exact OB HP/Armor calculation with combat item toggles and greedy Pickaxe/Armor upgrade roadmap)

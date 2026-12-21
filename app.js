@@ -793,6 +793,50 @@
     const container = $('guides-container');
     container.replaceChildren();
 
+    const extTools = [
+      { label: 'Arch Simulator', url: 'https://iom-arch-optimizer-web.pages.dev/#/welcome', desc: 'Simulates & optimizes Archaeology builds' },
+      { label: 'Arch Hits Calc', url: 'https://aizome.itch.io/iom-archaeology-calculator', desc: 'Block hit counts from your stats' },
+      { label: 'Obelisk Fight Calc', url: 'https://idle-obelisk-ledger.vercel.app/', desc: 'Damage & Obelisk fight planner' },
+      { label: 'Transmuter vs BoP', url: 'https://tabatkins.com/obelisk/transmuter/', desc: 'Compare ore & bar bomb returns' },
+      { label: 'Cherry Calc', url: 'https://tabatkins.com/obelisk/cherry/', desc: 'Gem Bomb vs D20 cherry charges' },
+      { label: 'Relic Solver', url: 'https://iomreliccalc.me/', desc: 'Divine relic odds calculator' },
+      { label: 'Event Upgrade Planner', url: 'https://thexdutch2.github.io/IOM-EventUpgradePlanner', desc: 'Optimize bimonthly event waves' },
+      { label: "Let's Go Fishing", url: 'https://docs.google.com/spreadsheets/d/1HcEtCtFqJp4zIG9xg-jMf1JaDdPGO6EqV0Fk2GEff_E/edit?usp=drivesdk', desc: 'Fishing upgrade & gem ROI sheet' },
+      { label: 'Working With ExportStats', url: 'https://shminer.miraheze.org/wiki/Guides/Working_With_ExportStats', desc: 'Export JSON schema & array index wiki' },
+    ];
+    if (
+      state.guideFilters.category === 'all' &&
+      (!q || extTools.some((t) => `${t.label} ${t.desc}`.toLowerCase().includes(q)))
+    ) {
+      container.appendChild(
+        el('article', { className: 'guide-card ext-tools-card' }, [
+          el('div', { className: 'guide-card-header' }, [
+            el('div', {}, [
+              el('h3', { className: 'guide-card-title', textContent: 'Official Calculators & Simulators' }),
+              el('p', { className: 'guide-card-summary', textContent: 'Verified community tools linked from Idle Obelisk Miner Wiki External Resources.' }),
+            ]),
+          ]),
+          el(
+            'div',
+            { className: 'ext-tools-grid' },
+            extTools
+              .filter((t) => !q || `${t.label} ${t.desc}`.toLowerCase().includes(q))
+              .map((t) =>
+                el('a', {
+                  href: t.url,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'ext-tool-link',
+                }, [
+                  el('strong', { textContent: `${t.label} ↗` }),
+                  el('span', { textContent: t.desc }),
+                ])
+              )
+          ),
+        ])
+      );
+    }
+
     for (const guide of filtered) {
       const isExpanded = state.expandedGuides.has(guide.id);
 
@@ -1041,8 +1085,18 @@
           ])
         : null;
 
-    const footerEl = el('div', { className: 'advisor-card-footer' }, [
-      el('span', { className: 'badge badge-ob', textContent: `Unlocks OB ${rec.unlockObelisk ?? 0}` }),
+    const footerLinks = el('div', { className: 'advisor-footer-links' }, [
+      ...(Array.isArray(rec.externalTools)
+        ? rec.externalTools.map((t) =>
+            el('a', {
+              href: t.url,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'item-source-link',
+              textContent: t.label,
+            })
+          )
+        : []),
       rec.sourceUrl
         ? el('a', {
             href: rec.sourceUrl,
@@ -1052,6 +1106,11 @@
             textContent: 'Wiki Guide ↗',
           })
         : null,
+    ]);
+
+    const footerEl = el('div', { className: 'advisor-card-footer' }, [
+      el('span', { className: 'badge badge-ob', textContent: `Unlocks OB ${rec.unlockObelisk ?? 0}` }),
+      footerLinks,
     ]);
 
     return [queueEl, footerEl];
@@ -1594,6 +1653,7 @@
           ]),
           modePills,
           renderExplicitNextBox(r.nextAction, costDisplay, r.reason),
+          r.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: r.normalizedBuffNote }) : null,
           floorBadgesEl,
           rankedTable,
           ...renderAdvisorQueueAndFooter(r),
@@ -1920,13 +1980,26 @@
         capNote,
         el('div', { className: 'advisor-card-footer' }, [
           el('span', { className: 'badge badge-ob', textContent: `Crit avg ${Number(r.avgCritMult || 1).toFixed(1)}x • ${r.hitsPerFight || 0} hits` }),
-          el('a', {
-            href: r.sourceUrl,
-            target: '_blank',
-            rel: 'noopener noreferrer',
-            className: 'item-source-link',
-            textContent: 'Wiki Guide ↗',
-          }),
+          el('div', { className: 'advisor-footer-links' }, [
+            ...(Array.isArray(r.externalTools)
+              ? r.externalTools.map((t) =>
+                  el('a', {
+                    href: t.url,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'item-source-link',
+                    textContent: t.label,
+                  })
+                )
+              : []),
+            el('a', {
+              href: r.sourceUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'item-source-link',
+              textContent: 'Wiki Guide ↗',
+            }),
+          ]),
         ]),
       ]);
       grid.appendChild(card);
@@ -2385,6 +2458,7 @@
             }),
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          r.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: r.normalizedBuffNote }) : null,
           topObefishBox,
           noticeAndDockGrid,
           noticeTipBox,

@@ -1858,6 +1858,50 @@ select {
   background: rgba(16, 185, 129, 0.08);
 }
 
+.advisor-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ext-tools-card {
+  margin-bottom: 0.85rem;
+  padding: 0.9rem 1rem;
+}
+
+.ext-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.ext-tool-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.48rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  min-width: 0;
+}
+
+.ext-tool-link strong {
+  color: var(--accent-cyan);
+  font-size: 0.79rem;
+}
+
+.ext-tool-link:hover {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+}
+
 .gem-deferred-box {
   display: flex;
   flex-direction: column;
