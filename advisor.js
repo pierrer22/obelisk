@@ -580,17 +580,28 @@
     var lootbugSpendPerDay = lbSpendOreDay + lbSpendBombDay;
     var freeLbGemsPerDay = bugsPerDay * (30 / freeWeightTotal) * (2 * lbLootMulti);
 
-    // Sustained 10x Bomb Recharge uptime (Lootbugs + fueled Elixir Drone)
+    // Sustained 10x Bomb Recharge & 2x Game Speed uptime (Lootbugs + fueled Elixir Drone)
     var lb10xGmin = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * (2 * lbLootMulti) : 0;
     var elixirFueled = ctx.statsLower ? Boolean(s.is_drone_elixir_equipped_and_fueled) : true;
     var elixirLv = toNum(toArray(s.drones_suit_level_array)[4], 10);
     var elixirGrade = toNum(s.elixir_fuel_grade, 15);
     var elixirInterval = Math.max(60, 360 - 15 * elixirLv);
-    var elixirBuffCount = ctx.obeliskLevel >= 37 ? 9 : 8;
-    var elixir10xGmin = elixirFueled ? (86400 / elixirInterval) * (1 / elixirBuffCount) * (1.60 + 0.06 * elixirGrade) : 0;
+    var elixirBuffCount = ctx.obeliskLevel >= 37 ? 10 : 9;
+    var elixirCrit = Math.max(0, Math.min(1, toNum(s.elixir_crit_chance, 0) / 100));
+    var elixirCritMulti = Math.max(1, toNum(s.elixir_crit_multi, 3));
+    var elixirDurScale = (1.60 + 0.06 * elixirGrade) * (1 + elixirCrit * (elixirCritMulti - 1));
+    // elixirInterval is in game-seconds, so procs/real-day = (86400 * gameSpeed) / elixirInterval
+    var elixirProcsDay = elixirFueled ? ((86400 * Math.max(gameSpeed, 0.1)) / elixirInterval) : 0;
+    var elixir10xGmin = elixirProcsDay * (1 / elixirBuffCount) * (1 * elixirDurScale);
     var uElixir10x = Math.max(0, Math.min(1, elixir10xGmin / (1440 * Math.max(gameSpeed, 0.1))));
     var uptime10x = Math.max(0, Math.min(1, (lb10xGmin + elixir10xGmin) / (1440 * Math.max(gameSpeed, 0.1))));
     var avgRechargeMult = 1 + 9 * uptime10x;
+
+    // Sustained 2x Game Speed uptime (Elixir Drone 2m base + Free Lootbugs weight 15)
+    var elixir2xSpeedGmin = elixirProcsDay * (1 / elixirBuffCount) * (2 * elixirDurScale);
+    var lb2xSpeedGmin = bugsPerDay * (15 / freeWeightTotal) * (2 * lbLootMulti);
+    var uptime2xSpeed = Math.max(0, Math.min(1, (elixir2xSpeedGmin + lb2xSpeedGmin) / (1440 * Math.max(gameSpeed, 0.1))));
+    var effGameSpeed = gameSpeed * (1 + uptime2xSpeed);
 
     // Parallel Gem Bomb income (direct + Cherry/Battery/D20 indirect charges, scaled by 10x Bomb Recharge)
     var bombCap = Math.max(100, toNum(s.bomb_capacity, 5000));
@@ -637,18 +648,20 @@
     var gemBombGemsPerDay = spendLootbugs ? calcGemBombGemsDay(true) : gemBombBaseGemsPerDay;
     var lb10xBombGemsPerDay = Math.max(0, gemBombGemsPerDay - gemBombBaseGemsPerDay);
 
-    // Auto-Bomb BoP rate WITH BoP card multiplier + indirect Battery/D20 refills
+    // Auto-Bomb BoP rate WITH BoP card multiplier + indirect Battery/D20 refills + 2x Game Speed
     var freeDivBop = Math.max(1 - freeBomb, 0.1);
-    var directBopPerHr = ((baseRecharge * gameSpeed) / 110) * bopCardMult * avgRechargeMult / freeDivBop * 3600;
-    var batChargesHr = ((baseRecharge * gameSpeed) / 345) * bombCardMult * avgRechargeMult * 3600;
-    var cbChargesHr = ((baseRecharge * gameSpeed) / 330) * bombCardMult * avgRechargeMult * 3600;
-    var d20ChargesHr = ((baseRecharge * gameSpeed) / 400) * bombCardMult * avgRechargeMult * 3600;
+    var directBopPerHr = ((baseRecharge * effGameSpeed) / 110) * bopCardMult * avgRechargeMult / freeDivBop * 3600;
+    var batChargesHr = ((baseRecharge * effGameSpeed) / 345) * bombCardMult * avgRechargeMult * 3600;
+    var cbChargesHr = ((baseRecharge * effGameSpeed) / 330) * bombCardMult * avgRechargeMult * 3600;
+    var d20ChargesHr = ((baseRecharge * effGameSpeed) / 400) * bombCardMult * avgRechargeMult * 3600;
     var batFiresHr = (batChargesHr / freeDivBop) + (cherryToGem ? 0 : (cbChargesHr / freeDivBop) * (1 + 2 * cherry3x));
     var d20FiresHr = d20ChargesHr / freeDivBop;
     var indirectBopPerHr = ((batFiresHr * (2 / 11)) + (d20FiresHr * (1 / 11))) / freeDivBop;
-    // Normal Auto-Bomb BoP floor-clear cap (~0.85s base / gameSpeed, faster than Fire Slow 1.25s)
-    var maxAutoBopPerHr = 3600 / (0.85 / Math.max(gameSpeed, 0.1));
-    var bopPerHr = Math.min(maxAutoBopPerHr, directBopPerHr + indirectBopPerHr);
+    // Exact wiki Auto-Bomber cap: 1 bomb every 1.25 game-seconds (Skill-Tree#AutoBomb)
+    var maxAutoBopPerHr = 3600 / (1.25 / Math.max(effGameSpeed, 0.1));
+    var bopSupplyPerHr = directBopPerHr + indirectBopPerHr;
+    var bopPerHr = Math.min(maxAutoBopPerHr, bopSupplyPerHr);
+    var bopSaturated = bopSupplyPerHr >= maxAutoBopPerHr;
 
     var tinBarsPerHr = tinPerAvgFloor * bopPerHr;
     var tinBoostRatio = baseTinPerAvgFloor > 0 ? (tinPerAvgFloor / baseTinPerAvgFloor) : 1;
@@ -766,10 +779,14 @@
       tinBarsPerHrLabel: formatCompactNumber(tinBarsPerHr) + '/hr',
       tinPerAvgFloor: tinPerAvgFloor,
       bopPerHr: Math.round(bopPerHr),
+      bopSupplyPerHr: Math.round(bopSupplyPerHr),
+      maxAutoBopPerHr: Math.round(maxAutoBopPerHr),
+      bopSaturated: bopSaturated,
       indirectBopPerHr: Math.round(indirectBopPerHr),
       appliedGoalBoosts: appliedGoalBoosts,
       tinGoalBoostPct: tinGoalBoostPct,
       uptime10xPct: Math.round(uptime10x * 1000) / 10,
+      uptime2xSpeedPct: Math.round(uptime2xSpeed * 1000) / 10,
       etaHours: etaHours,
       etaLabel: formatHours(etaHours),
       freebieGemsPerDay: Math.round(freebieGemsPerDay),

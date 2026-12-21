@@ -1370,7 +1370,10 @@
       ]),
       el('p', {
         className: 'plat-budget-footnote',
-        textContent: `BoP ${pb.bopCardMult || 2}x card + Battery/D20 refills (${(pb.bopPerHr || 0).toLocaleString('en-US')}/hr). Bank fills in ${pb.bankFillLabel}. Income: Freebie (${pb.freebieGemsPerDay.toLocaleString('en-US')}/d) + Free LB (${(pb.freeLbGemsPerDay || 0).toLocaleString('en-US')}/d) + Bombs (${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')}/d, gilded 2x cards, offline capped) − Fuel${pb.spendLootbugs ? ` & LB (2x Ore −${(pb.lbSpendOreDay || 0).toLocaleString('en-US')}/d, 10x Bomb −${(pb.lbSpendBombDay || 0).toLocaleString('en-US')}/d → +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')}/d bomb gems)` : ''}; stop spending ~24h before 10q Tin.`,
+        textContent: `${pb.bopSaturated
+          ? `Auto-Bomber capped at ${(pb.bopPerHr || 0).toLocaleString('en-US')}/hr (BoP supply ${(pb.bopSupplyPerHr || 0).toLocaleString('en-US')}/hr at ${pb.bopCardMult || 2}x card + 10x buff ${pb.uptime10xPct ?? 0}% + 2x speed ${pb.uptime2xSpeedPct ?? 0}% — won't run out).`
+          : `BoP charge-limited at ${(pb.bopPerHr || 0).toLocaleString('en-US')}/hr (cap ${(pb.maxAutoBopPerHr || 0).toLocaleString('en-US')}/hr; ${pb.bopCardMult || 2}x card, 10x buff ${pb.uptime10xPct ?? 0}%, 2x speed ${pb.uptime2xSpeedPct ?? 0}%).`
+        } Bank fills in ${pb.bankFillLabel}. Income: Freebie (${pb.freebieGemsPerDay.toLocaleString('en-US')}/d) + Free LB (${(pb.freeLbGemsPerDay || 0).toLocaleString('en-US')}/d) + Bombs (${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')}/d, gilded 2x cards, offline capped) − Fuel${pb.spendLootbugs ? ` & LB (2x Ore −${(pb.lbSpendOreDay || 0).toLocaleString('en-US')}/d, 10x Bomb −${(pb.lbSpendBombDay || 0).toLocaleString('en-US')}/d → +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')}/d bomb gems)` : ''}; stop spending ~24h before 10q Tin.`,
       }),
     ]);
   }
