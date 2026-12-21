@@ -30,6 +30,7 @@
       claimingMode: 'typical',
       tinCardTier: 'poly',
       spendLootbugs: true,
+      cherryTarget: 'auto',
     },
 
     // Ephemeral UI state
@@ -147,6 +148,10 @@
               ? parsed.platStrat.tinCardTier
               : 'poly',
           spendLootbugs: parsed.platStrat.spendLootbugs !== false,
+          cherryTarget:
+            parsed.platStrat.cherryTarget === 'gem' || parsed.platStrat.cherryTarget === 'battery'
+              ? parsed.platStrat.cherryTarget
+              : 'auto',
         };
       }
     } catch {
@@ -1082,7 +1087,21 @@
         onChange: (e) => updatePlatStratField('spendLootbugs', e.target.checked),
       }),
       el('span', {
-        textContent: `Buy Lootbug 2x Ore + 10x Bomb (−${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')} 💎/d, 10x uptime ${pb.uptime10xPct ?? 0}%)`,
+        textContent: pb.spendLootbugs
+          ? `Buy Lootbug 2x Ore + 10x Bomb (−${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')} 💎/d cost, +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')} 💎/d from 10x Gem Bombs, 10x uptime ${pb.uptime10xPct ?? 0}%)`
+          : `Buy Lootbug 2x Ore + 10x Bomb (off — 10x uptime ${pb.uptime10xPct ?? 0}% via Elixir only)`,
+      }),
+    ]);
+
+    const cherryToggle = el('label', { className: 'arch-check-row', style: 'margin-top: 0.1rem;' }, [
+      el('input', {
+        type: 'checkbox',
+        id: 'plat-cherry-to-gem',
+        checked: pb.cherryTarget === 'gem',
+        onChange: (e) => updatePlatStratField('cherryTarget', e.target.checked ? 'gem' : 'battery'),
+      }),
+      el('span', {
+        textContent: `Dump Cherry into Gem Bomb (off = Battery; Bomb gems: +${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')} 💎/d)`,
       }),
     ]);
 
@@ -1091,11 +1110,12 @@
         el('strong', { textContent: `⏳ Plat Strat Meantime Budget (${pb.platDone}/9 Statues Platinized)` }),
         el('span', {
           className: 'badge badge-muted',
-          textContent: `Income ${(pb.freebieGemsPerDay + (pb.freeLbGemsPerDay || 0)).toLocaleString('en-US')}/d − Fuel ${pb.fuelGemsPerDay.toLocaleString('en-US')}/d${pb.spendLootbugs ? ` − LB ${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')}/d` : ''}`,
+          textContent: `Income ${(pb.freebieGemsPerDay + (pb.freeLbGemsPerDay || 0) + (pb.gemBombGemsPerDay || 0)).toLocaleString('en-US')}/d − Fuel ${pb.fuelGemsPerDay.toLocaleString('en-US')}/d${pb.spendLootbugs ? ` − LB ${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')}/d` : ''}`,
         }),
       ]),
       controls,
       lootbugToggle,
+      cherryToggle,
       metrics,
       el('div', { className: 'plat-meantime-section' }, [
         el('div', { className: 'plat-meantime-title', textContent: 'Buy in the Meantime (fits inside safe budget):' }),
@@ -1103,7 +1123,7 @@
       ]),
       el('p', {
         className: 'plat-budget-footnote',
-        textContent: `Bank fills in ${pb.bankFillLabel}. Includes Freebie + free LB gems minus Fuel${pb.spendLootbugs ? ' & 2x Ore/10x Bomb' : ''}; stop spending ~24h before 10q Tin.`,
+        textContent: `Bank fills in ${pb.bankFillLabel}. Income: Freebie (${pb.freebieGemsPerDay.toLocaleString('en-US')}/d) + Free LB (${(pb.freeLbGemsPerDay || 0).toLocaleString('en-US')}/d) + Bombs (${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')}/d, gilded 2x cards, offline capped) − Fuel${pb.spendLootbugs ? ` & LB (2x Ore −${(pb.lbSpendOreDay || 0).toLocaleString('en-US')}/d, 10x Bomb −${(pb.lbSpendBombDay || 0).toLocaleString('en-US')}/d → +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')}/d bomb gems)` : ''}; stop spending ~24h before 10q Tin.`,
       }),
     ]);
   }
@@ -1858,6 +1878,10 @@
               ? p.platStrat.tinCardTier
               : 'poly',
           spendLootbugs: p.platStrat.spendLootbugs !== false,
+          cherryTarget:
+            p.platStrat.cherryTarget === 'gem' || p.platStrat.cherryTarget === 'battery'
+              ? p.platStrat.cherryTarget
+              : 'auto',
         };
       }
       if (p.exportStats && typeof p.exportStats === 'object') {
@@ -2039,7 +2063,7 @@
       ) {
         state.checkedSet.clear();
         state.manualState = { ownedGems: {}, ownedSkills: {}, ownedArchUpgrades: {} };
-        state.platStrat = { tinRemainingQ: 10, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', spendLootbugs: true };
+        state.platStrat = { tinRemainingQ: 10, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', spendLootbugs: true, cherryTarget: 'auto' };
         state.exportStats = null;
         saveState();
         renderAll();
