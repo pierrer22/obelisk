@@ -628,11 +628,12 @@
           (toNum(workshopArr[4], 0) > 0 ? 1 : 0) +
           (toNum(workshopArr[6], 0) > 0 ? 1 : 0) +
           (toNum(workshopArr[8], 0) > 0 ? 1 : 0) +
+          ((toNum(workshopArr[10], 0) > 0 || ctx.obeliskLevel >= 8) ? 1 : 0) +
           (toNum(skillArrForBombs[16], 1) > 0 ? 1 : 0) +
           (toNum(skillArrForBombs[33], 0) > 0 ? 1 : 0) +
           (ctx.obeliskLevel >= 12 ? 1 : 0) +
           (ctx.obeliskLevel >= 10 ? 1 : 0))
-      : 11;
+      : 12;
     var otherBombs = Math.max(6, Math.min(13, unlockedBombs - 1));
     var activeHrs = claimingMode === 'casual' ? 8 : (claimingMode === 'active247' ? 24 : 14);
     var offlineHrs = 24 - activeHrs;
@@ -851,6 +852,7 @@
         d20: Boolean(polyBombs.d20)
       },
       d20MaxCharges: d20MaxCharges,
+      totalBombs: unlockedBombs,
       otherBombs: otherBombs,
       bombCapPerDay: bombCapPerDay,
       gemReserve: gemReserve,
