@@ -4290,7 +4290,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 37,
         "phase": "post_plat_gems",
         "costNote": "20,790 Gems (A0, 25 lvls); 25x A1; 50x A2",
-        "reason": "Buy 1st among Arch Gem Upgrades (20,790 Gems A0). Save Arch seconds until Fragment, Stamina & XP are all maxed."
+        "reason": "Buy 1st among Arch Gem Upgrades (20,790 Gems A0). Save Arch seconds until Fragment, Stamina & XP are all maxed.",
+        "fragmentType": "Gems"
       },
       {
         "id": "gem-max-stamina",
@@ -4300,7 +4301,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 37,
         "phase": "post_plat_gems",
         "costNote": "39,320 Gems (A0, 50 lvls); 25x A1; 50x A2",
-        "reason": "Buy 2nd among Arch Gem Upgrades (39,320 Gems A0). Keep saving Arch seconds until XP is also maxed."
+        "reason": "Buy 2nd among Arch Gem Upgrades (39,320 Gems A0). Keep saving Arch seconds until XP is also maxed.",
+        "fragmentType": "Gems"
       },
       {
         "id": "gem-arch-exp",
@@ -4310,7 +4312,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 37,
         "phase": "post_plat_gems",
         "costNote": "18,217 Gems (A0, 25 lvls); 25x A1; 50x A2",
-        "reason": "Buy 3rd among Arch Gem Upgrades (18,217 Gems A0). Once all 3 are maxed, spend saved Arch seconds; pair with Gen Lv 20, Vydn Misc card & Dionysus Lv 5."
+        "reason": "Buy 3rd among Arch Gem Upgrades (18,217 Gems A0). Once all 3 are maxed, spend saved Arch seconds; pair with Gen Lv 20, Vydn Misc card & Dionysus Lv 5.",
+        "fragmentType": "Gems"
       },
       {
         "id": "a0-unlock-ability",
@@ -4320,7 +4323,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Common/Rare/Epic (0.10/0.75/1.5)",
-        "reason": "Max upgrades before buying Idols."
+        "reason": "Max upgrades before buying Idols.",
+        "fragmentType": "Common"
       },
       {
         "id": "a0-flat-dmg-1",
@@ -4330,7 +4334,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Common (0.5, 1.2x)",
-        "reason": "Early 1-hit KO dirt blocks."
+        "reason": "Early 1-hit KO dirt blocks.",
+        "fragmentType": "Common"
       },
       {
         "id": "a0-armor-pen-1",
@@ -4340,7 +4345,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Common (0.75, 1.2x)",
-        "reason": "Push higher stages."
+        "reason": "Push higher stages.",
+        "fragmentType": "Common"
       },
       {
         "id": "a0-exp-gain-1",
@@ -4350,7 +4356,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Common (1, 1.2x)",
-        "reason": "Faster Arch levels."
+        "reason": "Faster Arch levels.",
+        "fragmentType": "Common"
       },
       {
         "id": "a0-crit-1",
@@ -4360,7 +4367,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Common (2, 1.2x)",
-        "reason": "Damage scaling."
+        "reason": "Damage scaling.",
+        "fragmentType": "Common"
       },
       {
         "id": "a0-stam-1",
@@ -4370,7 +4378,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Rare (2, 1.2x)",
-        "reason": "Longer runs."
+        "reason": "Longer runs.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a0-flat-dmg-2",
@@ -4380,7 +4389,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Rare (3, 1.2x)",
-        "reason": "Damage scaling."
+        "reason": "Damage scaling.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a0-loot-mod-1",
@@ -4390,7 +4400,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Rare (4.5, 1.2x)",
-        "reason": "Boosts fragment income."
+        "reason": "Boosts fragment income.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a0-enrage",
@@ -4400,7 +4411,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Rare (6, 1.2x)",
-        "reason": "Ability scaling."
+        "reason": "Ability scaling.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a0-flat-dmg-super-crit",
@@ -4410,7 +4422,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Epic (3.5, 1.2x)",
-        "reason": "High-value Epic upgrade."
+        "reason": "High-value Epic upgrade.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a0-exp-frag-gain",
@@ -4420,7 +4433,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Epic (5, 1.2x)",
-        "reason": "High priority for fragment gain."
+        "reason": "High priority for fragment gain.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a0-flurry",
@@ -4430,7 +4444,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Epic (7.5, 1.2x)",
-        "reason": "More stamina per run."
+        "reason": "More stamina per run.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a0-max-stam-mod-gain",
@@ -4440,7 +4455,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Epic (25, 1.2x)",
-        "reason": "Stamina scaling."
+        "reason": "Stamina scaling.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a0-strength-buff",
@@ -4450,7 +4466,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Common (100, 1.2x)",
-        "reason": "Skill scaling."
+        "reason": "Skill scaling.",
+        "fragmentType": "Common"
       },
       {
         "id": "a0-agility-buff",
@@ -4460,7 +4477,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Rare (50, 1.2x)",
-        "reason": "Skill scaling."
+        "reason": "Skill scaling.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a0-exp-max-stam-pct",
@@ -4470,7 +4488,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Legendary (7, 1.2x)",
-        "reason": "Legendary tier scaling."
+        "reason": "Legendary tier scaling.",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a0-armor-pen-cd",
@@ -4480,7 +4499,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Legendary (9, 1.2x)",
-        "reason": "Ability uptime."
+        "reason": "Ability uptime.",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a0-crit-super-crit-dmg",
@@ -4490,7 +4510,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Legendary (12, 1.2x)",
-        "reason": "Crit scaling."
+        "reason": "Crit scaling.",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a0-quake",
@@ -4500,7 +4521,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Legendary (15, 1.2x)",
-        "reason": "Faster stage clears."
+        "reason": "Faster stage clears.",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a0-perception-buff",
@@ -4510,7 +4532,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Rare (150, 1.2x)",
-        "reason": "Skill scaling."
+        "reason": "Skill scaling.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a0-intellect-buff",
@@ -4520,7 +4543,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Epic (125, 1.2x)",
-        "reason": "Skill scaling."
+        "reason": "Skill scaling.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a0-dmg-armor-pen",
@@ -4530,7 +4554,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Mythic (6, 1.2x)",
-        "reason": "Mythic tier scaling."
+        "reason": "Mythic tier scaling.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a0-super-ultra-crit",
@@ -4540,7 +4565,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Mythic (10, 1.2x)",
-        "reason": "Crit scaling."
+        "reason": "Crit scaling.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a0-exp-mod",
@@ -4550,7 +4576,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Mythic (15, 1.2x)",
-        "reason": "EXP scaling."
+        "reason": "EXP scaling.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a0-instacharge-stam",
@@ -4560,7 +4587,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Mythic (20, 1.2x)",
-        "reason": "Ability uptime."
+        "reason": "Ability uptime.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a0-poly-arch-card",
@@ -4570,7 +4598,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Common (10,000)",
-        "reason": "One-time cap upgrade."
+        "reason": "One-time cap upgrade.",
+        "fragmentType": "Common"
       },
       {
         "id": "a0-frag-gain-x125",
@@ -4580,7 +4609,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Rare (9,000)",
-        "reason": "One-time cap upgrade."
+        "reason": "One-time cap upgrade.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a0-stam-mod-gain-2",
@@ -4590,7 +4620,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Epic (8,000)",
-        "reason": "One-time cap upgrade."
+        "reason": "One-time cap upgrade.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a0-all-mod-chances",
@@ -4600,7 +4631,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Legendary (7,000)",
-        "reason": "One-time cap upgrade."
+        "reason": "One-time cap upgrade.",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a0-exp-stat-caps",
@@ -4610,7 +4642,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 30,
         "phase": "early_fragments",
         "costNote": "Mythic (5,000)",
-        "reason": "One-time cap upgrade."
+        "reason": "One-time cap upgrade.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a1-stat-points",
@@ -4620,7 +4653,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Common (5x A0)",
-        "reason": "A1 Stage 4."
+        "reason": "A1 Stage 4.",
+        "fragmentType": "Common"
       },
       {
         "id": "a1-crosshair-fairies",
@@ -4630,7 +4664,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Rare (5x A0)",
-        "reason": "A1 Stage 7."
+        "reason": "A1 Stage 7.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a1-all-mod-chances",
@@ -4640,7 +4675,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Epic (5x A0)",
-        "reason": "A1 Stage 12."
+        "reason": "A1 Stage 12.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a1-flat-dmg-enrage",
@@ -4650,7 +4686,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Legendary (225)",
-        "reason": "A1 Stage 21."
+        "reason": "A1 Stage 21.",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a1-ultra-crit-stam",
@@ -4660,7 +4697,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Mythic (175)",
-        "reason": "A1 Stage 33."
+        "reason": "A1 Stage 33.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a1-strength-buff",
@@ -4670,7 +4708,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Divine (10)",
-        "reason": "A1 Stage 50."
+        "reason": "A1 Stage 50.",
+        "fragmentType": "Divine"
       },
       {
         "id": "a1-gold-crosshair",
@@ -4680,7 +4719,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Divine (7.5)",
-        "reason": "A1 Stage 55."
+        "reason": "A1 Stage 55.",
+        "fragmentType": "Divine"
       },
       {
         "id": "a1-flat-dmg-ultra",
@@ -4690,7 +4730,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Divine (12.5)",
-        "reason": "A1 Stage 60."
+        "reason": "A1 Stage 60.",
+        "fragmentType": "Divine"
       },
       {
         "id": "a1-instacharge-stam",
@@ -4700,7 +4741,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Divine (25)",
-        "reason": "A1 Stage 65."
+        "reason": "A1 Stage 65.",
+        "fragmentType": "Divine"
       },
       {
         "id": "a1-dmg-exp",
@@ -4710,7 +4752,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Divine (250, 2x)",
-        "reason": "A1 Stage 70."
+        "reason": "A1 Stage 70.",
+        "fragmentType": "Divine"
       },
       {
         "id": "a1-super-crit-exp",
@@ -4720,7 +4763,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Legendary (375)",
-        "reason": "A1 Stage 85."
+        "reason": "A1 Stage 85.",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a1-max-stam-crosshair",
@@ -4730,7 +4774,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_1",
         "costNote": "Mythic (475)",
-        "reason": "A1 Stage 90."
+        "reason": "A1 Stage 90.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a2-gleaming-chance",
@@ -4740,7 +4785,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_2",
         "costNote": "Common (10x A0)",
-        "reason": "A2 Stage 8."
+        "reason": "A2 Stage 8.",
+        "fragmentType": "Common"
       },
       {
         "id": "a2-ability-fairy",
@@ -4750,7 +4796,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_2",
         "costNote": "Rare (10x A0)",
-        "reason": "A2 Stage 16."
+        "reason": "A2 Stage 16.",
+        "fragmentType": "Rare"
       },
       {
         "id": "a2-buff-divinity",
@@ -4760,7 +4807,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_2",
         "costNote": "Epic (5,000)",
-        "reason": "A2 Stage 23."
+        "reason": "A2 Stage 23.",
+        "fragmentType": "Epic"
       },
       {
         "id": "a2-gleaming-multi",
@@ -4770,7 +4818,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_2",
         "costNote": "Legendary (2,500)",
-        "reason": "A2 Stage 45. Stop at Lv 15 (trap to max)."
+        "reason": "A2 Stage 45. Stop at Lv 15 (trap to max).",
+        "fragmentType": "Legendary"
       },
       {
         "id": "a2-corruption-buff",
@@ -4780,7 +4829,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_2",
         "costNote": "Mythic (8,000)",
-        "reason": "A2 Stage 72. Key A2 push upgrade."
+        "reason": "A2 Stage 72. Key A2 push upgrade.",
+        "fragmentType": "Mythic"
       },
       {
         "id": "a2-all-mod-multis",
@@ -4790,7 +4840,8 @@ window.IOM_ADVISOR_CATALOG = {
         "minObelisk": 66,
         "phase": "ascension_2",
         "costNote": "Divine (7,500)",
-        "reason": "A2 Stage 92."
+        "reason": "A2 Stage 92.",
+        "fragmentType": "Divine"
       }
     ],
     "idols": [
@@ -8898,7 +8949,331 @@ window.IOM_ADVISOR_CATALOG = {
           "gemPerSp": 125
         }
       ]
-    }
+    },
+    "notices": [
+      {
+        "index": 0,
+        "tier": 1,
+        "name": "Golden Floor Multiplier",
+        "effect": "1.02x",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 0,
+        "baseCost": 20,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.2,
+        "reason": "Strong early Golden Floor multiplier for bar & ore farming."
+      },
+      {
+        "index": 1,
+        "tier": 1,
+        "name": "Rainbow Vein Multiplier",
+        "effect": "1.05x",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 30,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.0,
+        "reason": "Boosts Rainbow Vein income and helps unlock higher Tier 1 notices."
+      },
+      {
+        "index": 2,
+        "tier": 1,
+        "name": "Pickaxe & Bomb Damage",
+        "effect": "1.15x",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 40,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.15,
+        "reason": "Multiplies both Pickaxe and Bomb damage for obelisks and floor clears."
+      },
+      {
+        "index": 3,
+        "tier": 1,
+        "name": "All Star Multiplier",
+        "effect": "+1%",
+        "baseCap": 20,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 55,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.15,
+        "reason": "Boosts all star gains and gates the Rainbow Floor Chance (+2%) milestone."
+      },
+      {
+        "index": 4,
+        "tier": 1,
+        "name": "Rainbow Floor Chance",
+        "effect": "+2%",
+        "baseCap": 1,
+        "fixedCap": true,
+        "unlockPrevLv": 3,
+        "baseCost": 750,
+        "costGrowth": 1.25,
+        "milestone": true,
+        "valueWeight": 3.0,
+        "reason": "Huge +2% Rainbow Floor Chance (1-level milestone) & unlocks Experience Gain."
+      },
+      {
+        "index": 5,
+        "tier": 1,
+        "name": "Experience Gain",
+        "effect": "1.25x",
+        "baseCap": 30,
+        "fixedCap": false,
+        "unlockPrevLv": 1,
+        "baseCost": 85,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 0.9,
+        "reason": "Faster XP levels and unlocks Triple Contract Chance."
+      },
+      {
+        "index": 6,
+        "tier": 1,
+        "name": "Triple Contract Chance",
+        "effect": "+1%",
+        "baseCap": 15,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 100,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.0,
+        "reason": "Speeds up Contract point progress and unlocks Pet Level Up Chance."
+      },
+      {
+        "index": 7,
+        "tier": 1,
+        "name": "Pet Level Up Chance",
+        "effect": "+0.50%",
+        "baseCap": 20,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 120,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.25,
+        "reason": "Faster pet leveling across all pets; unlocks Super Star Supernova Multi."
+      },
+      {
+        "index": 8,
+        "tier": 1,
+        "name": "Super Star Supernova Multi",
+        "effect": "+4%",
+        "baseCap": 15,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 150,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.1,
+        "reason": "Scales Super Star Supernova payouts; unlocks All Floor Multiplier."
+      },
+      {
+        "index": 9,
+        "tier": 1,
+        "name": "All Floor Multiplier",
+        "effect": "+20%",
+        "baseCap": 1,
+        "fixedCap": true,
+        "unlockPrevLv": 3,
+        "baseCost": 1500,
+        "costGrowth": 1.25,
+        "milestone": true,
+        "valueWeight": 3.0,
+        "reason": "Huge +20% All Floor Multiplier (1-level milestone) & unlocks Bomb Recharge Rate."
+      },
+      {
+        "index": 10,
+        "tier": 1,
+        "name": "Bomb Recharge Rate",
+        "effect": "+0.50%",
+        "baseCap": 20,
+        "fixedCap": false,
+        "unlockPrevLv": 1,
+        "baseCost": 200,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.5,
+        "reason": "Boosts Gem Bomb and BoP income permanently."
+      },
+      {
+        "index": 11,
+        "tier": 1,
+        "name": "Golden Vein Multiplier",
+        "effect": "1.04x",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 240,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.0,
+        "reason": "Scales Golden Vein gains and unlocks Star Supernova Multiplier."
+      },
+      {
+        "index": 12,
+        "tier": 1,
+        "name": "Star Supernova Multiplier",
+        "effect": "+1x",
+        "baseCap": 3,
+        "fixedCap": false,
+        "unlockPrevLv": 3,
+        "baseCost": 500,
+        "costGrowth": 1.5,
+        "milestone": false,
+        "valueWeight": 1.4,
+        "reason": "Large Supernova payout boost; unlocks 10x Craft Chance."
+      },
+      {
+        "index": 13,
+        "tier": 1,
+        "name": "10x Craft Chance",
+        "effect": "+0.5%",
+        "baseCap": 10,
+        "fixedCap": false,
+        "unlockPrevLv": 1,
+        "baseCost": 300,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.4,
+        "reason": "Higher bar crafting output; gates Remove W3 -30% Game Speed Mod."
+      },
+      {
+        "index": 14,
+        "tier": 1,
+        "name": "Remove World 3 -30% Game Speed Mod",
+        "effect": "+30% W3 Speed",
+        "baseCap": 1,
+        "fixedCap": true,
+        "unlockPrevLv": 3,
+        "baseCost": 2500,
+        "costGrowth": 1.25,
+        "milestone": true,
+        "valueWeight": 5.0,
+        "reason": "Top Tier 1 Notice goal — permanently removes the World 3 -30% game speed penalty."
+      },
+      {
+        "index": 15,
+        "tier": 2,
+        "name": "10x Contract Chance",
+        "effect": "+0.1%",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 0,
+        "baseCost": 80,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.0,
+        "reason": "Entry Tier 2 Notice upgrade; gates Veinseeker Grade Cap."
+      },
+      {
+        "index": 16,
+        "tier": 2,
+        "name": "Veinseeker Grade Cap",
+        "effect": "+1",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 5,
+        "baseCost": 125,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.1,
+        "reason": "Raises Veinseeker Drone grade cap; unlocks 100x Craft Chance."
+      },
+      {
+        "index": 17,
+        "tier": 2,
+        "name": "100x Craft Chance",
+        "effect": "+0.1%",
+        "baseCap": 15,
+        "fixedCap": false,
+        "unlockPrevLv": 5,
+        "baseCost": 250,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.2,
+        "reason": "Adds 100x crafting procs; unlocks Star Supergiant Chance."
+      },
+      {
+        "index": 18,
+        "tier": 2,
+        "name": "Star Supergiant Chance",
+        "effect": "+0.2%",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 5,
+        "baseCost": 175,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.15,
+        "reason": "Boosts Supergiant star spawns; gates Midas Drone Enhancement."
+      },
+      {
+        "index": 19,
+        "tier": 2,
+        "name": "Midas Drone Enhancement",
+        "effect": "+0.5% All Star/Grade, Cap +25",
+        "baseCap": 1,
+        "fixedCap": true,
+        "unlockPrevLv": 5,
+        "baseCost": 3000,
+        "costGrowth": 1.25,
+        "milestone": true,
+        "valueWeight": 5.0,
+        "reason": "Top Tier 2 Notice milestone — unlocks Midas Drone Enhancement (+0.5% All Star Multi/grade)."
+      },
+      {
+        "index": 20,
+        "tier": 2,
+        "name": "Freebie Jackpot Chance",
+        "effect": "+0.1%",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 1,
+        "baseCost": 315,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.6,
+        "reason": "High-value gem income boost from Freebie jackpots."
+      },
+      {
+        "index": 21,
+        "tier": 2,
+        "name": "Tier 1 Notice Upgrade Cap",
+        "effect": "+1 T1 Cap",
+        "baseCap": 5,
+        "fixedCap": false,
+        "unlockPrevLv": 5,
+        "baseCost": 1500,
+        "costGrowth": 1.5,
+        "milestone": true,
+        "valueWeight": 1.8,
+        "reason": "Raises the level cap of all scalable Tier 1 Notice upgrades by +1 per level."
+      },
+      {
+        "index": 22,
+        "tier": 2,
+        "name": "Lasagna: Golden Ore Multi",
+        "effect": "+0.15x",
+        "baseCap": 25,
+        "fixedCap": false,
+        "unlockPrevLv": 5,
+        "baseCost": 335,
+        "costGrowth": 1.25,
+        "milestone": false,
+        "valueWeight": 1.3,
+        "reason": "Boosts Golden Ore Multiplier while Lasagna is active."
+      }
+    ]
   },
   "obeliskPickaxe": {
     "sourceUrl": "https://shminer.miraheze.org/wiki/Obelisk",

@@ -2069,6 +2069,53 @@
             ])
           : null;
 
+      const nextByRarity = Array.isArray(r.nextByRarity) ? r.nextByRarity : [];
+      const raritySection =
+        r.unlocked && nextByRarity.length > 0
+          ? el('div', { className: 'arch-rarity-section' }, [
+              el('div', { className: 'arch-builds-header' }, [
+                el('span', { textContent: 'Next Upgrade & Idol by Fragment Type' }),
+              ]),
+              el(
+                'div',
+                { className: 'arch-rarity-list' },
+                nextByRarity.map((row) => {
+                  const rarClass = `is-${String(row.rarity || '').toLowerCase()}`;
+                  return el('div', { className: 'arch-rarity-row' }, [
+                    el('div', { className: 'arch-rarity-head' }, [
+                      el('span', { className: `arch-rarity-badge ${rarClass}`, textContent: row.rarity }),
+                      row.nextUpgrade
+                        ? el('button', {
+                            type: 'button',
+                            className: 'arch-rarity-check-btn',
+                            title: `Mark owned: ${row.nextUpgrade.name}`,
+                            textContent: '✓ Owned',
+                            onClick: () => toggleManualOwned('ownedArchUpgrades', row.nextUpgrade.id, row.nextUpgrade.name),
+                          })
+                        : null,
+                    ]),
+                    el('div', { className: 'arch-rarity-line' }, [
+                      el('strong', { textContent: 'Upgrade: ' }),
+                      row.nextUpgrade
+                        ? el('span', {
+                            textContent: `${row.nextUpgrade.name}${row.nextUpgrade.costNote ? ` (${row.nextUpgrade.costNote})` : ''}`,
+                          })
+                        : el('span', { className: 'muted-inline', textContent: 'All tier upgrades owned' }),
+                    ]),
+                    el('div', { className: 'arch-rarity-line' }, [
+                      el('strong', { textContent: 'Idol: ' }),
+                      row.nextIdol
+                        ? el('span', {
+                            textContent: `${row.nextIdol.name} (${row.nextIdol.currentLevel}/${row.nextIdol.targetLevel})`,
+                          })
+                        : el('span', { className: 'muted-inline', textContent: 'Tier idols maxed' }),
+                    ]),
+                  ]);
+                })
+              ),
+            ])
+          : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-archaeology', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
@@ -2082,6 +2129,7 @@
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
           subGrid,
+          raritySection,
           buildsSection,
           checklistEl,
           ...renderAdvisorQueueAndFooter(r),
@@ -2232,6 +2280,99 @@
             ])
           : null;
 
+      const noticeAndDockGrid =
+        r.unlocked && (r.bestDock || r.nextNotice)
+          ? el('div', { className: 'advisor-subgrid' }, [
+              r.bestDock
+                ? el('div', { className: 'advisor-subbox' }, [
+                    el('div', { className: 'advisor-subbox-label', textContent: 'Best Dock to Farm' }),
+                    el('div', {
+                      className: 'advisor-subbox-title',
+                      textContent: `Dock ${r.bestDock.dock} — ${r.bestDock.name}`,
+                    }),
+                    el('div', { className: 'obefish-meta-badges', style: 'margin-top:0.25rem;' }, [
+                      r.bestDock.targetFish
+                        ? el('span', { className: 'badge badge-ob', textContent: r.bestDock.targetFish })
+                        : null,
+                      r.bestDock.estTimeLabel
+                        ? el('span', { className: 'badge badge-current', textContent: `Est. ${r.bestDock.estTimeLabel}` })
+                        : null,
+                    ]),
+                    r.bestDock.reason
+                      ? el('div', { className: 'advisor-subbox-note', textContent: r.bestDock.reason })
+                      : null,
+                    r.bestDock.nextBoatNote
+                      ? el('div', { className: 'advisor-subbox-note', textContent: r.bestDock.nextBoatNote })
+                      : null,
+                  ])
+                : null,
+              r.nextNotice
+                ? el('div', { className: 'advisor-subbox' }, [
+                    el('div', { className: 'advisor-subbox-label', textContent: 'Next Best Notice Upgrade' }),
+                    el('div', {
+                      className: 'advisor-subbox-title',
+                      textContent: `${r.nextNotice.name} (${r.nextNotice.currentLevel}/${r.nextNotice.targetLevel})`,
+                    }),
+                    el('div', { className: 'obefish-meta-badges', style: 'margin-top:0.25rem;' }, [
+                      el('span', {
+                        className: 'badge badge-ob',
+                        textContent: `${Number(r.nextNotice.nextCost || 0).toLocaleString('en-US')} T${r.nextNotice.tier} Tokens${r.nextNotice.tokensToTarget > r.nextNotice.nextCost ? ` (${Number(r.nextNotice.tokensToTarget).toLocaleString('en-US')} to Lv ${r.nextNotice.targetLevel})` : ''}`,
+                      }),
+                      el('span', { className: 'badge badge-repeatable', textContent: r.nextNotice.effect }),
+                    ]),
+                    r.nextNotice.unlocksName
+                      ? el('div', {
+                          className: 'advisor-subbox-note',
+                          textContent: `Unlocks: ${r.nextNotice.unlocksName}`,
+                        })
+                      : null,
+                    r.nextNotice.reason
+                      ? el('div', { className: 'advisor-subbox-note', textContent: r.nextNotice.reason })
+                      : null,
+                    r.nextNoticeT2
+                      ? el('div', {
+                          className: 'advisor-subbox-note',
+                          style: 'margin-top:0.35rem;border-top:1px solid var(--border-subtle);padding-top:0.28rem;',
+                          textContent: `T2 Notice: ${r.nextNoticeT2.name} (${r.nextNoticeT2.currentLevel}/${r.nextNoticeT2.targetLevel}) — ${Number(r.nextNoticeT2.nextCost || 0).toLocaleString('en-US')} T2 Tokens`,
+                        })
+                      : null,
+                  ])
+                : null,
+            ])
+          : null;
+
+      const dockComparison = Array.isArray(r.dockComparison) ? r.dockComparison : [];
+      const dockComparisonDetails =
+        r.unlocked && dockComparison.length > 0
+          ? el('details', { className: 'advisor-queue-details' }, [
+              el('summary', { textContent: `Unlocked Docks Comparison (${dockComparison.length} docks)` }),
+              el('div', { className: 'ranked-stars-table-wrap', style: 'margin-top:0.45rem;' }, [
+                el('table', { className: 'ranked-stars-table' }, [
+                  el('thead', {}, [
+                    el('tr', {}, [
+                      el('th', { textContent: 'Dock' }),
+                      el('th', { textContent: 'Fish/hr' }),
+                      el('th', { textContent: 'Cards' }),
+                      el('th', { textContent: 'Best For' }),
+                    ]),
+                  ]),
+                  el(
+                    'tbody',
+                    {},
+                    dockComparison.map((dc) =>
+                      el('tr', { className: dc.isRecommended ? 'dock-row-recommended' : '' }, [
+                        el('td', {}, el('strong', { textContent: `${dc.isRecommended ? '★ ' : ''}D${dc.dock} ${dc.name}` })),
+                        el('td', { textContent: dc.fishPerHrLabel }),
+                        el('td', { textContent: `${dc.cardsGilded}/${dc.fishCount}G` }),
+                        el('td', { textContent: dc.bestFor }),
+                      ])
+                    )
+                  ),
+                ]),
+              ]),
+            ])
+          : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-fishing', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
@@ -2245,10 +2386,12 @@
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
           topObefishBox,
+          noticeAndDockGrid,
           noticeTipBox,
           branchBox,
           subGrid,
           rankedUpgradesTable,
+          dockComparisonDetails,
           rankedEnhancesDetails,
           ...renderAdvisorQueueAndFooter(r),
         ]

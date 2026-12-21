@@ -407,6 +407,8 @@ def validate_advisor_catalog(catalog: dict, valid_item_ids: set[str]) -> list[st
                 upg_ids.add(uid)
             if u.get("phase") not in VALID_ARCH_PHASES:
                 errors.append(f"archaeology.upgrades[{idx}] ({uid}) invalid phase: {u.get('phase')}")
+            if u.get("fragmentType") not in ("Gems", "Common", "Rare", "Epic", "Legendary", "Mythic", "Divine"):
+                errors.append(f"archaeology.upgrades[{idx}] ({uid}) invalid fragmentType: {u.get('fragmentType')}")
     errors.extend(_check_contiguous_indexed_list(arch.get("idols"), "archaeology.idols", 37))
     arch_builds = arch.get("builds", [])
     if not isinstance(arch_builds, list) or not arch_builds:
@@ -438,6 +440,7 @@ def validate_advisor_catalog(catalog: dict, valid_item_ids: set[str]) -> list[st
     errors.extend(_check_contiguous_indexed_list(fish.get("upgrades"), "fishing.upgrades", 18))
     errors.extend(_check_contiguous_indexed_list(fish.get("enhancements"), "fishing.enhancements", 15))
     errors.extend(_check_contiguous_indexed_list(fish.get("tributes"), "fishing.tributes", 11, id_key=None))
+    errors.extend(_check_contiguous_indexed_list(fish.get("notices"), "fishing.notices", 23, id_key=None))
     if fish.get("poseidonIdolIndex") != 9:
         errors.append(f"fishing.poseidonIdolIndex must be 9 (got {fish.get('poseidonIdolIndex')})")
 

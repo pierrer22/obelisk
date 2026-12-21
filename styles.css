@@ -1739,6 +1739,125 @@ select {
   color: var(--text-muted);
 }
 
+/* Per-Fragment-Type Archaeology Upgrades & Idols */
+.arch-rarity-section {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.arch-rarity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.arch-rarity-row {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.44rem 0.56rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.arch-rarity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.arch-rarity-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.arch-rarity-badge.is-common {
+  background: rgba(148, 163, 184, 0.15);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+}
+
+.arch-rarity-badge.is-rare {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+.arch-rarity-badge.is-epic {
+  background: rgba(192, 132, 252, 0.14);
+  border-color: rgba(192, 132, 252, 0.35);
+  color: #c084fc;
+}
+
+.arch-rarity-badge.is-legendary {
+  background: rgba(245, 184, 65, 0.15);
+  border-color: rgba(245, 184, 65, 0.38);
+  color: #f5b841;
+}
+
+.arch-rarity-badge.is-mythic {
+  background: rgba(248, 113, 113, 0.15);
+  border-color: rgba(248, 113, 113, 0.38);
+  color: #f87171;
+}
+
+.arch-rarity-badge.is-divine {
+  background: rgba(52, 211, 153, 0.15);
+  border-color: rgba(52, 211, 153, 0.38);
+  color: #34d399;
+}
+
+.arch-rarity-check-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  cursor: pointer;
+}
+
+.arch-rarity-check-btn:hover {
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.arch-rarity-line {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.arch-rarity-line strong {
+  color: var(--text-primary);
+}
+
+.muted-inline {
+  color: var(--text-muted);
+}
+
+.dock-row-recommended {
+  background: rgba(16, 185, 129, 0.08);
+}
+
 .gem-deferred-box {
   display: flex;
   flex-direction: column;

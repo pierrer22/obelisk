@@ -2222,6 +2222,7 @@
         reason: 'Archaeology unlocks at Obelisk ' + unlockObelisk + '.',
         queue: [],
         upgradeChecklist: [],
+        nextByRarity: [],
         detectedAscension: 0,
         activeAscension: 0,
         activeGoal: 'all',
@@ -2371,6 +2372,66 @@
         };
       });
 
+    var visibleRarities = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+    if (detectedAscension >= 1 || ctx.obeliskLevel >= 66) {
+      visibleRarities.push('Divine');
+    }
+
+    function upgradePhaseAllowed(up) {
+      if (up.phase === 'ascension_2') return detectedAscension >= 2;
+      if (up.phase === 'ascension_1') return detectedAscension >= 1 || ctx.obeliskLevel >= 66;
+      return true;
+    }
+
+    var nextByRarity = visibleRarities.map(function (rar) {
+      var rarUpgrade = null;
+      for (var ru = 0; ru < upgrades.length; ru++) {
+        var u = upgrades[ru];
+        if (u.fragmentType !== rar) continue;
+        if (hasManualFlag(ctx.manualState, 'ownedArchUpgrades', u.id)) continue;
+        if (ctx.obeliskLevel < toNum(u.minObelisk, 30)) continue;
+        if (!upgradePhaseAllowed(u)) continue;
+        rarUpgrade = {
+          id: u.id,
+          name: u.name,
+          costNote: u.costNote || '',
+          reason: u.reason || ''
+        };
+        break;
+      }
+
+      var rarIdol = null;
+      for (var ri2 = 0; ri2 < catalogIdols.length; ri2++) {
+        var idl2 = catalogIdols[ri2];
+        if (idl2.rarity !== rar) continue;
+        if (ctx.obeliskLevel < toNum(idl2.minObelisk, 30)) continue;
+        var curLv2 = ctx.statsLower ? toNum(idols[idl2.index], 0) : 0;
+        var targetLv2 = toNum(idl2.targetLevel, toNum(idl2.maxLevel, 1));
+        if (curLv2 < targetLv2) {
+          var idlNote = idl2.reason || '';
+          if (idl2.index === 12 && ctx.statsLower && voidFuelGrade < 15) {
+            idlNote = 'Needs Void Drone Gr 15 (currently ' + voidFuelGrade + '). ' + idlNote;
+          }
+          rarIdol = {
+            index: idl2.index,
+            id: idl2.id,
+            name: idl2.name,
+            currentLevel: curLv2,
+            targetLevel: targetLv2,
+            maxLevel: idl2.maxLevel,
+            reason: idlNote
+          };
+          break;
+        }
+      }
+
+      return {
+        rarity: rar,
+        nextUpgrade: rarUpgrade,
+        nextIdol: rarIdol
+      };
+    });
+
     return {
       unlocked: true,
       unlockObelisk: unlockObelisk,
@@ -2382,6 +2443,7 @@
       reason: reason,
       queue: queue,
       upgradeChecklist: upgradeChecklist,
+      nextByRarity: nextByRarity,
       detectedAscension: detectedAscension,
       activeAscension: activeAscension,
       activeGoal: activeGoal,
@@ -2602,6 +2664,10 @@
         nextUpgrade: null,
         nextEnhance: null,
         nextTribute: null,
+        nextNotice: null,
+        nextNoticeT2: null,
+        bestDock: null,
+        dockComparison: [],
         obefishRankedUpgrades: [],
         obefishRankedEnhances: [],
         noticeTip: null,
@@ -2690,6 +2756,7 @@
     var obefishRankedUpgrades = [];
     var obefishRankedEnhances = [];
     var fallbackBoatUpgrade = null;
+    var fishPerHourByIndex = {};
 
     if (obefish && Array.isArray(obefish.fish) && obefish.upgradeLevelCosts) {
       var dockTicks = Array.isArray(obefish.dockTicks) ? obefish.dockTicks : [5, 8, 12, 16, 22, 30, 40, 50, 60, 70, 80];
@@ -2707,7 +2774,6 @@
       var baseMetrics = computeObefishMetrics(upgArr, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
 
       // Fish / Hour for every unlocked fish
-      var fishPerHourByIndex = {};
       var polyMulti = 4 + 0.08 * upgArr[16] + 0.1 * enhArr[14];
       for (var fIdx = 0; fIdx < obefish.fish.length; fIdx++) {
         var fObj = obefish.fish[fIdx];
@@ -3027,12 +3093,209 @@
       });
     }
 
+    // Next Best Notice Upgrade (Tier 1 & Tier 2)
+    var noticesCatalog = Array.isArray(fishCatalog.notices) ? fishCatalog.notices : [];
+    var t1Notices = noticesCatalog.filter(function (n) { return n.tier === 1; }).sort(function (a, b) { return a.index - b.index; });
+    var t2Notices = noticesCatalog.filter(function (n) { return n.tier === 2; }).sort(function (a, b) { return a.index - b.index; });
+    var gibbousT1Done = toNum(tribArr[9], 0) >= 2;
+    var t1CapBonus = toNum(noticesArr[21], 0) + (gibbousT1Done ? 10 : 0);
+    var t2CapBonus = gibbousT1Done ? 5 : 0;
+
+    function noticeLevelCost(n, lv) {
+      return Math.round(toNum(n.baseCost, 20) * Math.pow(toNum(n.costGrowth, 1.25), lv));
+    }
+
+    function noticeMaxCap(n) {
+      if (n.fixedCap) return toNum(n.baseCap, 1);
+      return toNum(n.baseCap, 20) + (n.tier === 1 ? t1CapBonus : t2CapBonus);
+    }
+
+    function pickNoticeForTier(tierList, targetMilestoneIdx, goalLabel) {
+      if (!tierList.length) return null;
+      var milestoneCur = toNum(noticesArr[targetMilestoneIdx], 0);
+      if (milestoneCur < 1) {
+        for (var ni = 0; ni < tierList.length; ni++) {
+          var curN = tierList[ni];
+          if (curN.index > targetMilestoneIdx) break;
+          var curLv = toNum(noticesArr[curN.index], 0);
+          if (curN.index === targetMilestoneIdx) {
+            var mCost = noticeLevelCost(curN, curLv);
+            return {
+              index: curN.index,
+              tier: curN.tier,
+              name: curN.name,
+              effect: curN.effect,
+              currentLevel: curLv,
+              targetLevel: 1,
+              maxLevel: noticeMaxCap(curN),
+              nextCost: mCost,
+              tokensToTarget: mCost,
+              unlocksName: null,
+              goalLabel: goalLabel,
+              reason: curN.reason || ''
+            };
+          }
+          var nxtN = tierList[ni + 1];
+          var reqLv = nxtN ? toNum(nxtN.unlockPrevLv, 1) : 1;
+          if (curLv < reqLv) {
+            var tokSum = 0;
+            for (var lk = curLv; lk < reqLv; lk++) tokSum += noticeLevelCost(curN, lk);
+            return {
+              index: curN.index,
+              tier: curN.tier,
+              name: curN.name,
+              effect: curN.effect,
+              currentLevel: curLv,
+              targetLevel: reqLv,
+              maxLevel: noticeMaxCap(curN),
+              nextCost: noticeLevelCost(curN, curLv),
+              tokensToTarget: tokSum,
+              unlocksName: nxtN ? (nxtN.name + ' (' + nxtN.effect + ')') : null,
+              goalLabel: goalLabel,
+              reason: curN.reason || ''
+            };
+          }
+        }
+      }
+      // Milestone already owned: pick highest valueWeight / nextCost among unlocked non-maxed notices
+      var bestPick = null;
+      var bestScore = -1;
+      for (var bi = 0; bi < tierList.length; bi++) {
+        var bn = tierList[bi];
+        var prevOk = bi === 0 || toNum(noticesArr[tierList[bi - 1].index], 0) >= toNum(bn.unlockPrevLv, 0);
+        if (!prevOk) continue;
+        var bLv = toNum(noticesArr[bn.index], 0);
+        var bCap = noticeMaxCap(bn);
+        if (bLv >= bCap) continue;
+        var bCost = noticeLevelCost(bn, bLv);
+        var score = toNum(bn.valueWeight, 1) / Math.max(1, bCost);
+        if (score > bestScore) {
+          bestScore = score;
+          bestPick = {
+            index: bn.index,
+            tier: bn.tier,
+            name: bn.name,
+            effect: bn.effect,
+            currentLevel: bLv,
+            targetLevel: Math.min(bCap, bLv + 1),
+            maxLevel: bCap,
+            nextCost: bCost,
+            tokensToTarget: bCost,
+            unlocksName: null,
+            goalLabel: 'Best Value Next Level',
+            reason: bn.reason || ''
+          };
+        }
+      }
+      return bestPick;
+    }
+
+    var nextNotice = pickNoticeForTier(t1Notices, 14, 'Push to Remove W3 -30% Speed Mod');
+    var nextNoticeT2 = t2Boat >= 1 ? pickNoticeForTier(t2Notices, 19, 'Push to Midas Drone Enhancement') : null;
+
+    // Best Dock to Farm & Unlocked Dock Comparison
+    var dockComparison = [];
+    var allFish = (obefish && Array.isArray(obefish.fish)) ? obefish.fish : [];
+    for (var dn = 1; dn <= maxDock; dn++) {
+      var dMeta = docks[dn - 1] || { dock: dn, name: 'Dock ' + dn };
+      var dFish = allFish.filter(function (f) { return f.dock === dn; });
+      var totalFph = 0;
+      var cardsOwned = 0;
+      var cardsGilded = 0;
+      var cardsPoly = 0;
+      for (var df = 0; df < dFish.length; df++) {
+        totalFph += toNum(fishPerHourByIndex[dFish[df].index], 0);
+        var clv = toNum(cardArr[dFish[df].index], 0);
+        if (clv >= 1) cardsOwned++;
+        if (clv >= 2) cardsGilded++;
+        if (clv >= 3) cardsPoly++;
+      }
+      var dTopUpg = obefishRankedUpgrades.find(function (u) { return u.dock === dn; }) || null;
+      var dIsBoat = fallbackBoatUpgrade && fallbackBoatUpgrade.dock === dn;
+      var tribLv = toNum(tribArr[dn - 1], 0);
+      var bestFor = dTopUpg
+        ? ('Upgrade: ' + dTopUpg.name + ' (' + dTopUpg.estTimeLabel + ')')
+        : (dIsBoat
+            ? ('Boat Lv ' + (fallbackBoatUpgrade.currentLevel + 1) + ' (' + fallbackBoatUpgrade.estTimeLabel + ')')
+            : (cardsGilded < dFish.length && dFish.length > 0
+                ? ('Gild Cards (' + cardsGilded + '/' + dFish.length + ')')
+                : (tribLv === 0 ? 'Legendary Hunt' : (tribLv === 1 ? 'Tribute 1' : 'Notice / Farm'))));
+      dockComparison.push({
+        dock: dn,
+        name: dMeta.name || ('Dock ' + dn),
+        totalFishPerHr: totalFph,
+        fishPerHrLabel: formatCompactNumber(totalFph) + '/hr',
+        cardsOwned: cardsOwned,
+        cardsGilded: cardsGilded,
+        cardsPoly: cardsPoly,
+        fishCount: dFish.length || 4,
+        bestFor: bestFor,
+        isRecommended: false
+      });
+    }
+
+    var bestDock = null;
+    var nextBoatNote = fallbackBoatUpgrade
+      ? ('Next Boat: ' + formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName +
+          ' on Dock ' + fallbackBoatUpgrade.dock + ' (~' + fallbackBoatUpgrade.estTimeLabel + ')')
+      : null;
+
+    if (maxDock >= 4 && poseidonLevel >= 20 && toNum(cardArr[0], 0) < 3) {
+      bestDock = {
+        dock: 1,
+        name: (docks[0] && docks[0].name) || 'Lake (T1)',
+        targetFish: 'Guppy',
+        estTimeLabel: null,
+        reason: 'Polychrome Guppy for Poseidon +166% Drone Fishing Power (Slow Method).',
+        nextBoatNote: nextBoatNote
+      };
+    } else if (obefishRankedUpgrades.length > 0) {
+      var topU = obefishRankedUpgrades[0];
+      bestDock = {
+        dock: topU.dock,
+        name: (docks[topU.dock - 1] && docks[topU.dock - 1].name) || ('Dock ' + topU.dock),
+        targetFish: formatCompactNumber(topU.fishCost) + ' ' + topU.fishName,
+        estTimeLabel: topU.estTimeLabel,
+        reason: 'Fastest ROI upgrade: ' + topU.name + ' (+' + topU.growthPct.toFixed(1) + '% Fish/hr).',
+        nextBoatNote: (fallbackBoatUpgrade && fallbackBoatUpgrade.dock !== topU.dock) ? nextBoatNote : null
+      };
+    } else if (fallbackBoatUpgrade) {
+      bestDock = {
+        dock: fallbackBoatUpgrade.dock,
+        name: (docks[fallbackBoatUpgrade.dock - 1] && docks[fallbackBoatUpgrade.dock - 1].name) || ('Dock ' + fallbackBoatUpgrade.dock),
+        targetFish: formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName,
+        estTimeLabel: fallbackBoatUpgrade.estTimeLabel,
+        reason: 'Unlock Dock ' + (maxDock + 1) + ' for higher fish and upgrades.',
+        nextBoatNote: null
+      };
+    } else {
+      var targetTribDock = nextTribute ? nextTribute.dock : maxDock;
+      bestDock = {
+        dock: targetTribDock,
+        name: (docks[targetTribDock - 1] && docks[targetTribDock - 1].name) || ('Dock ' + targetTribDock),
+        targetFish: nextTribute ? nextTribute.name : 'Highest unlocked dock',
+        estTimeLabel: null,
+        reason: nextTribute ? ('Push Legendary/Tribute: ' + nextTribute.name + '.') : 'Farm Notices and Polychrome cards.',
+        nextBoatNote: null
+      };
+    }
+
+    for (var dc = 0; dc < dockComparison.length; dc++) {
+      if (dockComparison[dc].dock === bestDock.dock) {
+        dockComparison[dc].isRecommended = true;
+      }
+    }
+
     return {
       unlocked: true,
       unlockObelisk: unlockObelisk,
       nextAction: nextAction,
       dockStage: dockStage,
       dock4Branch: dock4Branch,
+      nextNotice: nextNotice,
+      nextNoticeT2: nextNoticeT2,
+      bestDock: bestDock,
+      dockComparison: dockComparison,
       nextUpgrade: nextUpgrade,
       nextEnhance: nextEnhance,
       nextTribute: nextTribute,
