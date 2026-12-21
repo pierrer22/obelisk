@@ -1113,60 +1113,6 @@
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
     },
     {
-      "id": "gild-void-misc-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Gild Void Portal Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Void Portal Multiplier 1.05x → 1.10x Gilded → 1.20x Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 39
-    },
-    {
-      "id": "gild-world1-misc-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Gild World 1 Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Golden Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 40
-    },
-    {
-      "id": "gild-world2-misc-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Gild World 2 Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Rainbow Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 41
-    },
-    {
       "id": "gild-penguin-pet-card",
       "tier": "Post-Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
@@ -1182,47 +1128,29 @@
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 42
+      "order": 39
     },
     {
-      "id": "gild-axolotl-pet-card",
+      "id": "buy-leprechaun-skin",
       "tier": "Post-Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
-      "title": "Gild Axolotl Pet Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Bar Craft Cost -3% → -6% Gilded → -10% Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 43
-    },
-    {
-      "id": "buy-axolotl-skin",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Buy Axolotl Skin (Dorp)",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
+      "title": "Buy Leprechaun Skin (Plutonium Paddy)",
+      "costGems": 1900,
+      "costDisplay": "1,900 Gems",
       "category": "Pets",
-      "reason": "Fuel Duration +10% & Axolotl Level Up Chance +15% (unlocks at Axolotl Lv 5).",
+      "reason": "Rainbow Floor Chance +1% & Leprechaun Level Up Chance +15% (unlocks at Leprechaun Lv 5).",
       "check": {
         "type": "pet_skin_a_owned",
-        "index": 5,
+        "index": 9,
         "value": 1
       },
       "requires": {
-        "petIndex": 5,
+        "petIndex": 9,
         "minLevel": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 44
+      "order": 40
     },
     {
       "id": "gild-leprechaun-pet-card",
@@ -1244,25 +1172,97 @@
         "minLevel": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 45
+      "order": 41
     },
     {
-      "id": "buy-leprechaun-skin",
+      "id": "gild-world1-misc-card",
       "tier": "Post-Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
-      "title": "Buy Leprechaun Skin (Plutonium Paddy)",
-      "costGems": 1900,
-      "costDisplay": "1,900 Gems",
+      "title": "Gild World 1 Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Golden Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 42
+    },
+    {
+      "id": "gild-world2-misc-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild World 2 Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Rainbow Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 43
+    },
+    {
+      "id": "gild-void-misc-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild Void Portal Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Void Portal Multiplier 1.05x → 1.10x Gilded → 1.20x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 44
+    },
+    {
+      "id": "gild-axolotl-pet-card",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild Axolotl Pet Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Bar Craft Cost -3% → -6% Gilded → -10% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 45
+    },
+    {
+      "id": "buy-axolotl-skin",
+      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Buy Axolotl Skin (Dorp)",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
       "category": "Pets",
-      "reason": "Rainbow Floor Chance +1% & Leprechaun Level Up Chance +15% (unlocks at Leprechaun Lv 5).",
+      "reason": "Fuel Duration +10% & Axolotl Level Up Chance +15% (unlocks at Axolotl Lv 5).",
       "check": {
         "type": "pet_skin_a_owned",
-        "index": 9,
+        "index": 5,
         "value": 1
       },
       "requires": {
-        "petIndex": 9,
+        "petIndex": 5,
         "minLevel": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
@@ -1309,6 +1309,24 @@
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
     },
     {
+      "id": "gild-freebie-misc-card",
+      "tier": "Tier 4 (OB 37-59)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Gild Freebie Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Freebie Gems +1 → +2 Gilded → +4 Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 49
+    },
+    {
       "id": "buy-whale-skin",
       "tier": "Tier 4 (OB 37-59)",
       "minObelisk": 37,
@@ -1328,40 +1346,18 @@
         "minLevel": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 49
-    },
-    {
-      "id": "buy-whale-quest",
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Buy Whale Quest (Blubbercore)",
-      "costGems": 4500,
-      "costDisplay": "4,500 Gems",
-      "category": "Pets",
-      "reason": "Gem Bomb Gem Chance +0.10%/Rank & Banked Lootbugs (unlocks at Whale Lv 10).",
-      "check": {
-        "type": "pet_quest_owned",
-        "index": 6,
-        "value": 1
-      },
-      "requires": {
-        "petIndex": 6,
-        "minLevel": 10
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
       "order": 50
     },
     {
-      "id": "gild-whale-pet-card",
+      "id": "gild-lootbug-misc-card",
       "tier": "Tier 4 (OB 37-59)",
       "minObelisk": 37,
       "maxObelisk": 59,
-      "title": "Gild Whale Pet Card",
-      "costGems": 1650,
-      "costDisplay": "1,650 Gems",
+      "title": "Gild Lootbug Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Triple Lootbug Chance +5% → +10% Gilded → +15% Polychrome.",
+      "reason": "Lootbug Loot Multiplier +10% → +20% Gilded → +30% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1389,15 +1385,15 @@
       "order": 52
     },
     {
-      "id": "gild-lootbug-misc-card",
+      "id": "gild-whale-pet-card",
       "tier": "Tier 4 (OB 37-59)",
       "minObelisk": 37,
       "maxObelisk": 59,
-      "title": "Gild Lootbug Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
+      "title": "Gild Whale Pet Card",
+      "costGems": 1650,
+      "costDisplay": "1,650 Gems",
       "category": "Cards",
-      "reason": "Lootbug Loot Multiplier +10% → +20% Gilded → +30% Polychrome.",
+      "reason": "Triple Lootbug Chance +5% → +10% Gilded → +15% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1407,15 +1403,15 @@
       "order": 53
     },
     {
-      "id": "gild-freebie-misc-card",
+      "id": "gild-store-misc-card",
       "tier": "Tier 4 (OB 37-59)",
       "minObelisk": 37,
       "maxObelisk": 59,
-      "title": "Gild Freebie Misc Card",
+      "title": "Gild Store Misc Card",
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Freebie Gems +1 → +2 Gilded → +4 Polychrome.",
+      "reason": "Freebie Timer -2s → -4s Gilded → -6s Polychrome (very easy Polychrome).",
       "check": {
         "type": "manual",
         "index": null,
@@ -1443,21 +1439,25 @@
       "order": 55
     },
     {
-      "id": "gild-store-misc-card",
+      "id": "buy-whale-quest",
       "tier": "Tier 4 (OB 37-59)",
       "minObelisk": 37,
       "maxObelisk": 59,
-      "title": "Gild Store Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Freebie Timer -2s → -4s Gilded → -6s Polychrome (very easy Polychrome).",
+      "title": "Buy Whale Quest (Blubbercore)",
+      "costGems": 4500,
+      "costDisplay": "4,500 Gems",
+      "category": "Pets",
+      "reason": "Gem Bomb Gem Chance +0.10%/Rank & Banked Lootbugs (unlocks at Whale Lv 10).",
       "check": {
-        "type": "manual",
-        "index": null,
+        "type": "pet_quest_owned",
+        "index": 6,
         "value": 1
       },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "requires": {
+        "petIndex": 6,
+        "minLevel": 10
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
       "order": 56
     },
     {

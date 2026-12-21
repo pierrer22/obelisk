@@ -1467,28 +1467,61 @@
             )
           : null;
 
-      const cardGildItems = Array.isArray(r.cardGildChecklist) ? r.cardGildChecklist : [];
-      const gildedCount = cardGildItems.filter((c) => c.owned).length;
-      const cardGildChecklistEl =
-        cardGildItems.length > 0
-          ? el('details', { className: 'arch-checklist-details', id: 'gem-card-gild-checklist' }, [
-              el('summary', { textContent: `Priority Card Gilds (${gildedCount}/${cardGildItems.length} gilded)` }),
+      const queueItems = Array.isArray(r.queue) ? r.queue : [];
+      const unifiedQueueEl =
+        queueItems.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'gem-unified-queue', open: true }, [
+              el('summary', { textContent: `Next in Queue (${queueItems.length})` }),
               el(
                 'div',
-                { className: 'arch-checklist-list' },
-                cardGildItems.map((c) =>
-                  el('label', { className: `arch-check-row ${c.owned ? 'is-owned' : ''}`, title: c.reason }, [
+                { className: 'gem-queue-list' },
+                queueItems.map((q) =>
+                  el('label', { className: 'gem-queue-row', title: q.reason || '' }, [
                     el('input', {
                       type: 'checkbox',
-                      checked: c.owned,
-                      onChange: () => toggleManualOwned('ownedGems', c.id, c.title),
+                      checked: false,
+                      onChange: () => toggleManualOwned('ownedGems', q.manualToggleId || q.id, q.title),
                     }),
-                    el('span', { textContent: `${c.title} (${c.costDisplay})` }),
+                    el('div', { className: 'gem-queue-body' }, [
+                      el('div', { className: 'gem-queue-head' }, [
+                        q.isCardGild
+                          ? el('span', { className: 'badge badge-repeatable', textContent: 'Card Gild' })
+                          : null,
+                        el('strong', { textContent: q.title }),
+                        q.cost ? el('span', { className: 'badge badge-muted', textContent: q.cost }) : null,
+                      ]),
+                    ]),
                   ])
                 )
               ),
             ])
           : null;
+
+      const gemFooterEl = el('div', { className: 'advisor-card-footer' }, [
+        el('span', { className: 'badge badge-ob', textContent: `Unlocks OB ${r.unlockObelisk ?? 0}` }),
+        el('div', { className: 'advisor-footer-links' }, [
+          ...(Array.isArray(r.externalTools)
+            ? r.externalTools.map((t) =>
+                el('a', {
+                  href: t.url,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'item-source-link',
+                  textContent: t.label,
+                })
+              )
+            : []),
+          r.sourceUrl
+            ? el('a', {
+                href: r.sourceUrl,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                className: 'item-source-link',
+                textContent: 'Wiki Guide ↗',
+              })
+            : null,
+        ]),
+      ]);
 
       const platBudgetEl = renderPlatStratBudgetBox(r.platStratBudget);
       const isWideGem = Boolean(platBudgetEl);
@@ -1505,8 +1538,8 @@
             ])
           : null,
         deferredEl,
-        cardGildChecklistEl,
-        ...renderAdvisorQueueAndFooter(r),
+        unifiedQueueEl,
+        gemFooterEl,
       ]);
 
       const card = el(
@@ -1537,8 +1570,8 @@
                   ])
                 : null,
               deferredEl,
-              cardGildChecklistEl,
-              ...renderAdvisorQueueAndFooter(r),
+              unifiedQueueEl,
+              gemFooterEl,
             ]
       );
       grid.appendChild(card);

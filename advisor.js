@@ -338,21 +338,21 @@
 
   var PLAT_MEANTIME_PRIORITY = [
     { id: 'gild-penguin-pet-card', tag: 'Tin Boost', skillId: null },
-    { id: 'gild-axolotl-pet-card', tag: 'Tin Boost', skillId: null },
-    { id: 'gild-leprechaun-pet-card', tag: 'Tin Boost', skillId: null },
     { id: 'buy-leprechaun-skin', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-leprechaun-pet-card', tag: 'Tin Boost', skillId: null },
     { id: 'gild-world1-misc-card', tag: 'Tin Boost', skillId: null },
     { id: 'gild-world2-misc-card', tag: 'Tin Boost', skillId: null },
     { id: 'gild-void-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-axolotl-pet-card', tag: 'Tin Boost', skillId: null },
     { id: 'buy-axolotl-skin', tag: 'Fuel Saver', skillId: null },
-    { id: 'buy-penguin-quest', tag: 'Tin Boost', skillId: null },
-    { id: 'buy-whale-skin', tag: 'Gem ROI', skillId: null },
     { id: 'gild-freebie-misc-card', tag: 'Gem ROI', skillId: null },
-    { id: 'gild-store-misc-card', tag: 'Gem ROI', skillId: null },
-    { id: 'gild-relic-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'buy-whale-skin', tag: 'Gem ROI', skillId: null },
     { id: 'gild-lootbug-misc-card', tag: 'Gem ROI', skillId: null },
     { id: 'gild-duck-pet-card', tag: 'Gem ROI', skillId: null },
     { id: 'gild-whale-pet-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-store-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-relic-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'buy-penguin-quest', tag: 'Tin Boost', skillId: null },
     { id: 'buy-whale-quest', tag: 'Gem ROI', skillId: null },
     { id: 't3-skill-poly-power', tag: 'Damage / Poly', skillId: 'polychrome-power' }
   ];
@@ -940,12 +940,15 @@
     }
 
     var nextStep = eligible.length > 0 ? eligible[0] : (future.length > 0 ? future[0] : null);
-    var orderedQueue = eligible.concat(future).slice(0, 5).map(function (st) {
+    var orderedQueue = eligible.concat(future).slice(0, 15).map(function (st) {
       return {
         id: st.id,
         title: st.title,
         cost: st.costDisplay || (st.costGems ? formatCompactNumber(st.costGems) + ' Gems' : 'Varies'),
         tier: st.tier,
+        category: st.category || '',
+        isCardGild: st.category === 'Cards',
+        manualToggleId: st.id,
         minObelisk: toNum(st.minObelisk, 0),
         reason: st.reason || ''
       };
