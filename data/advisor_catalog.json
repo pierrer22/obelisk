@@ -3493,7 +3493,22 @@
         "costNote": "Base 1, 1.25x (SS at Lv 5, 9, 12)",
         "effect": "Unlocks ability to discover +1 Star",
         "avoidEarly": false,
-        "reason": "Required to unlock new Stars."
+        "reason": "Required to unlock new Stars.",
+        "telescopeReq": 0,
+        "superStarMilestones": [
+          {
+            "level": 5,
+            "cost": 10
+          },
+          {
+            "level": 9,
+            "cost": 100
+          },
+          {
+            "level": 12,
+            "cost": 500
+          }
+        ]
       },
       {
         "index": 1,
@@ -3505,7 +3520,22 @@
         "costNote": "Base 5,500, 1.25x (SS at Lv 5, 10, 15)",
         "effect": "Auto-catch chance +3%",
         "avoidEarly": false,
-        "reason": "Top priority for offline/AFK Star farming."
+        "reason": "Top priority for offline/AFK Star farming.",
+        "telescopeReq": 0,
+        "superStarMilestones": [
+          {
+            "level": 5,
+            "cost": 10
+          },
+          {
+            "level": 10,
+            "cost": 25
+          },
+          {
+            "level": 15,
+            "cost": 50
+          }
+        ]
       },
       {
         "index": 2,
@@ -3517,7 +3547,22 @@
         "costNote": "Base 6,500, 1.25x (SS at Lv 5, 10, 15)",
         "effect": "Star spawn rate +5% (also boosts Super Stars)",
         "avoidEarly": false,
-        "reason": "Top priority for both Star and Super Star rates."
+        "reason": "Top priority for both Star and Super Star rates.",
+        "telescopeReq": 0,
+        "superStarMilestones": [
+          {
+            "level": 5,
+            "cost": 10
+          },
+          {
+            "level": 10,
+            "cost": 25
+          },
+          {
+            "level": 15,
+            "cost": 50
+          }
+        ]
       },
       {
         "index": 3,
@@ -3529,7 +3574,22 @@
         "costNote": "Base 7,500, 1.25x (SS at Lv 5, 10, 15)",
         "effect": "Chance for 2 Stars at once +5%",
         "avoidEarly": false,
-        "reason": "Doubles regular Star yield."
+        "reason": "Doubles regular Star yield.",
+        "telescopeReq": 0,
+        "superStarMilestones": [
+          {
+            "level": 5,
+            "cost": 10
+          },
+          {
+            "level": 10,
+            "cost": 25
+          },
+          {
+            "level": 15,
+            "cost": 50
+          }
+        ]
       },
       {
         "index": 4,
@@ -3541,7 +3601,22 @@
         "costNote": "Base 9,500, 1.25x (SS at Lv 5, 10, 15)",
         "effect": "Super Star spawn rate +2%",
         "avoidEarly": false,
-        "reason": "Core Super Star income."
+        "reason": "Core Super Star income.",
+        "telescopeReq": 0,
+        "superStarMilestones": [
+          {
+            "level": 5,
+            "cost": 10
+          },
+          {
+            "level": 10,
+            "cost": 25
+          },
+          {
+            "level": 15,
+            "cost": 50
+          }
+        ]
       },
       {
         "index": 5,
@@ -3553,7 +3628,22 @@
         "costNote": "Base 50,000, 1.30x (SS at Lv 5, 10, 15)",
         "effect": "Stars can Supernova (10x) +0.5%",
         "avoidEarly": false,
-        "reason": "Huge 10x multiplier."
+        "reason": "Huge 10x multiplier.",
+        "telescopeReq": 10,
+        "superStarMilestones": [
+          {
+            "level": 5,
+            "cost": 50
+          },
+          {
+            "level": 10,
+            "cost": 125
+          },
+          {
+            "level": 15,
+            "cost": 250
+          }
+        ]
       },
       {
         "index": 6,
@@ -3565,7 +3655,8 @@
         "costNote": "Base 95,000, 1.30x (Mixed Veins)",
         "effect": "Chance for 10x Super Stars +0.2%",
         "avoidEarly": false,
-        "reason": "Strong Super Star burst."
+        "reason": "Strong Super Star burst.",
+        "telescopeReq": 12
       },
       {
         "index": 7,
@@ -3577,7 +3668,8 @@
         "costNote": "Base 1,000,000, 1.30x (Mixed Veins)",
         "effect": "Stars can Supergiant (3x) +0.2%",
         "avoidEarly": false,
-        "reason": "Enables Novagiant combos."
+        "reason": "Enables Novagiant combos.",
+        "telescopeReq": 14
       },
       {
         "index": 8,
@@ -3589,7 +3681,8 @@
         "costNote": "Base 500,000,000, 1.30x (W3 Veins)",
         "effect": "Increases cap of upgrades 4-7 by +1/lv (+5 total)",
         "avoidEarly": false,
-        "reason": "Unlocks extra levels on core star rates."
+        "reason": "Unlocks extra levels on core star rates.",
+        "telescopeReq": 17
       },
       {
         "index": 9,
@@ -3601,7 +3694,8 @@
         "costNote": "Base 35b, 1.30x (W2/W3 Veins)",
         "effect": "Super Stars can Supergiant +0.15%",
         "avoidEarly": true,
-        "reason": "Too expensive early in W3; avoid until late W3."
+        "reason": "Too expensive early in W3; avoid until late W3.",
+        "telescopeReq": 18
       },
       {
         "index": 10,
@@ -3613,7 +3707,8 @@
         "costNote": "Base 60b, 1.45x (W3 Veins)",
         "effect": "Value of all Stars +0.01x",
         "avoidEarly": true,
-        "reason": "Too expensive early in W3; avoid until late W3."
+        "reason": "Too expensive early in W3; avoid until late W3.",
+        "telescopeReq": 18
       },
       {
         "index": 11,
@@ -3625,7 +3720,8 @@
         "costNote": "Base 10t, 1.45x (W4 Veins)",
         "effect": "Super Stars can be Radiant +0.15%",
         "avoidEarly": false,
-        "reason": "W4 Radiant scaling."
+        "reason": "W4 Radiant scaling.",
+        "telescopeReq": 19
       },
       {
         "index": 12,
@@ -3637,7 +3733,8 @@
         "costNote": "Base 5qi, 1.35x (Enchanted)",
         "effect": "Radiant Star Multiplier +1%",
         "avoidEarly": false,
-        "reason": "W4 late scaling."
+        "reason": "W4 late scaling.",
+        "telescopeReq": 20
       },
       {
         "index": 13,
@@ -3649,7 +3746,8 @@
         "costNote": "Base 10qi, 1.30x (Candyland)",
         "effect": "Novagiant Combo Multiplier +1.5%",
         "avoidEarly": false,
-        "reason": "W4 late scaling."
+        "reason": "W4 late scaling.",
+        "telescopeReq": 21
       },
       {
         "index": 14,
@@ -3661,7 +3759,8 @@
         "costNote": "Base 5sx, 1.30x (Enchanted)",
         "effect": "Super Star Radiant Multiplier +1.5%",
         "avoidEarly": false,
-        "reason": "W4 late scaling."
+        "reason": "W4 late scaling.",
+        "telescopeReq": 22
       },
       {
         "index": 15,
@@ -3673,7 +3772,8 @@
         "costNote": "Base 30sx, 1.30x (Candyland)",
         "effect": "All Supergiant Multipliers +0.75%",
         "avoidEarly": false,
-        "reason": "W4 late scaling."
+        "reason": "W4 late scaling.",
+        "telescopeReq": 23
       }
     ],
     "superStarUpgrades": [
@@ -3686,7 +3786,9 @@
         "costNote": "Base 15 SS, 1.30x",
         "effect": "+1% Rainbow Vein Chance",
         "avoidEarly": true,
-        "reason": "Avoid SS tab until Regular Upgrades needing SS are bought."
+        "reason": "Avoid SS tab until Regular Upgrades needing SS are bought.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 0
       },
       {
         "index": 1,
@@ -3697,7 +3799,9 @@
         "costNote": "Base 20 SS, 1.30x",
         "effect": "+2% Double Contract Points",
         "avoidEarly": true,
-        "reason": "Unlock gate (5) for later SS upgrades."
+        "reason": "Unlock gate (5) for later SS upgrades.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 5
       },
       {
         "index": 2,
@@ -3708,7 +3812,9 @@
         "costNote": "Base 25 SS, 1.30x",
         "effect": "+25% Experience Gain",
         "avoidEarly": true,
-        "reason": "Unlock gate (5) for later SS upgrades."
+        "reason": "Unlock gate (5) for later SS upgrades.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 5
       },
       {
         "index": 3,
@@ -3719,7 +3825,9 @@
         "costNote": "Base 30 SS, 1.30x",
         "effect": "+3% Item Duration",
         "avoidEarly": true,
-        "reason": "Helps Starfruit/Ice Cream uptime."
+        "reason": "Helps Starfruit/Ice Cream uptime.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 5
       },
       {
         "index": 4,
@@ -3730,7 +3838,9 @@
         "costNote": "Base 150 SS, 1.30x",
         "effect": "+2% Base Game Speed",
         "avoidEarly": true,
-        "reason": "Strong global speed boost once SS tab is started."
+        "reason": "Strong global speed boost once SS tab is started.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 5
       },
       {
         "index": 5,
@@ -3741,7 +3851,9 @@
         "costNote": "Base 1,500 SS, 4.60x",
         "effect": "+1 to all Stars",
         "avoidEarly": true,
-        "reason": "Unlocks +2 cap on every Star."
+        "reason": "Unlocks +2 cap on every Star.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 5
       },
       {
         "index": 6,
@@ -3752,7 +3864,9 @@
         "costNote": "Base 2,000 SS, 1.75x",
         "effect": "+2 Cap to Aries, Gemini, Cancer",
         "avoidEarly": true,
-        "reason": "Extends Gemini Star Spawn Rate."
+        "reason": "Extends Gemini Star Spawn Rate.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 2
       },
       {
         "index": 7,
@@ -3763,7 +3877,9 @@
         "costNote": "Base 3,500 SS, 1.75x (Lv3=9,750)",
         "effect": "+1 Cap to Virgo, Aquarius, Ophiuchus",
         "avoidEarly": true,
-        "reason": "Extends Virgo & Ophiuchus."
+        "reason": "Extends Virgo & Ophiuchus.",
+        "telescopeReq": 0,
+        "unlockPrevLevel": 3
       },
       {
         "index": 8,
@@ -3774,7 +3890,9 @@
         "costNote": "Base 3,000 SS, 1.30x",
         "effect": "+10% Supergiant Star Multiplier",
         "avoidEarly": true,
-        "reason": "Scales Supergiant & Novagiant."
+        "reason": "Scales Supergiant & Novagiant.",
+        "telescopeReq": 14,
+        "unlockPrevLevel": 3
       },
       {
         "index": 9,
@@ -3785,7 +3903,9 @@
         "costNote": "Base 50,000 SS, 1.25x",
         "effect": "+0.06x Golden Ore Multiplier",
         "avoidEarly": true,
-        "reason": "Solid ore scaling."
+        "reason": "Solid ore scaling.",
+        "telescopeReq": 17,
+        "unlockPrevLevel": 15
       },
       {
         "index": 10,
@@ -3796,7 +3916,9 @@
         "costNote": "Base 100,000 SS, 1.30x",
         "effect": "+1 Banked Freebies & Lootbugs",
         "avoidEarly": true,
-        "reason": "Great QoL & offline gem cap."
+        "reason": "Great QoL & offline gem cap.",
+        "telescopeReq": 17,
+        "unlockPrevLevel": 5
       },
       {
         "index": 11,
@@ -3807,7 +3929,9 @@
         "costNote": "Base 175,000 SS, 1.30x",
         "effect": "+2 Elixir & Void Grade Cap",
         "avoidEarly": true,
-        "reason": "Boosts Elixir & Void drones."
+        "reason": "Boosts Elixir & Void drones.",
+        "telescopeReq": 17,
+        "unlockPrevLevel": 5
       },
       {
         "index": 12,
@@ -3818,7 +3942,9 @@
         "costNote": "2,500,000 SS",
         "effect": "Unlocks Black Hole",
         "avoidEarly": true,
-        "reason": "Major W3 milestone (OB60+ / between 8th Gilded & 3rd Plat)."
+        "reason": "Major W3 milestone (OB60+ / between 8th Gilded & 3rd Plat).",
+        "telescopeReq": 18,
+        "unlockPrevLevel": 5
       },
       {
         "index": 13,
@@ -3829,7 +3955,9 @@
         "costNote": "Base 875,000 SS, 1.35x",
         "effect": "+1.5% Lootbug Loot Multiplier",
         "avoidEarly": true,
-        "reason": "Boosts Lootbug rewards."
+        "reason": "Boosts Lootbug rewards.",
+        "telescopeReq": 18,
+        "unlockPrevLevel": 1
       },
       {
         "index": 14,
@@ -3840,7 +3968,9 @@
         "costNote": "Base 1,150,000 SS, 1.35x",
         "effect": "+2% Novagiant Combo Multiplier",
         "avoidEarly": true,
-        "reason": "Star scaling."
+        "reason": "Star scaling.",
+        "telescopeReq": 18,
+        "unlockPrevLevel": 5
       },
       {
         "index": 15,
@@ -3851,7 +3981,9 @@
         "costNote": "Base 1,350,000 SS, 1.35x",
         "effect": "+1.25% Fish Income Multiplier",
         "avoidEarly": true,
-        "reason": "Fishing scaling."
+        "reason": "Fishing scaling.",
+        "telescopeReq": 18,
+        "unlockPrevLevel": 5
       },
       {
         "index": 16,
@@ -3862,7 +3994,9 @@
         "costNote": "2.75m*(1.30+0.01n)^n",
         "effect": "+0.25% Galactic Floor Chance",
         "avoidEarly": true,
-        "reason": "W4 floor scaling."
+        "reason": "W4 floor scaling.",
+        "telescopeReq": 19,
+        "unlockPrevLevel": 5
       },
       {
         "index": 17,
@@ -3873,7 +4007,9 @@
         "costNote": "3.5m*(1.30+0.01n)^n",
         "effect": "+0.3% Golden Ore Chance",
         "avoidEarly": true,
-        "reason": "W4 ore scaling."
+        "reason": "W4 ore scaling.",
+        "telescopeReq": 19,
+        "unlockPrevLevel": 5
       },
       {
         "index": 18,
@@ -3884,7 +4020,9 @@
         "costNote": "4.75m*(1.30+0.01n)^n",
         "effect": "+0.1% Star Radiant Chance",
         "avoidEarly": true,
-        "reason": "W4 radiant scaling."
+        "reason": "W4 radiant scaling.",
+        "telescopeReq": 19,
+        "unlockPrevLevel": 5
       },
       {
         "index": 19,
@@ -3895,7 +4033,9 @@
         "costNote": "425m*(1.30+0.01n)^n",
         "effect": "+2% Galactic Portal Multi",
         "avoidEarly": true,
-        "reason": "W4 portal scaling."
+        "reason": "W4 portal scaling.",
+        "telescopeReq": 20,
+        "unlockPrevLevel": 5
       },
       {
         "index": 20,
@@ -3906,7 +4046,9 @@
         "costNote": "875m*(1.30+0.01n)^n",
         "effect": "+1.25% Arcanist Mana Regen",
         "avoidEarly": true,
-        "reason": "OB70+ Arcanist scaling."
+        "reason": "OB70+ Arcanist scaling.",
+        "telescopeReq": 21,
+        "unlockPrevLevel": 5
       },
       {
         "index": 21,
@@ -3917,7 +4059,9 @@
         "costNote": "10b SS",
         "effect": "Unlocks Blue Giant Spell",
         "avoidEarly": true,
-        "reason": "OB70+ Arcanist spell."
+        "reason": "OB70+ Arcanist spell.",
+        "telescopeReq": 21,
+        "unlockPrevLevel": 5
       }
     ]
   },

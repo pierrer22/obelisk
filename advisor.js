@@ -1333,6 +1333,9 @@
         nextRegular: null,
         nextSuperStar: null,
         holdSuperStars: true,
+        holdSuperStarsCost: 0,
+        holdSuperStarsTargets: [],
+        holdSuperStarsExplanation: '',
         cost: 'OB ' + unlockObelisk,
         reason: 'Stargazing upgrades unlock at Obelisk ' + unlockObelisk + '.',
         queue: [],
@@ -1347,16 +1350,40 @@
     var regularUpgrades = Array.isArray(sgCatalog.regularUpgrades) ? sgCatalog.regularUpgrades : [];
     var ssUpgrades = Array.isArray(sgCatalog.superStarUpgrades) ? sgCatalog.superStarUpgrades : [];
 
-    // Check if any regular upgrade needing Super Stars is still unfinished
-    var holdSuperStars = false;
+    // Check exact remaining Super Star milestones on Regular Upgrades
+    var totalPendingSSCost = 0;
+    var pendingSSTargets = [];
     var unmaxedRegular = [];
     for (var i = 0; i < regularUpgrades.length; i++) {
       var u = regularUpgrades[i];
       var cur = ctx.statsLower ? toNum(regArr[u.index], 0) : 0;
-      if (cur < toNum(u.maxLevel, 20)) {
-        if (u.usesSuperStars && cur < Math.min(15, toNum(u.maxLevel, 15))) {
-          holdSuperStars = true;
+      var maxLv = toNum(u.maxLevel, 20);
+      var milestones = Array.isArray(u.superStarMilestones) ? u.superStarMilestones : [];
+      var remainingMilestones = [];
+      var nextLevelSSCost = 0;
+      for (var m = 0; m < milestones.length; m++) {
+        var ms = milestones[m];
+        var mLv = toNum(ms.level, 0);
+        var mCost = toNum(ms.cost, 0);
+        if (mLv > cur && mLv <= maxLv) {
+          remainingMilestones.push(ms);
+          totalPendingSSCost += mCost;
+          if (mLv === cur + 1) {
+            nextLevelSSCost = mCost;
+          }
         }
+      }
+      if (remainingMilestones.length > 0) {
+        pendingSSTargets.push(
+          u.name + ' (' + remainingMilestones.map(function (ms) {
+            return 'Lv ' + ms.level + ': ' + toNum(ms.cost, 0).toLocaleString('en-US') + ' SS';
+          }).join(', ') + ')'
+        );
+      } else if (u.usesSuperStars && milestones.length === 0 && cur < Math.min(15, maxLv)) {
+        pendingSSTargets.push(u.name + ' (Lv ' + cur + '/' + Math.min(15, maxLv) + ')');
+      }
+
+      if (cur < maxLv) {
         var tReq = toNum(u.telescopeReq, 0);
         if (telescopeLv >= tReq) {
           unmaxedRegular.push({
@@ -1364,8 +1391,9 @@
             id: u.id,
             name: u.name,
             currentLevel: cur,
-            maxLevel: u.maxLevel,
+            maxLevel: maxLv,
             usesSuperStars: Boolean(u.usesSuperStars),
+            nextLevelSSCost: nextLevelSSCost,
             avoidEarly: Boolean(u.avoidEarly),
             priorityRank: toNum(u.priorityRank, 99),
             costNote: u.costNote || 'Veins / Super Stars',
@@ -1376,13 +1404,19 @@
       }
     }
 
+    var holdSuperStars = pendingSSTargets.length > 0;
+    var holdSuperStarsExplanation = holdSuperStars
+      ? 'Save ' + totalPendingSSCost.toLocaleString('en-US') + ' Super Stars (don\'t spend in the Super Star Upgrades tab yet) — needed for Regular Upgrade milestones: ' +
+        pendingSSTargets.join('; ') + '. Keep buying Regular Upgrades with Veins meanwhile.'
+      : '';
+
     // Defer avoidEarly ("Super Star Supergiant Chance", "All Star Multiplier") when non-deferred upgrades remain
     var nonDeferredReg = unmaxedRegular.filter(function (u) { return !u.avoidEarly; });
     var regPool = nonDeferredReg.length > 0 ? nonDeferredReg : unmaxedRegular;
     regPool.sort(function (a, b) { return a.priorityRank - b.priorityRank; });
     var nextRegular = regPool.length > 0 ? regPool[0] : null;
 
-    // Super Star upgrades
+    // Super Star upgrades (only genuinely unlocked ones)
     var unmaxedSS = [];
     for (var j = 0; j < ssUpgrades.length; j++) {
       var s = ssUpgrades[j];
@@ -1407,22 +1441,42 @@
       }
     }
     unmaxedSS.sort(function (a, b) { return a.priorityRank - b.priorityRank; });
+
+    // If Base Game Speed (index 4) is still locked, prioritize the highest unlocked prereq in 0..3 with cur < 5
     var nextSuperStar = unmaxedSS.length > 0 ? unmaxedSS[0] : null;
+    if (toNum(ssArr[3], 0) < 5) {
+      var prereqChain = unmaxedSS.filter(function (u) { return u.index <= 3 && u.currentLevel < 5; });
+      if (prereqChain.length > 0) {
+        prereqChain.sort(function (a, b) { return b.index - a.index; });
+        nextSuperStar = prereqChain[0];
+        nextSuperStar.reason = (nextSuperStar.reason ? nextSuperStar.reason + ' ' : '') +
+          'Push to Lv 5 to unlock the next tier toward Base Game Speed.';
+      }
+    }
 
     var nextAction;
     var cost;
     var reason;
-    if (holdSuperStars) {
-      nextAction = nextRegular
-        ? 'Upgrade ' + nextRegular.name + ' (Hold Super Stars)'
-        : 'Hold Super Stars for Regular Upgrades';
-      cost = nextRegular ? nextRegular.costNote : 'Super Stars';
-      reason = 'Hold Super Stars until Regular Upgrades needing Super Stars are done. ' +
-        (nextRegular ? nextRegular.reason : '');
-    } else if (nextRegular) {
-      nextAction = 'Upgrade ' + nextRegular.name + ' (Lv ' + nextRegular.currentLevel + '/' + nextRegular.maxLevel + ')';
-      cost = nextRegular.costNote;
-      reason = nextRegular.reason || nextRegular.effect;
+    if (nextRegular) {
+      var actionPrefix = /^upgrade\b/i.test(nextRegular.name) ? '' : 'Upgrade ';
+      nextAction = actionPrefix + nextRegular.name + ' (Lv ' + nextRegular.currentLevel + '/' + nextRegular.maxLevel + ')';
+      if (nextRegular.nextLevelSSCost > 0) {
+        cost = nextRegular.nextLevelSSCost.toLocaleString('en-US') + ' Super Stars (Lv ' + (nextRegular.currentLevel + 1) + ')';
+        reason = 'Next level (Lv ' + (nextRegular.currentLevel + 1) + ') costs ' + nextRegular.nextLevelSSCost.toLocaleString('en-US') + ' Super Stars. ' +
+          (nextRegular.reason || nextRegular.effect);
+      } else if (holdSuperStars) {
+        cost = nextRegular.costNote;
+        reason = 'Uses Veins (not Super Stars). ' + (nextRegular.reason || nextRegular.effect) +
+          ' Keep ' + totalPendingSSCost.toLocaleString('en-US') + ' Super Stars saved (skip Super Star tab) for: ' +
+          pendingSSTargets.join('; ') + '.';
+      } else {
+        cost = nextRegular.costNote;
+        reason = nextRegular.reason || nextRegular.effect;
+      }
+    } else if (holdSuperStars) {
+      nextAction = 'Save Super Stars for Regular Upgrades';
+      cost = totalPendingSSCost.toLocaleString('en-US') + ' Super Stars';
+      reason = holdSuperStarsExplanation;
     } else if (nextSuperStar) {
       nextAction = 'Buy Super Star: ' + nextSuperStar.name + ' (Lv ' + nextSuperStar.currentLevel + '/' + nextSuperStar.maxLevel + ')';
       cost = nextSuperStar.costNote;
@@ -1456,6 +1510,9 @@
       nextRegular: nextRegular,
       nextSuperStar: nextSuperStar,
       holdSuperStars: holdSuperStars,
+      holdSuperStarsCost: totalPendingSSCost,
+      holdSuperStarsTargets: pendingSSTargets,
+      holdSuperStarsExplanation: holdSuperStarsExplanation,
       cost: cost,
       reason: reason,
       queue: queue,

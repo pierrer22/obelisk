@@ -1384,7 +1384,9 @@
         r.unlocked && r.holdSuperStars
           ? el('div', {
               className: 'hold-warning-badge',
-              textContent: '⚠ HOLD SUPER STARS — Finish Regular Upgrades needing Super Stars first',
+              textContent: r.holdSuperStarsExplanation
+                ? `⚠ ${r.holdSuperStarsExplanation}`
+                : '⚠ HOLD SUPER STARS — Finish Regular Upgrades needing Super Stars first',
             })
           : null;
 
@@ -1413,7 +1415,9 @@
               r.nextSuperStar
                 ? el('div', {
                     className: 'advisor-subbox-note',
-                    textContent: r.holdSuperStars ? 'HOLD until Regular SS upgrades finish' : r.nextSuperStar.costNote,
+                    textContent: r.holdSuperStars
+                      ? `Skip Super Star tab until ${(r.holdSuperStarsCost || 0).toLocaleString('en-US')} SS saved for Regular milestones (${r.nextSuperStar.costNote})`
+                      : r.nextSuperStar.reason || r.nextSuperStar.costNote,
                   })
                 : null,
             ]),
