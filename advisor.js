@@ -797,11 +797,13 @@
       if (!step) continue;
       if (isGemStepCompleted(step, ctx)) continue;
       if (getGemStepRequirementNote(step, ctx, catalog)) continue;
+      var rc = resolveGemStepCost(step, ctx.skillPointsOwned);
       candidatePicks.push({
         id: step.id,
         title: step.title,
-        costGems: toNum(step.costGems, 1500),
-        costDisplay: step.costDisplay || (step.costGems ? formatCompactNumber(step.costGems) + ' Gems' : 'Varies'),
+        costGems: rc.costGems,
+        spCovered: rc.spCovered,
+        costDisplay: rc.costDisplay,
         tag: entry.tag,
         skillId: entry.skillId,
         reason: step.reason || ''
@@ -813,7 +815,7 @@
     var runningCost = 0;
     for (var c = 0; c < candidatePicks.length; c++) {
       var pick = candidatePicks[c];
-      if (pick.costGems > 0 && runningCost + pick.costGems <= spendableNow) {
+      if ((pick.costGems > 0 || pick.spCovered) && runningCost + pick.costGems <= spendableNow) {
         runningCost += pick.costGems;
         affordablePicks.push({
           id: pick.id,
@@ -908,7 +910,7 @@
         cardGildChecklist.push({
           id: curStep.id,
           title: curStep.title,
-          costDisplay: curStep.costDisplay || (curStep.costGems ? formatCompactNumber(curStep.costGems) + ' Gems' : 'Varies'),
+          costDisplay: resolveGemStepCost(curStep, ctx.skillPointsOwned).costDisplay,
           tier: curStep.tier || '',
           reason: curStep.reason || '',
           owned: done,
@@ -928,7 +930,7 @@
           deferredSteps.push({
             id: st.id,
             title: st.title,
-            cost: st.costDisplay || (st.costGems ? formatCompactNumber(st.costGems) + ' Gems' : 'Varies'),
+            cost: resolveGemStepCost(st, ctx.skillPointsOwned).costDisplay,
             note: reqNote
           });
         } else {
@@ -944,7 +946,7 @@
       return {
         id: st.id,
         title: st.title,
-        cost: st.costDisplay || (st.costGems ? formatCompactNumber(st.costGems) + ' Gems' : 'Varies'),
+        cost: resolveGemStepCost(st, ctx.skillPointsOwned).costDisplay,
         tier: st.tier,
         category: st.category || '',
         isCardGild: st.category === 'Cards',
@@ -981,7 +983,7 @@
       unlocked: true,
       unlockObelisk: 0,
       nextAction: nextStep.title,
-      cost: nextStep.costDisplay || (nextStep.costGems ? formatCompactNumber(nextStep.costGems) + ' Gems' : 'Varies'),
+      cost: resolveGemStepCost(nextStep, ctx.skillPointsOwned).costDisplay,
       reason: (nextStep.reason || 'Follows the Wiki Gem Spending Guide priority.') + obNote,
       currentStatus: doneCount + ' / ' + steps.length + ' steps completed (OB ' + ctx.obeliskLevel + ')',
       queue: orderedQueue,
@@ -1001,13 +1003,62 @@
   /* Domain 2: Skill-Tree Prerequisite Tracer                                  */
   /* ------------------------------------------------------------------------ */
 
-  function formatSpCost(spCost, currentLevel) {
+  function getNodeSpCost(spCost, currentLevel) {
     var idx = Math.max(0, toNum(currentLevel, 0));
-    var sp = Array.isArray(spCost)
+    return Array.isArray(spCost)
       ? toNum(spCost[Math.min(idx, spCost.length - 1)], 0)
       : toNum(spCost, 0);
-    if (sp <= 0) return '0 SP';
-    return formatCompactNumber(sp) + ' SP (~' + formatCompactNumber(sp * SP_TO_GEMS) + ' Gems)';
+  }
+
+  function calcSkillGemCost(spCost, currentLevel, spOwned, gemPerSp) {
+    var rate = toNum(gemPerSp, SP_TO_GEMS);
+    var totalSp = getNodeSpCost(spCost, currentLevel);
+    var owned = Math.max(0, Math.floor(toNum(spOwned, 0)));
+    var spUsed = Math.min(totalSp, owned);
+    var spNeeded = Math.max(0, totalSp - spUsed);
+    return {
+      totalSp: totalSp,
+      spOwnedUsed: spUsed,
+      spNeeded: spNeeded,
+      totalGems: totalSp * rate,
+      gemsNeeded: spNeeded * rate
+    };
+  }
+
+  function formatSpCost(spCost, currentLevel, spOwned, gemPerSp) {
+    var c = calcSkillGemCost(spCost, currentLevel, spOwned, gemPerSp);
+    if (c.totalSp <= 0) return '0 SP';
+    if (c.spOwnedUsed <= 0) {
+      return formatCompactNumber(c.totalSp) + ' SP (~' + formatCompactNumber(c.totalGems) + ' Gems)';
+    }
+    if (c.spNeeded === 0) {
+      return formatCompactNumber(c.totalSp) + ' SP (0 Gems — SP ready!)';
+    }
+    return formatCompactNumber(c.totalSp) + ' SP (' + formatCompactNumber(c.spNeeded) + ' SP left ≈ ' + formatCompactNumber(c.gemsNeeded) + ' Gems)';
+  }
+
+  function resolveGemStepCost(step, spOwned) {
+    var baseGems = toNum(step && step.costGems, 0);
+    var isSkillStep = step && (step.category === 'Skill' || (step.check && step.check.type === 'skill_owned'));
+    var owned = Math.max(0, Math.floor(toNum(spOwned, 0)));
+    if (isSkillStep && baseGems > 0 && owned > 0) {
+      var credit = Math.min(baseGems, owned * SP_TO_GEMS);
+      var netGems = Math.max(0, baseGems - credit);
+      var estSp = Math.round(baseGems / SP_TO_GEMS);
+      var usedSp = Math.min(estSp, owned);
+      return {
+        costGems: netGems,
+        spCovered: netGems === 0,
+        costDisplay: netGems === 0
+          ? ('0 Gems (' + formatCompactNumber(estSp) + ' SP owned!)')
+          : (formatCompactNumber(netGems) + ' Gems (after ' + formatCompactNumber(usedSp) + ' SP)')
+      };
+    }
+    return {
+      costGems: baseGems,
+      spCovered: false,
+      costDisplay: (step && step.costDisplay) || (baseGems ? formatCompactNumber(baseGems) + ' Gems' : 'Varies')
+    };
   }
 
   function buildSkillTreeRecommendation(ctx, catalog) {
@@ -1027,6 +1078,11 @@
         cost: 'OB 4',
         reason: 'Skill-Tree unlocks at Obelisk Level 4.',
         currentStatus: 'Locked (OB ' + ctx.obeliskLevel + ' / 4)',
+        skillPointsOwned: ctx.skillPointsOwned || 0,
+        nextSpCost: 0,
+        nextSpNeeded: 0,
+        nextGemsNeeded: 0,
+        canAffordWithSp: false,
         queue: [],
         manualToggleId: null,
         sourceUrl: sourceUrl
@@ -1128,6 +1184,11 @@
         cost: '0 SP',
         reason: 'Every Skill-Tree node in the catalog is unlocked.',
         currentStatus: ownedCount + ' / ' + nodes.length + ' skills owned',
+        skillPointsOwned: ctx.skillPointsOwned || 0,
+        nextSpCost: 0,
+        nextSpNeeded: 0,
+        nextGemsNeeded: 0,
+        canAffordWithSp: false,
         queue: [],
         manualToggleId: null,
         sourceUrl: sourceUrl
@@ -1183,8 +1244,12 @@
     var nextCurLv = isPrereqStep ? getNodeLevel(nextBuyableNode) : targetGoalEntry.currentLevel;
     var nextTargetLv = isPrereqStep ? 1 : targetGoalEntry.targetLevel;
 
+    var spOwned = Math.max(0, Math.floor(toNum(ctx.skillPointsOwned, 0)));
+    var remSp = spOwned;
     var pathToGoal = pathNodes.map(function (n) {
       var nLv = getNodeLevel(n);
+      var display = formatSpCost(n.spCost, nLv, remSp);
+      remSp = Math.max(0, remSp - getNodeSpCost(n.spCost, nLv));
       return {
         id: n.id,
         index: n.index,
@@ -1192,7 +1257,7 @@
         currentLevel: nLv,
         targetLevel: n.id === targetGoalNode.id ? targetGoalEntry.targetLevel : 1,
         spCost: n.spCost,
-        costDisplay: formatSpCost(n.spCost, nLv),
+        costDisplay: display,
         minObelisk: toNum(n.minObelisk, 4)
       };
     });
@@ -1215,11 +1280,13 @@
         name: n.name + lvTag,
         currentLevel: entry.currentLevel,
         targetLevel: entry.targetLevel,
-        cost: formatSpCost(n.spCost, entry.currentLevel),
+        cost: formatSpCost(n.spCost, entry.currentLevel, spOwned),
         minObelisk: toNum(n.minObelisk, 4),
         reason: entry.note || n.reason || n.effect || ''
       };
     });
+
+    var nextCalc = calcSkillGemCost(nextBuyableNode.spCost, nextCurLv, spOwned);
 
     return {
       unlocked: true,
@@ -1229,9 +1296,14 @@
       targetLevel: nextTargetLv,
       targetGoal: targetGoalNode.name,
       pathToGoal: pathToGoal,
-      cost: formatSpCost(nextBuyableNode.spCost, nextCurLv),
+      cost: formatSpCost(nextBuyableNode.spCost, nextCurLv, spOwned),
       reason: reasonText,
       currentStatus: ownedCount + ' / ' + nodes.length + ' skills owned',
+      skillPointsOwned: spOwned,
+      nextSpCost: nextCalc.totalSp,
+      nextSpNeeded: nextCalc.spNeeded,
+      nextGemsNeeded: nextCalc.gemsNeeded,
+      canAffordWithSp: nextCalc.totalSp > 0 && nextCalc.spNeeded === 0,
       queue: queue,
       manualToggleId: nextBuyableNode.id,
       sourceUrl: sourceUrl
@@ -2134,7 +2206,11 @@
       return 1;
     }
 
-    function stepHours(au, lvNow) {
+    function stepHours(au, lvNow, simSpLeft) {
+      if (au.category === 'Skill' && au.spCost > 0) {
+        var spLeft = Math.max(0, au.spCost - Math.max(0, toNum(simSpLeft, 0)));
+        return spLeft === 0 ? 0.05 : Math.max(0.1, (spLeft * SP_TO_GEMS) / gemsPerHr);
+      }
       if (au.type === 'flat_mult' || au.id === 'duck-pet-skin' || au.id === 'challenge-obelisk-armor') {
         return Math.max(0.2, toNum(au.estHours, 1));
       }
@@ -2186,10 +2262,10 @@
       if (toNum(skillArr[snDef.index], 0) > 0 || ownedSkillsMap[snDef.id]) continue;
       available.push({
         id: 'skill-' + snDef.id, index: snDef.index, name: 'Skill: ' + snDef.name,
-        category: 'Skill', type: 'flat_mult', mult: snDef.mult,
-        estHours: Math.max(0.25, (snDef.spCost * 125) / gemsPerHr),
+        category: 'Skill', type: 'flat_mult', mult: snDef.mult, spCost: snDef.spCost,
+        estHours: Math.max(0.25, (snDef.spCost * SP_TO_GEMS) / gemsPerHr),
         currentLevel: 0, maxLevel: 1, world: snDef.minOb >= 64 ? 4 : (snDef.minOb >= 23 ? 2 : 1),
-        xpReq: 0, costBar: snDef.costLabel, maxFactor: snDef.mult
+        xpReq: 0, costBar: formatSpCost(snDef.spCost, 0, ctx.skillPointsOwned), maxFactor: snDef.mult
       });
     }
 
@@ -2223,7 +2299,7 @@
     // Build allFeasibleRanked (every available upgrade with total estHours, sorted fastest-first)
     var allFeasibleRanked = available.map(function (au) {
       var fullHrs = 0;
-      for (var lv = au.currentLevel; lv < au.maxLevel; lv++) fullHrs += stepHours(au, lv);
+      for (var lv = au.currentLevel; lv < au.maxLevel; lv++) fullHrs += stepHours(au, lv, ctx.skillPointsOwned);
       var note = au.type === 'armor_red'
         ? ('-' + Math.round((au.maxLevel - au.currentLevel) * au.step * 100) + '% Armor')
         : (au.maxFactor.toFixed(2) + 'x Dmg');
@@ -2247,6 +2323,7 @@
       return baseArmor * projArmorMult + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
     }
 
+    var simSpRemaining = Math.max(0, Math.floor(toNum(ctx.skillPointsOwned, 0)));
     var safety = 0;
     while (projDmg < getProjReq1Fight() && safety++ < 600) {
       var reqNow = getProjReq1Fight();
@@ -2259,7 +2336,7 @@
         var au = available[ai];
         var curSim = simLv[au.id];
         if (curSim >= au.maxLevel) continue;
-        var sHr = Math.max(0.02, stepHours(au, curSim));
+        var sHr = Math.max(0.02, stepHours(au, curSim, simSpRemaining));
         var effGain = 1;
         if (au.type === 'armor_red') {
           var nextArmorM = Math.max(0.05, projArmorMult - au.step);
@@ -2293,6 +2370,11 @@
       acc[bestItem.id].targetLevel = simLv[bestItem.id];
       acc[bestItem.id].levelsAdded += 1;
       acc[bestItem.id].estHours += bestStepHr;
+      if (bestItem.category === 'Skill' && bestItem.spCost > 0) {
+        var spUsedForSkill = Math.min(simSpRemaining, bestItem.spCost);
+        simSpRemaining -= spUsedForSkill;
+        acc[bestItem.id].costBar = formatSpCost(bestItem.spCost, 0, spUsedForSkill);
+      }
       if (bestItem.type === 'armor_red') {
         projArmorMult = Math.max(0.05, projArmorMult - bestItem.step);
       } else {
@@ -3156,8 +3238,9 @@
         }
 
         var spCost = Array.isArray(sk.spCosts) ? toNum(sk.spCosts[sCur], 0) : 0;
-        var sGemCost = spCost * toNum(sk.gemPerSp, SP_TO_GEMS);
-        if (sGemCost <= 0) continue;
+        if (spCost <= 0) continue;
+        var spCalc = calcSkillGemCost(spCost, 0, ctx.skillPointsOwned, toNum(sk.gemPerSp, SP_TO_GEMS));
+        var sGemCost = spCalc.gemsNeeded;
 
         var candSkills = skillArr.slice();
         candSkills[sk.index] = sCur + 1;
@@ -3165,7 +3248,8 @@
         var sGrowth = baseMetrics.AI34 > 0 ? (sMetrics.AI34 - baseMetrics.AI34) / baseMetrics.AI34 : 0;
         if (sGrowth <= 0) continue;
 
-        var sRoi = Math.pow(1 + sGrowth, 100000 / sGemCost);
+        var roiDenom = Math.max(25, sGemCost);
+        var sRoi = Math.pow(1 + sGrowth, 100000 / roiDenom);
         if (!Number.isFinite(sRoi)) continue;
 
         obefishRankedEnhances.push({
@@ -3174,6 +3258,8 @@
           name: sk.name,
           currentLevel: sCur,
           maxLevel: sMax,
+          spCost: spCalc.totalSp,
+          spNeeded: spCalc.spNeeded,
           gemCost: sGemCost,
           growthPct: sGrowth * 100,
           roiScore: sRoi
@@ -3218,6 +3304,11 @@
     var nextEnhance = null;
     if (obefishRankedEnhances.length > 0) {
       var topEnh = obefishRankedEnhances[0];
+      var topEnhCostLabel = topEnh.kind === 'skill' && topEnh.gemCost === 0
+        ? ('0 Gems (' + topEnh.spCost + ' SP owned!)')
+        : (topEnh.kind === 'skill' && topEnh.spNeeded < topEnh.spCost
+            ? (formatCompactNumber(topEnh.gemCost) + ' Gems (' + topEnh.spNeeded + '/' + topEnh.spCost + ' SP left)')
+            : (formatCompactNumber(topEnh.gemCost) + ' Gems'));
       nextEnhance = {
         kind: topEnh.kind,
         index: topEnh.id,
@@ -3225,7 +3316,8 @@
         currentLevel: topEnh.currentLevel,
         maxLevel: topEnh.maxLevel,
         gemCost: topEnh.gemCost,
-        reason: '+' + topEnh.growthPct.toFixed(1) + '% Fish/hr • ' + formatCompactNumber(topEnh.gemCost) + ' Gems'
+        costLabel: topEnhCostLabel,
+        reason: '+' + topEnh.growthPct.toFixed(1) + '% Fish/hr • ' + topEnhCostLabel
       };
     } else {
       var enhancesSorted = enhancesCatalog.slice().sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
@@ -3307,7 +3399,7 @@
     if (nextEnhance) {
       queue.push({
         title: '[' + (nextEnhance.kind === 'skill' ? 'Skill' : 'Enhance') + '] ' + nextEnhance.name + ' (' + nextEnhance.currentLevel + '/' + nextEnhance.maxLevel + ')',
-        cost: nextEnhance.gemCost ? formatCompactNumber(nextEnhance.gemCost) + ' Gems' : 'Gems',
+        cost: nextEnhance.costLabel || (nextEnhance.gemCost ? formatCompactNumber(nextEnhance.gemCost) + ' Gems' : 'Gems'),
         reason: nextEnhance.reason
       });
     }
@@ -3840,6 +3932,16 @@
     var obeliskLevel = toNum(opts.obeliskLevel, statsLower ? toNum(statsLower.obelisk_level, 0) : 0);
     var world = statsLower ? toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel)) : inferWorldFromObelisk(obeliskLevel);
 
+    var skillPointsOwned = Math.max(
+      0,
+      Math.floor(
+        toNum(
+          opts.skillPointsOwned,
+          statsLower ? toNum(statsLower.skill_points, toNum(statsLower.skill_points_owned, 0)) : 0
+        )
+      )
+    );
+
     var ctx = {
       obeliskLevel: obeliskLevel,
       world: world,
@@ -3850,6 +3952,7 @@
       obeliskItemMode: opts.obeliskItemMode || 'all',
       obeliskIncludeGems: opts.obeliskIncludeGems !== false,
       obeliskPolyCards: opts.obeliskPolyCards,
+      skillPointsOwned: skillPointsOwned,
       archBuildAscension: opts.archBuildAscension !== undefined ? opts.archBuildAscension : 'auto',
       archBuildGoal: opts.archBuildGoal || 'all',
       platStrat: opts.platStrat || {}

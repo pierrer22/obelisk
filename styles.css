@@ -2804,6 +2804,22 @@ body,
   background: rgba(66, 211, 146, 0.26);
 }
 
+.skill-sp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.skill-sp-field {
+  min-width: 120px;
+  max-width: 150px;
+}
+
+.skill-sp-hint {
+  margin-bottom: 0.25rem;
+}
+
 /* ---------- UI/UX Overhaul: Gold Spotlight, Phase Drawer & Polish ---------- */
 .badge,
 .tab-count,

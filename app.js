@@ -28,6 +28,7 @@
     obeliskItemMode: 'all',
     obeliskIncludeGems: true,
     obeliskPolyCards: null,
+    skillPointsOwned: 0,
     platStrat: {
       tinOwnedQ: 0,
       currentGems: 0,
@@ -158,6 +159,9 @@
       if (parsed.obeliskPolyCards !== null && parsed.obeliskPolyCards !== undefined && Number.isFinite(Number(parsed.obeliskPolyCards))) {
         state.obeliskPolyCards = Math.max(0, Math.floor(Number(parsed.obeliskPolyCards)));
       }
+      if (Number.isFinite(Number(parsed.skillPointsOwned))) {
+        state.skillPointsOwned = Math.max(0, Math.floor(Number(parsed.skillPointsOwned)));
+      }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
           tinOwnedQ:
@@ -208,6 +212,7 @@
         obeliskItemMode: state.obeliskItemMode,
         obeliskIncludeGems: state.obeliskIncludeGems,
         obeliskPolyCards: state.obeliskPolyCards,
+        skillPointsOwned: state.skillPointsOwned,
         archBuildAscension: state.archBuildAscension,
         archBuildGoal: state.archBuildGoal,
         platStrat: state.platStrat,
@@ -324,6 +329,7 @@
         obeliskItemMode: state.obeliskItemMode,
         obeliskIncludeGems: state.obeliskIncludeGems,
         obeliskPolyCards: state.obeliskPolyCards,
+        skillPointsOwned: state.skillPointsOwned,
         archBuildAscension: state.archBuildAscension,
         archBuildGoal: state.archBuildGoal,
         platStrat: state.platStrat,
@@ -1062,16 +1068,22 @@
     showToast(`${nextVal ? 'Marked owned' : 'Unmarked'}: ${label || id}`);
   }
 
-  function markSkillOwned(id, targetLevel, label) {
+  function markSkillOwned(id, targetLevel, label, spCostToDeduct) {
     if (!id) return;
     const bucket = state.manualState.ownedSkills || (state.manualState.ownedSkills = {});
     const desired = typeof targetLevel === 'number' && targetLevel > 1 ? targetLevel : 1;
     const prev = bucket[id] === true ? 1 : Number(bucket[id]) || 0;
     bucket[id] = Math.max(prev + 1, desired);
+    let spNote = '';
+    if (spCostToDeduct > 0 && state.skillPointsOwned > 0) {
+      const used = Math.min(state.skillPointsOwned, spCostToDeduct);
+      state.skillPointsOwned -= used;
+      spNote = ` (-${used} SP → ${state.skillPointsOwned} SP left)`;
+    }
     saveState();
     renderAll();
     const lvSuffix = desired > 1 ? ` (Lv ${bucket[id]})` : '';
-    showToast(`Marked owned: ${label || id}${lvSuffix}`);
+    showToast(`Marked owned: ${label || id}${lvSuffix}${spNote}`);
   }
 
   function renderAdvisorQueueAndFooter(rec) {
@@ -1616,6 +1628,35 @@
             ])
           : null;
 
+      const spControls = r.unlocked
+        ? el('div', { className: 'skill-sp-controls' }, [
+            el('label', { className: 'plat-ctrl-field skill-sp-field' }, [
+              el('span', { textContent: 'Skill Points Owned' }),
+              el('input', {
+                type: 'number',
+                id: 'skill-points-owned',
+                min: '0',
+                step: '1',
+                value: String(state.skillPointsOwned || 0),
+                onChange: (e) => {
+                  state.skillPointsOwned = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                  saveState();
+                  renderAll();
+                },
+              }),
+            ]),
+            el('span', {
+              className: `badge ${r.canAffordWithSp ? 'badge-repeatable' : 'badge-muted'} skill-sp-hint`,
+              textContent:
+                state.skillPointsOwned > 0
+                  ? r.canAffordWithSp
+                    ? 'Ready to buy with SP!'
+                    : `Saves ${(state.skillPointsOwned * 125).toLocaleString('en-US')} Gems (125/SP)`
+                  : '1 SP = 125 Gems',
+            }),
+          ])
+        : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-skillTree', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
@@ -1627,6 +1668,7 @@
               textContent: r.currentStatus || (r.unlocked ? 'Unlocked' : `Locked (OB ${r.unlockObelisk})`),
             }),
           ]),
+          spControls,
           renderExplicitNextBox(actionText, r.cost, r.reason),
           breadcrumbEl,
           r.unlocked && r.manualToggleId
@@ -1635,7 +1677,7 @@
                   type: 'button',
                   className: 'btn btn-secondary btn-sm',
                   textContent: '✓ Mark Owned',
-                  onClick: () => markSkillOwned(r.manualToggleId, r.targetLevel || 1, r.nextAction),
+                  onClick: () => markSkillOwned(r.manualToggleId, r.targetLevel || 1, r.nextAction, r.nextSpCost || 0),
                 }),
               ])
             : null,
@@ -2448,7 +2490,12 @@
                 { className: 'advisor-queue-list' },
                 rankedEnhances.map((item) => {
                   const kindLabel = item.kind === 'skill' ? 'Skill' : 'Enhance';
-                  const gemStr = `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems`;
+                  const gemStr =
+                    item.kind === 'skill' && Number(item.gemCost || 0) === 0 && item.spCost
+                      ? `0 Gems (${item.spCost} SP owned!)`
+                      : item.kind === 'skill' && item.spNeeded < item.spCost
+                        ? `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems (${item.spNeeded}/${item.spCost} SP left)`
+                        : `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems`;
                   const growthStr = `+${Number(item.growthPct || 0).toFixed(1)}% Fish/hr`;
                   return el('li', {}, [
                     el('strong', { textContent: `[${kindLabel}] ${item.name} (${item.currentLevel}/${item.maxLevel})` }),
@@ -2668,6 +2715,7 @@
       manualState: state.manualState,
       starOptMode: state.starOptMode,
       obeliskItemMode: state.obeliskItemMode,
+      skillPointsOwned: state.skillPointsOwned,
       platStrat: state.platStrat,
       ...(state.exportStats ? { exportStats: state.exportStats } : {}),
     };
@@ -2788,6 +2836,9 @@
       }
       if (p.obeliskPolyCards !== null && p.obeliskPolyCards !== undefined && Number.isFinite(Number(p.obeliskPolyCards))) {
         state.obeliskPolyCards = Math.max(0, Math.floor(Number(p.obeliskPolyCards)));
+      }
+      if (Number.isFinite(Number(p.skillPointsOwned))) {
+        state.skillPointsOwned = Math.max(0, Math.floor(Number(p.skillPointsOwned)));
       }
       if (p.platStrat && typeof p.platStrat === 'object') {
         state.platStrat = {
