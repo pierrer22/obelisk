@@ -38,6 +38,8 @@
 
     // Ephemeral UI state
     phaseDrawerUserToggled: false,
+    archBuildAscension: 'auto',
+    archBuildGoal: 'all',
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -192,6 +194,8 @@
         obeliskItemMode: state.obeliskItemMode,
         obeliskIncludeGems: state.obeliskIncludeGems,
         obeliskPolyCards: state.obeliskPolyCards,
+        archBuildAscension: state.archBuildAscension,
+        archBuildGoal: state.archBuildGoal,
         platStrat: state.platStrat,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -306,6 +310,8 @@
         obeliskItemMode: state.obeliskItemMode,
         obeliskIncludeGems: state.obeliskIncludeGems,
         obeliskPolyCards: state.obeliskPolyCards,
+        archBuildAscension: state.archBuildAscension,
+        archBuildGoal: state.archBuildGoal,
         platStrat: state.platStrat,
       },
       state.data,
@@ -1882,6 +1888,90 @@
           ])
         : null;
 
+      const goalLabels = {
+        all: 'All',
+        farm: 'Frag Farm',
+        push: 'Stage Push',
+        xp: 'XP Farm',
+        start: 'Early',
+      };
+
+      const renderArchBuildCard = (b) =>
+        el('div', { className: `arch-build-card ${b.isRecommended ? 'is-recommended' : ''}` }, [
+          el('div', { className: 'arch-build-head' }, [
+            el('span', { className: 'arch-build-title', textContent: b.name }),
+            el('div', { className: 'arch-build-meta' }, [
+              b.isRecommended ? el('span', { className: 'badge badge-repeatable', textContent: 'Recommended' }) : null,
+              b.stageRange ? el('span', { className: 'badge badge-ob', textContent: b.stageRange }) : null,
+              b.goalLabel ? el('span', { className: 'badge badge-muted', textContent: b.goalLabel }) : null,
+            ]),
+          ]),
+          el(
+            'div',
+            { className: 'arch-stat-pills' },
+            (Array.isArray(b.stats) ? b.stats : []).map((st) =>
+              el('span', { className: 'arch-stat-pill', textContent: st })
+            )
+          ),
+          b.tip ? el('p', { className: 'arch-build-tip', textContent: b.tip }) : null,
+        ]);
+
+      const archBuilds = Array.isArray(r.builds) ? r.builds : [];
+      const availableGoals = Array.isArray(r.availableGoals) ? r.availableGoals : ['all'];
+      const featuredBuilds =
+        r.activeGoal === 'all' ? archBuilds.filter((b) => b.featured || b.isRecommended) : archBuilds;
+      const extraBuilds =
+        r.activeGoal === 'all' ? archBuilds.filter((b) => !b.featured && !b.isRecommended) : [];
+
+      const buildsSection = r.unlocked
+        ? el('div', { className: 'arch-builds-section' }, [
+            el('div', { className: 'arch-builds-header' }, [
+              el('span', { textContent: 'Suggested Stat Builds' }),
+              el(
+                'div',
+                { className: 'mode-pills' },
+                [0, 1, 2].map((asc) =>
+                  el('button', {
+                    type: 'button',
+                    className: `mode-pill ${r.activeAscension === asc ? 'is-active' : ''}`,
+                    textContent: r.detectedAscension === asc ? `A${asc} (You)` : `A${asc}`,
+                    onClick: () => {
+                      state.archBuildAscension = asc;
+                      state.archBuildGoal = 'all';
+                      renderAll();
+                    },
+                  })
+                )
+              ),
+            ]),
+            availableGoals.length > 2
+              ? el(
+                  'div',
+                  { className: 'mode-pills arch-goal-pills' },
+                  availableGoals.map((g) =>
+                    el('button', {
+                      type: 'button',
+                      className: `mode-pill ${r.activeGoal === g ? 'is-active' : ''}`,
+                      textContent: goalLabels[g] || g,
+                      onClick: () => {
+                        state.archBuildGoal = g;
+                        renderAll();
+                      },
+                    })
+                  )
+                )
+              : null,
+            el('div', { className: 'arch-build-list' }, featuredBuilds.map(renderArchBuildCard)),
+            extraBuilds.length > 0
+              ? el('details', { className: 'arch-checklist-details arch-more-builds-details' }, [
+                  el('summary', { textContent: `More A${r.activeAscension} Stage Builds (${extraBuilds.length})` }),
+                  el('div', { className: 'arch-build-list arch-more-builds-list' }, extraBuilds.map(renderArchBuildCard)),
+                ])
+              : null,
+            r.respecNote ? el('p', { className: 'arch-respec-note', textContent: r.respecNote }) : null,
+          ])
+        : null;
+
       const checklistItems = Array.isArray(r.upgradeChecklist) ? r.upgradeChecklist : [];
       const ownedCount = checklistItems.filter((u) => u.owned).length;
       const checklistEl =
@@ -1918,6 +2008,7 @@
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
           subGrid,
+          buildsSection,
           checklistEl,
           ...renderAdvisorQueueAndFooter(r),
         ]

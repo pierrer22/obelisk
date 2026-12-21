@@ -2096,6 +2096,13 @@
         reason: 'Archaeology unlocks at Obelisk ' + unlockObelisk + '.',
         queue: [],
         upgradeChecklist: [],
+        detectedAscension: 0,
+        activeAscension: 0,
+        activeGoal: 'all',
+        availableGoals: ['all'],
+        recommendedBuild: null,
+        builds: [],
+        respecNote: '',
         sourceUrl: sourceUrl
       };
     }
@@ -2176,6 +2183,68 @@
       });
     }
 
+    var detectedAscension = isA2 ? 2 : (isA1 ? 1 : 0);
+    var requestedAsc = ctx.archBuildAscension;
+    var activeAscension = (requestedAsc === 0 || requestedAsc === 1 || requestedAsc === 2 ||
+      requestedAsc === '0' || requestedAsc === '1' || requestedAsc === '2')
+      ? Number(requestedAsc)
+      : detectedAscension;
+    var activeGoal = (ctx.archBuildGoal === 'farm' || ctx.archBuildGoal === 'push' ||
+      ctx.archBuildGoal === 'xp' || ctx.archBuildGoal === 'start')
+      ? ctx.archBuildGoal
+      : 'all';
+
+    var allBuilds = Array.isArray(archCatalog.builds) ? archCatalog.builds : [];
+    var ascBuilds = allBuilds.filter(function (b) { return toNum(b.ascension, 0) === activeAscension; });
+
+    function buildMatchesGoal(b, goal) {
+      if (goal === 'all') return true;
+      if (b.goal === goal) return true;
+      return Array.isArray(b.goals) && b.goals.indexOf(goal) !== -1;
+    }
+
+    var goalOrder = ['farm', 'push', 'xp', 'start'];
+    var availableGoals = ['all'];
+    for (var gi = 0; gi < goalOrder.length; gi++) {
+      var gk = goalOrder[gi];
+      if (ascBuilds.some(function (b) { return buildMatchesGoal(b, gk); })) {
+        availableGoals.push(gk);
+      }
+    }
+    if (availableGoals.indexOf(activeGoal) === -1) {
+      activeGoal = 'all';
+    }
+
+    var recommendedBuild = null;
+    for (var ri = 0; ri < ascBuilds.length; ri++) {
+      var cand = ascBuilds[ri];
+      if (Array.isArray(cand.defaultForPhase) && cand.defaultForPhase.indexOf(currentPhase) !== -1) {
+        recommendedBuild = cand;
+        break;
+      }
+    }
+    if (!recommendedBuild) {
+      recommendedBuild = ascBuilds.find(function (b) { return b.goal === 'farm'; }) || ascBuilds[0] || null;
+    }
+
+    var visibleBuilds = ascBuilds
+      .filter(function (b) { return buildMatchesGoal(b, activeGoal); })
+      .map(function (b) {
+        return {
+          id: b.id,
+          ascension: toNum(b.ascension, 0),
+          goal: b.goal,
+          goals: Array.isArray(b.goals) ? b.goals.slice() : [b.goal],
+          goalLabel: b.goalLabel || b.goal,
+          stageRange: b.stageRange || '',
+          name: b.name,
+          featured: Boolean(b.featured),
+          stats: Array.isArray(b.stats) ? b.stats.slice() : [],
+          tip: b.tip || '',
+          isRecommended: Boolean(recommendedBuild && b.id === recommendedBuild.id)
+        };
+      });
+
     return {
       unlocked: true,
       unlockObelisk: unlockObelisk,
@@ -2187,6 +2256,13 @@
       reason: reason,
       queue: queue,
       upgradeChecklist: upgradeChecklist,
+      detectedAscension: detectedAscension,
+      activeAscension: activeAscension,
+      activeGoal: activeGoal,
+      availableGoals: availableGoals,
+      recommendedBuild: recommendedBuild,
+      builds: visibleBuilds,
+      respecNote: 'Respec is free anytime (removing Agility drains current Stamina proportionally).',
       sourceUrl: sourceUrl
     };
   }
@@ -3152,6 +3228,8 @@
       obeliskItemMode: opts.obeliskItemMode || 'all',
       obeliskIncludeGems: opts.obeliskIncludeGems !== false,
       obeliskPolyCards: opts.obeliskPolyCards,
+      archBuildAscension: opts.archBuildAscension !== undefined ? opts.archBuildAscension : 'auto',
+      archBuildGoal: opts.archBuildGoal || 'all',
       platStrat: opts.platStrat || {}
     };
 

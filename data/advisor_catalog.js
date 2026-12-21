@@ -5201,6 +5201,220 @@ window.IOM_ADVISOR_CATALOG = {
         "targetLevel": 1000,
         "reason": "Big Lootfrog Chance +1%; Galactic Floor Chance +0.003%; Ultra Stonks +0.0002% (A2, index 36 in example.json)."
       }
+    ],
+    "builds": [
+      {
+        "id": "a0-luck-farm",
+        "ascension": 0,
+        "goal": "farm",
+        "goals": [
+          "farm",
+          "xp"
+        ],
+        "goalLabel": "Frag & XP Farm",
+        "stageRange": "Arch Lv 35–99",
+        "name": "Luck Setup (Frag & XP Farm)",
+        "defaultForPhase": [
+          "early_fragments",
+          "post_plat_gems"
+        ],
+        "featured": true,
+        "stats": [
+          "Max Luck (25)",
+          "Rest Strength"
+        ],
+        "tip": "Highest fragments & XP/sec. Skip Agility when farming — longer runs reduce frags/sec."
+      },
+      {
+        "id": "a0-agility-push",
+        "ascension": 0,
+        "goal": "push",
+        "goalLabel": "Stage Push",
+        "stageRange": "Arch Lv 35–49",
+        "name": "Agility Setup (Early Stage Push)",
+        "featured": true,
+        "stats": [
+          "Strength -> 1-hit Dirt",
+          "Rest Agility"
+        ],
+        "tip": "Push Highest Stage for Block Bonker & higher fragment tiers, then respec back to Luck Setup."
+      },
+      {
+        "id": "a0-start",
+        "ascension": 0,
+        "goal": "start",
+        "goalLabel": "Early Start",
+        "stageRange": "Arch Lv 1–25",
+        "name": "Early Start (1-Hit Dirt)",
+        "featured": false,
+        "stats": [
+          "Strength -> 90 Dmg",
+          "Rest Agility"
+        ],
+        "tip": "Hit 90 Damage to 1-shot Tier 1 Dirt blocks, then put leftover points in Agility to push stages."
+      },
+      {
+        "id": "a0-early-mid",
+        "ascension": 0,
+        "goal": "start",
+        "goalLabel": "Early-Mid",
+        "stageRange": "Arch Lv 25–35",
+        "name": "Early-Mid Luck Transition",
+        "featured": false,
+        "stats": [
+          "Max Luck (25)",
+          "50/50 Strength & Agility"
+        ],
+        "tip": "Once you reach Lv 25+, max Luck first while keeping 90–100 damage to 1-hit dirt."
+      },
+      {
+        "id": "a0-mod-luck-push",
+        "ascension": 0,
+        "goal": "push",
+        "goalLabel": "Stage Push",
+        "stageRange": "Arch Lv 50–59",
+        "name": "Modified Luck (Mid Stage Push)",
+        "featured": false,
+        "stats": [
+          "Max Luck (25)",
+          "50/50 Strength & Agility"
+        ],
+        "tip": "With stamina from other sources, split Strength & Agility evenly to push stages while keeping fragment gain."
+      },
+      {
+        "id": "a0-high-push",
+        "ascension": 0,
+        "goal": "push",
+        "goalLabel": "Stage Push",
+        "stageRange": "Arch Lv 60–99",
+        "name": "Pure Luck/Str (High Stage Push)",
+        "featured": false,
+        "stats": [
+          "Max Luck (25)",
+          "Rest Strength"
+        ],
+        "tip": "RNG-heavy, but beats Agility for peak Highest Stage at Lv 60+ (target Stage 115 for Dino Quest & A1)."
+      },
+      {
+        "id": "a0-cap-100",
+        "ascension": 0,
+        "goal": "farm",
+        "goalLabel": "Cap Farm",
+        "stageRange": "Arch Lv 100 / Stage 100",
+        "name": "Stage 100 Cap Farm",
+        "featured": false,
+        "stats": [
+          "Max Luck (25)",
+          "Max Perception (25)",
+          "Rest Strength"
+        ],
+        "tip": "Avoids overshooting Stage 100 where block HP jumps without extra rewards until reliably hitting Stage 115+."
+      },
+      {
+        "id": "a1-frag-farm",
+        "ascension": 1,
+        "goal": "farm",
+        "goalLabel": "Frag Farm",
+        "stageRange": "A1 Stage 100+",
+        "name": "A1 Frag Farming Build",
+        "defaultForPhase": [
+          "ascension_1"
+        ],
+        "featured": true,
+        "stats": [
+          "Strength 30",
+          "Max Luck",
+          "Max Perception",
+          "Rest Str or Divinity"
+        ],
+        "tip": "Maximizes frags/sec (avoid Agility — shorter runs farm faster; hits Stage 100+ for Divine frags). Put leftovers in Intellect for extra XP."
+      },
+      {
+        "id": "a1-max-stage",
+        "ascension": 1,
+        "goal": "push",
+        "goalLabel": "Stage Push",
+        "stageRange": "A1 Stage Push",
+        "name": "A1 Max Stage Build",
+        "featured": true,
+        "stats": [
+          "1. Max Divinity",
+          "2. Max Luck",
+          "3. Max Strength",
+          "Rest Perception"
+        ],
+        "tip": "Fill in exact order to maximize peak stage and unlock Divine block tiers."
+      },
+      {
+        "id": "a1-xp-farm",
+        "ascension": 1,
+        "goal": "xp",
+        "goalLabel": "XP Farm",
+        "stageRange": "A1 Leveling",
+        "name": "A1 Experience Build",
+        "featured": true,
+        "stats": [
+          "Strength 30",
+          "Max Luck",
+          "Max Intellect",
+          "Rest Perception"
+        ],
+        "tip": "Fastest Archaeology leveling in Ascension 1; leftover points in Perception for bonus fragments."
+      },
+      {
+        "id": "a1-start",
+        "ascension": 1,
+        "goal": "start",
+        "goalLabel": "Early Start",
+        "stageRange": "A1 Lv 1–65+",
+        "name": "A1 Starting Out -> Lv 65+",
+        "featured": false,
+        "stats": [
+          "Early: Divinity -> Strength",
+          "Max Luck",
+          "Lv 65+: Str 30 -> Divinity"
+        ],
+        "tip": "Use Divinity early for flat damage, move to Strength once Strength buffs are bought; at Lv 65+ (Super/Ultra Crits), keep ~30 Strength and dump into Divinity."
+      },
+      {
+        "id": "a2-corruption-farm",
+        "ascension": 2,
+        "goal": "farm",
+        "goals": [
+          "farm",
+          "xp"
+        ],
+        "goalLabel": "Frag Farm",
+        "stageRange": "A2 Stage 100–150",
+        "name": "A2 Corruption Frag Farm",
+        "defaultForPhase": [
+          "ascension_2"
+        ],
+        "featured": true,
+        "stats": [
+          "Max Corruption",
+          "Max Luck",
+          "Max Perception",
+          "Str 30 / Divinity"
+        ],
+        "tip": "Corruption trades -2% Max Stamina/lv for +6% Damage & +1% All Mod Multis — shorter, higher-mult runs boost frags/sec."
+      },
+      {
+        "id": "a2-stage-push",
+        "ascension": 2,
+        "goal": "push",
+        "goalLabel": "Stage Push",
+        "stageRange": "A2 Stage 150+",
+        "name": "A2 Max Stage Push",
+        "featured": true,
+        "stats": [
+          "Max Divinity",
+          "Max Luck",
+          "Max Corruption",
+          "Rest Strength"
+        ],
+        "tip": "Push toward Tier 4 blocks (Stages 81–150+) for Divine & Mythic fragments; trim Corruption if stamina ends runs too early."
+      }
     ]
   },
   "fishing": {

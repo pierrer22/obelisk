@@ -1634,6 +1634,111 @@ select {
   color: var(--text-muted);
 }
 
+/* Suggested Archaeology Stat Builds */
+.arch-builds-section {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.arch-builds-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.arch-goal-pills {
+  gap: 0.25rem;
+}
+
+.arch-build-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.arch-more-builds-list {
+  margin-top: 0.45rem;
+}
+
+.arch-build-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  min-width: 0;
+}
+
+.arch-build-card.is-recommended {
+  border-color: var(--accent-emerald);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--bg-elevated) 60%);
+}
+
+.arch-build-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+.arch-build-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.arch-build-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.arch-stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.arch-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: var(--accent-cyan-soft);
+  color: var(--accent-cyan);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.arch-build-tip {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.38;
+  color: var(--text-secondary);
+}
+
+.arch-respec-note {
+  margin: 0;
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
 .gem-deferred-box {
   display: flex;
   flex-direction: column;

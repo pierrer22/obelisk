@@ -408,6 +408,28 @@ def validate_advisor_catalog(catalog: dict, valid_item_ids: set[str]) -> list[st
             if u.get("phase") not in VALID_ARCH_PHASES:
                 errors.append(f"archaeology.upgrades[{idx}] ({uid}) invalid phase: {u.get('phase')}")
     errors.extend(_check_contiguous_indexed_list(arch.get("idols"), "archaeology.idols", 37))
+    arch_builds = arch.get("builds", [])
+    if not isinstance(arch_builds, list) or not arch_builds:
+        errors.append("archaeology.builds must be a non-empty list")
+    else:
+        build_ids: set[str] = set()
+        for idx, b in enumerate(arch_builds):
+            bid = b.get("id")
+            if not isinstance(bid, str) or not bid or bid in build_ids:
+                errors.append(f"archaeology.builds[{idx}] invalid or duplicate id: {bid}")
+            else:
+                build_ids.add(bid)
+            if b.get("ascension") not in (0, 1, 2):
+                errors.append(f"archaeology.builds[{idx}] ({bid}) invalid ascension: {b.get('ascension')}")
+            if not isinstance(b.get("goal"), str) or not b["goal"]:
+                errors.append(f"archaeology.builds[{idx}] ({bid}) missing goal")
+            if not isinstance(b.get("name"), str) or not b["name"]:
+                errors.append(f"archaeology.builds[{idx}] ({bid}) missing name")
+            stats_list = b.get("stats")
+            if not isinstance(stats_list, list) or not stats_list or not all(isinstance(s, str) and s for s in stats_list):
+                errors.append(f"archaeology.builds[{idx}] ({bid}) stats must be a non-empty list of strings")
+            if not isinstance(b.get("tip"), str) or not b["tip"]:
+                errors.append(f"archaeology.builds[{idx}] ({bid}) missing tip")
 
     fish = catalog["fishing"]
     if not isinstance(fish.get("sourceUrl"), str) or not fish["sourceUrl"].startswith("https://"):
