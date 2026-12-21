@@ -1197,8 +1197,6 @@
           el('span', { className: 'badge badge-world', textContent: r.currentStatus || 'Active' }),
         ]),
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),
-        renderPlatStratBudgetBox(r.platStratBudget),
-        deferredEl,
         r.manualToggleId
           ? el('div', { className: 'advisor-card-actions' }, [
               el('button', {
@@ -1209,6 +1207,8 @@
               }),
             ])
           : null,
+        renderPlatStratBudgetBox(r.platStratBudget),
+        deferredEl,
         cardGildChecklistEl,
         ...renderAdvisorQueueAndFooter(r),
       ]);
