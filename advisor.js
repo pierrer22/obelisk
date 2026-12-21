@@ -61,6 +61,15 @@
     return null;
   }
 
+  function prefixAction(verb, text) {
+    var clean = String(text || '').trim();
+    if (!clean) return verb;
+    if (/^(buy|gild|raise|upgrade|level|unlock|spend|farm|build|push|research|save|execute|fight)\b/i.test(clean)) {
+      return clean;
+    }
+    return verb + ' ' + clean;
+  }
+
   function formatCompactNumber(num) {
     if (!Number.isFinite(num)) return '0';
     var abs = Math.abs(num);
@@ -1530,8 +1539,7 @@
     var cost;
     var reason;
     if (nextRegular) {
-      var actionPrefix = /^upgrade\b/i.test(nextRegular.name) ? '' : 'Upgrade ';
-      nextAction = actionPrefix + nextRegular.name + ' (Lv ' + nextRegular.currentLevel + '/' + nextRegular.maxLevel + ')';
+      nextAction = prefixAction('Upgrade', nextRegular.name) + ' (Lv ' + nextRegular.currentLevel + '/' + nextRegular.maxLevel + ')';
       if (nextRegular.nextLevelSSCost > 0) {
         cost = nextRegular.nextLevelSSCost.toLocaleString('en-US') + ' Super Stars (Lv ' + (nextRegular.currentLevel + 1) + ')';
         reason = 'Next level (Lv ' + (nextRegular.currentLevel + 1) + ') costs ' + nextRegular.nextLevelSSCost.toLocaleString('en-US') + ' Super Stars. ' +
@@ -1550,7 +1558,9 @@
       cost = totalPendingSSCost.toLocaleString('en-US') + ' Super Stars';
       reason = holdSuperStarsExplanation;
     } else if (nextSuperStar) {
-      nextAction = 'Buy Super Star: ' + nextSuperStar.name + ' (Lv ' + nextSuperStar.currentLevel + '/' + nextSuperStar.maxLevel + ')';
+      nextAction = /^unlock\b/i.test(nextSuperStar.name)
+        ? ('Super Star: ' + nextSuperStar.name + ' (Lv ' + nextSuperStar.currentLevel + '/' + nextSuperStar.maxLevel + ')')
+        : ('Buy Super Star: ' + nextSuperStar.name + ' (Lv ' + nextSuperStar.currentLevel + '/' + nextSuperStar.maxLevel + ')');
       cost = nextSuperStar.costNote;
       reason = nextSuperStar.reason || nextSuperStar.effect;
     } else {
@@ -1607,6 +1617,47 @@
     return mant.toFixed(2) + 'e' + exp;
   }
 
+  function estimateNetGemsPerHr(ctx) {
+    var s = ctx.statsLower || {};
+    var gameSpeed = Math.max(0.5, toNum(s.game_speed_multi, 2.0));
+    var freebieCd = Math.max(60, toNum(s.freebie_cooldown_seconds, 480));
+    var refreshChance = Math.max(0, Math.min(0.9, toNum(s.freebie_refresh_chance, 6) / 100));
+    var packsPerHr = (3600 / Math.max(freebieCd / gameSpeed, 30)) / Math.max(1 - refreshChance, 0.1);
+    var gemsPerPack =
+      (5 + toNum(s.freebie_gems_bonus, 12)) * (1 + 4 * toNum(s.freebie_5x_chance, 8) / 100) +
+      (toNum(s.stonks_chance, 1) / 100) * (200 * toNum(s.stonks_multi, 1.2));
+    var bankCap = toNum(s.freebie_bank_cap, 30);
+    var freebieGemsDay = (14 * packsPerHr + bankCap) * gemsPerPack;
+
+    var lbSpawnRate = Math.max(0.1, toNum(s.lootbug_spawn_rate, 1.5));
+    var lbTriple = Math.max(0, Math.min(1, toNum(s.lootbug_triple_chance, 40) / 100));
+    var lbPerHr = (60 / (20 / lbSpawnRate)) * gameSpeed * (1 + 2 * lbTriple);
+    var bugsPerDay = 14 * lbPerHr + toNum(s.lootbug_bank_cap, 12);
+    var freeWeightTotal = 146 + (ctx.obeliskLevel < 37 ? 20 : 0) + (toNum(s.star_auto_catch_chance, 100) < 75 ? 10 : 0);
+    var freeLbDay = bugsPerDay * (30 / freeWeightTotal) * (2 * toNum(s.lootbug_loot_multi, 1.4));
+
+    var baseRecharge = toNum(s.bomb_recharge_speed, 10);
+    var freeBomb = Math.max(0, Math.min(0.9, toNum(s.bomb_free_chance, 20) / 100));
+    var hasGemBomb = toNum(toArray(s.skill_tree_nodes_array)[16], 1) > 0;
+    var whaleQuestRank = toNum(toArray(s.pet_quest_array)[6], 0);
+    var hasGoldenGB = toNum(toArray(s.fishing_legendary_tribute_levels_array)[6], 0) >= 2;
+    var gbChance = (0.03 + 0.001 * whaleQuestRank) * (hasGoldenGB ? 1.25 : 1);
+    var gbDay = hasGemBomb ? (14 * 3600 * baseRecharge * gameSpeed / 315 * 2 / Math.max(1 - freeBomb, 0.1) * gbChance) : 0;
+
+    var durMulti = toNum(s.coal_fuel_duration_multi, 1.7);
+    var effGemPerFuel = 5 * (1 - Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100)));
+    var fuelHr = 0;
+    for (var d = 0; d < DRONE_FUEL_PARAMS.length; d++) {
+      var dp = DRONE_FUEL_PARAMS[d];
+      if (s['is_drone_' + dp.key + '_equipped_and_fueled']) {
+        var dur = (dp.base + dp.step * toNum(s[dp.key + '_fuel_grade'], 10)) * durMulti;
+        fuelHr += (3600 / Math.max(dur, 10)) * effGemPerFuel;
+      }
+    }
+    var netPerHr = (freebieGemsDay + freeLbDay + gbDay) / 24 - fuelHr;
+    return Math.max(25, netPerHr);
+  }
+
   function buildObeliskPickaxeRecommendation(ctx, catalog) {
     var pickCat = (catalog && catalog.obeliskPickaxe) ? catalog.obeliskPickaxe : {};
     var sourceUrl = pickCat.sourceUrl || 'https://shminer.miraheze.org/wiki/Obelisk';
@@ -1654,7 +1705,30 @@
 
     var s = ctx.statsLower;
     var armorMult = Math.max(0.01, toNum(s.obelisk_armor_reduction, 1));
-    var effArmor = baseArmor * armorMult;
+    var regArr = toArray(s.regular_upgrades_array);
+    var chArr = toArray(s.challenge_upgrades_array);
+    var petArr = toArray(s.pet_array);
+    var petSkinA = toArray(s.pet_skin_set_a_array);
+    var gemArr = toArray(s.gem_upgrades_array);
+    var skillArr = toArray(s.skill_tree_nodes_array);
+    var relicsArr = toArray(s.relics_array);
+    var ownedGemsMap = (ctx.manualState && ctx.manualState.ownedGems) || {};
+    var ownedSkillsMap = (ctx.manualState && ctx.manualState.ownedSkills) || {};
+
+    var statueScore = 0;
+    for (var st = 0; st < 9; st++) {
+      statueScore += toNum(s['statue_' + st + '_set1'], 0) + toNum(s['statue_' + st + '_set2'], 0) + toNum(s['statue_' + st + '_set3'], 0);
+    }
+    statueScore = Math.max(1, statueScore);
+    var cardEst = Math.max(20, ctx.obeliskLevel * 3);
+    var polyCards = (ctx.obeliskPolyCards !== null && ctx.obeliskPolyCards !== undefined && Number.isFinite(Number(ctx.obeliskPolyCards)))
+      ? Math.max(0, Math.floor(Number(ctx.obeliskPolyCards)))
+      : Math.max(10, Math.round(ctx.obeliskLevel / 2));
+    var sumRelics = 0;
+    for (var ri = 0; ri < relicsArr.length; ri++) sumRelics += toNum(relicsArr[ri], 0);
+    var relicSkillMult = 1 + 0.001 * Math.max(500, sumRelics);
+    var polySkillMult = 1 + 0.03 * polyCards;
+    var gemsPerHr = estimateNetGemsPerHr(ctx);
 
     var itemUptime = toArray(s.item_uptime_array);
     var workshopArr = toArray(s.workshop_array);
@@ -1666,15 +1740,54 @@
 
     var rawPickDmg = Math.max(1, toNum(s.pickaxe_damage, 1));
     var unbuffedDmg = rawPickDmg / Math.max(1, activeItemMult);
+
+    // Extra crit/dmg bonuses from manually-marked Skill Tree & Skin upgrades not yet in ExportStats
+    var extraCritDmg = 0;
+    var extraUltraCrit = 0;
+    var extraOmegaCrit = 0;
+    var appliedManualBoosts = [];
+
+    var skillNodeDefs = [
+      { id: 'swing-harder', index: 3, name: 'Swing Harder', spCost: 1, minOb: 4, mult: 1.20, costLabel: '1 SP (~125 Gems)' },
+      { id: 'super-damage', index: 11, name: 'Super Damage', spCost: 4, minOb: 4, mult: 1.40, critDmgAdd: 0.20, costLabel: '4 SP (~500 Gems)' },
+      { id: 'relic-rampage', index: 14, name: 'Relic Rampage', spCost: 3, minOb: 4, mult: relicSkillMult, costLabel: '3 SP (~375 Gems)' },
+      { id: 'wait-my-ultra-crits-can-crit', index: 26, name: 'Wait My Ultra Crits Can Crit?', spCost: 12, minOb: 4, mult: 3.00, omegaCritAdd: 10, costLabel: '12 SP (~1,500 Gems)' },
+      { id: 'tons-of-damage', index: 37, name: 'Tons Of Damage', spCost: 36, minOb: 23, mult: 2.00, ultraCritAdd: 15, costLabel: '36 SP (~4,500 Gems)' },
+      { id: 'polychrome-power', index: 41, name: 'Polychrome Power', spCost: 50, minOb: 26, mult: polySkillMult, costLabel: '50 SP (~6,250 Gems)' },
+      { id: 'idle-obelisk-mincer', index: 60, name: 'Idle Obelisk Mincer', spCost: 2000, minOb: 64, mult: 2.50, costLabel: '2,000 SP' }
+    ];
+
+    for (var ski = 0; ski < skillNodeDefs.length; ski++) {
+      var sn = skillNodeDefs[ski];
+      var inExport = toNum(skillArr[sn.index], 0) > 0;
+      var inManual = Boolean(ownedSkillsMap[sn.id]);
+      if (!inExport && inManual) {
+        unbuffedDmg *= sn.mult;
+        if (sn.critDmgAdd) extraCritDmg += sn.critDmgAdd;
+        if (sn.ultraCritAdd) extraUltraCrit += sn.ultraCritAdd;
+        if (sn.omegaCritAdd) extraOmegaCrit += sn.omegaCritAdd;
+        appliedManualBoosts.push(sn.name + ' (' + sn.mult.toFixed(2) + 'x)');
+      }
+    }
+    if (toNum(petSkinA[2], 0) < 1 && ownedGemsMap['buy-duck-skin']) {
+      armorMult = Math.max(0.05, armorMult - 0.10);
+      appliedManualBoosts.push('Duck Skin (-10% Armor)');
+    }
+    if (toNum(petSkinA[1], 0) < 1 && ownedGemsMap['buy-dwarf-skin']) {
+      unbuffedDmg *= 1.50;
+      appliedManualBoosts.push('Dwarf Skin (1.50x)');
+    }
+
+    var effArmor = baseArmor * armorMult;
     var selectedItemMult = itemMode === 'none' ? 1 : (itemMode === 'basic' ? 2.6 : 2.6 * burgerMult);
     var effectiveDmg = unbuffedDmg * selectedItemMult;
 
     // Expected crit multiplier (crit -> super -> ultra -> omega chain)
     var p1 = Math.min(1, Math.max(0, toNum(s.pickaxe_crit_chance, 0) / 100));
     var p2 = p1 * Math.min(1, Math.max(0, toNum(s.pickaxe_super_crit_chance, 0) / 100));
-    var p3 = p2 * Math.min(1, Math.max(0, toNum(s.pickaxe_ultra_crit_chance, 0) / 100));
-    var p4 = p3 * Math.min(1, Math.max(0, toNum(s.pickaxe_omega_crit_chance, 0) / 100));
-    var cd = Math.max(1, toNum(s.pickaxe_crit_damage, 2));
+    var p3 = p2 * Math.min(1, Math.max(0, (toNum(s.pickaxe_ultra_crit_chance, 0) + extraUltraCrit) / 100));
+    var p4 = p3 * Math.min(1, Math.max(0, (toNum(s.pickaxe_omega_crit_chance, 0) + extraOmegaCrit) / 100));
+    var cd = Math.max(1, toNum(s.pickaxe_crit_damage, 2) + extraCritDmg);
     var sd = Math.max(1, toNum(s.pickaxe_super_crit_damage, 2));
     var ud = Math.max(1, toNum(s.pickaxe_ultra_crit_damage, 3));
     var od = Math.max(1, toNum(s.pickaxe_omega_crit_damage, 3));
@@ -1689,16 +1802,6 @@
     var reqBase1Fight = effArmor + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
     var multNeededPierce = effectiveDmg > 0 ? Math.max(1, reqBasePierce / effectiveDmg) : 0;
     var multNeeded1Fight = effectiveDmg > 0 ? Math.max(1, reqBase1Fight / effectiveDmg) : 0;
-
-    // Greedy calculation of required Pickaxe & Armor upgrades
-    var regArr = toArray(s.regular_upgrades_array);
-    var statueScore = 0;
-    for (var st = 0; st < 9; st++) {
-      statueScore += toNum(s['statue_' + st + '_set1'], 0) + toNum(s['statue_' + st + '_set2'], 0) + toNum(s['statue_' + st + '_set3'], 0);
-    }
-    statueScore = Math.max(1, statueScore);
-    var cardEst = Math.max(20, ctx.obeliskLevel * 3);
-    var polyEst = Math.max(10, Math.round(ctx.obeliskLevel / 2));
 
     function calcUpgradeFactor(u, fromLv, toLv) {
       if (toLv <= fromLv) return 1;
@@ -1715,9 +1818,21 @@
         return (1 + toLv * u.step * statueScore) / (1 + fromLv * u.step * statueScore);
       }
       if (u.type === 'per_poly') {
-        return (1 + toLv * u.step * polyEst) / (1 + fromLv * u.step * polyEst);
+        return (1 + toLv * u.step * polyCards) / (1 + fromLv * u.step * polyCards);
       }
       return 1;
+    }
+
+    function stepHours(au, lvNow) {
+      if (au.type === 'flat_mult' || au.id === 'duck-pet-skin' || au.id === 'challenge-obelisk-armor') {
+        return Math.max(0.2, toNum(au.estHours, 1));
+      }
+      if (au.id === 'store-pickaxe-dmg') {
+        return 200 / gemsPerHr;
+      }
+      var baseStepHr = au.type === 'base_pickaxe' ? 0.85 : (au.maxLevel >= 50 ? 0.12 : 0.20);
+      var growth = au.type === 'base_pickaxe' ? 1.55 : (au.maxLevel >= 50 ? 1.12 : 1.24);
+      return baseStepHr * Math.pow(growth, Math.max(0, lvNow - au.currentLevel));
     }
 
     var catalogUpgs = Array.isArray(pickCat.upgrades) ? pickCat.upgrades : [];
@@ -1735,214 +1850,163 @@
       var curLv = Math.min(effectiveMax, Math.max(0, Math.floor(toNum(regArr[u.index], 0))));
       if (curLv >= effectiveMax) continue;
       available.push({
-        id: u.id,
-        index: u.index,
-        name: u.name,
+        id: u.id, index: u.index, name: u.name,
         category: u.type === 'armor_red' ? 'Armor • Bar' : 'Bar',
-        priorityTier: u.type === 'armor_red' ? 1 : 2,
-        type: u.type,
-        step: toNum(u.step, 0),
-        currentLevel: curLv,
-        maxLevel: effectiveMax,
-        world: u.world,
-        xpReq: u.xpReq,
-        costBar: u.costBar,
-        maxFactor: u.type === 'armor_red' ? 1.5 : calcUpgradeFactor(u, curLv, effectiveMax)
+        type: u.type, step: toNum(u.step, 0),
+        currentLevel: curLv, maxLevel: effectiveMax,
+        world: u.world, xpReq: u.xpReq, costBar: u.costBar,
+        maxFactor: u.type === 'armor_red' ? 1.25 : calcUpgradeFactor(u, curLv, effectiveMax)
       });
     }
-
-    // Extra verified Armor Reduction, Gem, and Skill-Tree sources
-    var chArr = toArray(s.challenge_upgrades_array);
-    var petArr = toArray(s.pet_array);
-    var petSkinA = toArray(s.pet_skin_set_a_array);
-    var gemArr = toArray(s.gem_upgrades_array);
-    var skillArr = toArray(s.skill_tree_nodes_array);
-    var ownedGemsMap = (ctx.manualState && ctx.manualState.ownedGems) || {};
-    var ownedSkillsMap = (ctx.manualState && ctx.manualState.ownedSkills) || {};
 
     // Challenge: Obelisk Armor (-12%, 30 Challenge Coins)
     if (ctx.obeliskLevel >= 10 && toNum(chArr[13], 0) < 1) {
       available.push({
-        id: 'challenge-obelisk-armor',
-        index: 13,
-        name: 'Challenge: Obelisk Armor',
-        category: 'Armor • Challenge',
-        priorityTier: 1,
-        type: 'armor_red',
-        step: 0.12,
-        currentLevel: 0,
-        maxLevel: 1,
-        world: 1,
-        xpReq: 0,
-        costBar: '30 Challenge Coins',
-        maxFactor: 1.5
+        id: 'challenge-obelisk-armor', index: 13, name: 'Challenge: Obelisk Armor',
+        category: 'Armor • Challenge', type: 'armor_red', step: 0.12, estHours: 4,
+        currentLevel: 0, maxLevel: 1, world: 1, xpReq: 0, costBar: '30 Challenge Coins', maxFactor: 1.5
+      });
+    }
+
+    // Always include unowned combat Skill Tree nodes (including Polychrome Power!)
+    for (var sj = 0; sj < skillNodeDefs.length; sj++) {
+      var snDef = skillNodeDefs[sj];
+      if (ctx.obeliskLevel < snDef.minOb) continue;
+      if (toNum(skillArr[snDef.index], 0) > 0 || ownedSkillsMap[snDef.id]) continue;
+      available.push({
+        id: 'skill-' + snDef.id, index: snDef.index, name: 'Skill: ' + snDef.name,
+        category: 'Skill', type: 'flat_mult', mult: snDef.mult,
+        estHours: Math.max(0.25, (snDef.spCost * 125) / gemsPerHr),
+        currentLevel: 0, maxLevel: 1, world: snDef.minOb >= 64 ? 4 : (snDef.minOb >= 23 ? 2 : 1),
+        xpReq: 0, costBar: snDef.costLabel, maxFactor: snDef.mult
       });
     }
 
     if (includeGemPurchases) {
-      // Duck Pet Skin (Not A Duck): -10% Obelisk Armor (1,200 Gems, requires Duck Lv 5)
       if (toNum(petSkinA[2], 0) < 1 && !ownedGemsMap['buy-duck-skin'] && toNum(petArr[2], 0) >= 5) {
         available.push({
-          id: 'duck-pet-skin',
-          index: 2,
-          name: 'Duck Pet Skin (Not A Duck)',
-          category: 'Armor • Gem',
-          priorityTier: 1,
-          type: 'armor_red',
-          step: 0.10,
-          currentLevel: 0,
-          maxLevel: 1,
-          world: 1,
-          xpReq: 0,
-          costBar: '1,200 Gems',
-          maxFactor: 1.5
+          id: 'duck-pet-skin', index: 2, name: 'Duck Pet Skin (Not A Duck)',
+          category: 'Armor • Gem', type: 'armor_red', step: 0.10, estHours: 1200 / gemsPerHr,
+          currentLevel: 0, maxLevel: 1, world: 1, xpReq: 0, costBar: '1,200 Gems', maxFactor: 1.5
         });
       }
-
-      // Store: Pickaxe Damage (+0.20x/lv, 200 Gems/lv)
       var storeCap = 10 + toNum(s.gem_upgrade_cap_increase, 0);
       var storeCur = Math.min(storeCap, Math.max(0, Math.floor(toNum(gemArr[0], 0))));
       if (storeCur < storeCap) {
         available.push({
-          id: 'store-pickaxe-dmg',
-          index: 0,
-          name: 'Store: Pickaxe Damage (+0.20x/lv)',
-          category: 'Gem',
-          priorityTier: 3,
-          type: 'mult',
-          step: 0.20,
-          currentLevel: storeCur,
-          maxLevel: storeCap,
-          world: 1,
-          xpReq: 0,
-          costBar: '200 Gems/lv',
-          maxFactor: (1 + storeCap * 0.20) / (1 + storeCur * 0.20)
+          id: 'store-pickaxe-dmg', index: 0, name: 'Store: Pickaxe Damage (+0.20x/lv)',
+          category: 'Gem', type: 'mult', step: 0.20,
+          currentLevel: storeCur, maxLevel: storeCap, world: 1, xpReq: 0,
+          costBar: '200 Gems/lv', maxFactor: (1 + storeCap * 0.20) / (1 + storeCur * 0.20)
         });
       }
-
-      // Dwarf Pet Skin (Torvald the Tiny): +50% Pickaxe Damage (1,100 Gems)
       if (toNum(petSkinA[1], 0) < 1 && !ownedGemsMap['buy-dwarf-skin'] && toNum(petArr[1], 0) >= 1) {
         available.push({
-          id: 'dwarf-pet-skin',
-          index: 1,
-          name: 'Dwarf Pet Skin (Torvald the Tiny)',
-          category: 'Gem',
-          priorityTier: 3,
-          type: 'flat_mult',
-          mult: 1.50,
-          currentLevel: 0,
-          maxLevel: 1,
-          world: 1,
-          xpReq: 0,
-          costBar: '1,100 Gems',
-          maxFactor: 1.50
-        });
-      }
-
-      // Skill: Tons of Damage (2.0x Pickaxe Damage)
-      if (ctx.obeliskLevel >= 23 && toNum(skillArr[32], 0) < 1 && !ownedSkillsMap['tons-of-damage']) {
-        available.push({
-          id: 'skill-tons-of-damage',
-          index: 32,
-          name: 'Skill: Tons of Damage',
-          category: 'Skill',
-          priorityTier: 3,
-          type: 'flat_mult',
-          mult: 2.00,
-          currentLevel: 0,
-          maxLevel: 1,
-          world: 2,
-          xpReq: 0,
-          costBar: 'Skill Points',
-          maxFactor: 2.00
-        });
-      }
-
-      // Skill: Polychrome Power (+0.03x Pickaxe Damage per Poly Card)
-      if (ctx.obeliskLevel >= 26 && toNum(skillArr[41], 0) < 1 && !ownedSkillsMap['polychrome-power']) {
-        var polySkillMult = 1 + 0.03 * polyEst;
-        available.push({
-          id: 'skill-poly-power',
-          index: 41,
-          name: 'Skill: Polychrome Power',
-          category: 'Skill',
-          priorityTier: 3,
-          type: 'flat_mult',
-          mult: polySkillMult,
-          currentLevel: 0,
-          maxLevel: 1,
-          world: 2,
-          xpReq: 0,
-          costBar: '25 SP (~3,125 Gems)',
-          maxFactor: polySkillMult
+          id: 'dwarf-pet-skin', index: 1, name: 'Dwarf Pet Skin (Torvald the Tiny)',
+          category: 'Gem', type: 'flat_mult', mult: 1.50, estHours: 1100 / gemsPerHr,
+          currentLevel: 0, maxLevel: 1, world: 1, xpReq: 0, costBar: '1,100 Gems', maxFactor: 1.50
         });
       }
     }
 
-    available.sort(function (a, b) {
-      if (a.priorityTier !== b.priorityTier) return a.priorityTier - b.priorityTier;
-      return b.maxFactor - a.maxFactor;
-    });
+    // Build allFeasibleRanked (every available upgrade with total estHours, sorted fastest-first)
+    var allFeasibleRanked = available.map(function (au) {
+      var fullHrs = 0;
+      for (var lv = au.currentLevel; lv < au.maxLevel; lv++) fullHrs += stepHours(au, lv);
+      var note = au.type === 'armor_red'
+        ? ('-' + Math.round((au.maxLevel - au.currentLevel) * au.step * 100) + '% Armor')
+        : (au.maxFactor.toFixed(2) + 'x Dmg');
+      return {
+        id: au.id, name: au.name, category: au.category,
+        currentLevel: au.currentLevel, maxLevel: au.maxLevel,
+        levelLabel: au.maxLevel === 1 ? (au.category === 'Skill' ? 'Unlock' : 'Buy') : ('Lv ' + au.currentLevel + ' → ' + au.maxLevel),
+        gainMult: au.maxFactor, note: note, costBar: au.costBar,
+        estHours: fullHrs, estTimeLabel: formatHours(fullHrs)
+      };
+    }).sort(function (a, b) { return a.estHours - b.estHours; });
 
+    // Time-optimal step-by-step solver maximizing log(effGain) / stepHours
     var projDmg = effectiveDmg;
     var projArmorMult = armorMult;
-    var requiredUpgrades = [];
+    var simLv = {};
+    var acc = {};
+    for (var si = 0; si < available.length; si++) simLv[available[si].id] = available[si].currentLevel;
+
     function getProjReq1Fight() {
       return baseArmor * projArmorMult + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
     }
 
-    if (projDmg < getProjReq1Fight()) {
+    var safety = 0;
+    while (projDmg < getProjReq1Fight() && safety++ < 600) {
+      var reqNow = getProjReq1Fight();
+      var bestItem = null;
+      var bestScore = -1;
+      var bestStepHr = 0;
+      var bestEffGain = 1;
+
       for (var ai = 0; ai < available.length; ai++) {
         var au = available[ai];
-        var reqNow = getProjReq1Fight();
-        if (projDmg >= reqNow) break;
-        var targetLv = au.currentLevel;
+        var curSim = simLv[au.id];
+        if (curSim >= au.maxLevel) continue;
+        var sHr = Math.max(0.02, stepHours(au, curSim));
+        var effGain = 1;
         if (au.type === 'armor_red') {
-          while (targetLv < au.maxLevel && projDmg < getProjReq1Fight()) {
-            targetLv++;
-            projArmorMult = Math.max(0.05, projArmorMult - au.step);
-          }
-          if (targetLv > au.currentLevel) {
-            requiredUpgrades.push({
-              id: au.id, index: au.index, name: au.name, category: au.category,
-              currentLevel: au.currentLevel, targetLevel: targetLv, maxLevel: au.maxLevel,
-              levelLabel: au.maxLevel === 1 ? 'Buy' : ('Lv ' + au.currentLevel + ' → ' + targetLv),
-              levelsAdded: targetLv - au.currentLevel, gainMult: 1,
-              note: '-' + Math.round((targetLv - au.currentLevel) * au.step * 100) + '% Armor',
-              costBar: au.costBar, xpReq: au.xpReq
-            });
-          }
+          var nextArmorM = Math.max(0.05, projArmorMult - au.step);
+          if (nextArmorM >= projArmorMult) continue;
+          var nextReq = baseArmor * nextArmorM + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
+          effGain = reqNow / Math.max(1, nextReq);
         } else if (au.type === 'flat_mult') {
-          projDmg *= au.mult;
-          requiredUpgrades.push({
-            id: au.id, index: au.index, name: au.name, category: au.category,
-            currentLevel: 0, targetLevel: 1, maxLevel: 1,
-            levelLabel: au.category === 'Skill' ? 'Unlock' : 'Buy',
-            levelsAdded: 1, gainMult: au.mult,
-            note: au.mult.toFixed(2) + 'x Dmg',
-            costBar: au.costBar, xpReq: au.xpReq
-          });
+          effGain = au.mult;
         } else {
-          var beforeDmg = projDmg;
-          while (targetLv < au.maxLevel && projDmg < reqNow) {
-            var nextStepGain = calcUpgradeFactor(au, targetLv, targetLv + 1);
-            projDmg *= nextStepGain;
-            targetLv++;
-          }
-          if (targetLv > au.currentLevel) {
-            requiredUpgrades.push({
-              id: au.id, index: au.index, name: au.name, category: au.category,
-              currentLevel: au.currentLevel, targetLevel: targetLv, maxLevel: au.maxLevel,
-              levelLabel: 'Lv ' + au.currentLevel + ' → ' + targetLv,
-              levelsAdded: targetLv - au.currentLevel,
-              gainMult: projDmg / Math.max(1, beforeDmg),
-              note: (projDmg / Math.max(1, beforeDmg)).toFixed(2) + 'x Dmg',
-              costBar: au.costBar, xpReq: au.xpReq
-            });
-          }
+          effGain = calcUpgradeFactor(au, curSim, curSim + 1);
+        }
+        var score = Math.log(Math.max(1.0001, effGain)) / sHr;
+        if (score > bestScore) {
+          bestScore = score;
+          bestItem = au;
+          bestStepHr = sHr;
+          bestEffGain = effGain;
         }
       }
+      if (!bestItem) break;
+
+      if (!acc[bestItem.id]) {
+        acc[bestItem.id] = {
+          id: bestItem.id, index: bestItem.index, name: bestItem.name, category: bestItem.category,
+          type: bestItem.type, step: bestItem.step,
+          currentLevel: bestItem.currentLevel, targetLevel: bestItem.currentLevel, maxLevel: bestItem.maxLevel,
+          levelsAdded: 0, gainMult: 1, estHours: 0, costBar: bestItem.costBar, xpReq: bestItem.xpReq
+        };
+      }
+      simLv[bestItem.id] += 1;
+      acc[bestItem.id].targetLevel = simLv[bestItem.id];
+      acc[bestItem.id].levelsAdded += 1;
+      acc[bestItem.id].estHours += bestStepHr;
+      if (bestItem.type === 'armor_red') {
+        projArmorMult = Math.max(0.05, projArmorMult - bestItem.step);
+      } else {
+        projDmg *= bestEffGain;
+        acc[bestItem.id].gainMult *= bestEffGain;
+      }
     }
+
+    var requiredUpgrades = Object.keys(acc).map(function (k) {
+      var it = acc[k];
+      var note = it.type === 'armor_red'
+        ? ('-' + Math.round(it.levelsAdded * it.step * 100) + '% Armor')
+        : (it.gainMult.toFixed(2) + 'x Dmg');
+      return {
+        id: it.id, index: it.index, name: it.name, category: it.category,
+        currentLevel: it.currentLevel, targetLevel: it.targetLevel, maxLevel: it.maxLevel,
+        levelLabel: it.maxLevel === 1 ? (it.category === 'Skill' ? 'Unlock' : 'Buy') : ('Lv ' + it.currentLevel + ' → ' + it.targetLevel),
+        levelsAdded: it.levelsAdded, gainMult: it.gainMult,
+        estHours: it.estHours, estTimeLabel: formatHours(it.estHours),
+        note: note, costBar: it.costBar, xpReq: it.xpReq
+      };
+    }).sort(function (a, b) { return a.estHours - b.estHours; });
+
+    var totalPlanHours = requiredUpgrades.reduce(function (sum, u) { return sum + u.estHours; }, 0);
+    var totalPlanTimeLabel = formatHours(totalPlanHours);
 
     var finalReq1Fight = getProjReq1Fight();
     var canDefeatWithUpgrades = projDmg >= finalReq1Fight;
@@ -1962,14 +2026,14 @@
     } else if (requiredUpgrades.length > 0 && canDefeatWithUpgrades) {
       var topUpg = requiredUpgrades[0];
       nextAction = topUpg.maxLevel === 1
-        ? (topUpg.levelLabel + ' ' + topUpg.name + ' (' + topUpg.note + ')')
-        : ('Level ' + topUpg.name + ' (' + topUpg.levelLabel + ')');
-      cost = topUpg.costBar + ' • ' + requiredUpgrades.length + ' upgrade(s) total';
-      reason = 'Need ' + multNeeded1Fight.toFixed(2) + 'x base damage to 1-shot OB ' + targetOb + ' with current item mode (Upgrade Pickaxe capped at Lv ' + worldMaxPickaxeLv + ' in World ' + ctx.world + ').';
+        ? (prefixAction(topUpg.levelLabel, topUpg.name) + ' (' + topUpg.note + ')')
+        : (prefixAction('Level', topUpg.name) + ' (' + topUpg.levelLabel + ')');
+      cost = 'Est. ' + totalPlanTimeLabel + ' total • ' + requiredUpgrades.length + ' step(s)';
+      reason = 'Fastest path to 1-shot OB ' + targetOb + ' (sorted by est. time; includes Skill Tree nodes & Pickaxe cap Lv ' + worldMaxPickaxeLv + ' in World ' + ctx.world + ').';
     } else {
       nextAction = 'Need ' + remainingShortfallMult.toFixed(2) + 'x more permanent damage for OB ' + targetOb;
-      cost = (requiredUpgrades.length > 0 ? requiredUpgrades.length + ' upgrades + permanent dmg' : 'Permanent damage sources');
-      reason = 'Even maxing all feasible World ' + ctx.world + ' Bar/Armor' + (includeGemPurchases ? '/Gem/Skill' : '') + ' upgrades (Pickaxe cap Lv ' + worldMaxPickaxeLv + ') leaves a ' + remainingShortfallMult.toFixed(2) + 'x shortfall. Push Statues, Relics, Dwarf pet, or Hamburger Bonus.';
+      cost = (requiredUpgrades.length > 0 ? 'Est. ' + totalPlanTimeLabel + ' + permanent dmg' : 'Permanent damage sources');
+      reason = 'Even maxing all feasible World ' + ctx.world + ' Bar/Armor/Skill' + (includeGemPurchases ? '/Gem' : '') + ' upgrades leaves a ' + remainingShortfallMult.toFixed(2) + 'x shortfall. Push Statues, Relics, Dwarf pet, or Hamburger Bonus.';
     }
 
     return {
@@ -1978,6 +2042,11 @@
       itemMode: itemMode,
       includeGemPurchases: includeGemPurchases,
       pickaxeWorldCap: worldMaxPickaxeLv,
+      polyCards: polyCards,
+      gemsPerHr: Math.round(gemsPerHr),
+      totalPlanHours: totalPlanHours,
+      totalPlanTimeLabel: totalPlanTimeLabel,
+      appliedManualBoosts: appliedManualBoosts,
       baseArmor: baseArmor,
       effArmor: effArmor,
       baseHp: baseHp,
@@ -1996,12 +2065,8 @@
       multNeededPierce: multNeededPierce,
       multNeeded1Fight: multNeeded1Fight,
       requiredUpgrades: requiredUpgrades,
-      allAvailableUpgrades: available.map(function (au) {
-        return {
-          name: au.name, currentLevel: au.currentLevel, maxLevel: au.maxLevel,
-          maxFactor: au.maxFactor, costBar: au.costBar, xpReq: au.xpReq
-        };
-      }),
+      allFeasibleRanked: allFeasibleRanked,
+      allAvailableUpgrades: allFeasibleRanked,
       remainingShortfallMult: remainingShortfallMult,
       canDefeatWithUpgrades: canDefeatWithUpgrades,
       nextAction: nextAction,
@@ -2711,19 +2776,19 @@
     var reason;
     if (obefishRankedUpgrades.length > 0) {
       var best = obefishRankedUpgrades[0];
-      nextAction = 'Upgrade ' + best.name + ' (' + best.currentLevel + '/' + best.maxLevel + ') — ' +
+      nextAction = prefixAction('Upgrade', best.name) + ' (' + best.currentLevel + '/' + best.maxLevel + ') — ' +
         formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' on Dock ' + best.dock +
         ' (+' + best.growthPct.toFixed(1) + '%, ~' + best.estTimeLabel + ')';
       cost = formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' (~' + best.estTimeLabel + ')';
       reason = 'Farm ' + best.fishName + ' on Dock ' + best.dock + ' for +' + best.growthPct.toFixed(1) + '% Fish/hr (Obefish #1 ROI).';
     } else if (fallbackBoatUpgrade) {
-      nextAction = 'Upgrade ' + fallbackBoatUpgrade.name + ' (' + fallbackBoatUpgrade.currentLevel + '/' + fallbackBoatUpgrade.maxLevel + ') — ' +
+      nextAction = prefixAction('Upgrade', fallbackBoatUpgrade.name) + ' (' + fallbackBoatUpgrade.currentLevel + '/' + fallbackBoatUpgrade.maxLevel + ') — ' +
         formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName + ' on Dock ' + fallbackBoatUpgrade.dock +
         ' (~' + fallbackBoatUpgrade.estTimeLabel + ')';
       cost = formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName;
       reason = 'Unlock next Dock tier to access higher fish and upgrades.';
     } else if (nextUpgrade) {
-      nextAction = 'Upgrade ' + nextUpgrade.name + ' (' + nextUpgrade.currentLevel + '/' + nextUpgrade.maxLevel + ')';
+      nextAction = prefixAction('Upgrade', nextUpgrade.name) + ' (' + nextUpgrade.currentLevel + '/' + nextUpgrade.maxLevel + ')';
       cost = nextUpgrade.costNote;
       reason = nextUpgrade.reason;
     } else if (nextTribute) {
@@ -2793,7 +2858,7 @@
       var picks = Array.isArray(pb.affordablePicks) ? pb.affordablePicks : [];
       if (picks.length > 0) {
         var first = picks[0];
-        var rem = picks.slice(1, 3).map(function (p) { return 'Buy ' + p.title + ' (' + p.costDisplay + ')'; });
+        var rem = picks.slice(1, 3).map(function (p) { return prefixAction('Buy', p.title) + ' (' + p.costDisplay + ')'; });
         rem.push('Farm ' + pb.tinRemainingQ + 'q Tin Bars (ETA ' + pb.etaLabel + ')');
         rem.push('Platinize Statue #' + (platDone + 1) + '→9 (' + pb.gemReserve.toLocaleString('en-US') + ' Gems reserved)');
         return {
@@ -2801,7 +2866,7 @@
           badge: 'Gems • Sub-step',
           parentStep: domains.gem.nextAction,
           subStepLabel: 'Sub-step 1 of ' + (picks.length + 2),
-          title: 'Buy ' + first.title,
+          title: prefixAction('Buy', first.title),
           cost: first.costDisplay,
           reason: first.reason || ('Fits inside your ' + pb.spendableNow.toLocaleString('en-US') + ' Gem safe budget while keeping ' + pb.gemReserve.toLocaleString('en-US') + ' Gems reserved.'),
           remainingSubSteps: rem,
@@ -2863,7 +2928,7 @@
         badge: 'Arch • Sub-step',
         parentStep: domains.gem.nextAction,
         subStepLabel: 'Sub-step ' + (ai + 1) + ' of ' + archSteps.length,
-        title: 'Buy ' + archSteps[ai].label,
+        title: prefixAction('Buy', archSteps[ai].label),
         cost: archSteps[ai].label.includes('Gems') ? archSteps[ai].label.match(/\(([^)]+)\)/)[1] : 'Saved Seconds',
         reason: 'Keep Arch seconds paused until Fragment, Stamina & XP are all maxed.',
         remainingSubSteps: archSteps.slice(ai + 1).map(function (st) { return st.label; }),
@@ -2973,9 +3038,9 @@
           return finish({
             domain: 'skillTree',
             badge: 'Skill-Tree • Sub-step',
-            parentStep: 'Unlock ' + sPath[sPath.length - 1].name,
+            parentStep: prefixAction('Unlock', sPath[sPath.length - 1].name),
             subStepLabel: 'Sub-step 1 of ' + sPath.length,
-            title: 'Buy ' + sPath[0].name,
+            title: prefixAction('Buy', sPath[0].name),
             cost: domains.skillTree.cost,
             reason: domains.skillTree.reason,
             remainingSubSteps: sPath.slice(1).map(function (p) { return p.name; }),
@@ -2985,7 +3050,7 @@
         return finish({
           domain: 'skillTree',
           badge: 'Skill-Tree',
-          title: 'Unlock ' + sName,
+          title: prefixAction('Unlock', sName),
           cost: domains.skillTree.cost,
           reason: domains.skillTree.reason,
           targetId: domains.skillTree.manualToggleId
@@ -3086,6 +3151,7 @@
       starOptMode: opts.starOptMode || 'balanced',
       obeliskItemMode: opts.obeliskItemMode || 'all',
       obeliskIncludeGems: opts.obeliskIncludeGems !== false,
+      obeliskPolyCards: opts.obeliskPolyCards,
       platStrat: opts.platStrat || {}
     };
 

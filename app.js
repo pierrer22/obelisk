@@ -26,6 +26,7 @@
     starOptMode: 'balanced',
     obeliskItemMode: 'all',
     obeliskIncludeGems: true,
+    obeliskPolyCards: null,
     platStrat: {
       tinOwnedQ: 0,
       currentGems: 0,
@@ -148,6 +149,9 @@
       if (typeof parsed.obeliskIncludeGems === 'boolean') {
         state.obeliskIncludeGems = parsed.obeliskIncludeGems;
       }
+      if (parsed.obeliskPolyCards !== null && parsed.obeliskPolyCards !== undefined && Number.isFinite(Number(parsed.obeliskPolyCards))) {
+        state.obeliskPolyCards = Math.max(0, Math.floor(Number(parsed.obeliskPolyCards)));
+      }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
           tinOwnedQ:
@@ -187,6 +191,7 @@
         starOptMode: state.starOptMode,
         obeliskItemMode: state.obeliskItemMode,
         obeliskIncludeGems: state.obeliskIncludeGems,
+        obeliskPolyCards: state.obeliskPolyCards,
         platStrat: state.platStrat,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -300,6 +305,7 @@
         starOptMode: state.starOptMode,
         obeliskItemMode: state.obeliskItemMode,
         obeliskIncludeGems: state.obeliskIncludeGems,
+        obeliskPolyCards: state.obeliskPolyCards,
         platStrat: state.platStrat,
       },
       state.data,
@@ -1722,6 +1728,7 @@
                     }),
                   ]),
                   el('div', { className: 'pickaxe-plan-meta' }, [
+                    u.estTimeLabel ? el('span', { className: 'badge badge-current', textContent: `~${u.estTimeLabel}` }) : null,
                     el('span', { className: 'badge badge-repeatable', textContent: u.note }),
                     el('span', { className: 'badge badge-muted', textContent: u.costBar }),
                   ]),
@@ -1732,25 +1739,71 @@
             ? el('p', { className: 'plat-hold-note', textContent: `No extra Pickaxe upgrades needed — defeat OB ${r.targetObelisk} now!` })
             : null;
 
-      const gemToggle = el('label', { className: 'arch-check-row', style: 'margin-top: 0.1rem;' }, [
-        el('input', {
-          type: 'checkbox',
-          id: 'obelisk-include-gems',
-          checked: state.obeliskIncludeGems !== false,
-          onChange: (e) => {
-            state.obeliskIncludeGems = e.target.checked;
-            saveState();
-            renderAll();
-          },
-        }),
-        el('span', { textContent: 'Include Gem / Armor / Skill purchases (Duck Skin, Store, Skills)' }),
+      const appliedBoosts = Array.isArray(r.appliedManualBoosts) ? r.appliedManualBoosts : [];
+      const appliedBoostsEl =
+        appliedBoosts.length > 0
+          ? el('div', { className: 'vein-stats-row' }, [
+              el('span', { className: 'badge badge-repeatable', textContent: `Manual boosts applied: ${appliedBoosts.join(', ')}` }),
+            ])
+          : null;
+
+      const controlsRow = el('div', { className: 'plat-budget-controls', style: 'grid-template-columns: minmax(0, 1fr) 92px; align-items: center;' }, [
+        el('label', { className: 'arch-check-row', style: 'margin: 0;' }, [
+          el('input', {
+            type: 'checkbox',
+            id: 'obelisk-include-gems',
+            checked: state.obeliskIncludeGems !== false,
+            onChange: (e) => {
+              state.obeliskIncludeGems = e.target.checked;
+              saveState();
+              renderAll();
+            },
+          }),
+          el('span', { textContent: 'Include Gem purchases (Duck/Dwarf Skin, Store)' }),
+        ]),
+        el('label', { className: 'plat-ctrl-field' }, [
+          el('span', { textContent: 'Poly Cards' }),
+          el('input', {
+            type: 'number',
+            id: 'obelisk-poly-cards',
+            min: '0',
+            max: '300',
+            step: '1',
+            value: String(r.polyCards ?? 0),
+            onChange: (e) => {
+              const raw = e.target.value;
+              state.obeliskPolyCards = raw === '' ? null : Math.max(0, Math.floor(Number(raw) || 0));
+              saveState();
+              renderAll();
+            },
+          }),
+        ]),
       ]);
+
+      const rankedFeasible = Array.isArray(r.allFeasibleRanked) ? r.allFeasibleRanked : [];
+      const feasibleDrawer =
+        r.hasExportStats && rankedFeasible.length > 0
+          ? el('details', { className: 'arch-checklist-details', id: 'obelisk-feasible-ranked' }, [
+              el('summary', { textContent: `All Feasible Upgrades — Sorted by Est. Time (${rankedFeasible.length})` }),
+              el(
+                'div',
+                { className: 'arch-checklist-list' },
+                rankedFeasible.map((u) =>
+                  el('div', { className: 'arch-check-row' }, [
+                    el('span', {
+                      textContent: `[${u.category}] ${u.name} (${u.levelLabel}) — ${u.note} • ~${u.estTimeLabel} • ${u.costBar}`,
+                    }),
+                  ])
+                )
+              ),
+            ])
+          : null;
 
       const capNote =
         r.hasExportStats && r.pickaxeWorldCap
           ? el('p', {
               className: 'plat-budget-footnote',
-              textContent: `Upgrade Pickaxe capped at Lv ${r.pickaxeWorldCap} in current world; higher levels require later World bars.`,
+              textContent: `Upgrade Pickaxe capped at Lv ${r.pickaxeWorldCap} in current world. Gem/SP ETAs use ~${(r.gemsPerHr || 0).toLocaleString('en-US')} 💎/hr net.`,
             })
           : null;
 
@@ -1770,15 +1823,19 @@
             textContent: r.hasExportStats
               ? r.fightsNow <= 3
                 ? 'Ready Now'
-                : `${r.multNeeded1Fight.toFixed(1)}x needed`
+                : r.canDefeatWithUpgrades && r.totalPlanTimeLabel
+                  ? `Est. ${r.totalPlanTimeLabel}`
+                  : `${r.multNeeded1Fight.toFixed(1)}x needed`
               : 'Import Save',
           }),
         ]),
         modePills,
-        gemToggle,
+        controlsRow,
+        appliedBoostsEl,
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),
         metricsGrid,
         reqBody,
+        feasibleDrawer,
         shortfallNote,
         capNote,
         el('div', { className: 'advisor-card-footer' }, [
@@ -2235,6 +2292,9 @@
       }
       if (typeof p.obeliskIncludeGems === 'boolean') {
         state.obeliskIncludeGems = p.obeliskIncludeGems;
+      }
+      if (p.obeliskPolyCards !== null && p.obeliskPolyCards !== undefined && Number.isFinite(Number(p.obeliskPolyCards))) {
+        state.obeliskPolyCards = Math.max(0, Math.floor(Number(p.obeliskPolyCards)));
       }
       if (p.platStrat && typeof p.platStrat === 'object') {
         state.platStrat = {

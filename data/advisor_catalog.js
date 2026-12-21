@@ -8889,6 +8889,7 @@ window.IOM_ADVISOR_CATALOG = {
         "category": "Armor • Gem",
         "type": "armor_red",
         "step": 0.1,
+        "costGems": 1200,
         "costLabel": "1,200 Gems",
         "petIndex": 2,
         "minPetLevel": 5
@@ -8899,6 +8900,7 @@ window.IOM_ADVISOR_CATALOG = {
         "category": "Armor • Challenge",
         "type": "armor_red",
         "step": 0.12,
+        "estHours": 4,
         "costLabel": "30 Challenge Coins",
         "challengeIndex": 13
       },
@@ -8917,29 +8919,89 @@ window.IOM_ADVISOR_CATALOG = {
         "category": "Gem",
         "type": "flat_mult",
         "mult": 1.5,
+        "costGems": 1100,
         "costLabel": "1,100 Gems",
         "petIndex": 1,
         "minPetLevel": 1
       },
       {
-        "id": "skill-tons-of-damage",
-        "name": "Skill: Tons of Damage",
+        "id": "swing-harder",
+        "name": "Skill: Swing Harder",
+        "category": "Skill",
+        "type": "flat_mult",
+        "mult": 1.2,
+        "skillIndex": 3,
+        "spCost": 1,
+        "minObelisk": 4,
+        "costLabel": "1 SP (~125 Gems)"
+      },
+      {
+        "id": "super-damage",
+        "name": "Skill: Super Damage",
+        "category": "Skill",
+        "type": "flat_mult",
+        "mult": 1.4,
+        "critDmgAdd": 0.2,
+        "skillIndex": 11,
+        "spCost": 4,
+        "minObelisk": 4,
+        "costLabel": "4 SP (~500 Gems)"
+      },
+      {
+        "id": "relic-rampage",
+        "name": "Skill: Relic Rampage",
+        "category": "Skill",
+        "type": "relic_skill",
+        "skillIndex": 14,
+        "spCost": 3,
+        "minObelisk": 4,
+        "costLabel": "3 SP (~375 Gems)"
+      },
+      {
+        "id": "wait-my-ultra-crits-can-crit",
+        "name": "Skill: Wait My Ultra Crits Can Crit?",
+        "category": "Skill",
+        "type": "flat_mult",
+        "mult": 3.0,
+        "omegaCritAdd": 10,
+        "skillIndex": 26,
+        "spCost": 12,
+        "minObelisk": 4,
+        "costLabel": "12 SP (~1,500 Gems)"
+      },
+      {
+        "id": "tons-of-damage",
+        "name": "Skill: Tons Of Damage",
         "category": "Skill",
         "type": "flat_mult",
         "mult": 2.0,
-        "costLabel": "Skill Points (OB 23+)",
-        "skillIndex": 32,
-        "minObelisk": 23
+        "ultraCritAdd": 15,
+        "skillIndex": 37,
+        "spCost": 36,
+        "minObelisk": 23,
+        "costLabel": "36 SP (~4,500 Gems)"
       },
       {
-        "id": "skill-poly-power",
+        "id": "polychrome-power",
         "name": "Skill: Polychrome Power",
         "category": "Skill",
         "type": "poly_skill",
         "step": 0.03,
-        "costLabel": "25 SP (~3,125 Gems)",
         "skillIndex": 41,
-        "minObelisk": 26
+        "spCost": 50,
+        "minObelisk": 26,
+        "costLabel": "50 SP (~6,250 Gems)"
+      },
+      {
+        "id": "idle-obelisk-mincer",
+        "name": "Skill: Idle Obelisk Mincer",
+        "category": "Skill",
+        "type": "flat_mult",
+        "mult": 2.5,
+        "skillIndex": 60,
+        "spCost": 2000,
+        "minObelisk": 64,
+        "costLabel": "2,000 SP"
       }
     ]
   }
