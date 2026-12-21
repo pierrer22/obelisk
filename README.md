@@ -27,7 +27,7 @@ You can import your in-game **ExportStats** JSON (from the in-game Settings -> E
 3. **Next Steps Advisor:** View personalized recommendations (with links to Checkbox-verified companion calculators & simulators) across:
    - **Ultimate Next Step** banner (summarizes all 7 advisor domains and automatically breaks multi-step guide entries down to the exact next immediate sub-step)
    - **Gem Spending Priority** (Tier 1–5 roadmap, including Post-OB37 Whale/Lootbug/Arch/Fishing order & Plat Strat budget with exact `Battery ↔ D20 ↔ Cherry` feedback solver, Poly `3x` bomb card toggles, dynamic reserve window, and live goal-completion stat boosts)
-   - **Next Obelisk Pickaxe Plan** (exact OB HP/Armor calculation with combat item toggles and greedy Pickaxe/Armor upgrade roadmap)
+   - **Next Obelisk Pickaxe Plan** (exact OB HP/Armor calculation with combat item toggles, always-on with-items readiness check for `Rock Cake`, `Primal Meat`, and `Hamburger` that automatically promotes beating the next Obelisk to the **Ultimate Next Step**, and greedy Pickaxe/Armor upgrade roadmap)
    - **Skill Tree** (recommended S-tier, milestone & multi-level Fishing interleaving order via `recommendedSteps`)
    - **Stargazing & Vein Upgrades** (23 Stars, 16 Regular Upgrades with exact Super Star hold amounts, 22 Super Star Upgrades, and all 21 Construct Vein Research / 2x Spawn upgrades)
    - **Archaeology** (Suggested Stat Point Builds for Ascension 0–2 with goal filters, next best upgrade & idol per fragment rarity, Fragment & Gem upgrade phases + all 37 Idols)

@@ -1924,17 +1924,39 @@
         effArmor: baseArmor,
         baseHp: baseHp,
         armorMult: 1,
+        burgerMult: 3,
+        allItemsMult: 7.8,
         selectedItemMult: itemMode === 'none' ? 1 : (itemMode === 'basic' ? 2.6 : 7.8),
         unbuffedDmg: 0,
         effectiveDmg: 0,
+        dmgNoItems: 0,
+        dmgBasicItems: 0,
+        dmgAllItems: 0,
         avgCritMult: 1,
         hitsPerFight: 0,
         fightDuration: 30,
         fightsNow: Infinity,
+        fightsNoItems: Infinity,
+        fightsBasicItems: Infinity,
+        fightsAllItems: Infinity,
+        canBeatNoItems: false,
+        canBeatBasicItems: false,
+        canBeatAllItems: false,
+        canBeatWithItems: false,
+        minItemsMode: null,
+        minItemsLabel: null,
+        minItemsFights: Infinity,
+        minItemsDmg: 0,
         reqBasePierce: baseArmor * 1.001,
         reqBase1Fight: baseArmor,
         multNeededPierce: 0,
         multNeeded1Fight: 0,
+        multNeededPierceWithAllItems: 0,
+        multNeededWithAllItems: 0,
+        withItemsTitle: null,
+        withItemsCost: null,
+        withItemsReason: null,
+        itemReadinessStatus: null,
         requiredUpgrades: [],
         allAvailableUpgrades: [],
         remainingShortfallMult: 1,
@@ -2022,7 +2044,8 @@
     }
 
     var effArmor = baseArmor * armorMult;
-    var selectedItemMult = itemMode === 'none' ? 1 : (itemMode === 'basic' ? 2.6 : 2.6 * burgerMult);
+    var allItemsMult = 2.6 * burgerMult;
+    var selectedItemMult = itemMode === 'none' ? 1 : (itemMode === 'basic' ? 2.6 : allItemsMult);
     var effectiveDmg = unbuffedDmg * selectedItemMult;
 
     // Expected crit multiplier (crit -> super -> ultra -> omega chain)
@@ -2038,13 +2061,58 @@
 
     var fightDuration = 30 + toNum(s.obelisk_timer_add, 0);
     var hitsPerFight = Math.max(1, toNum(s.pickaxe_attack_speed_per_second, 2) * toNum(s.game_speed_multi, 1) * fightDuration);
-    var dmgPerFightNow = effectiveDmg > effArmor ? (effectiveDmg - effArmor) * avgCritMult * hitsPerFight : 0;
-    var fightsNow = dmgPerFightNow > 0 ? Math.ceil(baseHp / dmgPerFightNow) : Infinity;
+    function calcFightsForDmg(dmg) {
+      var dpf = dmg > effArmor ? (dmg - effArmor) * avgCritMult * hitsPerFight : 0;
+      return dpf > 0 ? Math.ceil(baseHp / dpf) : Infinity;
+    }
+
+    var dmgNoItems = unbuffedDmg;
+    var dmgBasicItems = unbuffedDmg * 2.6;
+    var dmgAllItems = unbuffedDmg * allItemsMult;
+    var fightsNoItems = calcFightsForDmg(dmgNoItems);
+    var fightsBasicItems = calcFightsForDmg(dmgBasicItems);
+    var fightsAllItems = calcFightsForDmg(dmgAllItems);
+    var fightsNow = calcFightsForDmg(effectiveDmg);
+
+    var canBeatNoItems = fightsNoItems <= 3;
+    var canBeatBasicItems = fightsBasicItems <= 3;
+    var canBeatAllItems = fightsAllItems <= 3;
+    var canBeatWithItems = canBeatNoItems || canBeatBasicItems || canBeatAllItems;
+
+    var minItemsMode = canBeatNoItems ? 'none' : (canBeatBasicItems ? 'basic' : (canBeatAllItems ? 'all' : null));
+    var minItemsLabel = minItemsMode === 'none'
+      ? 'No Items'
+      : (minItemsMode === 'basic'
+          ? 'Rock Cake + Primal Meat'
+          : (minItemsMode === 'all' ? 'Rock Cake + Primal Meat + Hamburger' : null));
+    var minItemsMult = minItemsMode === 'none' ? 1 : (minItemsMode === 'basic' ? 2.6 : allItemsMult);
+    var minItemsFights = minItemsMode === 'none' ? fightsNoItems : (minItemsMode === 'basic' ? fightsBasicItems : fightsAllItems);
+    var minItemsDmg = minItemsMode === 'none' ? dmgNoItems : (minItemsMode === 'basic' ? dmgBasicItems : dmgAllItems);
 
     var reqBasePierce = effArmor * 1.001;
     var reqBase1Fight = effArmor + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
     var multNeededPierce = effectiveDmg > 0 ? Math.max(1, reqBasePierce / effectiveDmg) : 0;
     var multNeeded1Fight = effectiveDmg > 0 ? Math.max(1, reqBase1Fight / effectiveDmg) : 0;
+    var multNeededPierceWithAllItems = dmgAllItems > 0 ? Math.max(1, reqBasePierce / dmgAllItems) : 0;
+    var multNeededWithAllItems = dmgAllItems > 0 ? Math.max(1, reqBase1Fight / dmgAllItems) : 0;
+
+    var withItemsTitle = null;
+    var withItemsCost = null;
+    var withItemsReason = null;
+    var itemReadinessStatus = null;
+    if (canBeatWithItems) {
+      var fightCountText = minItemsFights <= 1 ? '1-fight kill!' : (minItemsFights + ' fights');
+      withItemsTitle = minItemsMode === 'none'
+        ? ('Fight & Defeat OB ' + targetOb + ' Now (' + fightCountText + ')')
+        : ('Pop ' + minItemsLabel + ' & Beat OB ' + targetOb + ' (' + fightCountText + ')');
+      withItemsCost = minItemsLabel + ' (' + minItemsMult.toFixed(1) + 'x)';
+      withItemsReason = 'Pickaxe damage with ' + minItemsLabel + ' (' + formatSci(minItemsDmg) + ') beats OB ' + targetOb + ' armor (' + formatSci(effArmor) + ') and defeats it in ' + (minItemsFights <= 1 ? '1 fight.' : (minItemsFights + ' fights (~' + (minItemsFights * Math.round(fightDuration)) + 's total fight time).'));
+      itemReadinessStatus = 'Enough to beat OB ' + targetOb + ' with ' + minItemsLabel + ' — ' + fightCountText + ' (' + formatSci(minItemsDmg) + ' vs ' + formatSci(effArmor) + ' armor)';
+    } else if (dmgAllItems > effArmor) {
+      itemReadinessStatus = 'With all items (' + formatSci(dmgAllItems) + '): pierces OB ' + targetOb + ' armor, but takes ' + fightsAllItems + ' fights (' + multNeededWithAllItems.toFixed(2) + 'x more for 1-fight kill)';
+    } else {
+      itemReadinessStatus = 'Not enough with all items (' + formatSci(dmgAllItems) + ' vs ' + formatSci(effArmor) + ' armor): need ' + multNeededPierceWithAllItems.toFixed(2) + 'x to pierce (' + multNeededWithAllItems.toFixed(2) + 'x for 1-fight kill)';
+    }
 
     function calcUpgradeFactor(u, fromLv, toLv) {
       if (toLv <= fromLv) return 1;
@@ -2295,18 +2363,39 @@
       baseHp: baseHp,
       armorMult: armorMult,
       burgerMult: burgerMult,
+      allItemsMult: allItemsMult,
       selectedItemMult: selectedItemMult,
       activeItemMult: activeItemMult,
       unbuffedDmg: unbuffedDmg,
       effectiveDmg: effectiveDmg,
+      dmgNoItems: dmgNoItems,
+      dmgBasicItems: dmgBasicItems,
+      dmgAllItems: dmgAllItems,
       avgCritMult: avgCritMult,
       hitsPerFight: Math.round(hitsPerFight),
       fightDuration: fightDuration,
       fightsNow: fightsNow,
+      fightsNoItems: fightsNoItems,
+      fightsBasicItems: fightsBasicItems,
+      fightsAllItems: fightsAllItems,
+      canBeatNoItems: canBeatNoItems,
+      canBeatBasicItems: canBeatBasicItems,
+      canBeatAllItems: canBeatAllItems,
+      canBeatWithItems: canBeatWithItems,
+      minItemsMode: minItemsMode,
+      minItemsLabel: minItemsLabel,
+      minItemsFights: minItemsFights,
+      minItemsDmg: minItemsDmg,
       reqBasePierce: reqBasePierce,
       reqBase1Fight: reqBase1Fight,
       multNeededPierce: multNeededPierce,
       multNeeded1Fight: multNeeded1Fight,
+      multNeededPierceWithAllItems: multNeededPierceWithAllItems,
+      multNeededWithAllItems: multNeededWithAllItems,
+      withItemsTitle: withItemsTitle,
+      withItemsCost: withItemsCost,
+      withItemsReason: withItemsReason,
+      itemReadinessStatus: itemReadinessStatus,
       requiredUpgrades: requiredUpgrades,
       allFeasibleRanked: allFeasibleRanked,
       allAvailableUpgrades: allFeasibleRanked,
@@ -3608,7 +3697,7 @@
   function buildDomainSummaries(domains) {
     var items = [
       { domain: 'gem', icon: '💎', label: 'Gems', action: domains.gem.nextAction },
-      { domain: 'obelisk', icon: '⛏️', label: 'OB ' + domains.obelisk.targetObelisk, action: domains.obelisk.nextAction },
+      { domain: 'obelisk', icon: '⛏️', label: 'OB ' + domains.obelisk.targetObelisk, action: domains.obelisk.canBeatWithItems ? ('Beat OB ' + domains.obelisk.targetObelisk + ' (' + (domains.obelisk.minItemsMode === 'none' ? 'No Items' : (domains.obelisk.minItemsMode === 'basic' ? 'Rock+Primal' : 'All Items')) + ')') : domains.obelisk.nextAction },
       { domain: 'skillTree', icon: '🌳', label: 'Skill', action: domains.skillTree.nextAction },
       { domain: 'bestStar', icon: '⭐', label: 'Star', action: domains.bestStar.nextAction },
       { domain: 'stargazing', icon: '🔭', label: 'SG/Vein', action: domains.stargazing.nextAction },
@@ -3638,7 +3727,19 @@
       }, h);
     }
 
-    // 1. Critical early/mid Skill-Tree unlocks (with prereq sub-step decomposition)
+    // 1. Defeat next Obelisk right now if pickaxe damage + items is already enough!
+    if (domains.obelisk && domains.obelisk.hasExportStats && domains.obelisk.canBeatWithItems) {
+      return finish({
+        domain: 'obelisk',
+        badge: 'OB ' + domains.obelisk.targetObelisk + (domains.obelisk.minItemsMode === 'none' ? ' Ready!' : ' Ready (Items)'),
+        title: domains.obelisk.withItemsTitle,
+        cost: domains.obelisk.withItemsCost,
+        reason: domains.obelisk.withItemsReason,
+        targetId: null
+      });
+    }
+
+    // 2. Critical early/mid Skill-Tree unlocks (with prereq sub-step decomposition)
     if (ctx.obeliskLevel >= 4 && domains.skillTree.unlocked && domains.skillTree.manualToggleId) {
       var sName = domains.skillTree.nextAction;
       var sPath = Array.isArray(domains.skillTree.pathToGoal) ? domains.skillTree.pathToGoal : [];
@@ -3665,18 +3766,6 @@
           targetId: domains.skillTree.manualToggleId
         });
       }
-    }
-
-    // 2. Defeat next Obelisk right now if already in 1-3 fights!
-    if (domains.obelisk && domains.obelisk.hasExportStats && domains.obelisk.fightsNow <= 3) {
-      return finish({
-        domain: 'obelisk',
-        badge: 'Obelisk Ready',
-        title: domains.obelisk.nextAction,
-        cost: domains.obelisk.cost,
-        reason: domains.obelisk.reason,
-        targetId: null
-      });
     }
 
     // 3. Cthulhu Tribute 2 (4th Mining Drone)

@@ -1884,7 +1884,7 @@
       const modeButtons = [
         { id: 'none', label: 'No Items (1x)' },
         { id: 'basic', label: 'Rock + Primal (2.6x)' },
-        { id: 'all', label: `All Items (${Number(r.selectedItemMult && r.itemMode === 'all' ? r.selectedItemMult : 7.8).toFixed(1)}x)` },
+        { id: 'all', label: `All Items (${Number(r.allItemsMult || 2.6 * (r.burgerMult || 3)).toFixed(1)}x)` },
       ];
       const modePills = el(
         'div',
@@ -2033,21 +2033,49 @@
             })
           : null;
 
+      const itemCheckBanner =
+        r.hasExportStats && r.itemReadinessStatus
+          ? el(
+              'div',
+              { className: `obelisk-item-check ${r.canBeatWithItems ? 'is-ready' : 'is-not-ready'}` },
+              [
+                el('span', {
+                  textContent: `${r.canBeatWithItems ? '✓' : '✗'} Items Check: ${r.itemReadinessStatus}`,
+                }),
+                r.canBeatWithItems && r.fightsNow > 3 && r.minItemsMode
+                  ? el('button', {
+                      type: 'button',
+                      className: 'obelisk-item-check-btn',
+                      textContent: `Use ${r.minItemsMode === 'basic' ? 'Rock + Primal' : 'All Items'}`,
+                      onClick: () => {
+                        state.obeliskItemMode = r.minItemsMode;
+                        saveState();
+                        renderAll();
+                      },
+                    })
+                  : null,
+              ]
+            )
+          : null;
+
       const card = el('article', { id: 'advisor-card-obelisk', className: 'advisor-card' }, [
         el('div', { className: 'advisor-card-header' }, [
           el('h3', { className: 'advisor-card-title', textContent: `⛏️ Next Obelisk (OB ${r.targetObelisk}) Pickaxe Plan` }),
           el('span', {
-            className: `badge ${r.fightsNow <= 3 ? 'badge-repeatable' : 'badge-current'}`,
+            className: `badge ${r.canBeatWithItems ? 'badge-repeatable' : 'badge-current'}`,
             textContent: r.hasExportStats
               ? r.fightsNow <= 3
                 ? 'Ready Now'
-                : r.canDefeatWithUpgrades && r.totalPlanTimeLabel
-                  ? `Est. ${r.totalPlanTimeLabel}`
-                  : `${r.multNeeded1Fight.toFixed(1)}x needed`
+                : r.canBeatWithItems
+                  ? 'Ready w/ Items'
+                  : r.canDefeatWithUpgrades && r.totalPlanTimeLabel
+                    ? `Est. ${r.totalPlanTimeLabel}`
+                    : `${r.multNeeded1Fight.toFixed(1)}x needed`
               : 'Import Save',
           }),
         ]),
         modePills,
+        itemCheckBanner,
         controlsRow,
         appliedBoostsEl,
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),

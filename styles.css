@@ -2762,6 +2762,48 @@ body,
   line-height: 1.35;
 }
 
+.obelisk-item-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.obelisk-item-check.is-ready {
+  border-color: rgba(66, 211, 146, 0.35);
+  background: rgba(66, 211, 146, 0.09);
+  color: var(--accent-mint);
+}
+
+.obelisk-item-check.is-not-ready {
+  border-color: rgba(255, 118, 118, 0.3);
+  background: rgba(255, 118, 118, 0.08);
+  color: var(--accent-coral);
+}
+
+.obelisk-item-check-btn {
+  flex-shrink: 0;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(66, 211, 146, 0.45);
+  background: rgba(66, 211, 146, 0.16);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.obelisk-item-check-btn:hover {
+  background: rgba(66, 211, 146, 0.26);
+}
+
 /* ---------- UI/UX Overhaul: Gold Spotlight, Phase Drawer & Polish ---------- */
 .badge,
 .tab-count,
