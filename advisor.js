@@ -362,7 +362,11 @@
     }
 
     var ps = ctx.platStrat || {};
-    var tinRemainingQ = Math.max(0, toNum(ps.tinRemainingQ, 10));
+    var tinTargetQ = 10;
+    var tinOwnedQ = ps.tinOwnedQ !== undefined
+      ? Math.max(0, toNum(ps.tinOwnedQ, 0))
+      : Math.max(0, Math.round((tinTargetQ - toNum(ps.tinRemainingQ, tinTargetQ)) * 1000) / 1000);
+    var tinRemainingQ = Math.max(0, Math.round((tinTargetQ - tinOwnedQ) * 1000) / 1000);
     var currentGems = Math.max(0, toNum(ps.currentGems, 0));
     var claimingMode = (ps.claimingMode === 'casual' || ps.claimingMode === 'active247') ? ps.claimingMode : 'typical';
     var tinCardTier = (ps.tinCardTier === 'gilded' || ps.tinCardTier === 'base') ? ps.tinCardTier : 'poly';
@@ -617,6 +621,8 @@
       active: true,
       platDone: platDone,
       platRemaining: 9 - platDone,
+      tinOwnedQ: tinOwnedQ,
+      tinTargetQ: tinTargetQ,
       tinRemainingQ: tinRemainingQ,
       currentGems: currentGems,
       claimingMode: claimingMode,

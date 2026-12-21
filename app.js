@@ -27,7 +27,7 @@
     obeliskItemMode: 'all',
     obeliskIncludeGems: true,
     platStrat: {
-      tinRemainingQ: 10,
+      tinOwnedQ: 0,
       currentGems: 0,
       claimingMode: 'typical',
       tinCardTier: 'poly',
@@ -150,7 +150,10 @@
       }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
-          tinRemainingQ: Math.max(0, Number(parsed.platStrat.tinRemainingQ ?? 10) || 0),
+          tinOwnedQ:
+            parsed.platStrat.tinOwnedQ !== undefined
+              ? Math.max(0, Number(parsed.platStrat.tinOwnedQ) || 0)
+              : Math.max(0, Math.round((10 - (Number(parsed.platStrat.tinRemainingQ ?? 10) || 0)) * 1000) / 1000),
           currentGems: Math.max(0, Number(parsed.platStrat.currentGems ?? 0) || 0),
           claimingMode:
             parsed.platStrat.claimingMode === 'casual' || parsed.platStrat.claimingMode === 'active247'
@@ -1072,15 +1075,15 @@
 
     const controls = el('div', { className: 'plat-budget-controls' }, [
       el('label', { className: 'plat-ctrl-field' }, [
-        el('span', { textContent: 'Tin Left (q)' }),
+        el('span', { textContent: 'Tin Bars (q)' }),
         el('input', {
           type: 'number',
-          id: 'plat-tin-remaining',
+          id: 'plat-tin-owned',
           min: '0',
           max: '100',
           step: '0.1',
-          value: String(pb.tinRemainingQ),
-          onChange: (e) => updatePlatStratField('tinRemainingQ', Math.max(0, Number(e.target.value) || 0)),
+          value: String(pb.tinOwnedQ ?? 0),
+          onChange: (e) => updatePlatStratField('tinOwnedQ', Math.max(0, Number(e.target.value) || 0)),
         }),
       ]),
       el('label', { className: 'plat-ctrl-field' }, [
@@ -1134,7 +1137,7 @@
       el('div', { className: 'plat-metric-pill' }, [
         el('span', {
           className: 'plat-metric-label',
-          textContent: `Est. Tin ETA (${pb.tinBarsPerHrLabel || ''})`,
+          textContent: `Est. Tin ETA (${pb.tinRemainingQ}q left • ${pb.tinBarsPerHrLabel || ''})`,
         }),
         el('strong', { textContent: pb.etaLabel }),
       ]),
@@ -2235,7 +2238,10 @@
       }
       if (p.platStrat && typeof p.platStrat === 'object') {
         state.platStrat = {
-          tinRemainingQ: Math.max(0, Number(p.platStrat.tinRemainingQ ?? 10) || 0),
+          tinOwnedQ:
+            p.platStrat.tinOwnedQ !== undefined
+              ? Math.max(0, Number(p.platStrat.tinOwnedQ) || 0)
+              : Math.max(0, Math.round((10 - (Number(p.platStrat.tinRemainingQ ?? 10) || 0)) * 1000) / 1000),
           currentGems: Math.max(0, Number(p.platStrat.currentGems ?? 0) || 0),
           claimingMode:
             p.platStrat.claimingMode === 'casual' || p.platStrat.claimingMode === 'active247'
@@ -2434,7 +2440,7 @@
       ) {
         state.checkedSet.clear();
         state.manualState = { ownedGems: {}, ownedSkills: {}, ownedArchUpgrades: {} };
-        state.platStrat = { tinRemainingQ: 10, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', spendLootbugs: true, cherryTarget: 'auto' };
+        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', spendLootbugs: true, cherryTarget: 'auto' };
         state.exportStats = null;
         saveState();
         renderAll();
