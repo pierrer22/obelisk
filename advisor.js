@@ -706,6 +706,8 @@
     var netGemsPerDay = Math.max(0, freebieGemsPerDay + freeLbGemsPerDay + gemBombGemsPerDay - fuelGemsPerDay - lootbugSpendPerDay);
     var netGemsEarned = netGemsPerDay * (etaHours / 24);
     var spendableNow = Math.max(0, Math.floor(currentGems + netGemsEarned - gemReserve));
+    var reserveRebuildHours = netGemsPerDay > 0 ? (gemReserve / netGemsPerDay) * 24 : Infinity;
+    var stopSpendingLabel = Number.isFinite(reserveRebuildHours) ? formatHours(reserveRebuildHours) : null;
 
     var candidatePicks = [];
     if (bankCap < 50 && !hasManualFlag(ctx.manualState, 'ownedGems', 'plat-freebie-bank-cap')) {
@@ -800,6 +802,8 @@
       netGemsPerDay: Math.round(netGemsPerDay),
       netGemsEarned: Math.round(netGemsEarned),
       spendableNow: spendableNow,
+      reserveRebuildHours: Number.isFinite(reserveRebuildHours) ? Math.round(reserveRebuildHours * 10) / 10 : null,
+      stopSpendingLabel: stopSpendingLabel,
       bankFillLabel: formatHours(bankCap / Math.max(packsPerHr, 0.1)),
       affordablePicks: affordablePicks,
       overBudgetPicks: overBudgetPicks
