@@ -612,51 +612,119 @@
     var hasGemBomb = ctx.statsLower ? toNum(toArray(s.skill_tree_nodes_array)[16], 1) > 0 : true;
     var hasGoldenGemBomb = toNum(toArray(s.fishing_legendary_tribute_levels_array)[6], 0) >= 2;
     var gemBombChance = (0.03 + 0.001 * whaleQuestRank) * (hasGoldenGemBomb ? 1.25 : 1);
-    var bombCardMult = 2; // Gilded Gem/Cherry/Battery/D20 Bomb Cards (2x per recharge)
+    var polyBombs = (ps.polyBombCards && typeof ps.polyBombCards === 'object') ? ps.polyBombCards : {};
+    var gemCardMult = polyBombs.gem ? 3 : 2;
+    var cherryCardMult = polyBombs.cherry ? 3 : 2;
+    var batteryCardMult = polyBombs.battery ? 3 : 2;
+    var d20CardMult = polyBombs.d20 ? 3 : 2;
+    var workshopArr = toArray(s.workshop_array);
+    var skillArrForBombs = toArray(s.skill_tree_nodes_array);
+    var d20MaxCharges = 20 + toNum(workshopArr[11], 20);
+    var d20RefillAvg = d20MaxCharges * 0.05;
+    var unlockedBombs = ctx.statsLower
+      ? (2 +
+          (toNum(workshopArr[0], 0) > 0 ? 1 : 0) +
+          (toNum(workshopArr[2], 0) > 0 ? 1 : 0) +
+          (toNum(workshopArr[4], 0) > 0 ? 1 : 0) +
+          (toNum(workshopArr[6], 0) > 0 ? 1 : 0) +
+          (toNum(workshopArr[8], 0) > 0 ? 1 : 0) +
+          (toNum(skillArrForBombs[16], 1) > 0 ? 1 : 0) +
+          (toNum(skillArrForBombs[33], 0) > 0 ? 1 : 0) +
+          (ctx.obeliskLevel >= 12 ? 1 : 0) +
+          (ctx.obeliskLevel >= 10 ? 1 : 0))
+      : 11;
+    var otherBombs = Math.max(6, Math.min(13, unlockedBombs - 1));
     var activeHrs = claimingMode === 'casual' ? 8 : (claimingMode === 'active247' ? 24 : 14);
     var offlineHrs = 24 - activeHrs;
     var cherry3x = Math.max(0, Math.min(1, toNum(s.bomb_cherry3x_chance, 0) / 100));
+    var freeMultBomb = 1 / Math.max(1 - freeBomb, 0.1);
+    var cherryOutMult = 1 + 2 * cherry3x;
 
-    function calcPassiveBombCharges(cdSec, includeLb10x) {
-      var rateHrElixir = (3600 * baseRecharge * gameSpeed * (1 + 9 * uElixir10x) / cdSec) * bombCardMult;
-      var lb10xExtra = includeLb10x ? (60 * 9 * lb10xGmin * baseRecharge / cdSec) * bombCardMult : 0;
+    function calcPassiveBombCharges(cdSec, cardMult, includeLb10x) {
+      var rateHrElixir = (3600 * baseRecharge * gameSpeed * (1 + 9 * uElixir10x) / cdSec) * cardMult;
+      var lb10xExtra = includeLb10x ? (60 * 9 * lb10xGmin * baseRecharge / cdSec) * cardMult : 0;
       var offlineCharges = offlineHrs > 0 ? Math.min(offlineHrs * rateHrElixir, bombCap) : 0;
       return activeHrs * rateHrElixir + lb10xExtra + offlineCharges;
     }
 
-    function calcGemBombGemsDay(includeLb10x) {
-      if (!hasGemBomb) return 0;
-      var gbCharges = calcPassiveBombCharges(315, includeLb10x);
-      var cbCharges = calcPassiveBombCharges(330, includeLb10x);
-      var batCharges = calcPassiveBombCharges(345, includeLb10x);
-      var d20Charges = calcPassiveBombCharges(400, includeLb10x);
-      var freeDiv = Math.max(1 - freeBomb, 0.1);
-      var gbDirectFires = gbCharges / freeDiv;
-      var cbCherryOut = (cbCharges / freeDiv) * (1 + 2 * cherry3x);
-      var batBaseFires = batCharges / freeDiv;
-      var d20BaseFires = d20Charges / freeDiv;
-      if (cherryToGem) {
-        var gbIndirectGem = ((batBaseFires * (2 / 11)) + (d20BaseFires * (1 / 11))) / freeDiv;
-        return (gbDirectFires + gbIndirectGem + cbCherryOut) * gemBombChance;
+    function simulateBombChain(gemC, cherryC, batC, d20C) {
+      var gem = gemC;
+      var cherry = cherryC;
+      var bat = batC;
+      var d20 = d20C;
+      var cherryCharges = 0;
+      var gemsFired = 0;
+      var batFiredTotal = 0;
+      var d20FiredTotal = 0;
+      for (var iter = 0; iter < 80; iter++) {
+        if (cherry + bat + d20 + cherryCharges < 1e-4) break;
+        if (cherry > 0) {
+          cherryCharges += cherry * freeMultBomb * cherryOutMult;
+          cherry = 0;
+        }
+        var batFires;
+        if (cherryToGem) {
+          gemsFired += cherryCharges;
+          batFires = bat * freeMultBomb;
+        } else {
+          batFires = bat * freeMultBomb + cherryCharges;
+        }
+        cherryCharges = 0;
+        bat = 0;
+        batFiredTotal += batFires;
+        if (batFires > 0) {
+          var batAmt = batFires * (2 / otherBombs);
+          gem += batAmt;
+          cherry += batAmt;
+          d20 += batAmt;
+        }
+        var d20Fires = d20 * freeMultBomb;
+        d20 = 0;
+        d20FiredTotal += d20Fires;
+        if (d20Fires > 0) {
+          var d20Amt = d20Fires * (d20RefillAvg / otherBombs);
+          gem += d20Amt;
+          cherry += d20Amt;
+          bat += d20Amt;
+        }
       }
-      var totalBatFires = batBaseFires + cbCherryOut;
-      var gbIndirectBat = ((totalBatFires * (2 / 11)) + (d20BaseFires * (1 / 11))) / freeDiv;
-      return (gbDirectFires + gbIndirectBat) * gemBombChance;
+      gemsFired += gem * freeMultBomb;
+      return {
+        gems: hasGemBomb ? gemsFired * gemBombChance : 0,
+        capPerDay: batFiredTotal * 0.001,
+        batFiredTotal: batFiredTotal,
+        d20FiredTotal: d20FiredTotal
+      };
     }
 
-    var gemBombBaseGemsPerDay = calcGemBombGemsDay(false);
-    var gemBombGemsPerDay = spendLootbugs ? calcGemBombGemsDay(true) : gemBombBaseGemsPerDay;
-    var lb10xBombGemsPerDay = Math.max(0, gemBombGemsPerDay - gemBombBaseGemsPerDay);
+    var simBase = simulateBombChain(
+      calcPassiveBombCharges(315, gemCardMult, false),
+      calcPassiveBombCharges(330, cherryCardMult, false),
+      calcPassiveBombCharges(345, batteryCardMult, false),
+      calcPassiveBombCharges(400, d20CardMult, false)
+    );
+    var simFull = simulateBombChain(
+      calcPassiveBombCharges(315, gemCardMult, true),
+      calcPassiveBombCharges(330, cherryCardMult, true),
+      calcPassiveBombCharges(345, batteryCardMult, true),
+      calcPassiveBombCharges(400, d20CardMult, true)
+    );
 
-    // Auto-Bomb BoP rate WITH BoP card multiplier + indirect Battery/D20 refills + 2x Game Speed
+    var gemBombBaseGemsPerDay = simBase.gems;
+    var gemBombGemsPerDay = spendLootbugs ? simFull.gems : gemBombBaseGemsPerDay;
+    var lb10xBombGemsPerDay = Math.max(0, gemBombGemsPerDay - gemBombBaseGemsPerDay);
+    var bombCapPerDay = Math.round(spendLootbugs ? simFull.capPerDay : simBase.capPerDay);
+
+    // Auto-Bomb BoP rate WITH BoP card multiplier + exact Battery/D20 chain refills + 2x Game Speed
     var freeDivBop = Math.max(1 - freeBomb, 0.1);
     var directBopPerHr = ((baseRecharge * effGameSpeed) / 110) * bopCardMult * avgRechargeMult / freeDivBop * 3600;
-    var batChargesHr = ((baseRecharge * effGameSpeed) / 345) * bombCardMult * avgRechargeMult * 3600;
-    var cbChargesHr = ((baseRecharge * effGameSpeed) / 330) * bombCardMult * avgRechargeMult * 3600;
-    var d20ChargesHr = ((baseRecharge * effGameSpeed) / 400) * bombCardMult * avgRechargeMult * 3600;
-    var batFiresHr = (batChargesHr / freeDivBop) + (cherryToGem ? 0 : (cbChargesHr / freeDivBop) * (1 + 2 * cherry3x));
-    var d20FiresHr = d20ChargesHr / freeDivBop;
-    var indirectBopPerHr = ((batFiresHr * (2 / 11)) + (d20FiresHr * (1 / 11))) / freeDivBop;
+    var simHrBop = simulateBombChain(
+      0,
+      ((baseRecharge * effGameSpeed) / 330) * cherryCardMult * avgRechargeMult * 3600,
+      ((baseRecharge * effGameSpeed) / 345) * batteryCardMult * avgRechargeMult * 3600,
+      ((baseRecharge * effGameSpeed) / 400) * d20CardMult * avgRechargeMult * 3600
+    );
+    var indirectBopPerHr = ((simHrBop.batFiredTotal * (2 / otherBombs)) + (simHrBop.d20FiredTotal * (d20RefillAvg / otherBombs))) / freeDivBop;
     // Exact wiki Auto-Bomber cap: 1 bomb every 1.25 game-seconds (Skill-Tree#AutoBomb)
     var maxAutoBopPerHr = 3600 / (1.25 / Math.max(effGameSpeed, 0.1));
     var bopSupplyPerHr = directBopPerHr + indirectBopPerHr;
@@ -776,6 +844,15 @@
       bopCardMult: bopCardMult,
       spendLootbugs: spendLootbugs,
       cherryTarget: cherryTarget,
+      polyBombCards: {
+        gem: Boolean(polyBombs.gem),
+        cherry: Boolean(polyBombs.cherry),
+        battery: Boolean(polyBombs.battery),
+        d20: Boolean(polyBombs.d20)
+      },
+      d20MaxCharges: d20MaxCharges,
+      otherBombs: otherBombs,
+      bombCapPerDay: bombCapPerDay,
       gemReserve: gemReserve,
       tinBarsPerHr: tinBarsPerHr,
       tinBarsPerHrLabel: formatCompactNumber(tinBarsPerHr) + '/hr',

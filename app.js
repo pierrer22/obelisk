@@ -36,6 +36,7 @@
       bopCardTier: 'gilded',
       spendLootbugs: true,
       cherryTarget: 'auto',
+      polyBombCards: { gem: false, cherry: false, battery: false, d20: false },
     },
 
     // Ephemeral UI state
@@ -181,6 +182,12 @@
             parsed.platStrat.cherryTarget === 'gem' || parsed.platStrat.cherryTarget === 'battery'
               ? parsed.platStrat.cherryTarget
               : 'auto',
+          polyBombCards: {
+            gem: Boolean(parsed.platStrat.polyBombCards && parsed.platStrat.polyBombCards.gem),
+            cherry: Boolean(parsed.platStrat.polyBombCards && parsed.platStrat.polyBombCards.cherry),
+            battery: Boolean(parsed.platStrat.polyBombCards && parsed.platStrat.polyBombCards.battery),
+            d20: Boolean(parsed.platStrat.polyBombCards && parsed.platStrat.polyBombCards.d20),
+          },
         };
       }
     } catch {
@@ -1135,6 +1142,16 @@
     renderAll();
   }
 
+  function togglePlatPolyBomb(key, checked) {
+    const cur = state.platStrat.polyBombCards || {};
+    state.platStrat = {
+      ...state.platStrat,
+      polyBombCards: { ...cur, [key]: Boolean(checked) },
+    };
+    saveState();
+    renderAll();
+  }
+
   function markPlatMeantimeBought(pick) {
     if (!pick || !pick.id) return;
     if (!state.manualState.ownedGems) state.manualState.ownedGems = {};
@@ -1317,6 +1334,30 @@
       }),
     ]);
 
+    const polyFlags = pb.polyBombCards || {};
+    const polyBombsRow = el('div', { className: 'plat-poly-bombs-row' }, [
+      el('span', { className: 'plat-poly-label', textContent: 'Poly (3x) Bomb Cards:' }),
+      ...[
+        { key: 'gem', label: 'Gem' },
+        { key: 'cherry', label: 'Cherry' },
+        { key: 'battery', label: 'Battery' },
+        { key: 'd20', label: 'D20' },
+      ].map((b) =>
+        el('label', { className: `plat-poly-chip ${polyFlags[b.key] ? 'is-active' : ''}` }, [
+          el('input', {
+            type: 'checkbox',
+            checked: Boolean(polyFlags[b.key]),
+            onChange: (e) => togglePlatPolyBomb(b.key, e.target.checked),
+          }),
+          el('span', { textContent: b.label }),
+        ])
+      ),
+      el('span', {
+        className: 'badge badge-muted',
+        textContent: `Cap +${(pb.bombCapPerDay || 0).toLocaleString('en-US')}/d`,
+      }),
+    ]);
+
     const appliedBoosts = Array.isArray(pb.appliedGoalBoosts) ? pb.appliedGoalBoosts : [];
     const appliedBoostsEl =
       appliedBoosts.length > 0
@@ -1362,6 +1403,7 @@
       controls,
       lootbugToggle,
       cherryToggle,
+      polyBombsRow,
       appliedBoostsEl,
       metrics,
       el('div', { className: 'plat-meantime-section' }, [
@@ -1373,7 +1415,7 @@
         textContent: `${pb.bopSaturated
           ? `Auto-Bomber capped at ${(pb.bopPerHr || 0).toLocaleString('en-US')}/hr (BoP supply ${(pb.bopSupplyPerHr || 0).toLocaleString('en-US')}/hr at ${pb.bopCardMult || 2}x card + 10x buff ${pb.uptime10xPct ?? 0}% + 2x speed ${pb.uptime2xSpeedPct ?? 0}% — won't run out).`
           : `BoP charge-limited at ${(pb.bopPerHr || 0).toLocaleString('en-US')}/hr (cap ${(pb.maxAutoBopPerHr || 0).toLocaleString('en-US')}/hr; ${pb.bopCardMult || 2}x card, 10x buff ${pb.uptime10xPct ?? 0}%, 2x speed ${pb.uptime2xSpeedPct ?? 0}%).`
-        } Bank fills in ${pb.bankFillLabel}. Income: Freebie (${pb.freebieGemsPerDay.toLocaleString('en-US')}/d) + Free LB (${(pb.freeLbGemsPerDay || 0).toLocaleString('en-US')}/d) + Bombs (${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')}/d, gilded 2x cards, offline capped) − Fuel${pb.spendLootbugs ? ` & LB (2x Ore −${(pb.lbSpendOreDay || 0).toLocaleString('en-US')}/d, 10x Bomb −${(pb.lbSpendBombDay || 0).toLocaleString('en-US')}/d → +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')}/d bomb gems)` : ''}${pb.stopSpendingLabel ? `; stop spending ~${pb.stopSpendingLabel} before 10q Tin (time to earn ${pb.gemReserve.toLocaleString('en-US')} 💎 reserve at ${pb.netGemsPerDay.toLocaleString('en-US')}/d net).` : '; hold gems until your Plat Statue reserve is covered.'}`,
+        } Bank fills in ${pb.bankFillLabel}. Income: Freebie (${pb.freebieGemsPerDay.toLocaleString('en-US')}/d) + Free LB (${(pb.freeLbGemsPerDay || 0).toLocaleString('en-US')}/d) + Bombs (${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')}/d, D20 ${pb.d20MaxCharges ?? 40} chg, ${pb.otherBombs ?? 10} pool, offline capped) − Fuel${pb.spendLootbugs ? ` & LB (2x Ore −${(pb.lbSpendOreDay || 0).toLocaleString('en-US')}/d, 10x Bomb −${(pb.lbSpendBombDay || 0).toLocaleString('en-US')}/d → +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')}/d bomb gems)` : ''}${pb.stopSpendingLabel ? `; stop spending ~${pb.stopSpendingLabel} before 10q Tin (time to earn ${pb.gemReserve.toLocaleString('en-US')} 💎 reserve at ${pb.netGemsPerDay.toLocaleString('en-US')}/d net).` : '; hold gems until your Plat Statue reserve is covered.'}`,
       }),
     ]);
   }
@@ -2710,6 +2752,12 @@
             p.platStrat.cherryTarget === 'gem' || p.platStrat.cherryTarget === 'battery'
               ? p.platStrat.cherryTarget
               : 'auto',
+          polyBombCards: {
+            gem: Boolean(p.platStrat.polyBombCards && p.platStrat.polyBombCards.gem),
+            cherry: Boolean(p.platStrat.polyBombCards && p.platStrat.polyBombCards.cherry),
+            battery: Boolean(p.platStrat.polyBombCards && p.platStrat.polyBombCards.battery),
+            d20: Boolean(p.platStrat.polyBombCards && p.platStrat.polyBombCards.d20),
+          },
         };
       }
       if (p.exportStats && typeof p.exportStats === 'object') {
@@ -2894,7 +2942,7 @@
       ) {
         state.checkedSet.clear();
         state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {} };
-        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, cherryTarget: 'auto' };
+        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
         state.exportStats = null;
         saveState();
         renderAll();

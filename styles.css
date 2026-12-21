@@ -2020,6 +2020,47 @@ select {
   color: var(--accent-coral);
 }
 
+.plat-poly-bombs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.plat-poly-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.plat-poly-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.plat-poly-chip input {
+  accent-color: var(--accent-cyan);
+  margin: 0;
+  cursor: pointer;
+}
+
+.plat-poly-chip.is-active {
+  border-color: var(--accent-cyan);
+  background: var(--accent-cyan-soft);
+  color: var(--text-primary);
+}
+
 .plat-ctrl-field {
   display: flex;
   flex-direction: column;
