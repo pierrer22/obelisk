@@ -36,6 +36,7 @@
     },
 
     // Ephemeral UI state
+    phaseDrawerUserToggled: false,
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -431,7 +432,7 @@
       }
     }
     const pct = totalItems > 0 ? Math.round((totalChecked / totalItems) * 100) : 0;
-    $('hero-overall-progress').textContent = `${totalChecked} / ${totalItems} completed (${pct}%)`;
+    $('hero-overall-progress').textContent = `${totalChecked} / ${totalItems} (${pct}%)`;
     $('tab-checklist-count').textContent = `${totalChecked}/${totalItems}`;
     $('tab-guides-count').textContent = String((state.data?.guides || []).length);
 
@@ -458,9 +459,15 @@
 
     const catchupAlert = $('catchup-alert');
     const catchupList = $('catchup-list');
+    const catchupPill = $('hero-catchup-pill');
     catchupList.replaceChildren();
     if (catchupPhases.length > 0) {
       catchupAlert.hidden = false;
+      if (catchupPill) {
+        const totalCrit = catchupPhases.reduce((acc, e) => acc + e.remaining, 0);
+        catchupPill.textContent = `⚠ ${totalCrit} catch-up`;
+        catchupPill.hidden = false;
+      }
       for (const entry of catchupPhases) {
         const chip = el(
           'button',
@@ -478,6 +485,7 @@
       }
     } else {
       catchupAlert.hidden = true;
+      if (catchupPill) catchupPill.hidden = true;
     }
 
     // Top 5 unchecked critical/high items for current Obelisk level
@@ -859,7 +867,7 @@
     renderTabs();
     const target = $(`advisor-card-${domain || 'gem'}`);
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       target.classList.add('is-highlighted');
       setTimeout(() => target.classList.remove('is-highlighted'), 1800);
     }
@@ -898,12 +906,13 @@
 
     const subListEl = $('do-next-substeps');
     if (subListEl) {
-      const rem = Array.isArray(h.remainingSubSteps) ? h.remainingSubSteps : [];
+      const rem = Array.isArray(h.remainingSubSteps) ? h.remainingSubSteps.slice(0, 3) : [];
       subListEl.replaceChildren();
       if (rem.length > 0) {
-        for (const stepText of rem) {
-          subListEl.appendChild(el('li', { textContent: `Then: ${stepText}` }));
-        }
+        subListEl.appendChild(el('li', { className: 'do-next-substeps-label', textContent: 'Up next:' }));
+        rem.forEach((stepText, idx) => {
+          subListEl.appendChild(el('li', { textContent: idx < rem.length - 1 ? `${stepText} →` : stepText }));
+        });
         subListEl.hidden = false;
       } else {
         subListEl.hidden = true;
@@ -1028,7 +1037,7 @@
 
   function renderExplicitNextBox(action, cost, why) {
     return el('div', { className: 'explicit-next-box' }, [
-      el('span', { className: 'explicit-next-label', textContent: 'EXPLICIT NEXT STEP' }),
+      el('span', { className: 'explicit-next-label', textContent: 'Next action' }),
       el('div', { className: 'explicit-next-action', textContent: action || 'None' }),
       cost
         ? el('div', { className: 'explicit-next-meta-row' }, [
@@ -1219,18 +1228,25 @@
   }
 
   function renderAdvisorTab(recs) {
+    const ctaBar = document.querySelector('.advisor-cta-bar');
     const ctaTitle = $('advisor-cta-title');
     const ctaSub = $('advisor-cta-subtitle');
     const ctaBtn = $('btn-advisor-import');
+    if (ctaBar) {
+      ctaBar.hidden = Boolean(recs && recs.hasExportStats);
+    }
+    if ($('tab-advisor-count')) {
+      $('tab-advisor-count').textContent = '7';
+    }
     if (recs && recs.hasExportStats) {
       ctaTitle.textContent = `Personalized Advisor Active (OB ${recs.saveMeta.obeliskLevel}, World ${recs.saveMeta.world})`;
       ctaSub.textContent = 'Recommendations are synced to your imported ExportStats snapshot.';
-      ctaBtn.textContent = 'Re-import Save / JSON';
+      ctaBtn.textContent = 'Re-import Save';
     } else {
       ctaTitle.textContent = 'Personalized Progression Advisor';
       ctaSub.textContent =
         'Paste your ExportStats JSON from Options → Export Stats for exact star rates, skill prerequisites, and upgrade priorities.';
-      ctaBtn.textContent = 'Import Save / JSON';
+      ctaBtn.textContent = 'Import Save';
     }
 
     const grid = $('advisor-grid');
@@ -1281,11 +1297,9 @@
             ])
           : null;
 
-      const card = el('article', { id: 'advisor-card-gem', className: 'advisor-card' }, [
-        el('div', { className: 'advisor-card-header' }, [
-          el('h3', { className: 'advisor-card-title', textContent: '💎 Next Gem Purchase' }),
-          el('span', { className: 'badge badge-world', textContent: r.currentStatus || 'Active' }),
-        ]),
+      const platBudgetEl = renderPlatStratBudgetBox(r.platStratBudget);
+      const isWideGem = Boolean(platBudgetEl);
+      const gemLeftCol = el('div', { className: 'gem-wide-left' }, [
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),
         r.manualToggleId
           ? el('div', { className: 'advisor-card-actions' }, [
@@ -1297,11 +1311,43 @@
               }),
             ])
           : null,
-        renderPlatStratBudgetBox(r.platStratBudget),
         deferredEl,
         cardGildChecklistEl,
         ...renderAdvisorQueueAndFooter(r),
       ]);
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-gem', className: `advisor-card ${isWideGem ? 'is-wide' : ''}` },
+        isWideGem
+          ? [
+              el('div', { className: 'advisor-card-header' }, [
+                el('h3', { className: 'advisor-card-title', textContent: '💎 Next Gem Purchase' }),
+                el('span', { className: 'badge badge-world', textContent: r.currentStatus || 'Active' }),
+              ]),
+              el('div', { className: 'gem-wide-body' }, [gemLeftCol, platBudgetEl]),
+            ]
+          : [
+              el('div', { className: 'advisor-card-header' }, [
+                el('h3', { className: 'advisor-card-title', textContent: '💎 Next Gem Purchase' }),
+                el('span', { className: 'badge badge-world', textContent: r.currentStatus || 'Active' }),
+              ]),
+              renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+              r.manualToggleId
+                ? el('div', { className: 'advisor-card-actions' }, [
+                    el('button', {
+                      type: 'button',
+                      className: 'btn btn-secondary btn-sm',
+                      textContent: '✓ Mark Owned',
+                      onClick: () => toggleManualOwned('ownedGems', r.manualToggleId, r.nextAction),
+                    }),
+                  ])
+                : null,
+              deferredEl,
+              cardGildChecklistEl,
+              ...renderAdvisorQueueAndFooter(r),
+            ]
+      );
       grid.appendChild(card);
     }
 
@@ -2002,6 +2048,11 @@
     $('tab-btn-guides').classList.toggle('is-active', isGuides);
     $('tab-btn-guides').setAttribute('aria-selected', String(isGuides));
     $('tab-panel-guides').hidden = !isGuides;
+
+    const drawer = $('phase-overview-drawer');
+    if (drawer && !state.phaseDrawerUserToggled) {
+      drawer.open = isChecklist && !state.exportStats;
+    }
   }
 
   function renderAll() {
@@ -2237,6 +2288,18 @@
   function bindEvents() {
     $('obelisk-number').addEventListener('input', (e) => setObeliskLevel(e.target.value));
     $('obelisk-slider').addEventListener('input', (e) => setObeliskLevel(e.target.value));
+
+    const obInline = document.querySelector('.obelisk-inline-control');
+    if (obInline) {
+      obInline.addEventListener('click', (e) => e.stopPropagation());
+      obInline.addEventListener('keydown', (e) => e.stopPropagation());
+    }
+    const phaseSummary = document.querySelector('.phase-drawer-summary');
+    if (phaseSummary) {
+      phaseSummary.addEventListener('click', () => {
+        state.phaseDrawerUserToggled = true;
+      });
+    }
 
     $('tab-btn-advisor').addEventListener('click', () => {
       state.activeTab = 'advisor';

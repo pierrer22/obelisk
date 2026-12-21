@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Idle Obelisk Miner — Progression Checklist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -24,13 +27,13 @@
 
         <div class="top-actions">
           <a id="wiki-index-link" class="btn btn-ghost btn-sm" href="https://shminer.miraheze.org/wiki/Guides" target="_blank" rel="noopener noreferrer">
-            Wiki Guides ↗
+            Wiki ↗
           </a>
           <button type="button" id="btn-export" class="btn btn-secondary btn-sm" title="Export progress as JSON">
-            Export JSON
+            Export
           </button>
           <button type="button" id="btn-import" class="btn btn-secondary btn-sm" title="Import ExportStats or Checklist Backup JSON">
-            Import Save / JSON
+            Import Save
           </button>
           <input type="file" id="import-file-input" accept=".json,application/json" hidden />
           <button type="button" id="btn-theme" class="btn btn-secondary btn-sm" aria-label="Toggle dark or light theme">
@@ -66,102 +69,113 @@
           </div>
         </section>
 
-        <!-- Where Am I Now? Hero Card -->
-        <section class="hero-card" aria-labelledby="hero-heading">
-          <!-- Explicit ULTIMATE NEXT STEP Banner -->
-          <div id="do-this-next-banner" class="do-next-banner" hidden>
-            <div class="do-next-content">
-              <div class="do-next-meta">
-                <span class="do-next-eyebrow">ULTIMATE NEXT STEP</span>
-                <span id="do-next-domain-badge" class="badge badge-world"></span>
-                <span id="do-next-cost" class="badge badge-ob"></span>
-                <span id="do-next-substep-badge" class="badge badge-current" hidden></span>
+        <!-- Spotlight ULTIMATE NEXT STEP Banner -->
+        <section id="do-this-next-banner" class="do-next-banner" hidden aria-label="Ultimate next step">
+          <div class="do-next-content">
+            <div class="do-next-meta">
+              <span class="do-next-eyebrow">Ultimate next step</span>
+              <span id="do-next-domain-badge" class="badge badge-gold"></span>
+              <span id="do-next-cost" class="badge badge-ob"></span>
+              <span id="do-next-substep-badge" class="badge badge-current" hidden></span>
+            </div>
+            <div id="do-next-parent" class="do-next-parent" hidden></div>
+            <div class="do-next-headline-row">
+              <div class="do-next-headline-text">
+                <div id="do-next-title" class="do-next-title"></div>
+                <div id="do-next-reason" class="do-next-reason"></div>
               </div>
-              <div id="do-next-parent" class="do-next-parent" hidden></div>
-              <div id="do-next-title" class="do-next-title"></div>
-              <div id="do-next-reason" class="do-next-reason"></div>
-              <ul id="do-next-substeps" class="do-next-substeps" hidden></ul>
-              <div id="do-next-domain-strip" class="do-next-domain-strip" hidden></div>
+              <div class="do-next-actions">
+                <button type="button" id="btn-do-next-jump" class="btn btn-gold btn-sm">Open card</button>
+              </div>
             </div>
-            <div class="do-next-actions">
-              <button type="button" id="btn-do-next-jump" class="btn btn-primary btn-sm">View in Advisor →</button>
-            </div>
+            <ul id="do-next-substeps" class="do-next-substeps" hidden></ul>
+            <div id="do-next-domain-strip" class="do-next-domain-strip" hidden></div>
           </div>
+        </section>
 
-          <div class="hero-top">
-            <div class="hero-title-group">
-              <span class="eyebrow">Where Am I Now?</span>
-              <h2 id="hero-heading" class="hero-phase-title">Phase 1</h2>
-              <div class="hero-phase-meta">
+        <!-- Collapsible Phase Overview Drawer -->
+        <details id="phase-overview-drawer" class="phase-overview-drawer">
+          <summary class="phase-drawer-summary">
+            <div class="phase-drawer-left">
+              <span class="phase-drawer-chevron" aria-hidden="true">▸</span>
+              <span class="phase-drawer-heading-group">
+                <h2 id="hero-heading" class="phase-drawer-title">Phase 1</h2>
                 <span id="hero-world-badge" class="badge badge-world">World 1</span>
                 <span id="hero-ob-range-badge" class="badge badge-ob">OB 0–10</span>
-                <span id="hero-overall-progress" class="hero-overall-stat">0 / 0 completed (0%)</span>
-              </div>
-              <p id="hero-phase-summary" class="hero-summary"></p>
+                <span id="hero-catchup-pill" class="badge badge-priority-critical" hidden></span>
+              </span>
             </div>
-
-            <div class="obelisk-control-box">
-              <label for="obelisk-number" class="obelisk-label">Current Obelisk</label>
-              <div class="obelisk-inputs">
+            <div class="phase-drawer-right">
+              <span id="hero-overall-progress" class="hero-overall-stat">0 / 0 (0%)</span>
+              <div class="obelisk-inline-control">
+                <label for="obelisk-number" class="obelisk-inline-label">OB</label>
                 <input
                   type="number"
                   id="obelisk-number"
                   class="obelisk-number-input"
                   min="0"
-                  max="60"
+                  max="70"
                   step="1"
                   value="0"
                 />
-                <span class="obelisk-max-label">/ <span id="obelisk-max-display">60</span></span>
+                <span class="obelisk-max-label">/ <span id="obelisk-max-display">70</span></span>
               </div>
-              <input
-                type="range"
-                id="obelisk-slider"
-                class="obelisk-slider"
-                min="0"
-                max="60"
-                step="1"
-                value="0"
-                aria-label="Current Obelisk Level"
-              />
             </div>
-          </div>
+          </summary>
 
-          <!-- Catch-up alert -->
-          <div id="catchup-alert" class="catchup-alert" hidden>
-            <div class="catchup-header">
-              <span class="catchup-icon" aria-hidden="true">⚠</span>
-              <strong>Catch-up needed:</strong>
-              <span>Earlier phases still have unchecked critical items.</span>
-            </div>
-            <div id="catchup-list" class="catchup-list"></div>
-          </div>
-
-          <div class="hero-grid">
-            <!-- Top 5 Focus Items -->
-            <div class="hero-panel focus-panel">
-              <div class="panel-header">
-                <h3>Top Priorities Right Now</h3>
-                <span id="focus-count-badge" class="badge badge-muted">Top 5</span>
+          <div class="phase-drawer-body">
+            <div class="phase-drawer-top">
+              <p id="hero-phase-summary" class="hero-summary"></p>
+              <div class="obelisk-slider-wrap">
+                <input
+                  type="range"
+                  id="obelisk-slider"
+                  class="obelisk-slider"
+                  min="0"
+                  max="70"
+                  step="1"
+                  value="0"
+                  aria-label="Current Obelisk Level"
+                />
               </div>
-              <ul id="hero-focus-list" class="focus-list"></ul>
-              <p id="hero-focus-empty" class="empty-inline" hidden>
-                All critical &amp; high-priority items for your current Obelisk level are checked off.
-              </p>
             </div>
 
-            <!-- Skip / Avoid right now -->
-            <div class="hero-panel avoid-panel">
-              <div class="panel-header">
-                <h3>Skip / Avoid Right Now</h3>
+            <!-- Catch-up alert -->
+            <div id="catchup-alert" class="catchup-alert" hidden>
+              <div class="catchup-header">
+                <span class="catchup-icon" aria-hidden="true">⚠</span>
+                <strong>Catch-up needed:</strong>
+                <span>Earlier phases still have unchecked critical items.</span>
               </div>
-              <ul id="hero-avoid-list" class="avoid-list"></ul>
-              <p id="hero-avoid-empty" class="empty-inline" hidden>
-                No specific traps listed for this phase.
-              </p>
+              <div id="catchup-list" class="catchup-list"></div>
+            </div>
+
+            <div class="hero-grid">
+              <!-- Top 5 Focus Items -->
+              <div class="hero-panel focus-panel">
+                <div class="panel-header">
+                  <h3>Top Priorities Right Now</h3>
+                  <span id="focus-count-badge" class="badge badge-muted">Top 5</span>
+                </div>
+                <ul id="hero-focus-list" class="focus-list"></ul>
+                <p id="hero-focus-empty" class="empty-inline" hidden>
+                  All critical &amp; high-priority items for your current Obelisk level are checked off.
+                </p>
+              </div>
+
+              <!-- Skip / Avoid right now -->
+              <div class="hero-panel avoid-panel">
+                <div class="panel-header">
+                  <h3>Skip / Avoid Right Now</h3>
+                </div>
+                <ul id="hero-avoid-list" class="avoid-list"></ul>
+                <p id="hero-avoid-empty" class="empty-inline" hidden>
+                  No specific traps listed for this phase.
+                </p>
+              </div>
             </div>
           </div>
-        </section>
+        </details>
 
         <!-- Three-tab Navigation -->
         <nav class="tab-nav" role="tablist" aria-label="Workspace sections">
@@ -174,7 +188,7 @@
             aria-controls="tab-panel-advisor"
           >
             Next Steps Advisor
-            <span id="tab-advisor-count" class="tab-count">6</span>
+            <span id="tab-advisor-count" class="tab-count">7</span>
           </button>
           <button
             type="button"
