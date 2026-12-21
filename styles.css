@@ -1775,7 +1775,7 @@ select {
 
 .plat-budget-controls {
   display: grid;
-  grid-template-columns: minmax(64px, 0.7fr) minmax(80px, 0.9fr) minmax(132px, 1.4fr) minmax(120px, 1.25fr);
+  grid-template-columns: minmax(62px, 0.7fr) minmax(74px, 0.85fr) minmax(112px, 1.2fr) minmax(108px, 1.15fr) minmax(100px, 1.1fr);
   gap: 0.4rem;
 }
 
@@ -1783,6 +1783,78 @@ select {
   .plat-budget-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.plat-applied-boosts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  font-size: 0.73rem;
+}
+
+.plat-applied-boosts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+
+.plat-boost-bake-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  cursor: pointer;
+}
+
+.plat-boost-bake-btn:hover {
+  border-color: var(--accent-emerald);
+  color: var(--text-primary);
+}
+
+.plat-boost-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.plat-boost-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.plat-boost-remove {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 0.1rem;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.plat-boost-remove:hover {
+  color: var(--accent-coral);
 }
 
 .plat-ctrl-field {

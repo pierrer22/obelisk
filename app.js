@@ -20,6 +20,7 @@
     exportStats: null,
     manualState: {
       ownedGems: {},
+      ownedGemsAtImport: {},
       ownedSkills: {},
       ownedArchUpgrades: {},
     },
@@ -32,6 +33,7 @@
       currentGems: 0,
       claimingMode: 'typical',
       tinCardTier: 'poly',
+      bopCardTier: 'gilded',
       spendLootbugs: true,
       cherryTarget: 'auto',
     },
@@ -130,6 +132,7 @@
       if (parsed.manualState && typeof parsed.manualState === 'object') {
         state.manualState = {
           ownedGems: { ...(parsed.manualState.ownedGems || {}) },
+          ownedGemsAtImport: { ...(parsed.manualState.ownedGemsAtImport || {}) },
           ownedSkills: { ...(parsed.manualState.ownedSkills || {}) },
           ownedArchUpgrades: { ...(parsed.manualState.ownedArchUpgrades || {}) },
         };
@@ -169,6 +172,10 @@
             parsed.platStrat.tinCardTier === 'gilded' || parsed.platStrat.tinCardTier === 'base'
               ? parsed.platStrat.tinCardTier
               : 'poly',
+          bopCardTier:
+            parsed.platStrat.bopCardTier === 'poly' || parsed.platStrat.bopCardTier === 'standard'
+              ? parsed.platStrat.bopCardTier
+              : 'gilded',
           spendLootbugs: parsed.platStrat.spendLootbugs !== false,
           cherryTarget:
             parsed.platStrat.cherryTarget === 'gem' || parsed.platStrat.cherryTarget === 'battery'
@@ -1072,7 +1079,9 @@
   function markPlatMeantimeBought(pick) {
     if (!pick || !pick.id) return;
     if (!state.manualState.ownedGems) state.manualState.ownedGems = {};
+    if (!state.manualState.ownedGemsAtImport) state.manualState.ownedGemsAtImport = {};
     state.manualState.ownedGems[pick.id] = true;
+    delete state.manualState.ownedGemsAtImport[pick.id];
     if (pick.skillId) {
       if (!state.manualState.ownedSkills) state.manualState.ownedSkills = {};
       state.manualState.ownedSkills[pick.skillId] = true;
@@ -1080,6 +1089,21 @@
     saveState();
     renderAll();
     showToast(`Marked bought: ${pick.title}`);
+  }
+
+  function unmarkPlatGoalBoost(boostId) {
+    if (!boostId) return;
+    if (state.manualState.ownedGems) delete state.manualState.ownedGems[boostId];
+    if (state.manualState.ownedGemsAtImport) delete state.manualState.ownedGemsAtImport[boostId];
+    saveState();
+    renderAll();
+  }
+
+  function bakePlatGoalBoostsIntoSave() {
+    state.manualState.ownedGemsAtImport = { ...(state.manualState.ownedGems || {}) };
+    saveState();
+    renderAll();
+    showToast('Marked current bought goals as already included in your save.');
   }
 
   function renderPlatStratBudgetBox(pb) {
@@ -1136,6 +1160,21 @@
             el('option', { value: 'poly', textContent: 'Both Poly (16x)', selected: pb.tinCardTier === 'poly' }),
             el('option', { value: 'gilded', textContent: 'Both Gilded (4x)', selected: pb.tinCardTier === 'gilded' }),
             el('option', { value: 'base', textContent: 'Base (1x)', selected: pb.tinCardTier === 'base' }),
+          ]
+        ),
+      ]),
+      el('label', { className: 'plat-ctrl-field' }, [
+        el('span', { textContent: 'BoP Card' }),
+        el(
+          'select',
+          {
+            id: 'plat-bop-card',
+            onChange: (e) => updatePlatStratField('bopCardTier', e.target.value),
+          },
+          [
+            el('option', { value: 'standard', textContent: 'Standard (1.5x)', selected: pb.bopCardTier === 'standard' }),
+            el('option', { value: 'gilded', textContent: 'Gilded (2x)', selected: pb.bopCardTier === 'gilded' || !pb.bopCardTier }),
+            el('option', { value: 'poly', textContent: 'Poly (3x)', selected: pb.bopCardTier === 'poly' }),
           ]
         ),
       ]),
@@ -1219,6 +1258,40 @@
       }),
     ]);
 
+    const appliedBoosts = Array.isArray(pb.appliedGoalBoosts) ? pb.appliedGoalBoosts : [];
+    const appliedBoostsEl =
+      appliedBoosts.length > 0
+        ? el('div', { className: 'plat-applied-boosts' }, [
+            el('div', { className: 'plat-applied-boosts-head' }, [
+              el('span', {
+                textContent: `Active goal boosts since import (${appliedBoosts.length})${pb.tinGoalBoostPct > 0 ? ` • +${pb.tinGoalBoostPct}% Tin` : ''}`,
+              }),
+              el('button', {
+                type: 'button',
+                className: 'plat-boost-bake-btn',
+                textContent: 'Already in save',
+                onClick: bakePlatGoalBoostsIntoSave,
+              }),
+            ]),
+            el(
+              'div',
+              { className: 'plat-boost-chips' },
+              appliedBoosts.map((b) =>
+                el('span', { className: 'plat-boost-chip', title: b.title }, [
+                  el('span', { textContent: `${b.title.replace(/^Gild |^Buy /, '')}: ${b.effect}` }),
+                  el('button', {
+                    type: 'button',
+                    className: 'plat-boost-remove',
+                    'aria-label': `Undo ${b.title}`,
+                    textContent: '×',
+                    onClick: () => unmarkPlatGoalBoost(b.id),
+                  }),
+                ])
+              )
+            ),
+          ])
+        : null;
+
     return el('div', { id: 'plat-strat-budget-box', className: 'plat-budget-box' }, [
       el('div', { className: 'plat-budget-header' }, [
         el('strong', { textContent: `⏳ Plat Strat Meantime Budget (${pb.platDone}/9 Statues Platinized)` }),
@@ -1230,6 +1303,7 @@
       controls,
       lootbugToggle,
       cherryToggle,
+      appliedBoostsEl,
       metrics,
       el('div', { className: 'plat-meantime-section' }, [
         el('div', { className: 'plat-meantime-title', textContent: 'Buy in the Meantime (fits inside safe budget):' }),
@@ -1237,7 +1311,7 @@
       ]),
       el('p', {
         className: 'plat-budget-footnote',
-        textContent: `Bank fills in ${pb.bankFillLabel}. Income: Freebie (${pb.freebieGemsPerDay.toLocaleString('en-US')}/d) + Free LB (${(pb.freeLbGemsPerDay || 0).toLocaleString('en-US')}/d) + Bombs (${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')}/d, gilded 2x cards, offline capped) − Fuel${pb.spendLootbugs ? ` & LB (2x Ore −${(pb.lbSpendOreDay || 0).toLocaleString('en-US')}/d, 10x Bomb −${(pb.lbSpendBombDay || 0).toLocaleString('en-US')}/d → +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')}/d bomb gems)` : ''}; stop spending ~24h before 10q Tin.`,
+        textContent: `BoP ${pb.bopCardMult || 2}x card + Battery/D20 refills (${(pb.bopPerHr || 0).toLocaleString('en-US')}/hr). Bank fills in ${pb.bankFillLabel}. Income: Freebie (${pb.freebieGemsPerDay.toLocaleString('en-US')}/d) + Free LB (${(pb.freeLbGemsPerDay || 0).toLocaleString('en-US')}/d) + Bombs (${(pb.gemBombGemsPerDay || 0).toLocaleString('en-US')}/d, gilded 2x cards, offline capped) − Fuel${pb.spendLootbugs ? ` & LB (2x Ore −${(pb.lbSpendOreDay || 0).toLocaleString('en-US')}/d, 10x Bomb −${(pb.lbSpendBombDay || 0).toLocaleString('en-US')}/d → +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')}/d bomb gems)` : ''}; stop spending ~24h before 10q Tin.`,
       }),
     ]);
   }
@@ -2330,6 +2404,10 @@
         snapshot: parsed.snapshot,
         summary: parsed.summary,
       };
+      if (!state.manualState) {
+        state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {} };
+      }
+      state.manualState.ownedGemsAtImport = { ...(state.manualState.ownedGems || {}) };
       if (Array.isArray(parsed.autoCheckIds)) {
         for (const id of parsed.autoCheckIds) {
           state.checkedSet.add(id);
@@ -2363,6 +2441,7 @@
       if (p.manualState && typeof p.manualState === 'object') {
         state.manualState = {
           ownedGems: { ...(p.manualState.ownedGems || {}) },
+          ownedGemsAtImport: { ...(p.manualState.ownedGemsAtImport || {}) },
           ownedSkills: { ...(p.manualState.ownedSkills || {}) },
           ownedArchUpgrades: { ...(p.manualState.ownedArchUpgrades || {}) },
         };
@@ -2402,6 +2481,10 @@
             p.platStrat.tinCardTier === 'gilded' || p.platStrat.tinCardTier === 'base'
               ? p.platStrat.tinCardTier
               : 'poly',
+          bopCardTier:
+            p.platStrat.bopCardTier === 'poly' || p.platStrat.bopCardTier === 'standard'
+              ? p.platStrat.bopCardTier
+              : 'gilded',
           spendLootbugs: p.platStrat.spendLootbugs !== false,
           cherryTarget:
             p.platStrat.cherryTarget === 'gem' || p.platStrat.cherryTarget === 'battery'
@@ -2590,8 +2673,8 @@
         )
       ) {
         state.checkedSet.clear();
-        state.manualState = { ownedGems: {}, ownedSkills: {}, ownedArchUpgrades: {} };
-        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', spendLootbugs: true, cherryTarget: 'auto' };
+        state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {} };
+        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, cherryTarget: 'auto' };
         state.exportStats = null;
         saveState();
         renderAll();
