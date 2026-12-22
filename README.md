@@ -24,7 +24,7 @@ You can import your in-game **ExportStats** JSON (from the in-game Settings -> E
 
 1. **Import Save:** Paste your ExportStats JSON or upload a `.json` file in the **Import ExportStats** panel.
 2. **Auto-Checked Progress:** Imported stats automatically update your Obelisk level, normalize temporary export buffs (`3x Fish Tick`, `5x Fish Ticks`, `2x Star Spawn`, `10x Bomb`, `2x Ore`) for accurate sustained ETAs, and auto-check matching checklist milestones (`autoCheckRules` in `data/advisor_catalog.json`).
-3. **Next Steps Advisor:** View personalized recommendations (with links to Checkbox-verified companion calculators & simulators) across:
+3. **Next Steps Advisor:** View personalized recommendations (with 1-click upgrade check-off `✓ Done` / `✓ +1 Lv` that recalculates stats live and resets cleanly on fresh `ExportStats` import, plus links to Checkbox-verified companion calculators & simulators) across:
    - **Ultimate Next Step** banner (summarizes all 7 advisor domains and automatically breaks multi-step guide entries down to the exact next immediate sub-step)
    - **Gem Spending Priority** (Tier 1–5 roadmap, including Post-OB37 Whale/Lootbug/Arch/Fishing order & Plat Strat budget with exact `Battery ↔ D20 ↔ Cherry` feedback solver, Poly `3x` bomb card toggles, dynamic reserve window, and live goal-completion stat boosts)
    - **Next Obelisk Pickaxe Plan** (exact OB HP/Armor calculation with combat item toggles, always-on with-items readiness check for `Rock Cake`, `Primal Meat`, and `Hamburger` that automatically promotes beating the next Obelisk to the **Ultimate Next Step**, and greedy Pickaxe/Armor upgrade roadmap)

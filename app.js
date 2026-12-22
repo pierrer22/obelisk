@@ -23,6 +23,7 @@
       ownedGemsAtImport: {},
       ownedSkills: {},
       ownedArchUpgrades: {},
+      levelOverrides: {},
     },
     starOptMode: 'balanced',
     obeliskItemMode: 'all',
@@ -137,6 +138,9 @@
           ownedGemsAtImport: { ...(parsed.manualState.ownedGemsAtImport || {}) },
           ownedSkills: { ...(parsed.manualState.ownedSkills || {}) },
           ownedArchUpgrades: { ...(parsed.manualState.ownedArchUpgrades || {}) },
+          levelOverrides: parsed.manualState.levelOverrides && typeof parsed.manualState.levelOverrides === 'object'
+            ? JSON.parse(JSON.stringify(parsed.manualState.levelOverrides))
+            : {},
         };
       }
       if (
@@ -1086,6 +1090,59 @@
     showToast(`Marked owned: ${label || id}${lvSuffix}${spNote}`);
   }
 
+  function setLevelOverride(bucket, key, value, label) {
+    if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') {
+      state.manualState.levelOverrides = {};
+    }
+    const lo = state.manualState.levelOverrides;
+    if (key === null || key === undefined) {
+      lo[bucket] = value;
+    } else {
+      if (!lo[bucket] || typeof lo[bucket] !== 'object') lo[bucket] = {};
+      lo[bucket][String(key)] = value;
+    }
+    saveState();
+    renderAll();
+    showToast(`Checked off: ${label || bucket}`);
+  }
+
+  function clearLevelOverrides(buckets, label) {
+    const lo = state.manualState.levelOverrides;
+    if (lo && typeof lo === 'object') {
+      for (const b of buckets) delete lo[b];
+    }
+    saveState();
+    renderAll();
+    showToast(`Reset manual checks: ${label || 'selected card'}`);
+  }
+
+  function hasAnyLevelOverride(buckets) {
+    const lo = state.manualState && state.manualState.levelOverrides;
+    if (!lo || typeof lo !== 'object') return false;
+    return buckets.some((b) => {
+      const val = lo[b];
+      if (val === undefined || val === null) return false;
+      if (typeof val === 'number') return val > 0;
+      if (typeof val === 'object') return Object.keys(val).length > 0;
+      return Boolean(val);
+    });
+  }
+
+  function applyObeliskCheckAction(action) {
+    if (!action) return;
+    if (action.kind === 'regular') {
+      setLevelOverride('regularUpgrades', action.index, action.targetLevel, `${action.label} → Lv ${action.targetLevel}`);
+    } else if (action.kind === 'gem_upgrade') {
+      setLevelOverride('gemUpgrades', action.index, action.targetLevel, `${action.label} → Lv ${action.targetLevel}`);
+    } else if (action.kind === 'challenge') {
+      setLevelOverride('challenges', action.index, 1, action.label);
+    } else if (action.kind === 'owned_gem') {
+      toggleManualOwned('ownedGems', action.id, action.label);
+    } else if (action.kind === 'skill') {
+      markSkillOwned(action.id, 1, action.label, action.spCost || 0);
+    }
+  }
+
   function renderAdvisorQueueAndFooter(rec) {
     const queueItems = Array.isArray(rec.queue) ? rec.queue : [];
     const queueEl =
@@ -1738,6 +1795,7 @@
                     el('th', { textContent: 'Next Cost' }),
                     el('th', { textContent: 'Est. Time' }),
                     el('th', { textContent: 'Score' }),
+                    el('th', { textContent: '' }),
                   ]),
                 ]),
                 el(
@@ -1753,10 +1811,43 @@
                       el('td', { textContent: formatCompactNumber(row.nextCost) }),
                       el('td', { textContent: row.estTimeLabel }),
                       el('td', { textContent: String(Math.round(row.valuePerHour || 0)) }),
+                      el('td', {}, [
+                        el('button', {
+                          type: 'button',
+                          className: 'upgrade-check-btn',
+                          title: `Mark ${row.starName} Lv ${row.currentLevel + 1}`,
+                          textContent: '+1',
+                          onClick: () =>
+                            setLevelOverride('stars', row.index, row.currentLevel + 1, `${row.starName} Lv ${row.currentLevel + 1}`),
+                        }),
+                      ]),
                     ]);
                   })
                 ),
               ]),
+            ])
+          : null;
+
+      const starActionsRow =
+        r.unlocked && ((r.starName && typeof r.starIndex === 'number') || hasAnyLevelOverride(['stars']))
+          ? el('div', { className: 'advisor-card-actions' }, [
+              r.starName && typeof r.starIndex === 'number'
+                ? el('button', {
+                    type: 'button',
+                    className: 'btn btn-secondary btn-sm',
+                    textContent: `✓ +1 Lv (${r.starName} → Lv ${r.currentLevel + 1})`,
+                    onClick: () =>
+                      setLevelOverride('stars', r.starIndex, r.currentLevel + 1, `${r.starName} Lv ${r.currentLevel + 1}`),
+                  })
+                : null,
+              hasAnyLevelOverride(['stars'])
+                ? el('button', {
+                    type: 'button',
+                    className: 'upgrade-reset-btn',
+                    textContent: '↺ Reset',
+                    onClick: () => clearLevelOverrides(['stars'], 'Stars'),
+                  })
+                : null,
             ])
           : null;
 
@@ -1773,6 +1864,7 @@
           ]),
           modePills,
           renderExplicitNextBox(r.nextAction, costDisplay, r.reason),
+          starActionsRow,
           r.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: r.normalizedBuffNote }) : null,
           floorBadgesEl,
           rankedTable,
@@ -1798,7 +1890,23 @@
       const subGrid = r.unlocked
         ? el('div', { className: 'advisor-subgrid' }, [
             el('div', { className: 'advisor-subbox' }, [
-              el('div', { className: 'advisor-subbox-label', textContent: 'Next Regular Upgrade' }),
+              el('div', { className: 'subbox-header-row' }, [
+                el('div', { className: 'advisor-subbox-label', textContent: 'Next Regular Upgrade' }),
+                r.nextRegular
+                  ? el('button', {
+                      type: 'button',
+                      className: 'upgrade-check-btn',
+                      textContent: '✓ +1 Lv',
+                      onClick: () =>
+                        setLevelOverride(
+                          'starRegular',
+                          r.nextRegular.index,
+                          r.nextRegular.currentLevel + 1,
+                          `${r.nextRegular.name} Lv ${r.nextRegular.currentLevel + 1}`
+                        ),
+                    })
+                  : null,
+              ]),
               el('div', {
                 className: 'advisor-subbox-title',
                 textContent: r.nextRegular
@@ -1810,7 +1918,23 @@
                 : null,
             ]),
             el('div', { className: 'advisor-subbox' }, [
-              el('div', { className: 'advisor-subbox-label', textContent: 'Next Super Star Upgrade' }),
+              el('div', { className: 'subbox-header-row' }, [
+                el('div', { className: 'advisor-subbox-label', textContent: 'Next Super Star Upgrade' }),
+                r.nextSuperStar
+                  ? el('button', {
+                      type: 'button',
+                      className: 'upgrade-check-btn',
+                      textContent: '✓ +1 Lv',
+                      onClick: () =>
+                        setLevelOverride(
+                          'starSuper',
+                          r.nextSuperStar.index,
+                          r.nextSuperStar.currentLevel + 1,
+                          `${r.nextSuperStar.name} Lv ${r.nextSuperStar.currentLevel + 1}`
+                        ),
+                    })
+                  : null,
+              ]),
               el('div', {
                 className: 'advisor-subbox-title',
                 textContent: r.nextSuperStar
@@ -1853,7 +1977,18 @@
                 : null,
               el('div', { className: 'advisor-subgrid' }, [
                 el('div', { className: 'advisor-subbox' }, [
-                  el('div', { className: 'advisor-subbox-label', textContent: 'Next Vein Research' }),
+                  el('div', { className: 'subbox-header-row' }, [
+                    el('div', { className: 'advisor-subbox-label', textContent: 'Next Vein Research' }),
+                    vu.nextResearch && !vu.nextResearch.worldLocked
+                      ? el('button', {
+                          type: 'button',
+                          className: 'upgrade-check-btn',
+                          textContent: '✓ Researched',
+                          onClick: () =>
+                            setLevelOverride('veinResearched', null, vu.nextResearch.index + 1, `Researched ${vu.nextResearch.name}`),
+                        })
+                      : null,
+                  ]),
                   el('div', {
                     className: 'advisor-subbox-title',
                     textContent: vu.nextResearch
@@ -1865,7 +2000,18 @@
                     : null,
                 ]),
                 el('div', { className: 'advisor-subbox' }, [
-                  el('div', { className: 'advisor-subbox-label', textContent: 'Next 2x Vein Spawn' }),
+                  el('div', { className: 'subbox-header-row' }, [
+                    el('div', { className: 'advisor-subbox-label', textContent: 'Next 2x Vein Spawn' }),
+                    vu.next2xSpawn && !vu.next2xSpawn.worldLocked && !vu.next2xSpawn.needsResearch
+                      ? el('button', {
+                          type: 'button',
+                          className: 'upgrade-check-btn',
+                          textContent: '✓ Bought 2x',
+                          onClick: () =>
+                            setLevelOverride('vein2xSpawn', null, vu.next2xSpawn.index + 1, `2x Spawn ${vu.next2xSpawn.name}`),
+                        })
+                      : null,
+                  ]),
                   el('div', {
                     className: 'advisor-subbox-title',
                     textContent: vu.next2xSpawn
@@ -1912,6 +2058,16 @@
           ]),
           holdBadge,
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          hasAnyLevelOverride(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'])
+            ? el('div', { className: 'advisor-card-actions' }, [
+                el('button', {
+                  type: 'button',
+                  className: 'upgrade-reset-btn',
+                  textContent: '↺ Reset manual checks',
+                  onClick: () => clearLevelOverrides(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'], 'Stargazing & Veins'),
+                }),
+              ])
+            : null,
           subGrid,
           veinSectionEl,
           ...renderAdvisorQueueAndFooter(r),
@@ -1991,6 +2147,14 @@
                     u.estTimeLabel ? el('span', { className: 'badge badge-current', textContent: `~${u.estTimeLabel}` }) : null,
                     el('span', { className: 'badge badge-repeatable', textContent: u.note }),
                     el('span', { className: 'badge badge-muted', textContent: u.costBar }),
+                    u.checkAction
+                      ? el('button', {
+                          type: 'button',
+                          className: 'upgrade-check-btn',
+                          textContent: '✓ Done',
+                          onClick: () => applyObeliskCheckAction(u.checkAction),
+                        })
+                      : null,
                   ]),
                 ])
               )
@@ -2001,9 +2165,19 @@
 
       const appliedBoosts = Array.isArray(r.appliedManualBoosts) ? r.appliedManualBoosts : [];
       const appliedBoostsEl =
-        appliedBoosts.length > 0
+        appliedBoosts.length > 0 || r.hasLevelOverrides
           ? el('div', { className: 'vein-stats-row' }, [
-              el('span', { className: 'badge badge-repeatable', textContent: `Manual boosts applied: ${appliedBoosts.join(', ')}` }),
+              appliedBoosts.length > 0
+                ? el('span', { className: 'badge badge-repeatable', textContent: `Manual boosts applied: ${appliedBoosts.join(', ')}` })
+                : null,
+              r.hasLevelOverrides
+                ? el('button', {
+                    type: 'button',
+                    className: 'upgrade-reset-btn',
+                    textContent: '↺ Reset',
+                    onClick: () => clearLevelOverrides(['regularUpgrades', 'gemUpgrades', 'challenges'], 'Pickaxe Plan'),
+                  })
+                : null,
             ])
           : null;
 
@@ -2049,10 +2223,18 @@
                 'div',
                 { className: 'arch-checklist-list' },
                 rankedFeasible.map((u) =>
-                  el('div', { className: 'arch-check-row' }, [
+                  el('div', { className: 'arch-check-row', style: 'justify-content: space-between; gap: 0.4rem;' }, [
                     el('span', {
                       textContent: `[${u.category}] ${u.name} (${u.levelLabel}) — ${u.note} • ~${u.estTimeLabel} • ${u.costBar}`,
                     }),
+                    u.checkAction
+                      ? el('button', {
+                          type: 'button',
+                          className: 'upgrade-check-btn',
+                          textContent: u.maxLevel === 1 ? '✓ Done' : '✓ Max',
+                          onClick: () => applyObeliskCheckAction(u.checkAction),
+                        })
+                      : null,
                   ])
                 )
               ),
@@ -2369,7 +2551,21 @@
       const topObefishBox =
         r.unlocked && topObefishUpg
           ? el('div', { className: 'obefish-top-callout' }, [
-              el('div', { className: 'advisor-subbox-label', textContent: '#1 Obefish Upgrade' }),
+              el('div', { className: 'subbox-header-row' }, [
+                el('div', { className: 'advisor-subbox-label', textContent: '#1 Obefish Upgrade' }),
+                el('button', {
+                  type: 'button',
+                  className: 'upgrade-check-btn',
+                  textContent: '✓ +1 Lv',
+                  onClick: () =>
+                    setLevelOverride(
+                      'fishingUpgrades',
+                      topObefishUpg.index,
+                      topObefishUpg.currentLevel + 1,
+                      `${topObefishUpg.name} Lv ${topObefishUpg.currentLevel + 1}`
+                    ),
+                }),
+              ]),
               el('div', {
                 className: 'advisor-subbox-title',
                 textContent: `${topObefishUpg.name} (${topObefishUpg.currentLevel}/${topObefishUpg.maxLevel})`,
@@ -2459,6 +2655,7 @@
                     el('th', { textContent: 'Dock' }),
                     el('th', { textContent: 'Growth' }),
                     el('th', { textContent: 'Est. Time' }),
+                    el('th', { textContent: '' }),
                   ]),
                 ]),
                 el(
@@ -2472,6 +2669,21 @@
                       el('td', { textContent: `Dock ${row.dock}` }),
                       el('td', { textContent: `+${Number(row.growthPct || 0).toFixed(1)}%` }),
                       el('td', { textContent: row.estTimeLabel || '—' }),
+                      el('td', {}, [
+                        el('button', {
+                          type: 'button',
+                          className: 'upgrade-check-btn',
+                          textContent: '+1',
+                          title: `Mark ${row.name} Lv ${row.currentLevel + 1}`,
+                          onClick: () =>
+                            setLevelOverride(
+                              'fishingUpgrades',
+                              row.index,
+                              row.currentLevel + 1,
+                              `${row.name} Lv ${row.currentLevel + 1}`
+                            ),
+                        }),
+                      ]),
                     ])
                   )
                 ),
@@ -2497,9 +2709,25 @@
                         ? `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems (${item.spNeeded}/${item.spCost} SP left)`
                         : `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems`;
                   const growthStr = `+${Number(item.growthPct || 0).toFixed(1)}% Fish/hr`;
-                  return el('li', {}, [
-                    el('strong', { textContent: `[${kindLabel}] ${item.name} (${item.currentLevel}/${item.maxLevel})` }),
-                    ` — ${gemStr} • ${growthStr}`,
+                  return el('li', { style: 'display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;' }, [
+                    el('span', {}, [
+                      el('strong', { textContent: `[${kindLabel}] ${item.name} (${item.currentLevel}/${item.maxLevel})` }),
+                      ` — ${gemStr} • ${growthStr}`,
+                    ]),
+                    el('button', {
+                      type: 'button',
+                      className: 'upgrade-check-btn',
+                      textContent: '✓ +1 Lv',
+                      onClick: () =>
+                        item.kind === 'skill'
+                          ? markSkillOwned(item.id, item.currentLevel + 1, item.name, item.spCost || 0)
+                          : setLevelOverride(
+                              'fishingEnhances',
+                              item.id,
+                              item.currentLevel + 1,
+                              `${item.name} Lv ${item.currentLevel + 1}`
+                            ),
+                    }),
                   ]);
                 })
               ),
@@ -2534,7 +2762,21 @@
                 : null,
               r.nextNotice
                 ? el('div', { className: 'advisor-subbox' }, [
-                    el('div', { className: 'advisor-subbox-label', textContent: 'Next Best Notice Upgrade' }),
+                    el('div', { className: 'subbox-header-row' }, [
+                      el('div', { className: 'advisor-subbox-label', textContent: 'Next Best Notice Upgrade' }),
+                      el('button', {
+                        type: 'button',
+                        className: 'upgrade-check-btn',
+                        textContent: '✓ +1 Lv',
+                        onClick: () =>
+                          setLevelOverride(
+                            'fishingNotices',
+                            r.nextNotice.index,
+                            r.nextNotice.currentLevel + 1,
+                            `${r.nextNotice.name} Lv ${r.nextNotice.currentLevel + 1}`
+                          ),
+                      }),
+                    ]),
                     el('div', {
                       className: 'advisor-subbox-title',
                       textContent: `${r.nextNotice.name} (${r.nextNotice.currentLevel}/${r.nextNotice.targetLevel})`,
@@ -2611,6 +2853,16 @@
             }),
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          hasAnyLevelOverride(['fishingUpgrades', 'fishingEnhances', 'fishingNotices'])
+            ? el('div', { className: 'advisor-card-actions' }, [
+                el('button', {
+                  type: 'button',
+                  className: 'upgrade-reset-btn',
+                  textContent: '↺ Reset manual checks',
+                  onClick: () => clearLevelOverrides(['fishingUpgrades', 'fishingEnhances', 'fishingNotices'], 'Fishing'),
+                }),
+              ])
+            : null,
           r.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: r.normalizedBuffNote }) : null,
           topObefishBox,
           noticeAndDockGrid,
@@ -2776,9 +3028,10 @@
         summary: parsed.summary,
       };
       if (!state.manualState) {
-        state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {} };
+        state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
       }
       state.manualState.ownedGemsAtImport = { ...(state.manualState.ownedGems || {}) };
+      state.manualState.levelOverrides = {};
       if (Array.isArray(parsed.autoCheckIds)) {
         for (const id of parsed.autoCheckIds) {
           state.checkedSet.add(id);
@@ -2815,6 +3068,9 @@
           ownedGemsAtImport: { ...(p.manualState.ownedGemsAtImport || {}) },
           ownedSkills: { ...(p.manualState.ownedSkills || {}) },
           ownedArchUpgrades: { ...(p.manualState.ownedArchUpgrades || {}) },
+          levelOverrides: p.manualState.levelOverrides && typeof p.manualState.levelOverrides === 'object'
+            ? JSON.parse(JSON.stringify(p.manualState.levelOverrides))
+            : {},
         };
       }
       if (

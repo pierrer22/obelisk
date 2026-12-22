@@ -1523,6 +1523,7 @@
         mode: mode,
         nextAction: 'Reach Obelisk ' + unlockObelisk + ' to unlock Stargazing',
         starName: null,
+        starIndex: null,
         currentLevel: 0,
         capLevel: 0,
         floors: [],
@@ -1543,10 +1544,13 @@
     var telescopeLv = ctx.statsLower ? toNum(regUpgrades[0], 1) : Math.min(23, Math.max(1, ctx.obeliskLevel - 22));
     var fStats = extractStarFarmingStats(ctx.statsLower, ctx.obeliskLevel);
 
+    var starOv = (ctx.manualState && ctx.manualState.levelOverrides && ctx.manualState.levelOverrides.stars) || {};
     var candidates = [];
     for (var i = 0; i < stars.length; i++) {
       var star = stars[i];
-      var curLv = ctx.statsLower ? toNum(starLevels[star.index], 0) : (star.index < telescopeLv ? 1 : 0);
+      var curLv = ctx.statsLower
+        ? toNum(starLevels[star.index], 0)
+        : Math.max(star.index < telescopeLv ? 1 : 0, toNum(starOv[star.index], 0));
       if (ctx.statsLower && curLv === 0) {
         // Not discovered yet — only consider if within telescope discovery range
         continue;
@@ -1605,6 +1609,7 @@
         mode: mode,
         nextAction: 'Unlock more Stars via Telescope or raise Star Level Caps',
         starName: null,
+        starIndex: null,
         currentLevel: 0,
         capLevel: 0,
         floors: [],
@@ -1626,6 +1631,7 @@
       mode: mode,
       nextAction: 'Farm ' + top.starName + ' (Lv ' + top.currentLevel + ' → ' + (top.currentLevel + 1) + '/' + top.capLevel + ')',
       starName: top.starName,
+      starIndex: top.index,
       currentLevel: top.currentLevel,
       capLevel: top.capLevel,
       floors: top.floors,
@@ -1675,7 +1681,10 @@
 
     var regArr = ctx.statsLower ? toArray(ctx.statsLower.stars_regular_upgrades_array) : [];
     var ssArr = ctx.statsLower ? toArray(ctx.statsLower.stars_super_star_upgrades_array) : [];
-    var telescopeLv = ctx.statsLower ? toNum(regArr[0], 0) : Math.min(23, Math.max(1, ctx.obeliskLevel - 22));
+    var sgLo = (ctx.manualState && ctx.manualState.levelOverrides) || {};
+    var sgRegOv = sgLo.starRegular || {};
+    var sgSsOv = sgLo.starSuper || {};
+    var telescopeLv = ctx.statsLower ? toNum(regArr[0], 0) : Math.max(Math.min(23, Math.max(1, ctx.obeliskLevel - 22)), toNum(sgRegOv[0], 0));
 
     var regularUpgrades = Array.isArray(sgCatalog.regularUpgrades) ? sgCatalog.regularUpgrades : [];
     var ssUpgrades = Array.isArray(sgCatalog.superStarUpgrades) ? sgCatalog.superStarUpgrades : [];
@@ -1686,7 +1695,7 @@
     var unmaxedRegular = [];
     for (var i = 0; i < regularUpgrades.length; i++) {
       var u = regularUpgrades[i];
-      var cur = ctx.statsLower ? toNum(regArr[u.index], 0) : 0;
+      var cur = ctx.statsLower ? toNum(regArr[u.index], 0) : toNum(sgRegOv[u.index], 0);
       var maxLv = toNum(u.maxLevel, 20);
       var milestones = Array.isArray(u.superStarMilestones) ? u.superStarMilestones : [];
       var remainingMilestones = [];
@@ -1744,11 +1753,23 @@
     var sStats = ctx.statsLower || {};
     var veins = Array.isArray(sgCatalog.veins) ? sgCatalog.veins : [];
     var veinUnlocked = ctx.obeliskLevel >= 19;
-    var researchedCount = (veinUnlocked && ctx.statsLower)
-      ? Math.min(veins.length, Math.max(0, Math.floor(toNum(sStats.vein_researched_array, -1)) + 1))
+    var researchedCount = veinUnlocked
+      ? Math.min(
+          veins.length,
+          Math.max(
+            ctx.statsLower ? Math.floor(toNum(sStats.vein_researched_array, -1)) + 1 : 0,
+            Math.floor(toNum(sgLo.veinResearched, 0))
+          )
+        )
       : 0;
-    var spawn2xCount = (veinUnlocked && ctx.statsLower)
-      ? Math.min(veins.length, Math.max(0, Math.floor(toNum(sStats.vein_2x_spawn_array, -1)) + 1))
+    var spawn2xCount = veinUnlocked
+      ? Math.min(
+          veins.length,
+          Math.max(
+            ctx.statsLower ? Math.floor(toNum(sStats.vein_2x_spawn_array, -1)) + 1 : 0,
+            Math.floor(toNum(sgLo.vein2xSpawn, 0))
+          )
+        )
       : 0;
     var nextResearch = (veinUnlocked && researchedCount < veins.length)
       ? Object.assign({}, veins[researchedCount], { worldLocked: veins[researchedCount].world > ctx.world })
@@ -1816,11 +1837,11 @@
     var unmaxedSS = [];
     for (var j = 0; j < ssUpgrades.length; j++) {
       var s = ssUpgrades[j];
-      var sCur = ctx.statsLower ? toNum(ssArr[s.index], 0) : 0;
+      var sCur = ctx.statsLower ? toNum(ssArr[s.index], 0) : toNum(sgSsOv[s.index], 0);
       if (sCur < toNum(s.maxLevel, 10)) {
         var sTReq = toNum(s.telescopeReq, 0);
         var prevReq = toNum(s.unlockPrevLevel, 0);
-        var prevCur = s.index > 0 ? (ctx.statsLower ? toNum(ssArr[s.index - 1], 0) : 0) : 999;
+        var prevCur = s.index > 0 ? (ctx.statsLower ? toNum(ssArr[s.index - 1], 0) : toNum(sgSsOv[s.index - 1], 0)) : 999;
         if (telescopeLv >= sTReq && prevCur >= prevReq) {
           unmaxedSS.push({
             index: s.index,
@@ -2078,11 +2099,78 @@
     var rawPickDmg = Math.max(1, toNum(s.pickaxe_damage, 1));
     var unbuffedDmg = rawPickDmg / Math.max(1, activeItemMult);
 
-    // Extra crit/dmg bonuses from manually-marked Skill Tree & Skin upgrades not yet in ExportStats
+    function calcUpgradeFactor(u, fromLv, toLv) {
+      if (toLv <= fromLv) return 1;
+      if (u.type === 'base_pickaxe') {
+        return ((toLv + 1) * (toLv + 2)) / ((fromLv + 1) * (fromLv + 2));
+      }
+      if (u.type === 'pct' || u.type === 'mult') {
+        return (1 + toLv * u.step) / (1 + fromLv * u.step);
+      }
+      if (u.type === 'per_card') {
+        return (1 + toLv * u.step * cardEst) / (1 + fromLv * u.step * cardEst);
+      }
+      if (u.type === 'per_statue') {
+        return (1 + toLv * u.step * statueScore) / (1 + fromLv * u.step * statueScore);
+      }
+      if (u.type === 'per_poly') {
+        return (1 + toLv * u.step * polyCards) / (1 + fromLv * u.step * polyCards);
+      }
+      return 1;
+    }
+
+    var obLo = (ctx.manualState && ctx.manualState.levelOverrides) || {};
+    var regOverrides = obLo.regularUpgrades || {};
+    var gemOverrides = obLo.gemUpgrades || {};
+    var chOverrides = obLo.challenges || {};
+    var hasLevelOverrides =
+      Object.keys(regOverrides).length > 0 ||
+      Object.keys(gemOverrides).length > 0 ||
+      Object.keys(chOverrides).length > 0;
+
+    // Extra crit/dmg bonuses from manually-marked Skill Tree, Skin, Bar, Store & Challenge upgrades not yet in ExportStats
     var extraCritDmg = 0;
     var extraUltraCrit = 0;
     var extraOmegaCrit = 0;
     var appliedManualBoosts = [];
+
+    var catalogUpgs = Array.isArray(pickCat.upgrades) ? pickCat.upgrades : [];
+    var resolvedCurLvById = {};
+    for (var mui = 0; mui < catalogUpgs.length; mui++) {
+      var mu = catalogUpgs[mui];
+      if (mu.world > ctx.world) continue;
+      var mMax = mu.worldCaps && mu.worldCaps[String(ctx.world)]
+        ? Math.min(mu.maxLevel, toNum(mu.worldCaps[String(ctx.world)], mu.maxLevel))
+        : mu.maxLevel;
+      var exportLv = Math.min(mMax, Math.max(0, Math.floor(toNum(regArr[mu.index], 0))));
+      var manualLv = Math.min(mMax, Math.max(exportLv, Math.floor(toNum(regOverrides[mu.index], 0))));
+      resolvedCurLvById[mu.id] = manualLv;
+      if (manualLv > exportLv) {
+        if (mu.type === 'armor_red') {
+          armorMult = Math.max(0.05, armorMult - (manualLv - exportLv) * toNum(mu.step, 0));
+          appliedManualBoosts.push(mu.name + ' (Lv ' + exportLv + '→' + manualLv + ')');
+        } else {
+          var mFac = calcUpgradeFactor(mu, exportLv, manualLv);
+          unbuffedDmg *= mFac;
+          appliedManualBoosts.push(mu.name + ' (Lv ' + exportLv + '→' + manualLv + ', ' + mFac.toFixed(2) + 'x)');
+        }
+      }
+    }
+
+    var challengeArmorDone = toNum(chArr[13], 0) >= 1 || toNum(chOverrides[13], 0) >= 1;
+    if (ctx.obeliskLevel >= 10 && toNum(chArr[13], 0) < 1 && toNum(chOverrides[13], 0) >= 1) {
+      armorMult = Math.max(0.05, armorMult - 0.12);
+      appliedManualBoosts.push('Challenge: Obelisk Armor (-12% Armor)');
+    }
+
+    var storeCap = 10 + toNum(s.gem_upgrade_cap_increase, 0);
+    var exportStoreCur = Math.min(storeCap, Math.max(0, Math.floor(toNum(gemArr[0], 0))));
+    var storeCur = Math.min(storeCap, Math.max(exportStoreCur, Math.floor(toNum(gemOverrides[0], 0))));
+    if (storeCur > exportStoreCur) {
+      var stFac = (1 + storeCur * 0.20) / (1 + exportStoreCur * 0.20);
+      unbuffedDmg *= stFac;
+      appliedManualBoosts.push('Store: Pickaxe Damage (Lv ' + exportStoreCur + '→' + storeCur + ', ' + stFac.toFixed(2) + 'x)');
+    }
 
     var skillNodeDefs = [
       { id: 'swing-harder', index: 3, name: 'Swing Harder', spCost: 1, minOb: 4, mult: 1.20, costLabel: '1 SP (~125 Gems)' },
@@ -2186,26 +2274,6 @@
       itemReadinessStatus = 'Not enough with all items (' + formatSci(dmgAllItems) + ' vs ' + formatSci(effArmor) + ' armor): need ' + multNeededPierceWithAllItems.toFixed(2) + 'x to pierce (' + multNeededWithAllItems.toFixed(2) + 'x for 1-fight kill)';
     }
 
-    function calcUpgradeFactor(u, fromLv, toLv) {
-      if (toLv <= fromLv) return 1;
-      if (u.type === 'base_pickaxe') {
-        return ((toLv + 1) * (toLv + 2)) / ((fromLv + 1) * (fromLv + 2));
-      }
-      if (u.type === 'pct' || u.type === 'mult') {
-        return (1 + toLv * u.step) / (1 + fromLv * u.step);
-      }
-      if (u.type === 'per_card') {
-        return (1 + toLv * u.step * cardEst) / (1 + fromLv * u.step * cardEst);
-      }
-      if (u.type === 'per_statue') {
-        return (1 + toLv * u.step * statueScore) / (1 + fromLv * u.step * statueScore);
-      }
-      if (u.type === 'per_poly') {
-        return (1 + toLv * u.step * polyCards) / (1 + fromLv * u.step * polyCards);
-      }
-      return 1;
-    }
-
     function stepHours(au, lvNow, simSpLeft) {
       if (au.category === 'Skill' && au.spCost > 0) {
         var spLeft = Math.max(0, au.spCost - Math.max(0, toNum(simSpLeft, 0)));
@@ -2222,7 +2290,6 @@
       return baseStepHr * Math.pow(growth, Math.max(0, lvNow - au.currentLevel));
     }
 
-    var catalogUpgs = Array.isArray(pickCat.upgrades) ? pickCat.upgrades : [];
     var includeGemPurchases = ctx.obeliskIncludeGems !== false;
     var worldMaxPickaxeLv = 171;
     var available = [];
@@ -2234,7 +2301,9 @@
         ? Math.min(u.maxLevel, toNum(u.worldCaps[String(ctx.world)], u.maxLevel))
         : u.maxLevel;
       if (u.id === 'upgrade-pickaxe') worldMaxPickaxeLv = effectiveMax;
-      var curLv = Math.min(effectiveMax, Math.max(0, Math.floor(toNum(regArr[u.index], 0))));
+      var curLv = resolvedCurLvById[u.id] !== undefined
+        ? resolvedCurLvById[u.id]
+        : Math.min(effectiveMax, Math.max(0, Math.floor(toNum(regArr[u.index], 0))));
       if (curLv >= effectiveMax) continue;
       available.push({
         id: u.id, index: u.index, name: u.name,
@@ -2247,7 +2316,7 @@
     }
 
     // Challenge: Obelisk Armor (-12%, 30 Challenge Coins)
-    if (ctx.obeliskLevel >= 10 && toNum(chArr[13], 0) < 1) {
+    if (ctx.obeliskLevel >= 10 && !challengeArmorDone) {
       available.push({
         id: 'challenge-obelisk-armor', index: 13, name: 'Challenge: Obelisk Armor',
         category: 'Armor • Challenge', type: 'armor_red', step: 0.12, estHours: 4,
@@ -2277,8 +2346,6 @@
           currentLevel: 0, maxLevel: 1, world: 1, xpReq: 0, costBar: '1,200 Gems', maxFactor: 1.5
         });
       }
-      var storeCap = 10 + toNum(s.gem_upgrade_cap_increase, 0);
-      var storeCur = Math.min(storeCap, Math.max(0, Math.floor(toNum(gemArr[0], 0))));
       if (storeCur < storeCap) {
         available.push({
           id: 'store-pickaxe-dmg', index: 0, name: 'Store: Pickaxe Damage (+0.20x/lv)',
@@ -2296,6 +2363,30 @@
       }
     }
 
+    function makeObeliskCheckAction(item, targetLv) {
+      if (item.category === 'Skill') {
+        return {
+          kind: 'skill',
+          id: String(item.id || '').replace(/^skill-/, ''),
+          spCost: item.spCost || 0,
+          label: item.name
+        };
+      }
+      if (item.id === 'duck-pet-skin') {
+        return { kind: 'owned_gem', id: 'buy-duck-skin', label: item.name };
+      }
+      if (item.id === 'dwarf-pet-skin') {
+        return { kind: 'owned_gem', id: 'buy-dwarf-skin', label: item.name };
+      }
+      if (item.id === 'store-pickaxe-dmg') {
+        return { kind: 'gem_upgrade', index: 0, targetLevel: targetLv, label: item.name };
+      }
+      if (item.id === 'challenge-obelisk-armor') {
+        return { kind: 'challenge', index: 13, targetLevel: 1, label: item.name };
+      }
+      return { kind: 'regular', index: item.index, targetLevel: targetLv, label: item.name };
+    }
+
     // Build allFeasibleRanked (every available upgrade with total estHours, sorted fastest-first)
     var allFeasibleRanked = available.map(function (au) {
       var fullHrs = 0;
@@ -2308,7 +2399,8 @@
         currentLevel: au.currentLevel, maxLevel: au.maxLevel,
         levelLabel: au.maxLevel === 1 ? (au.category === 'Skill' ? 'Unlock' : 'Buy') : ('Lv ' + au.currentLevel + ' → ' + au.maxLevel),
         gainMult: au.maxFactor, note: note, costBar: au.costBar,
-        estHours: fullHrs, estTimeLabel: formatHours(fullHrs)
+        estHours: fullHrs, estTimeLabel: formatHours(fullHrs),
+        checkAction: makeObeliskCheckAction(au, au.maxLevel)
       };
     }).sort(function (a, b) { return a.estHours - b.estHours; });
 
@@ -2361,7 +2453,7 @@
       if (!acc[bestItem.id]) {
         acc[bestItem.id] = {
           id: bestItem.id, index: bestItem.index, name: bestItem.name, category: bestItem.category,
-          type: bestItem.type, step: bestItem.step,
+          type: bestItem.type, step: bestItem.step, spCost: bestItem.spCost || 0,
           currentLevel: bestItem.currentLevel, targetLevel: bestItem.currentLevel, maxLevel: bestItem.maxLevel,
           levelsAdded: 0, gainMult: 1, estHours: 0, costBar: bestItem.costBar, xpReq: bestItem.xpReq
         };
@@ -2394,7 +2486,8 @@
         levelLabel: it.maxLevel === 1 ? (it.category === 'Skill' ? 'Unlock' : 'Buy') : ('Lv ' + it.currentLevel + ' → ' + it.targetLevel),
         levelsAdded: it.levelsAdded, gainMult: it.gainMult,
         estHours: it.estHours, estTimeLabel: formatHours(it.estHours),
-        note: note, costBar: it.costBar, xpReq: it.xpReq
+        note: note, costBar: it.costBar, xpReq: it.xpReq,
+        checkAction: makeObeliskCheckAction(it, it.targetLevel)
       };
     }).sort(function (a, b) { return a.estHours - b.estHours; });
 
@@ -2440,6 +2533,7 @@
       totalPlanHours: totalPlanHours,
       totalPlanTimeLabel: totalPlanTimeLabel,
       appliedManualBoosts: appliedManualBoosts,
+      hasLevelOverrides: hasLevelOverrides,
       baseArmor: baseArmor,
       effArmor: effArmor,
       baseHp: baseHp,
@@ -2998,6 +3092,9 @@
       for (var ui = 0; ui < 18; ui++) upgArr[ui] = toNum(upgArrRaw[ui], 0);
       for (var ei = 0; ei < 15; ei++) enhArr[ei] = toNum(enhArrRaw[ei], 0);
     } else {
+      var fishLo = (ctx.manualState && ctx.manualState.levelOverrides) || {};
+      var fuOv = fishLo.fishingUpgrades || {};
+      var feOv = fishLo.fishingEnhances || {};
       var delta = Math.max(0, ctx.obeliskLevel - unlockObelisk);
       var defT1 = Math.min(5, Math.floor(delta / 2));
       var defT2 = ctx.obeliskLevel >= 55 ? Math.min(5, Math.floor((ctx.obeliskLevel - 55) / 3) + 1) : 0;
@@ -3013,6 +3110,12 @@
         upgArr[6] = Math.min(20, delta);
       }
       upgArr[12] = defT2;
+      for (var fui = 0; fui < 18; fui++) {
+        if (fuOv[fui] !== undefined) upgArr[fui] = Math.max(upgArr[fui], Math.floor(toNum(fuOv[fui], 0)));
+      }
+      for (var fei = 0; fei < 15; fei++) {
+        if (feOv[fei] !== undefined) enhArr[fei] = Math.max(enhArr[fei], Math.floor(toNum(feOv[fei], 0)));
+      }
     }
 
     var t1Boat = upgArr[2];
@@ -3218,9 +3321,12 @@
       for (var sn = 0; sn < stNodes.length; sn++) skillNodesById[stNodes[sn].id] = stNodes[sn];
 
       var fSkills = Array.isArray(obefish.fishingSkills) ? obefish.fishingSkills : [];
+      var ownedSkillsFish = (ctx.manualState && ctx.manualState.ownedSkills) || {};
       for (var fs = 0; fs < fSkills.length; fs++) {
         var sk = fSkills[fs];
-        var sCur = toNum(skillArr[sk.index], 0);
+        var manualSkRaw = ownedSkillsFish[sk.skillId];
+        var manualSkLv = manualSkRaw === true ? 1 : toNum(manualSkRaw, 0);
+        var sCur = Math.max(toNum(skillArr[sk.index], 0), manualSkLv);
         var sMax = toNum(sk.maxLevel, 3);
         if (sCur >= sMax) continue;
 
@@ -3229,7 +3335,7 @@
           var prereqOk = false;
           for (var pr = 0; pr < stNode.prereqs.length; pr++) {
             var pNode = skillNodesById[stNode.prereqs[pr]];
-            if (pNode && toNum(skillArr[pNode.index], 0) > 0) {
+            if (pNode && (toNum(skillArr[pNode.index], 0) > 0 || Boolean(ownedSkillsFish[pNode.id]))) {
               prereqOk = true;
               break;
             }
@@ -3926,11 +4032,50 @@
   /**
    * 2. Compute full Next Steps recommendations across all 6 domains.
    */
+  function applyStatsLevelOverrides(statsLower, manualState) {
+    if (!statsLower) return null;
+    var lo = manualState && manualState.levelOverrides;
+    if (!lo || typeof lo !== 'object') return statsLower;
+    var s = Object.assign({}, statsLower);
+
+    function mergeArray(arrKey, ovMap) {
+      if (!ovMap || typeof ovMap !== 'object') return;
+      var keys = Object.keys(ovMap);
+      if (keys.length === 0) return;
+      var arr = toArray(s[arrKey]).slice();
+      for (var i = 0; i < keys.length; i++) {
+        var idx = Number(keys[i]);
+        if (!Number.isInteger(idx) || idx < 0) continue;
+        var val = Math.max(0, Math.floor(toNum(ovMap[keys[i]], 0)));
+        while (arr.length <= idx) arr.push(0);
+        arr[idx] = Math.max(toNum(arr[idx], 0), val);
+      }
+      s[arrKey] = arr;
+    }
+
+    mergeArray('stars_star_level_array', lo.stars);
+    mergeArray('stars_regular_upgrades_array', lo.starRegular);
+    mergeArray('stars_super_star_upgrades_array', lo.starSuper);
+    mergeArray('fishing_upgrades_array', lo.fishingUpgrades);
+    mergeArray('fishing_enhance_array', lo.fishingEnhances);
+    mergeArray('fishing_notices_array', lo.fishingNotices);
+
+    if (Number.isFinite(Number(lo.veinResearched)) && Number(lo.veinResearched) > 0) {
+      s.vein_researched_array = Math.max(toNum(s.vein_researched_array, -1), Math.floor(Number(lo.veinResearched)) - 1);
+    }
+    if (Number.isFinite(Number(lo.vein2xSpawn)) && Number(lo.vein2xSpawn) > 0) {
+      s.vein_2x_spawn_array = Math.max(toNum(s.vein_2x_spawn_array, -1), Math.floor(Number(lo.vein2xSpawn)) - 1);
+    }
+
+    return s;
+  }
+
   function computeRecommendations(input, progressionData, catalog) {
     var opts = input || {};
-    var statsLower = extractStatsLower(opts.exportStats);
-    var obeliskLevel = toNum(opts.obeliskLevel, statsLower ? toNum(statsLower.obelisk_level, 0) : 0);
-    var world = statsLower ? toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel)) : inferWorldFromObelisk(obeliskLevel);
+    var rawStatsLower = extractStatsLower(opts.exportStats);
+    var statsLower = applyStatsLevelOverrides(rawStatsLower, opts.manualState);
+    var obeliskLevel = toNum(opts.obeliskLevel, rawStatsLower ? toNum(rawStatsLower.obelisk_level, 0) : 0);
+    var world = rawStatsLower ? toNum(rawStatsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel)) : inferWorldFromObelisk(obeliskLevel);
 
     var skillPointsOwned = Math.max(
       0,
@@ -3946,6 +4091,7 @@
       obeliskLevel: obeliskLevel,
       world: world,
       checkedSet: normalizeCheckedSet(opts.checkedSet),
+      rawStatsLower: rawStatsLower,
       statsLower: statsLower,
       manualState: opts.manualState || {},
       starOptMode: opts.starOptMode || 'balanced',
