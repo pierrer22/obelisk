@@ -1407,6 +1407,68 @@
     return Math.min(maxCap, Math.max(cap, currentLevel));
   }
 
+  function extractStarFloorList(star) {
+    if (!star || !star.floors) return [];
+    if (Array.isArray(star.floors)) {
+      return star.floors.map(function (fl, idx) {
+        if (typeof fl === 'number') return { slot: String(idx + 1), floor: fl, debuff: '' };
+        return { slot: fl.slot || String(idx + 1), floor: toNum(fl.floor, 999), debuff: fl.debuff || '' };
+      });
+    }
+    if (typeof star.floors === 'object') {
+      return Object.keys(star.floors).map(function (slot) {
+        return { slot: slot, floor: toNum(star.floors[slot], 999), debuff: '' };
+      });
+    }
+    return [];
+  }
+
+  function evaluateStarImpact(star, curLv, fStats) {
+    var idx = toNum(star && star.index, -1);
+    switch (idx) {
+      case 0: return { balancedPts: 7.0, starEconPts: 6.5, impactNote: 'Veins feed Stargazing upgrades' };
+      case 1:
+        if (fStats.autoCatchChance >= 100) {
+          return { balancedPts: 4.5, starEconPts: 0.5, impactNote: 'Auto-Catch already 100% (only +12% Pickaxe Dmg left)' };
+        }
+        return { balancedPts: 16, starEconPts: 16, impactNote: 'Direct Auto-Catch (+2%) + Pickaxe Dmg' };
+      case 2: return { balancedPts: 15, starEconPts: 15, impactNote: 'Direct Star & Super Star Spawn (+2%) + Golden Floor Multi' };
+      case 3: return { balancedPts: 3.5, starEconPts: 1.5, impactNote: 'Contract points & cost (indirect utility)' };
+      case 4: return { balancedPts: 15, starEconPts: 14, impactNote: 'Workshop Cap +1 & +4% Triple Super Star' };
+      case 5: return { balancedPts: 13, starEconPts: 13, impactNote: 'Bomb Recharge +1% & Super Star Spawn +1%' };
+      case 6: return { balancedPts: 7.5, starEconPts: 2.5, impactNote: 'Triple Lootbug +1% (Gems) & Prestige +5%' };
+      case 7: return { balancedPts: 13, starEconPts: 12, impactNote: 'All Star Multi +0.5% & Pickaxe Dmg +15%' };
+      case 8:
+        if (fStats.tripleChance < 100) {
+          return { balancedPts: 13, starEconPts: 13, impactNote: 'Triple Star +1% & Lootbug Spawn +2%' };
+        }
+        return { balancedPts: 6.5, starEconPts: 3.0, impactNote: 'Lootbug Spawn +2% (Triple Star capped)' };
+      case 9: return { balancedPts: 5.0, starEconPts: 2.0, impactNote: 'Exp +15% & Item Duration +1%' };
+      case 10:
+        return {
+          balancedPts: curLv < 10 ? 9.5 : 6.5,
+          starEconPts: 2.5,
+          impactNote: curLv < 10 ? 'Bar Craft -1%, Golden Lootbug +1% & Eros Idol (Lv 10)' : 'Bar Craft -1% & Golden Lootbug +1%'
+        };
+      case 11: return { balancedPts: 16, starEconPts: 1.5, impactNote: 'Pet Level Cap +1 & Rainbow Floor Multi +10x' };
+      case 12: return { balancedPts: 12, starEconPts: 2.5, impactNote: 'Banked Freebie & Lootbug Cap +1' };
+      case 13: return { balancedPts: 7.5, starEconPts: 2.0, impactNote: '100x Craft & Golden Ore Chance' };
+      case 14: return { balancedPts: 11, starEconPts: 10, impactNote: 'Direct Star Supernova Chance +0.15% & Golden Ore Multi' };
+      case 15: return { balancedPts: 7.5, starEconPts: 2.0, impactNote: 'Galactic Rainbow Chance & Multi' };
+      case 16: return { balancedPts: 10, starEconPts: 2.0, impactNote: 'Poly Ore Card Multi & Fish Income' };
+      case 17: return { balancedPts: 14, starEconPts: 9.5, impactNote: 'Starburst/Chain/Midas/Veinseeker Drone grade caps +1' };
+      case 18: return { balancedPts: 11, starEconPts: 2.5, impactNote: 'All Floor Multi +2% & Stonks' };
+      case 19:
+        return {
+          balancedPts: 7.5,
+          starEconPts: fStats.radiantChance > 0 ? 9.0 : 2.0,
+          impactNote: 'Star Radiant Multi & Infernal Card Bonus'
+        };
+      default:
+        return { balancedPts: 7.5, starEconPts: 2.0, impactNote: (star && star.effectPerLevel) || 'Late-game progression' };
+    }
+  }
+
   function extractStarFarmingStats(statsLower, obeliskLevel) {
     if (!statsLower) {
       var obScale = Math.max(0, obeliskLevel - 23);
@@ -1424,6 +1486,11 @@
         novagiantMulti: 1 + (obeliskLevel >= 40 ? 0.5 : 0),
         allStarMulti: 1 + obScale * 0.25,
         gameSpeedMulti: 1 + obScale * 0.05,
+        oresPerScreen: 10,
+        floorClearReq: 0.85,
+        pickAtkSpd: 4 + obScale * 0.35,
+        multiRockChance: Math.min(200, obScale * 6),
+        hasChainDrone: obeliskLevel >= 20,
         maxFloor: obeliskLevel >= 64 ? 132 : obeliskLevel >= 42 ? 102 : obeliskLevel >= 19 ? 72 : 42,
         isEstimated: true
       };
@@ -1451,21 +1518,25 @@
       novagiantMulti: toNum(statsLower.novagiant_combo_multi, 1),
       allStarMulti: toNum(statsLower.all_star_multi, 1),
       gameSpeedMulti: toNum(statsLower.game_speed_multi, 1),
+      oresPerScreen: toNum(statsLower.ores_per_screen, 10),
+      floorClearReq: toNum(statsLower.floor_clear_requirement_multi, 0.85),
+      pickAtkSpd: toNum(statsLower.pickaxe_attack_speed_per_second, 4),
+      multiRockChance: toNum(statsLower.multi_rock_chance, 0),
+      hasChainDrone: Boolean(statsLower.is_drone_chain_equipped),
       maxFloor: maxFloor,
       isEstimated: false
     };
   }
 
   function computeStarRatePerHour(star, fStats) {
-    var floors = Array.isArray(star.floors) ? star.floors : [];
+    var floors = extractStarFloorList(star);
     var reachableCount = 0;
     var speedFactorSum = 0;
     for (var i = 0; i < floors.length; i++) {
       var fl = floors[i];
-      var flNum = typeof fl === 'number' ? fl : toNum(fl.floor, 999);
-      if (flNum <= fStats.maxFloor) {
+      if (fl.floor <= fStats.maxFloor) {
         reachableCount++;
-        var debuff = (typeof fl === 'object' && fl.debuff) ? String(fl.debuff).toLowerCase() : '';
+        var debuff = String(fl.debuff || '').toLowerCase();
         var factor = 1.0;
         if (debuff.indexOf('-40%') !== -1) factor = 0.6;
         else if (debuff.indexOf('-25%') !== -1) factor = 0.75;
@@ -1475,14 +1546,18 @@
     }
 
     if (floors.length > 0 && reachableCount === 0) {
-      return { starsPerHour: 0, reachableFraction: 0 };
+      return { starsPerHour: 0, clearRate: 0, reachableFraction: 0, reachableCount: 0, totalFloors: floors.length, expectedValue: 0 };
     }
 
     var reachableFraction = floors.length > 0 ? reachableCount / floors.length : 1;
     var avgFloorFactor = reachableCount > 0 ? speedFactorSum / reachableCount : 1;
 
-    var baseClearsPerHour = 240;
-    var clearRate = baseClearsPerHour * Math.min(6, Math.max(0.5, fStats.gameSpeedMulti)) * avgFloorFactor;
+    var oresToClear = Math.max(1, fStats.oresPerScreen * fStats.floorClearReq);
+    var killsPerGameSec = Math.max(1, fStats.pickAtkSpd * (1 + fStats.multiRockChance / 100));
+    var minClearSec = fStats.hasChainDrone ? 2.2 : 2.6;
+    var secPerClear = Math.max(minClearSec, 1.9 + oresToClear / killsPerGameSec);
+    var clearRate = (3600 / secPerClear) * Math.min(6, Math.max(0.5, fStats.gameSpeedMulti)) * avgFloorFactor;
+
     var pSpawn = Math.min(1, (1 / 50) * fStats.starSpawnRate);
     var p2 = Math.min(1, Math.max(0, fStats.doubleChance / 100));
     var p3 = Math.min(1, Math.max(0, fStats.tripleChance / 100));
@@ -1505,7 +1580,10 @@
     var starsPerHour = clearRate * pSpawn * expectedCount * expectedValue * catchRate * reachableFraction;
     return {
       starsPerHour: starsPerHour,
+      clearRate: clearRate,
       reachableFraction: reachableFraction,
+      reachableCount: reachableCount,
+      totalFloors: floors.length,
       expectedValue: expectedValue
     };
   }
@@ -1564,15 +1642,16 @@
       var nextCost = computeStarNextCost(star, curLv);
       var estHours = nextCost / rateInfo.starsPerHour;
 
-      var econW = toNum(star.economyWeight, 5);
-      var progW = toNum(star.progressionWeight, 5);
+      var impact = evaluateStarImpact(star, curLv, fStats);
+      var impactPts = mode === 'star_economy' ? impact.starEconPts : impact.balancedPts;
       var score;
+      var scoreBreakdown;
       if (mode === 'fastest_level') {
-        score = 1 / Math.max(0.001, estHours);
-      } else if (mode === 'star_economy') {
-        score = (econW * 100) / Math.max(0.05, estHours);
+        score = Math.round(100 / Math.max(0.05, estHours));
+        scoreBreakdown = '100 ÷ ' + estHours.toFixed(2) + 'h = ' + score;
       } else {
-        score = ((econW * 0.6 + progW * 0.4) * 100) / Math.max(0.05, estHours);
+        score = Math.round((impactPts * 10) / Math.pow(Math.max(0.25, estHours), 0.55));
+        scoreBreakdown = 'Impact ' + impactPts + '/16 (' + impact.impactNote + ') ÷ ' + estHours.toFixed(2) + 'h^0.55 = ' + score;
       }
 
       candidates.push({
@@ -1581,13 +1660,19 @@
         starName: star.name,
         currentLevel: curLv,
         capLevel: capLv,
-        floors: Array.isArray(star.floors) ? star.floors : [],
+        floors: extractStarFloorList(star).map(function (f) { return f.floor; }),
+        reachableCount: rateInfo.reachableCount,
+        totalFloors: rateInfo.totalFloors,
         nextCost: nextCost,
         costDisplay: formatCompactNumber(nextCost) + ' ' + star.name,
         starsPerHour: rateInfo.starsPerHour,
+        clearRate: rateInfo.clearRate,
         estHours: estHours,
         estTimeLabel: formatHours(estHours),
         valuePerHour: score,
+        impactPts: impactPts,
+        impactNote: impact.impactNote,
+        scoreBreakdown: scoreBreakdown,
         reason: (star.effectPerLevel || '') + (star.milestoneNote ? ' • ' + star.milestoneNote : '')
       });
     }
@@ -1625,6 +1710,13 @@
     }
 
     var top = candidates[0];
+    var formulaLabel = mode === 'fastest_level'
+      ? 'Fastest Level: 100 ÷ Hours'
+      : (mode === 'star_economy'
+          ? 'Star Economy: (Direct Star Impact × 10) ÷ Hours^0.55'
+          : 'Balanced: (Impact × 10) ÷ Hours^0.55');
+    var scoreMethodSummary = formulaLabel + ' • ~' + Math.round(top.starsPerHour).toLocaleString('en-US') + ' ★/hr at ~' + Math.round(top.clearRate).toLocaleString('en-US') + ' clears/hr (live ExportStats rate)';
+
     return {
       unlocked: true,
       unlockObelisk: unlockObelisk,
@@ -1638,6 +1730,9 @@
       nextCost: top.nextCost,
       estHours: top.estHours,
       estTimeLabel: top.estTimeLabel,
+      starsPerHour: Math.round(top.starsPerHour),
+      clearsPerHour: Math.round(top.clearRate),
+      scoreMethodSummary: scoreMethodSummary,
       valuePerHour: top.valuePerHour,
       reason: top.reason,
       ranked: candidates.slice(0, 5),

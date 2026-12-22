@@ -1818,7 +1818,10 @@
                       el('td', { textContent: flStr }),
                       el('td', { textContent: formatCompactNumber(row.nextCost) }),
                       el('td', { textContent: row.estTimeLabel }),
-                      el('td', { textContent: String(Math.round(row.valuePerHour || 0)) }),
+                      el('td', {
+                        textContent: String(Math.round(row.valuePerHour || 0)),
+                        title: row.scoreBreakdown || '',
+                      }),
                       el('td', {}, [
                         el('button', {
                           type: 'button',
@@ -1859,6 +1862,24 @@
             ])
           : null;
 
+      const scoreHowEl =
+        r.unlocked && r.scoreMethodSummary
+          ? el('details', { className: 'advisor-queue-details', id: 'star-score-breakdown' }, [
+              el('summary', { textContent: 'How Star Scores Work' }),
+              el('p', { className: 'plat-budget-footnote', style: 'margin:0.35rem 0 0.4rem;', textContent: r.scoreMethodSummary }),
+              el(
+                'ul',
+                { className: 'advisor-queue-list' },
+                rankedRows.map((row) =>
+                  el('li', {}, [
+                    el('strong', { textContent: `${row.starName}: ` }),
+                    `${row.scoreBreakdown || `Score ${Math.round(row.valuePerHour || 0)}`}`,
+                  ])
+                )
+              ),
+            ])
+          : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-bestStar', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
@@ -1876,6 +1897,7 @@
           r.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: r.normalizedBuffNote }) : null,
           floorBadgesEl,
           rankedTable,
+          scoreHowEl,
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
