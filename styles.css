@@ -3188,6 +3188,63 @@ body,
   border-radius: var(--radius-sm);
 }
 
+.arch-level-order-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.arch-level-order-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.arch-level-order-table th,
+.arch-level-order-table td {
+  padding: 0.36rem 0.38rem;
+  vertical-align: middle;
+}
+
+.arch-level-order-table .arch-col-rank {
+  width: 2.2rem;
+  white-space: nowrap;
+}
+
+.arch-level-order-table .arch-col-upgrade {
+  width: auto;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.arch-level-order-table .arch-col-lv {
+  width: 3.1rem;
+  white-space: nowrap;
+}
+
+.arch-level-order-table .arch-col-cost {
+  width: 5.9rem;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.arch-cost-cum {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  margin-top: 0.08rem;
+}
+
+.arch-level-order-table .arch-col-action {
+  width: 4.3rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.arch-level-order-table .arch-col-action .arch-rarity-check-btn {
+  padding: 0.18rem 0.34rem;
+  font-size: 0.7rem;
+}
+
 .arch-level-meta-row {
   display: flex;
   flex-wrap: wrap;
@@ -3310,6 +3367,28 @@ body,
 }
 
 @media (max-width: 600px) {
+  .arch-level-order-table th,
+  .arch-level-order-table td {
+    padding: 0.3rem 0.25rem;
+    font-size: 0.72rem;
+  }
+
+  .arch-level-order-table .arch-col-rank {
+    width: 1.9rem;
+  }
+
+  .arch-level-order-table .arch-col-lv {
+    width: 2.7rem;
+  }
+
+  .arch-level-order-table .arch-col-cost {
+    width: 4.9rem;
+  }
+
+  .arch-level-order-table .arch-col-action {
+    width: 3.9rem;
+  }
+
   .arch-stepper-row {
     flex-direction: column;
     align-items: flex-start;

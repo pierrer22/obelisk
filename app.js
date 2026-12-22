@@ -2583,14 +2583,14 @@
               gemSummaryBar,
               shownRows.length > 0
                 ? el('div', { className: 'ranked-stars-table-wrap arch-level-order-wrap' }, [
-                    el('table', { className: 'ranked-stars-table' }, [
+                    el('table', { className: 'ranked-stars-table arch-level-order-table' }, [
                       el('thead', {}, [
                         el('tr', {}, [
-                          el('th', { textContent: '#' }),
-                          el('th', { textContent: 'Upgrade' }),
-                          el('th', { textContent: 'Lv' }),
-                          el('th', { textContent: 'Cost' }),
-                          el('th', { textContent: '' }),
+                          el('th', { className: 'arch-col-rank', textContent: '#' }),
+                          el('th', { className: 'arch-col-upgrade', textContent: 'Upgrade' }),
+                          el('th', { className: 'arch-col-lv', textContent: 'Lv' }),
+                          el('th', { className: 'arch-col-cost', textContent: 'Cost' }),
+                          el('th', { className: 'arch-col-action', textContent: '' }),
                         ]),
                       ]),
                       el(
@@ -2603,10 +2603,9 @@
                             ? row.globalRank
                             : row.currencyRank;
                           const rarClass = `is-${String(row.fragmentType || '').toLowerCase()}`;
-                          const costText =
-                            isGemFilter && !row.done
-                              ? `${row.costLabel} (Σ ${Math.round(row.cumRemainingCost || 0).toLocaleString('en-US')})`
-                              : row.costLabel;
+                          const displayName = isGemFilter
+                            ? String(row.name || '').replace(/^Gem Upgrade:\s*/i, '')
+                            : row.name;
                           const rowClasses = [];
                           if (row.done) rowClasses.push('arch-row-done');
                           else if (row.softCapped) rowClasses.push('arch-row-softcap');
@@ -2615,10 +2614,10 @@
                               ? 'badge badge-repeatable'
                               : 'badge badge-muted';
                           return el('tr', { className: rowClasses.join(' ') }, [
-                            el('td', { textContent: String(rankNum || '') }),
-                            el('td', {}, [
+                            el('td', { className: 'arch-col-rank', textContent: String(rankNum || '') }),
+                            el('td', { className: 'arch-col-upgrade' }, [
                               el('div', { className: 'arch-level-meta-row' }, [
-                                el('strong', { textContent: row.name }),
+                                el('strong', { textContent: displayName }),
                                 activeFilter === 'All Frags'
                                   ? el('span', { className: `arch-rarity-badge ${rarClass}`, textContent: row.fragmentType })
                                   : null,
@@ -2633,9 +2632,17 @@
                                 ? el('div', { className: 'arch-level-bonus', textContent: row.bonus })
                                 : null,
                             ]),
-                            el('td', { textContent: `${row.level}/${row.maxLevel}` }),
-                            el('td', { textContent: costText }),
-                            el('td', {}, [
+                            el('td', { className: 'arch-col-lv', textContent: `${row.level}/${row.maxLevel}` }),
+                            el('td', { className: 'arch-col-cost' }, [
+                              el('div', { textContent: row.costLabel }),
+                              isGemFilter && !row.done
+                                ? el('div', {
+                                    className: 'arch-cost-cum',
+                                    textContent: `Σ ${Math.round(row.cumRemainingCost || 0).toLocaleString('en-US')}`,
+                                  })
+                                : null,
+                            ]),
+                            el('td', { className: 'arch-col-action' }, [
                               row.done
                                 ? el('span', { className: 'badge badge-muted', textContent: '✓' })
                                 : el('button', {
