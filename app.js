@@ -1944,7 +1944,10 @@
                   : 'All Regular Maxed',
               }),
               r.nextRegular
-                ? el('div', { className: 'advisor-subbox-note', textContent: r.nextRegular.costNote })
+                ? el('div', {
+                    className: 'advisor-subbox-note',
+                    textContent: `Next: ${r.nextRegular.nextCostLabel || r.nextRegular.costNote}`,
+                  })
                 : null,
             ]),
             el('div', { className: 'advisor-subbox' }, [
@@ -2075,6 +2078,53 @@
             ])
           : null;
 
+      const remainingVeins = Array.isArray(r.remainingVeinTotals) ? r.remainingVeinTotals : [];
+      const nextLvCosts = Array.isArray(r.nextLevelCosts) ? r.nextLevelCosts : [];
+      const veinsNeededDrawer =
+        r.unlocked && remainingVeins.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'stargazing-veins-needed' }, [
+              el('summary', {
+                textContent: `Remaining Veins Needed (W${r.currentWorld || 2} Cap — ${remainingVeins.length} resources)`,
+              }),
+              nextLvCosts.length > 0
+                ? el(
+                    'ul',
+                    { className: 'advisor-queue-list', style: 'margin-bottom:0.45rem;' },
+                    nextLvCosts.map((nc) =>
+                      el('li', {}, [
+                        el('strong', { textContent: `${nc.name} Lv ${nc.nextLevel}: ` }),
+                        nc.label,
+                      ])
+                    )
+                  )
+                : null,
+              el('div', { className: 'ranked-stars-table-wrap' }, [
+                el('table', { className: 'ranked-stars-table' }, [
+                  el('thead', {}, [
+                    el('tr', {}, [
+                      el('th', { textContent: 'Resource' }),
+                      el('th', { textContent: 'Total' }),
+                      el('th', { textContent: 'Lvs' }),
+                      el('th', { textContent: 'Used By' }),
+                    ]),
+                  ]),
+                  el(
+                    'tbody',
+                    {},
+                    remainingVeins.map((rv) =>
+                      el('tr', {}, [
+                        el('td', {}, el('strong', { textContent: rv.resource })),
+                        el('td', { textContent: rv.totalLabel }),
+                        el('td', { textContent: String(rv.levelsCount) }),
+                        el('td', { textContent: rv.upgradesLabel }),
+                      ])
+                    )
+                  ),
+                ]),
+              ]),
+            ])
+          : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-stargazing', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
@@ -2099,6 +2149,7 @@
               ])
             : null,
           subGrid,
+          veinsNeededDrawer,
           veinSectionEl,
           ...renderAdvisorQueueAndFooter(r),
         ]

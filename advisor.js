@@ -1751,6 +1751,28 @@
   /* Domain 4: Stargazing Upgrades (Regular + Super Star Hold Rule)            */
   /* ------------------------------------------------------------------------ */
 
+  function computeSgRegularLevelCost(u, targetLv) {
+    var spec = u && u.costSpec;
+    if (!spec) return null;
+    var val = toNum(spec.base, 0);
+    var scale = toNum(spec.scale, 1.25);
+    var ovLvl = spec.overrideLevel || {};
+    var ovScale = spec.overrideScaling || {};
+    var ovType = spec.overrideCostType || {};
+    for (var lv = 1; lv <= targetLv; lv++) {
+      if (lv > 1) val = val * scale;
+      if (ovScale[String(lv)] !== undefined) scale = toNum(ovScale[String(lv)], scale);
+      if (ovLvl[String(lv)] !== undefined) val = toNum(ovLvl[String(lv)], val);
+    }
+    var amount = Math.floor(val);
+    var resource = ovType[String(targetLv)] || spec.defaultType || 'Vein';
+    return {
+      amount: amount,
+      resource: resource,
+      label: formatCompactNumber(amount) + ' ' + resource
+    };
+  }
+
   function buildStargazingRecommendation(ctx, catalog) {
     var sgCatalog = (catalog && catalog.stargazing) ? catalog.stargazing : {};
     var sourceUrl = sgCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Stargazing';
@@ -1760,6 +1782,7 @@
       return {
         unlocked: false,
         unlockObelisk: unlockObelisk,
+        currentWorld: ctx.world,
         nextAction: 'Unlock Stargazing at Obelisk ' + unlockObelisk,
         nextRegular: null,
         nextSuperStar: null,
@@ -1767,6 +1790,8 @@
         holdSuperStarsCost: 0,
         holdSuperStarsTargets: [],
         holdSuperStarsExplanation: '',
+        remainingVeinTotals: [],
+        nextLevelCosts: [],
         cost: 'OB ' + unlockObelisk,
         reason: 'Stargazing upgrades unlock at Obelisk ' + unlockObelisk + '.',
         queue: [],
@@ -1780,18 +1805,27 @@
     var sgRegOv = sgLo.starRegular || {};
     var sgSsOv = sgLo.starSuper || {};
     var telescopeLv = ctx.statsLower ? toNum(regArr[0], 0) : Math.max(Math.min(23, Math.max(1, ctx.obeliskLevel - 22)), toNum(sgRegOv[0], 0));
+    var capperUpperLv = ctx.statsLower ? toNum(regArr[8], 0) : toNum(sgRegOv[8], 0);
 
     var regularUpgrades = Array.isArray(sgCatalog.regularUpgrades) ? sgCatalog.regularUpgrades : [];
     var ssUpgrades = Array.isArray(sgCatalog.superStarUpgrades) ? sgCatalog.superStarUpgrades : [];
+    var veins = Array.isArray(sgCatalog.veins) ? sgCatalog.veins : [];
+    var veinWorldByName = {};
+    for (var vi = 0; vi < veins.length; vi++) {
+      veinWorldByName[veins[vi].name] = toNum(veins[vi].world, 1);
+    }
 
-    // Check exact remaining Super Star milestones on Regular Upgrades
+    // Check exact remaining Super Star milestones & Vein costs on Regular Upgrades
     var totalPendingSSCost = 0;
     var pendingSSTargets = [];
     var unmaxedRegular = [];
+    var nextLevelCosts = [];
+    var veinTotalsMap = {};
     for (var i = 0; i < regularUpgrades.length; i++) {
       var u = regularUpgrades[i];
       var cur = ctx.statsLower ? toNum(regArr[u.index], 0) : toNum(sgRegOv[u.index], 0);
       var maxLv = toNum(u.maxLevel, 20);
+      var currentCap = (u.index >= 4 && u.index <= 7) ? Math.min(maxLv, 20 + capperUpperLv) : maxLv;
       var milestones = Array.isArray(u.superStarMilestones) ? u.superStarMilestones : [];
       var remainingMilestones = [];
       var nextLevelSSCost = 0;
@@ -1817,26 +1851,72 @@
         pendingSSTargets.push(u.name + ' (Lv ' + cur + '/' + Math.min(15, maxLv) + ')');
       }
 
-      if (cur < maxLv) {
+      if (cur < currentCap) {
         var tReq = toNum(u.telescopeReq, 0);
         if (telescopeLv >= tReq) {
+          var nextCostObj = computeSgRegularLevelCost(u, cur + 1);
+          var nextWorldOk = !nextCostObj || nextCostObj.resource === 'Super Star' ||
+            (veinWorldByName[nextCostObj.resource] || 1) <= ctx.world;
+          if (nextCostObj && nextWorldOk) {
+            nextLevelCosts.push({
+              index: u.index,
+              name: u.name,
+              nextLevel: cur + 1,
+              currentCap: currentCap,
+              amount: nextCostObj.amount,
+              resource: nextCostObj.resource,
+              label: nextCostObj.label
+            });
+          }
+          for (var lv = cur + 1; lv <= currentCap; lv++) {
+            var cLv = computeSgRegularLevelCost(u, lv);
+            if (!cLv) continue;
+            var resWorld = cLv.resource === 'Super Star' ? 1 : (veinWorldByName[cLv.resource] || 1);
+            if (resWorld > ctx.world) continue;
+            if (!veinTotalsMap[cLv.resource]) {
+              veinTotalsMap[cLv.resource] = { resource: cLv.resource, totalAmount: 0, levelsCount: 0, upgrades: {} };
+            }
+            veinTotalsMap[cLv.resource].totalAmount += cLv.amount;
+            veinTotalsMap[cLv.resource].levelsCount += 1;
+            veinTotalsMap[cLv.resource].upgrades[u.name] = true;
+          }
           unmaxedRegular.push({
             index: u.index,
             id: u.id,
             name: u.name,
             currentLevel: cur,
-            maxLevel: maxLv,
+            maxLevel: currentCap,
+            fullMaxLevel: maxLv,
             usesSuperStars: Boolean(u.usesSuperStars),
             nextLevelSSCost: nextLevelSSCost,
+            nextCostAmount: nextCostObj ? nextCostObj.amount : 0,
+            nextCostResource: nextCostObj ? nextCostObj.resource : '',
+            nextCostLabel: nextCostObj ? nextCostObj.label : '',
             avoidEarly: Boolean(u.avoidEarly),
             priorityRank: toNum(u.priorityRank, 99),
-            costNote: u.costNote || 'Veins / Super Stars',
+            costNote: nextCostObj ? nextCostObj.label : (u.costNote || 'Veins / Super Stars'),
             effect: u.effect || '',
             reason: u.reason || ''
           });
         }
       }
     }
+
+    var remainingVeinTotals = Object.keys(veinTotalsMap).map(function (k) {
+      var entry = veinTotalsMap[k];
+      var uNames = Object.keys(entry.upgrades);
+      return {
+        resource: entry.resource,
+        totalAmount: entry.totalAmount,
+        totalLabel: formatCompactNumber(entry.totalAmount),
+        levelsCount: entry.levelsCount,
+        upgradesLabel: uNames.join(', ')
+      };
+    }).sort(function (a, b) {
+      if (a.resource === 'Super Star') return 1;
+      if (b.resource === 'Super Star') return -1;
+      return b.totalAmount - a.totalAmount;
+    });
 
     var holdSuperStars = pendingSSTargets.length > 0;
     var holdSuperStarsExplanation = holdSuperStars
@@ -1846,7 +1926,6 @@
 
     // Vein Upgrades (Construct Research & 2x Spawn)
     var sStats = ctx.statsLower || {};
-    var veins = Array.isArray(sgCatalog.veins) ? sgCatalog.veins : [];
     var veinUnlocked = ctx.obeliskLevel >= 19;
     var researchedCount = veinUnlocked
       ? Math.min(
@@ -2019,6 +2098,7 @@
     return {
       unlocked: true,
       unlockObelisk: unlockObelisk,
+      currentWorld: ctx.world,
       nextAction: nextAction,
       nextRegular: nextRegular,
       nextSuperStar: nextSuperStar,
@@ -2026,6 +2106,8 @@
       holdSuperStarsCost: totalPendingSSCost,
       holdSuperStarsTargets: pendingSSTargets,
       holdSuperStarsExplanation: holdSuperStarsExplanation,
+      remainingVeinTotals: remainingVeinTotals,
+      nextLevelCosts: nextLevelCosts,
       veinUpgrades: veinUpgrades,
       cost: cost,
       reason: reason,

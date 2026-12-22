@@ -3508,7 +3508,54 @@
             "level": 12,
             "cost": 500
           }
-        ]
+        ],
+        "costSpec": {
+          "base": 1,
+          "scale": 1.25,
+          "overrideLevel": {
+            "3": 5469,
+            "5": 10,
+            "6": 10680,
+            "9": 100,
+            "10": 26080,
+            "12": 500,
+            "13": 50930,
+            "15": 1110000,
+            "19": 25000000000000.0,
+            "20": 2.5e+17,
+            "21": 5e+17,
+            "22": 1e+21,
+            "23": 2.5e+23
+          },
+          "overrideScaling": {
+            "15": 3.75
+          },
+          "overrideCostType": {
+            "1": "Stone Vein",
+            "2": "Magma Vein",
+            "3": "Virtual Vein",
+            "4": "Space Vein",
+            "5": "Super Star",
+            "6": "Atomic Vein",
+            "7": "Cloud Vein",
+            "8": "Beach Vein",
+            "9": "Super Star",
+            "10": "Valley Vein",
+            "11": "Cloud Vein",
+            "12": "Super Star",
+            "13": "Valley Vein",
+            "14": "Jurassic Vein",
+            "15": "Roman Vein",
+            "16": "Industrial Vein",
+            "17": "Warfront Vein",
+            "18": "Neon Vein",
+            "19": "Wonderland Vein",
+            "20": "Enchanted Vein",
+            "21": "Candyland Vein",
+            "22": "Candyland Vein",
+            "23": "Enchanted Vein"
+          }
+        }
       },
       {
         "index": 1,
@@ -3535,7 +3582,35 @@
             "level": 15,
             "cost": 50
           }
-        ]
+        ],
+        "costSpec": {
+          "base": 5500,
+          "scale": 1.25,
+          "overrideLevel": {
+            "5": 10,
+            "6": 16790,
+            "10": 25,
+            "11": 51220,
+            "15": 50
+          },
+          "overrideCostType": {
+            "1": "Virtual Vein",
+            "2": "Cloud Vein",
+            "3": "Deepsea Vein",
+            "4": "Magma Vein",
+            "5": "Super Star",
+            "6": "Atomic Vein",
+            "7": "Beach Vein",
+            "8": "Magma Vein",
+            "9": "Valley Vein",
+            "10": "Super Star",
+            "11": "Cloud Vein",
+            "12": "Space Vein",
+            "13": "Magma Vein",
+            "14": "Atomic Vein",
+            "15": "Super Star"
+          }
+        }
       },
       {
         "index": 2,
@@ -3562,7 +3637,41 @@
             "level": 15,
             "cost": 50
           }
-        ]
+        ],
+        "costSpec": {
+          "base": 6500,
+          "scale": 1.25,
+          "overrideLevel": {
+            "5": 10,
+            "6": 19840,
+            "10": 25,
+            "11": 60540,
+            "15": 50,
+            "16": 184740
+          },
+          "overrideCostType": {
+            "1": "Magma Vein",
+            "2": "Space Vein",
+            "3": "Cloud Vein",
+            "4": "Virtual Vein",
+            "5": "Super Star",
+            "6": "Deepsea Vein",
+            "7": "Cloud Vein",
+            "8": "Valley Vein",
+            "9": "Space Vein",
+            "10": "Super Star",
+            "11": "Deepsea Vein",
+            "12": "Beach Vein",
+            "13": "Cloud Vein",
+            "14": "Valley Vein",
+            "15": "Super Star",
+            "16": "Space Vein",
+            "17": "Atomic Vein",
+            "18": "Virtual Vein",
+            "19": "Magma Vein",
+            "20": "Deepsea Vein"
+          }
+        }
       },
       {
         "index": 3,
@@ -3589,7 +3698,41 @@
             "level": 15,
             "cost": 50
           }
-        ]
+        ],
+        "costSpec": {
+          "base": 7500,
+          "scale": 1.25,
+          "overrideLevel": {
+            "5": 10,
+            "6": 22890,
+            "10": 25,
+            "11": 69850,
+            "15": 50,
+            "16": 213160
+          },
+          "overrideCostType": {
+            "1": "Space Vein",
+            "2": "Magma Vein",
+            "3": "Cloud Vein",
+            "4": "Virtual Vein",
+            "5": "Super Star",
+            "6": "Atomic Vein",
+            "7": "Deepsea Vein",
+            "8": "Space Vein",
+            "9": "Atomic Vein",
+            "10": "Super Star",
+            "11": "Beach Vein",
+            "12": "Deepsea Vein",
+            "13": "Cloud Vein",
+            "14": "Virtual Vein",
+            "15": "Super Star",
+            "16": "Space Vein",
+            "17": "Magma Vein",
+            "18": "Deepsea Vein",
+            "19": "Beach Vein",
+            "20": "Valley Vein"
+          }
+        }
       },
       {
         "index": 4,
@@ -3616,7 +3759,47 @@
             "level": 15,
             "cost": 50
           }
-        ]
+        ],
+        "costSpec": {
+          "base": 9500,
+          "scale": 1.25,
+          "overrideLevel": {
+            "5": 10,
+            "6": 28992,
+            "10": 25,
+            "11": 88480,
+            "15": 50,
+            "16": 270010,
+            "21": 206000000.0
+          },
+          "overrideCostType": {
+            "1": "Cloud Vein",
+            "2": "Virtual Vein",
+            "3": "Atomic Vein",
+            "4": "Magma Vein",
+            "5": "Super Star",
+            "6": "Cloud Vein",
+            "7": "Beach Vein",
+            "8": "Cloud Vein",
+            "9": "Space Vein",
+            "10": "Super Star",
+            "11": "Virtual Vein",
+            "12": "Cloud Vein",
+            "13": "Beach Vein",
+            "14": "Atomic Vein",
+            "15": "Super Star",
+            "16": "Cloud Vein",
+            "17": "Valley Vein",
+            "18": "Space Vein",
+            "19": "Magma Vein",
+            "20": "Beach Vein",
+            "21": "Valley Vein",
+            "22": "Volcano Vein",
+            "23": "Roman Vein",
+            "24": "Industrial Vein",
+            "25": "Jungle Vein"
+          }
+        }
       },
       {
         "index": 5,
@@ -3643,7 +3826,47 @@
             "level": 15,
             "cost": 250
           }
-        ]
+        ],
+        "costSpec": {
+          "base": 50000,
+          "scale": 1.3,
+          "overrideLevel": {
+            "5": 50,
+            "6": 185650,
+            "10": 125,
+            "11": 689290,
+            "15": 250,
+            "16": 2560000,
+            "21": 237560000
+          },
+          "overrideCostType": {
+            "1": "Atomic Vein",
+            "2": "Beach Vein",
+            "3": "Space Vein",
+            "4": "Valley Vein",
+            "5": "Super Star",
+            "6": "Magma Vein",
+            "7": "Cloud Vein",
+            "8": "Virtual Vein",
+            "9": "Deepsea Vein",
+            "10": "Super Star",
+            "11": "Beach Vein",
+            "12": "Valley Vein",
+            "13": "Atomic Vein",
+            "14": "Virtual Vein",
+            "15": "Super Star",
+            "16": "Cloud Vein",
+            "17": "Beach Vein",
+            "18": "Deepsea Vein",
+            "19": "Valley Vein",
+            "20": "Cloud Vein",
+            "21": "Jurassic Vein",
+            "22": "Roman Vein",
+            "23": "Industrial Vein",
+            "24": "Warfront Vein",
+            "25": "Neon Vein"
+          }
+        }
       },
       {
         "index": 6,
@@ -3656,7 +3879,41 @@
         "effect": "Chance for 10x Super Stars +0.2%",
         "avoidEarly": false,
         "reason": "Strong Super Star burst.",
-        "telescopeReq": 12
+        "telescopeReq": 12,
+        "costSpec": {
+          "base": 95000,
+          "scale": 1.3,
+          "overrideLevel": {
+            "21": 451370000
+          },
+          "overrideCostType": {
+            "1": "Deepsea Vein",
+            "2": "Beach Vein",
+            "3": "Valley Vein",
+            "4": "Jungle Vein",
+            "5": "Volcano Vein",
+            "6": "Valley Vein",
+            "7": "Jungle Vein",
+            "8": "Volcano Vein",
+            "9": "Jungle Vein",
+            "10": "Volcano Vein",
+            "11": "Jungle Vein",
+            "12": "Volcano Vein",
+            "13": "Jungle Vein",
+            "14": "Volcano Vein",
+            "15": "Jungle Vein",
+            "16": "Volcano Vein",
+            "17": "Jungle Vein",
+            "18": "Volcano Vein",
+            "19": "Jungle Vein",
+            "20": "Volcano Vein",
+            "21": "Jungle Vein",
+            "22": "Volcano Vein",
+            "23": "Jungle Vein",
+            "24": "Volcano Vein",
+            "25": "Neon Vein"
+          }
+        }
       },
       {
         "index": 7,
@@ -3669,7 +3926,41 @@
         "effect": "Stars can Supergiant (3x) +0.2%",
         "avoidEarly": false,
         "reason": "Enables Novagiant combos.",
-        "telescopeReq": 14
+        "telescopeReq": 14,
+        "costSpec": {
+          "base": 1000000,
+          "scale": 1.3,
+          "overrideLevel": {
+            "21": 950250000
+          },
+          "overrideCostType": {
+            "1": "Jurassic Vein",
+            "2": "Jungle Vein",
+            "3": "Deepsea Vein",
+            "4": "Roman Vein",
+            "5": "Volcano Vein",
+            "6": "Jurassic Vein",
+            "7": "Industrial Vein",
+            "8": "Valley Vein",
+            "9": "Jungle Vein",
+            "10": "Roman Vein",
+            "11": "Volcano Vein",
+            "12": "Industrial Vein",
+            "13": "Jurassic Vein",
+            "14": "Deepsea Vein",
+            "15": "Valley Vein",
+            "16": "Roman Vein",
+            "17": "Industrial Vein",
+            "18": "Jurassic Vein",
+            "19": "Volcano Vein",
+            "20": "Industrial Vein",
+            "21": "Jurassic Vein",
+            "22": "Roman Vein",
+            "23": "Industrial Vein",
+            "24": "Warfront Vein",
+            "25": "Neon Vein"
+          }
+        }
       },
       {
         "index": 8,
@@ -3682,7 +3973,18 @@
         "effect": "Increases cap of upgrades 4-7 by +1/lv (+5 total)",
         "avoidEarly": false,
         "reason": "Unlocks extra levels on core star rates.",
-        "telescopeReq": 17
+        "telescopeReq": 17,
+        "costSpec": {
+          "base": 500000000,
+          "scale": 1.3,
+          "overrideCostType": {
+            "1": "Jurassic Vein",
+            "2": "Roman Vein",
+            "3": "Industrial Vein",
+            "4": "Warfront Vein",
+            "5": "Neon Vein"
+          }
+        }
       },
       {
         "index": 9,
@@ -3695,7 +3997,33 @@
         "effect": "Super Stars can Supergiant +0.15%",
         "avoidEarly": true,
         "reason": "Too expensive early in W3; avoid until late W3.",
-        "telescopeReq": 18
+        "telescopeReq": 18,
+        "costSpec": {
+          "base": 35000000000.0,
+          "scale": 1.3,
+          "overrideCostType": {
+            "1": "Volcano Vein",
+            "2": "Jurassic Vein",
+            "3": "Roman Vein",
+            "4": "Industrial Vein",
+            "5": "Jungle Vein",
+            "6": "Volcano Vein",
+            "7": "Jurassic Vein",
+            "8": "Roman Vein",
+            "9": "Industrial Vein",
+            "10": "Jungle Vein",
+            "11": "Volcano Vein",
+            "12": "Jurassic Vein",
+            "13": "Roman Vein",
+            "14": "Industrial Vein",
+            "15": "Jungle Vein",
+            "16": "Volcano Vein",
+            "17": "Jurassic Vein",
+            "18": "Roman Vein",
+            "19": "Industrial Vein",
+            "20": "Warfront Vein"
+          }
+        }
       },
       {
         "index": 10,
@@ -3708,7 +4036,43 @@
         "effect": "Value of all Stars +0.01x",
         "avoidEarly": true,
         "reason": "Too expensive early in W3; avoid until late W3.",
-        "telescopeReq": 18
+        "telescopeReq": 18,
+        "costSpec": {
+          "base": 60000000000.0,
+          "scale": 1.45,
+          "overrideCostType": {
+            "1": "Industrial Vein",
+            "2": "Warfront Vein",
+            "3": "Jurassic Vein",
+            "4": "Roman Vein",
+            "5": "Industrial Vein",
+            "6": "Warfront Vein",
+            "7": "Neon Vein",
+            "8": "Roman Vein",
+            "9": "Industrial Vein",
+            "10": "Warfront Vein",
+            "11": "Neon Vein",
+            "12": "Jurassic Vein",
+            "13": "Roman Vein",
+            "14": "Warfront Vein",
+            "15": "Jurassic Vein",
+            "16": "Roman Vein",
+            "17": "Industrial Vein",
+            "18": "Neon Vein",
+            "19": "Jurassic Vein",
+            "20": "Warfront Vein",
+            "21": "Warfront Vein",
+            "22": "Beach Vein",
+            "23": "Neon Vein",
+            "24": "Warfront Vein",
+            "25": "Industrial Vein",
+            "26": "Roman Vein",
+            "27": "Deepsea Vein",
+            "28": "Neon Vein",
+            "29": "Warfront Vein",
+            "30": "Neon Vein"
+          }
+        }
       },
       {
         "index": 11,
@@ -3721,7 +4085,38 @@
         "effect": "Super Stars can be Radiant +0.15%",
         "avoidEarly": false,
         "reason": "W4 Radiant scaling.",
-        "telescopeReq": 19
+        "telescopeReq": 19,
+        "costSpec": {
+          "base": 10000000000000.0,
+          "scale": 1.45,
+          "overrideCostType": {
+            "1": "Wonderland Vein",
+            "2": "Wonderland Vein",
+            "3": "Wonderland Vein",
+            "4": "Wonderland Vein",
+            "5": "Wonderland Vein",
+            "6": "Pirate Vein",
+            "7": "Wonderland Vein",
+            "8": "Pirate Vein",
+            "9": "Wonderland Vein",
+            "10": "Pirate Vein",
+            "11": "Arabian Vein",
+            "12": "Pirate Vein",
+            "13": "Wonderland Vein",
+            "14": "Pirate Vein",
+            "15": "Wonderland Vein",
+            "16": "Arabian Vein",
+            "17": "Pirate Vein",
+            "18": "Wonderland Vein",
+            "19": "Pirate Vein",
+            "20": "Wonderland Vein",
+            "21": "Arabian Vein",
+            "22": "Pirate Vein",
+            "23": "Wonderland Vein",
+            "24": "Pirate Vein",
+            "25": "Wonderland Vein"
+          }
+        }
       },
       {
         "index": 12,
@@ -3734,7 +4129,12 @@
         "effect": "Radiant Star Multiplier +1%",
         "avoidEarly": false,
         "reason": "W4 late scaling.",
-        "telescopeReq": 20
+        "telescopeReq": 20,
+        "costSpec": {
+          "base": 5e+18,
+          "scale": 1.35,
+          "defaultType": "Enchanted Vein"
+        }
       },
       {
         "index": 13,
@@ -3747,7 +4147,12 @@
         "effect": "Novagiant Combo Multiplier +1.5%",
         "avoidEarly": false,
         "reason": "W4 late scaling.",
-        "telescopeReq": 21
+        "telescopeReq": 21,
+        "costSpec": {
+          "base": 1e+19,
+          "scale": 1.3,
+          "defaultType": "Candyland Vein"
+        }
       },
       {
         "index": 14,
@@ -3760,7 +4165,12 @@
         "effect": "Super Star Radiant Multiplier +1.5%",
         "avoidEarly": false,
         "reason": "W4 late scaling.",
-        "telescopeReq": 22
+        "telescopeReq": 22,
+        "costSpec": {
+          "base": 5e+21,
+          "scale": 1.3,
+          "defaultType": "Enchanted Vein"
+        }
       },
       {
         "index": 15,
@@ -3773,7 +4183,12 @@
         "effect": "All Supergiant Multipliers +0.75%",
         "avoidEarly": false,
         "reason": "W4 late scaling.",
-        "telescopeReq": 23
+        "telescopeReq": 23,
+        "costSpec": {
+          "base": 3e+22,
+          "scale": 1.3,
+          "defaultType": "Candyland Vein"
+        }
       }
     ],
     "superStarUpgrades": [
