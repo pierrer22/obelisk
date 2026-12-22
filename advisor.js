@@ -2999,6 +2999,20 @@
           lvWeight = 2.5;
         } else if (up.id === 'a0-crit-1') {
           lvWeight = 1.05;
+        } else if (up.id === 'a1-strength-buff' || up.id === 'a1-dmg-exp') {
+          lvWeight = 2.6;
+        } else if (up.id === 'a0-perception-buff') {
+          lvWeight = 2.4;
+        } else if (up.id === 'a0-agility-buff' && activeAscension >= 1) {
+          lvWeight = 0.25;
+        } else if (up.id === 'a2-buff-divinity') {
+          lvWeight = 2.8;
+        } else if (up.id === 'a2-corruption-buff') {
+          lvWeight = 2.5;
+        } else if (up.id === 'a0-exp-stat-caps') {
+          lvWeight = 3.5;
+        } else if (up.id === 'a0-exp-max-stam-pct' && activeAscension >= 1) {
+          lvWeight = 0.70;
         }
 
         if (activeAscension === 2 && a2SoftCapIds[up.id] && lv > a2SoftCapIds[up.id]) {
