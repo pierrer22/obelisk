@@ -1518,6 +1518,10 @@
       return;
     }
 
+    const colLeft = el('div', { className: 'advisor-col advisor-col-left' });
+    const colRight = el('div', { className: 'advisor-col advisor-col-right' });
+    const masonry = el('div', { className: 'advisor-masonry' }, [colLeft, colRight]);
+
     // 1. Gem Priority Card
     {
       const r = recs.gem;
@@ -1643,7 +1647,11 @@
               gemFooterEl,
             ]
       );
-      grid.appendChild(card);
+      if (isWideGem) {
+        grid.appendChild(card);
+      } else {
+        colLeft.appendChild(card);
+      }
     }
 
     // 2. Skill-Tree Card
@@ -1741,7 +1749,7 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      grid.appendChild(card);
+      colRight.appendChild(card);
     }
 
     // 3. Best Star to Farm Card
@@ -1871,7 +1879,7 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      grid.appendChild(card);
+      colLeft.appendChild(card);
     }
 
     // 4. Stargazing Upgrades Card
@@ -2073,7 +2081,7 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      grid.appendChild(card);
+      colRight.appendChild(card);
     }
 
     // 4b. Next Obelisk Pickaxe Calculator Card
@@ -2332,7 +2340,7 @@
           ]),
         ]),
       ]);
-      grid.appendChild(card);
+      colLeft.appendChild(card);
     }
 
     // 5. Archaeology Card
@@ -2538,7 +2546,7 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      grid.appendChild(card);
+      colLeft.appendChild(card);
     }
 
     // 6. Fishing Card
@@ -2875,8 +2883,10 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      grid.appendChild(card);
+      colRight.appendChild(card);
     }
+
+    grid.appendChild(masonry);
   }
 
   function renderTabs() {
