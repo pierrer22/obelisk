@@ -2915,6 +2915,16 @@
       Divine: 300
     };
 
+    var a2SoftCapIds = {
+      'a2-gleaming-multi': 15,
+      'a2-ability-fairy': 15,
+      'a1-super-crit-exp': 15,
+      'a0-crit-super-crit-dmg': 15,
+      'a1-max-stam-crosshair': 15,
+      'a0-stam-1': 15,
+      'gem-max-stamina': 15
+    };
+
     var upgrades = Array.isArray(archCatalog.upgrades) ? archCatalog.upgrades.slice() : [];
     upgrades.sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
 
@@ -2976,7 +2986,23 @@
         totalFragLevels += 1;
         if (done) doneFragLevels += 1;
 
-        var currencyScore = cInfo.amount / weight;
+        var lvWeight = weight;
+        var consensusTag = null;
+        var softCapped = false;
+
+        if ((up.id === 'a1-crosshair-fairies' || up.id === 'a2-ability-fairy') && lv === 1) {
+          lvWeight = 3.5;
+          consensusTag = 'Lv 1 Unlock';
+        } else if (up.id === 'a1-stat-points') {
+          lvWeight = 2.4;
+        }
+
+        if (activeAscension === 2 && a2SoftCapIds[up.id] && lv > a2SoftCapIds[up.id]) {
+          softCapped = true;
+          consensusTag = 'Stop @ Lv 15 (A2)';
+        }
+
+        var currencyScore = cInfo.amount / lvWeight;
         if (up.id === 'a0-unlock-ability') {
           currencyScore = 0.0001 * lv;
         } else if (currencyScore <= prevCurrencyScore) {
@@ -2985,7 +3011,7 @@
         prevCurrencyScore = currencyScore;
 
         var scarcity = rarityScarcity[rar] || 1;
-        var globalScore = (cInfo.amount / weight) * scarcity + stageUnlock * 0.5;
+        var globalScore = (cInfo.amount / lvWeight) * scarcity + stageUnlock * 0.5;
         if (up.id === 'a0-unlock-ability') {
           globalScore = lv === 1 ? 0.001 : (lv === 2 ? 0.002 : 0.003);
         } else if (globalScore <= prevGlobalScore) {
@@ -3006,6 +3032,8 @@
           bonus: cInfo.bonus,
           reason: up.reason || '',
           done: done,
+          softCapped: softCapped,
+          consensusTag: consensusTag,
           priorityRank: toNum(up.priorityRank, 99),
           currencyScore: currencyScore,
           globalScore: globalScore
@@ -3016,6 +3044,7 @@
     }
 
     function compareCurrencySteps(a, b) {
+      if (Boolean(a.softCapped) !== Boolean(b.softCapped)) return a.softCapped ? 1 : -1;
       if (a.currencyScore !== b.currencyScore) return a.currencyScore - b.currencyScore;
       if (a.stageUnlock !== b.stageUnlock) return a.stageUnlock - b.stageUnlock;
       if (a.cost !== b.cost) return a.cost - b.cost;
@@ -3024,6 +3053,7 @@
     }
 
     function compareGlobalSteps(a, b) {
+      if (Boolean(a.softCapped) !== Boolean(b.softCapped)) return a.softCapped ? 1 : -1;
       if (a.id === b.id) return a.level - b.level;
       if (a.globalScore !== b.globalScore) return a.globalScore - b.globalScore;
       if (a.stageUnlock !== b.stageUnlock) return a.stageUnlock - b.stageUnlock;
@@ -3052,6 +3082,8 @@
     var gemSteps = [];
     var totalGemCost = 0;
     var remainingGemTotal = 0;
+    var a1TargetGemRemaining = 0;
+    var a2TargetGemRemaining = 0;
     var totalGemLevels = 0;
     var doneGemLevels = 0;
     var nextGemStep = null;
@@ -3062,14 +3094,51 @@
         var gc = calcArchLevelCost(gItem.up, glv, activeAscension);
         if (!gc) continue;
         var gDone = glv <= gItem.curLv;
-        totalGemLevels += 1;
-        totalGemCost += gc.amount;
-        if (gDone) {
-          doneGemLevels += 1;
-        } else {
-          remainingGemTotal += gc.amount;
+        var gemSortTier = toNum(gItem.up.gemOrder, toNum(gItem.up.priorityRank, 99));
+        var gSoftCapped = false;
+        var gTag = null;
+
+        if (activeAscension === 1) {
+          if (gItem.up.id === 'gem-fragment-gain') {
+            if (glv <= 10) {
+              gemSortTier = 1;
+              gTag = '0/10/10';
+            } else {
+              gemSortTier = 3;
+              gSoftCapped = true;
+              gTag = 'Optional A1';
+            }
+          } else if (gItem.up.id === 'gem-arch-exp') {
+            if (glv <= 10) {
+              gemSortTier = 2;
+              gTag = '0/10/10';
+            } else {
+              gemSortTier = 4;
+              gSoftCapped = true;
+              gTag = 'Optional A1';
+            }
+          } else if (gItem.up.id === 'gem-max-stamina') {
+            gemSortTier = 5;
+            gSoftCapped = true;
+            gTag = 'Optional A1';
+          }
+        } else if (activeAscension === 2) {
+          if (gItem.up.id === 'gem-fragment-gain') {
+            gemSortTier = 1;
+          } else if (gItem.up.id === 'gem-max-stamina') {
+            if (glv <= 15) {
+              gemSortTier = 2;
+            } else {
+              gemSortTier = 4;
+              gSoftCapped = true;
+              gTag = 'Stop @ Lv 15 (A2)';
+            }
+          } else if (gItem.up.id === 'gem-arch-exp') {
+            gemSortTier = 3;
+          }
         }
-        var gStep = {
+
+        gemSteps.push({
           id: gItem.up.id,
           name: gItem.up.name,
           level: glv,
@@ -3082,12 +3151,39 @@
           bonus: gc.bonus,
           reason: gItem.up.reason || '',
           done: gDone,
-          rank: gemSteps.length + 1,
-          cumRemainingCost: gDone ? 0 : remainingGemTotal
-        };
-        gemSteps.push(gStep);
-        if (!nextGemStep && !gDone) {
-          nextGemStep = gStep;
+          softCapped: gSoftCapped,
+          consensusTag: gTag,
+          gemSortTier: gemSortTier,
+          rank: 0,
+          cumRemainingCost: 0
+        });
+      }
+    }
+
+    gemSteps.sort(function (a, b) {
+      if (a.gemSortTier !== b.gemSortTier) return a.gemSortTier - b.gemSortTier;
+      return a.level - b.level;
+    });
+
+    for (var gs = 0; gs < gemSteps.length; gs++) {
+      var gSt = gemSteps[gs];
+      gSt.rank = gs + 1;
+      totalGemLevels += 1;
+      totalGemCost += gSt.cost;
+      if (gSt.done) {
+        doneGemLevels += 1;
+        gSt.cumRemainingCost = 0;
+      } else {
+        remainingGemTotal += gSt.cost;
+        gSt.cumRemainingCost = remainingGemTotal;
+        if (activeAscension === 1 && !gSt.softCapped) {
+          a1TargetGemRemaining += gSt.cost;
+        }
+        if (activeAscension === 2 && !gSt.softCapped) {
+          a2TargetGemRemaining += gSt.cost;
+        }
+        if (!nextGemStep) {
+          nextGemStep = gSt;
         }
       }
     }
@@ -3311,6 +3407,8 @@
         byCurrency: levelOrderByCurrency,
         gems: gemSteps,
         remainingGemTotal: remainingGemTotal,
+        a1TargetGemRemaining: a1TargetGemRemaining,
+        a2TargetGemRemaining: a2TargetGemRemaining,
         totalGemCost: totalGemCost,
         totalFragLevels: totalFragLevels,
         doneFragLevels: doneFragLevels,

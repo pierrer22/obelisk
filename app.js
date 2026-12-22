@@ -2538,7 +2538,12 @@
         isGemFilter && r.unlocked
           ? el('div', { className: 'arch-gem-summary-bar' }, [
               el('span', {
-                textContent: `Remaining: ${Math.round(levelOrder.remainingGemTotal || 0).toLocaleString('en-US')} Gems (total ${Math.round(levelOrder.totalGemCost || 0).toLocaleString('en-US')})`,
+                textContent:
+                  r.activeAscension === 1
+                    ? `0/10/10 Target: ${Math.round(levelOrder.a1TargetGemRemaining || 0).toLocaleString('en-US')} Gems • All 100 lvs: ${Math.round(levelOrder.totalGemCost || 0).toLocaleString('en-US')}`
+                    : r.activeAscension === 2
+                    ? `Recommended (Stam @ 15): ${Math.round(levelOrder.a2TargetGemRemaining || 0).toLocaleString('en-US')} Gems • All 100 lvs: ${Math.round(levelOrder.totalGemCost || 0).toLocaleString('en-US')}`
+                    : `Remaining: ${Math.round(levelOrder.remainingGemTotal || 0).toLocaleString('en-US')} Gems (total ${Math.round(levelOrder.totalGemCost || 0).toLocaleString('en-US')})`,
               }),
               el('span', {
                 className: 'arch-gem-cap-note',
@@ -2546,7 +2551,7 @@
                   r.activeAscension === 0
                     ? 'Cap: Arch Lv + 4'
                     : r.activeAscension === 1
-                    ? 'Optional in A1 (0/10/10 recommended)'
+                    ? 'Optional in A1 (skip or 0/10/10)'
                     : '50× base cost in A2',
               }),
             ])
@@ -2602,7 +2607,14 @@
                             isGemFilter && !row.done
                               ? `${row.costLabel} (Σ ${Math.round(row.cumRemainingCost || 0).toLocaleString('en-US')})`
                               : row.costLabel;
-                          return el('tr', { className: row.done ? 'arch-row-done' : '' }, [
+                          const rowClasses = [];
+                          if (row.done) rowClasses.push('arch-row-done');
+                          else if (row.softCapped) rowClasses.push('arch-row-softcap');
+                          const tagBadgeClass =
+                            row.consensusTag === 'Lv 1 Unlock' || row.consensusTag === '0/10/10'
+                              ? 'badge badge-repeatable'
+                              : 'badge badge-muted';
+                          return el('tr', { className: rowClasses.join(' ') }, [
                             el('td', { textContent: String(rankNum || '') }),
                             el('td', {}, [
                               el('div', { className: 'arch-level-meta-row' }, [
@@ -2612,6 +2624,9 @@
                                   : null,
                                 row.stageUnlock > 0
                                   ? el('span', { className: 'badge badge-muted', textContent: `Stg ${row.stageUnlock}` })
+                                  : null,
+                                row.consensusTag
+                                  ? el('span', { className: tagBadgeClass, textContent: row.consensusTag })
                                   : null,
                               ]),
                               row.bonus

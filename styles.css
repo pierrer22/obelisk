@@ -3206,6 +3206,10 @@ body,
   opacity: 0.55;
 }
 
+.arch-row-softcap td {
+  opacity: 0.72;
+}
+
 .arch-gem-summary-bar {
   display: flex;
   flex-wrap: wrap;
