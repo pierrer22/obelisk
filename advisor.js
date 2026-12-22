@@ -2995,6 +2995,10 @@
           consensusTag = 'Lv 1 Unlock';
         } else if (up.id === 'a1-stat-points') {
           lvWeight = 2.4;
+        } else if (up.id === 'a0-strength-buff') {
+          lvWeight = 2.5;
+        } else if (up.id === 'a0-crit-1') {
+          lvWeight = 1.05;
         }
 
         if (activeAscension === 2 && a2SoftCapIds[up.id] && lv > a2SoftCapIds[up.id]) {
