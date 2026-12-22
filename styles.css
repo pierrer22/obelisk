@@ -3169,3 +3169,150 @@ body,
     scroll-behavior: auto !important;
   }
 }
+
+/* Individual Archaeology Level-by-Level Upgrade Order */
+.arch-level-order-section {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.arch-level-order-wrap {
+  max-height: 360px;
+  overflow-y: auto;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.arch-level-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.arch-level-bonus {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+  line-height: 1.25;
+}
+
+.arch-row-done td {
+  opacity: 0.55;
+}
+
+.arch-gem-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.arch-gem-cap-note {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.arch-order-footer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.arch-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 0.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.arch-stepper-row:last-child {
+  border-bottom: none;
+}
+
+.arch-stepper-info {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.arch-stepper-name {
+  font-size: 0.76rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-stepper-row.is-owned .arch-stepper-name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.arch-stepper-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.22rem;
+  flex-shrink: 0;
+}
+
+.arch-stepper-val {
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.8rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.arch-stepper-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: 4px;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 0.32rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.arch-stepper-btn:hover:not(:disabled) {
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.arch-stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.arch-stepper-btn.is-max {
+  font-size: 0.68rem;
+}
+
+@media (max-width: 600px) {
+  .arch-stepper-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .arch-stepper-controls {
+    align-self: flex-end;
+  }
+}

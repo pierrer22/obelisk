@@ -4706,7 +4706,23 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "post_plat_gems",
         "costNote": "20,790 Gems (A0, 25 lvls); 25x A1; 50x A2",
         "reason": "Buy 1st among Arch Gem Upgrades (20,790 Gems A0). Save Arch seconds until Fragment, Stamina & XP are all maxed.",
-        "fragmentType": "Gems"
+        "fragmentType": "Gems",
+        "maxLevel": 25,
+        "stageUnlock": 0,
+        "baseCosts": [
+          500,
+          12500,
+          25000
+        ],
+        "costMult": 1.05,
+        "costCap": [
+          1000,
+          null,
+          null
+        ],
+        "bonusPerLevel": "+2% Fragment Gain, +0.05% Loot Mod Ch.",
+        "valueCategory": "gem",
+        "gemOrder": 1
       },
       {
         "id": "gem-max-stamina",
@@ -4717,7 +4733,23 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "post_plat_gems",
         "costNote": "39,320 Gems (A0, 50 lvls); 25x A1; 50x A2",
         "reason": "Buy 2nd among Arch Gem Upgrades (39,320 Gems A0). Keep saving Arch seconds until XP is also maxed.",
-        "fragmentType": "Gems"
+        "fragmentType": "Gems",
+        "maxLevel": 50,
+        "stageUnlock": 0,
+        "baseCosts": [
+          300,
+          7500,
+          15000
+        ],
+        "costMult": 1.05,
+        "costCap": [
+          1000,
+          null,
+          null
+        ],
+        "bonusPerLevel": "+2 Max Stamina, +0.05% Stamina Mod Ch.",
+        "valueCategory": "gem",
+        "gemOrder": 2
       },
       {
         "id": "gem-arch-exp",
@@ -4728,7 +4760,23 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "post_plat_gems",
         "costNote": "18,217 Gems (A0, 25 lvls); 25x A1; 50x A2",
         "reason": "Buy 3rd among Arch Gem Upgrades (18,217 Gems A0). Once all 3 are maxed, spend saved Arch seconds; pair with Gen Lv 20, Vydn Misc card & Dionysus Lv 5.",
-        "fragmentType": "Gems"
+        "fragmentType": "Gems",
+        "maxLevel": 25,
+        "stageUnlock": 0,
+        "baseCosts": [
+          400,
+          10000,
+          20000
+        ],
+        "costMult": 1.05,
+        "costCap": [
+          1000,
+          null,
+          null
+        ],
+        "bonusPerLevel": "+5% Arch Exp Gain, +0.05% Exp Mod Ch.",
+        "valueCategory": "gem",
+        "gemOrder": 3
       },
       {
         "id": "a0-unlock-ability",
@@ -4739,7 +4787,43 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Common/Rare/Epic (0.10/0.75/1.5)",
         "reason": "Max upgrades before buying Idols.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 3,
+        "stageUnlock": 0,
+        "bonusPerLevel": "Unlock Enrage / Flurry / Quake",
+        "valueCategory": "ability_unlock",
+        "customLevels": [
+          {
+            "level": 1,
+            "fragmentType": "Common",
+            "costs": [
+              0.1,
+              0.5,
+              1.0
+            ],
+            "bonus": "Unlock Enrage (+20% Dmg, +100% Crit Dmg, 5 hits)"
+          },
+          {
+            "level": 2,
+            "fragmentType": "Rare",
+            "costs": [
+              0.75,
+              3.75,
+              7.5
+            ],
+            "bonus": "Unlock Flurry (+100% Atk Spd, +5 Stamina)"
+          },
+          {
+            "level": 3,
+            "fragmentType": "Epic",
+            "costs": [
+              1.5,
+              7.5,
+              15.0
+            ],
+            "bonus": "Unlock Quake (20% Dmg to all blocks, 5 hits)"
+          }
+        ]
       },
       {
         "id": "a0-flat-dmg-1",
@@ -4750,7 +4834,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Common (0.5, 1.2x)",
         "reason": "Early 1-hit KO dirt blocks.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 25,
+        "stageUnlock": 0,
+        "baseCosts": [
+          0.5,
+          2.5,
+          5
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1 Flat Damage",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a0-armor-pen-1",
@@ -4761,7 +4856,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Common (0.75, 1.2x)",
         "reason": "Push higher stages.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 25,
+        "stageUnlock": 2,
+        "baseCosts": [
+          0.75,
+          3.75,
+          7.5
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1 Armor Penetration",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-exp-gain-1",
@@ -4772,7 +4878,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Common (1, 1.2x)",
         "reason": "Faster Arch levels.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 25,
+        "stageUnlock": 3,
+        "baseCosts": [
+          1,
+          5,
+          10
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2% Arch Exp Gain",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-crit-1",
@@ -4783,7 +4900,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Common (2, 1.2x)",
         "reason": "Damage scaling.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 25,
+        "stageUnlock": 4,
+        "baseCosts": [
+          2,
+          10,
+          20
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.25% Crit Ch., +1% Crit Dmg",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a0-stam-1",
@@ -4794,7 +4922,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Rare (2, 1.2x)",
         "reason": "Longer runs.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 20,
+        "stageUnlock": 5,
+        "baseCosts": [
+          2,
+          10,
+          20
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2 Max Stamina, +0.05% Stamina Mod Ch.",
+        "valueCategory": "stamina"
       },
       {
         "id": "a0-flat-dmg-2",
@@ -4805,7 +4944,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Rare (3, 1.2x)",
         "reason": "Damage scaling.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 20,
+        "stageUnlock": 6,
+        "baseCosts": [
+          3,
+          15,
+          30
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2 Flat Damage",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a0-loot-mod-1",
@@ -4816,7 +4966,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Rare (4.5, 1.2x)",
         "reason": "Boosts fragment income.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 10,
+        "stageUnlock": 6,
+        "baseCosts": [
+          4.5,
+          22.5,
+          45
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.30x Loot Mod Gain Multi",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a0-enrage",
@@ -4827,7 +4988,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Rare (6, 1.2x)",
         "reason": "Ability scaling.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 15,
+        "stageUnlock": 7,
+        "baseCosts": [
+          6,
+          30,
+          60
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2% Enrage Dmg/Crit Dmg, -1s CD",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-flat-dmg-super-crit",
@@ -4838,7 +5010,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Epic (3.5, 1.2x)",
         "reason": "High-value Epic upgrade.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 25,
+        "stageUnlock": 9,
+        "baseCosts": [
+          3.5,
+          17.5,
+          35
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2 Flat Dmg, +0.35% Super Crit Ch.",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a0-exp-frag-gain",
@@ -4849,7 +5032,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Epic (5, 1.2x)",
         "reason": "High priority for fragment gain.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 20,
+        "stageUnlock": 10,
+        "baseCosts": [
+          5,
+          25,
+          50
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+3% Arch Exp, +2% Fragment Gain",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a0-flurry",
@@ -4860,7 +5054,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Epic (7.5, 1.2x)",
         "reason": "More stamina per run.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 10,
+        "stageUnlock": 11,
+        "baseCosts": [
+          7.5,
+          37.5,
+          75
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1 Flurry Stamina, -1s CD",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-max-stam-mod-gain",
@@ -4871,7 +5076,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Epic (25, 1.2x)",
         "reason": "Stamina scaling.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 5,
+        "stageUnlock": 12,
+        "baseCosts": [
+          25,
+          125,
+          250
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+4 Max Stamina, +1 Stamina Mod Gain",
+        "valueCategory": "stamina"
       },
       {
         "id": "a0-strength-buff",
@@ -4882,7 +5098,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Common (100, 1.2x)",
         "reason": "Skill scaling.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 5,
+        "stageUnlock": 13,
+        "baseCosts": [
+          100,
+          500,
+          1000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.2 Flat Dmg, +0.1% Dmg per Str",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a0-agility-buff",
@@ -4893,7 +5120,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Rare (50, 1.2x)",
         "reason": "Skill scaling.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 5,
+        "stageUnlock": 15,
+        "baseCosts": [
+          50,
+          250,
+          500
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1 Max Stam, +0.02% Mod Ch. per Agi",
+        "valueCategory": "stamina"
       },
       {
         "id": "a0-exp-max-stam-pct",
@@ -4904,7 +5142,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Legendary (7, 1.2x)",
         "reason": "Legendary tier scaling.",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 15,
+        "stageUnlock": 17,
+        "baseCosts": [
+          7,
+          35,
+          70
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+5% Arch Exp, +1% Max Stamina",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-armor-pen-cd",
@@ -4915,7 +5164,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Legendary (9, 1.2x)",
         "reason": "Ability uptime.",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 10,
+        "stageUnlock": 18,
+        "baseCosts": [
+          9,
+          45,
+          90
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2% Armor Pen, -1s Ability CD",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-crit-super-crit-dmg",
@@ -4926,7 +5186,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Legendary (12, 1.2x)",
         "reason": "Crit scaling.",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 20,
+        "stageUnlock": 20,
+        "baseCosts": [
+          12,
+          60,
+          120
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2% Crit Dmg, +2% Super Crit Dmg",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a0-quake",
@@ -4937,7 +5208,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Legendary (15, 1.2x)",
         "reason": "Faster stage clears.",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 10,
+        "stageUnlock": 20,
+        "baseCosts": [
+          15,
+          75,
+          150
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1 Quake Attack, -2s Quake CD",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-perception-buff",
@@ -4948,7 +5230,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Rare (150, 1.2x)",
         "reason": "Skill scaling.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 5,
+        "stageUnlock": 22,
+        "baseCosts": [
+          150,
+          750,
+          1500
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.01% Mod Ch., +1 Armor Pen per Per",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a0-intellect-buff",
@@ -4959,7 +5252,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Epic (125, 1.2x)",
         "reason": "Skill scaling.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 5,
+        "stageUnlock": 24,
+        "baseCosts": [
+          125,
+          625,
+          1250
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1% Exp Gain, +0.01% Mod Ch. per Int",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a0-dmg-armor-pen",
@@ -4970,7 +5274,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Mythic (6, 1.2x)",
         "reason": "Mythic tier scaling.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 20,
+        "stageUnlock": 26,
+        "baseCosts": [
+          6,
+          30,
+          60
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2% Damage, +3 Armor Pen",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a0-super-ultra-crit",
@@ -4981,7 +5296,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Mythic (10, 1.2x)",
         "reason": "Crit scaling.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 20,
+        "stageUnlock": 28,
+        "baseCosts": [
+          10,
+          50,
+          100
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.35% Super Crit, +1% Ultra Crit Ch.",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a0-exp-mod",
@@ -4992,7 +5318,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Mythic (15, 1.2x)",
         "reason": "EXP scaling.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 20,
+        "stageUnlock": 30,
+        "baseCosts": [
+          15,
+          75,
+          150
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.10x Exp Mod Gain, +0.10% Exp Mod Ch.",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-instacharge-stam",
@@ -5003,7 +5340,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Mythic (20, 1.2x)",
         "reason": "Ability uptime.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 20,
+        "stageUnlock": 32,
+        "baseCosts": [
+          20,
+          100,
+          200
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.30% Ability Instacharge, +4 Max Stam",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a0-poly-arch-card",
@@ -5014,7 +5362,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Common (10,000)",
         "reason": "One-time cap upgrade.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 1,
+        "stageUnlock": 34,
+        "baseCosts": [
+          10000,
+          50000,
+          100000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+15% Polychrome Arch Card Bonus",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a0-frag-gain-x125",
@@ -5025,7 +5384,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Rare (9,000)",
         "reason": "One-time cap upgrade.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 1,
+        "stageUnlock": 36,
+        "baseCosts": [
+          9000,
+          45000,
+          90000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "1.25x Fragment Gain",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a0-stam-mod-gain-2",
@@ -5036,7 +5406,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Epic (8,000)",
         "reason": "One-time cap upgrade.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 1,
+        "stageUnlock": 38,
+        "baseCosts": [
+          8000,
+          40000,
+          80000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2 Stamina Mod Gain",
+        "valueCategory": "stamina"
       },
       {
         "id": "a0-all-mod-chances",
@@ -5047,7 +5428,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Legendary (7,000)",
         "reason": "One-time cap upgrade.",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 1,
+        "stageUnlock": 40,
+        "baseCosts": [
+          7000,
+          35000,
+          70000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1.50% All Mod Chances",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a0-exp-stat-caps",
@@ -5058,7 +5450,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "early_fragments",
         "costNote": "Mythic (5,000)",
         "reason": "One-time cap upgrade.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 1,
+        "stageUnlock": 42,
+        "baseCosts": [
+          5000,
+          25000,
+          50000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "2.00x Exp Gain, +5 All Stat Point Caps",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a1-stat-points",
@@ -5069,7 +5472,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Common (5x A0)",
         "reason": "A1 Stage 4.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 5,
+        "stageUnlock": 4,
+        "baseCosts": [
+          null,
+          7.25,
+          14.5
+        ],
+        "costMult": 2.0,
+        "costCap": null,
+        "bonusPerLevel": "+1 Stat Point",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a1-crosshair-fairies",
@@ -5080,7 +5494,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Rare (5x A0)",
         "reason": "A1 Stage 7.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 15,
+        "stageUnlock": 7,
+        "baseCosts": [
+          null,
+          37.5,
+          75
+        ],
+        "costMult": 1.35,
+        "costCap": null,
+        "bonusPerLevel": "[Lv 1: Crosshair Fairies], +3 Armor Pen",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a1-all-mod-chances",
@@ -5091,7 +5516,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Epic (5x A0)",
         "reason": "A1 Stage 12.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 30,
+        "stageUnlock": 12,
+        "baseCosts": [
+          null,
+          175,
+          350
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.02% All Mod Chances",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a1-flat-dmg-enrage",
@@ -5102,7 +5538,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Legendary (225)",
         "reason": "A1 Stage 21.",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 5,
+        "stageUnlock": 21,
+        "baseCosts": [
+          null,
+          225,
+          450
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+3 Flat Dmg, -1s Enrage CD",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a1-ultra-crit-stam",
@@ -5113,7 +5560,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Mythic (175)",
         "reason": "A1 Stage 33.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 20,
+        "stageUnlock": 33,
+        "baseCosts": [
+          null,
+          175,
+          350
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2% Ultra Crit Dmg, +0.03% Stam Mod Ch.",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a1-strength-buff",
@@ -5124,7 +5582,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Divine (10)",
         "reason": "A1 Stage 50.",
-        "fragmentType": "Divine"
+        "fragmentType": "Divine",
+        "maxLevel": 1,
+        "stageUnlock": 50,
+        "baseCosts": [
+          null,
+          10,
+          20
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1% Dmg, +1% Crit Dmg per Str",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a1-gold-crosshair",
@@ -5135,7 +5604,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Divine (7.5)",
         "reason": "A1 Stage 55.",
-        "fragmentType": "Divine"
+        "fragmentType": "Divine",
+        "maxLevel": 5,
+        "stageUnlock": 55,
+        "baseCosts": [
+          null,
+          7.5,
+          15
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+1% Gold Crosshair Ch., +1% Auto-Tap Ch.",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a1-flat-dmg-ultra",
@@ -5146,7 +5626,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Divine (12.5)",
         "reason": "A1 Stage 60.",
-        "fragmentType": "Divine"
+        "fragmentType": "Divine",
+        "maxLevel": 5,
+        "stageUnlock": 60,
+        "baseCosts": [
+          null,
+          12.5,
+          25
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+3 Flat Dmg, +0.50% Ultra Crit Ch.",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a1-instacharge-stam",
@@ -5157,7 +5648,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Divine (25)",
         "reason": "A1 Stage 65.",
-        "fragmentType": "Divine"
+        "fragmentType": "Divine",
+        "maxLevel": 25,
+        "stageUnlock": 65,
+        "baseCosts": [
+          null,
+          25,
+          50
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.10% Instacharge, +0.10% Stam Mod Ch.",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a1-dmg-exp",
@@ -5168,7 +5670,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Divine (250, 2x)",
         "reason": "A1 Stage 70.",
-        "fragmentType": "Divine"
+        "fragmentType": "Divine",
+        "maxLevel": 5,
+        "stageUnlock": 70,
+        "baseCosts": [
+          null,
+          250,
+          500
+        ],
+        "costMult": 2.0,
+        "costCap": null,
+        "bonusPerLevel": "+10% Damage, +10% Arch Exp Gain",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a1-super-crit-exp",
@@ -5179,7 +5692,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Legendary (375)",
         "reason": "A1 Stage 85.",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 40,
+        "stageUnlock": 85,
+        "baseCosts": [
+          null,
+          375,
+          750
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.50% Super Crit Dmg, +2% Exp Mod Gain",
+        "valueCategory": "exp_utility"
       },
       {
         "id": "a1-max-stam-crosshair",
@@ -5190,7 +5714,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_1",
         "costNote": "Mythic (475)",
         "reason": "A1 Stage 90.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 50,
+        "stageUnlock": 90,
+        "baseCosts": [
+          null,
+          475,
+          950
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.50% Max Stam, +0.20% Auto-Tap Ch.",
+        "valueCategory": "stamina"
       },
       {
         "id": "a2-gleaming-chance",
@@ -5201,7 +5736,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_2",
         "costNote": "Common (10x A0)",
         "reason": "A2 Stage 8.",
-        "fragmentType": "Common"
+        "fragmentType": "Common",
+        "maxLevel": 30,
+        "stageUnlock": 8,
+        "baseCosts": [
+          null,
+          null,
+          200
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.10% Gleaming Floor Chance",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a2-ability-fairy",
@@ -5212,7 +5758,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_2",
         "costNote": "Rare (10x A0)",
         "reason": "A2 Stage 16.",
-        "fragmentType": "Rare"
+        "fragmentType": "Rare",
+        "maxLevel": 30,
+        "stageUnlock": 16,
+        "baseCosts": [
+          null,
+          null,
+          1000
+        ],
+        "costMult": 1.35,
+        "costCap": null,
+        "bonusPerLevel": "[Lv 1: Ability Fairy], +0.05x Loot Mod Gain",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a2-buff-divinity",
@@ -5223,7 +5780,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_2",
         "costNote": "Epic (5,000)",
         "reason": "A2 Stage 23.",
-        "fragmentType": "Epic"
+        "fragmentType": "Epic",
+        "maxLevel": 5,
+        "stageUnlock": 23,
+        "baseCosts": [
+          null,
+          null,
+          5000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.20 All Divinity Stats",
+        "valueCategory": "stat_points_cap"
       },
       {
         "id": "a2-gleaming-multi",
@@ -5234,7 +5802,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_2",
         "costNote": "Legendary (2,500)",
         "reason": "A2 Stage 45. Stop at Lv 15 (trap to max).",
-        "fragmentType": "Legendary"
+        "fragmentType": "Legendary",
+        "maxLevel": 30,
+        "stageUnlock": 45,
+        "baseCosts": [
+          null,
+          null,
+          2500
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+3% Gleaming Floor Multi",
+        "valueCategory": "fragment_income"
       },
       {
         "id": "a2-corruption-buff",
@@ -5245,7 +5824,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_2",
         "costNote": "Mythic (8,000)",
         "reason": "A2 Stage 72. Key A2 push upgrade.",
-        "fragmentType": "Mythic"
+        "fragmentType": "Mythic",
+        "maxLevel": 10,
+        "stageUnlock": 72,
+        "baseCosts": [
+          null,
+          null,
+          8000
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+0.2% Dmg, +0.1% Speed Mod per Corr",
+        "valueCategory": "damage_crit"
       },
       {
         "id": "a2-all-mod-multis",
@@ -5256,7 +5846,18 @@ window.IOM_ADVISOR_CATALOG = {
         "phase": "ascension_2",
         "costNote": "Divine (7,500)",
         "reason": "A2 Stage 92.",
-        "fragmentType": "Divine"
+        "fragmentType": "Divine",
+        "maxLevel": 10,
+        "stageUnlock": 92,
+        "baseCosts": [
+          null,
+          null,
+          7500
+        ],
+        "costMult": 1.2,
+        "costCap": null,
+        "bonusPerLevel": "+2% All Mod Multis",
+        "valueCategory": "fragment_income"
       }
     ],
     "idols": [

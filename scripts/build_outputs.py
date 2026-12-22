@@ -409,6 +409,17 @@ def validate_advisor_catalog(catalog: dict, valid_item_ids: set[str]) -> list[st
                 errors.append(f"archaeology.upgrades[{idx}] ({uid}) invalid phase: {u.get('phase')}")
             if u.get("fragmentType") not in ("Gems", "Common", "Rare", "Epic", "Legendary", "Mythic", "Divine"):
                 errors.append(f"archaeology.upgrades[{idx}] ({uid}) invalid fragmentType: {u.get('fragmentType')}")
+            max_lv = u.get("maxLevel")
+            if not isinstance(max_lv, int) or isinstance(max_lv, bool) or max_lv < 1:
+                errors.append(f"archaeology.upgrades[{idx}] ({uid}) maxLevel must be integer >= 1")
+            if not isinstance(u.get("bonusPerLevel"), str) or not u.get("bonusPerLevel"):
+                errors.append(f"archaeology.upgrades[{idx}] ({uid}) bonusPerLevel must be non-empty string")
+            base_costs = u.get("baseCosts")
+            custom_levels = u.get("customLevels")
+            has_base = isinstance(base_costs, list) and len(base_costs) == 3
+            has_custom = isinstance(custom_levels, list) and len(custom_levels) > 0
+            if not (has_base or has_custom):
+                errors.append(f"archaeology.upgrades[{idx}] ({uid}) must have 3-element baseCosts or non-empty customLevels")
     errors.extend(_check_contiguous_indexed_list(arch.get("idols"), "archaeology.idols", 37))
     arch_builds = arch.get("builds", [])
     if not isinstance(arch_builds, list) or not arch_builds:

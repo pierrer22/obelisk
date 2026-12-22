@@ -30,7 +30,7 @@ You can import your in-game **ExportStats** JSON (from the in-game Settings -> E
    - **Next Obelisk Pickaxe Plan** (exact OB HP/Armor calculation with combat item toggles, always-on with-items readiness check for `Rock Cake`, `Primal Meat`, and `Hamburger` that automatically promotes beating the next Obelisk to the **Ultimate Next Step**, and greedy Pickaxe/Armor upgrade roadmap)
    - **Skill Tree** (persistent **Skill Points Owned** input deducting `1 SP = 125 Gems` across Skill Tree, Gem Priority, Plat Strat, Obelisk Plan, and Fishing; recommended S-tier, milestone & multi-level Fishing interleaving order via `recommendedSteps`)
    - **Stargazing & Vein Upgrades** (23 Stars with live clear-speed & marginal impact scoring, 16 Regular Upgrades with exact next-level & total remaining Vein cost breakdowns + Super Star hold amounts, 22 Super Star Upgrades, and all 21 Construct Vein Research / 2x Spawn upgrades)
-   - **Archaeology** (Suggested Stat Point Builds for Ascension 0–2 with goal filters, next best upgrade & idol per fragment rarity, Fragment & Gem upgrade phases + all 37 Idols)
+   - **Archaeology** (Level-by-level individual upgrade order across Ascension 0–2 with exact per-level Fragment/Gem costs, per-currency & `All Frags` / `Gems` filters, 1-click `✓ Lv k` check-off and level stepper, Suggested Stat Point Builds with goal filters, next best upgrade & idol per fragment rarity, and all 37 Idols)
    - **Fishing** (Best Dock to Farm + unlocked dock comparison, all 23 Tier 1 & Tier 2 Notice Upgrades, 11 Docks, 18 Upgrades, 15 Enhancements, 11 Tributes, Poseidon Idol criteria, and `obefish` V2.0.6 fish/cost tables)
 
 ## Using `PROGRESSION_CHECKLIST.md`

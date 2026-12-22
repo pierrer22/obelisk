@@ -45,6 +45,9 @@
     phaseDrawerUserToggled: false,
     archBuildAscension: 'auto',
     archBuildGoal: 'all',
+    archUpgradeFilter: 'All Frags',
+    archShowAllLevels: false,
+    archShowDoneLevels: false,
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -1114,6 +1117,39 @@
     saveState();
     renderAll();
     showToast(`Reset manual checks: ${label || 'selected card'}`);
+  }
+
+  function setArchUpgradeLevel(id, level, maxLevel, label) {
+    const maxLv = Math.max(1, Math.floor(Number(maxLevel) || 1));
+    const clamped = Math.max(0, Math.min(maxLv, Math.floor(Number(level) || 0)));
+    if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') {
+      state.manualState.levelOverrides = {};
+    }
+    if (!state.manualState.levelOverrides.archUpgrades || typeof state.manualState.levelOverrides.archUpgrades !== 'object') {
+      state.manualState.levelOverrides.archUpgrades = {};
+    }
+    if (!state.manualState.ownedArchUpgrades || typeof state.manualState.ownedArchUpgrades !== 'object') {
+      state.manualState.ownedArchUpgrades = {};
+    }
+    state.manualState.levelOverrides.archUpgrades[id] = clamped;
+    if (clamped >= maxLv) {
+      state.manualState.ownedArchUpgrades[id] = true;
+    } else {
+      delete state.manualState.ownedArchUpgrades[id];
+    }
+    saveState();
+    renderAll();
+    showToast(`${label || id} → Lv ${clamped}/${maxLv}`);
+  }
+
+  function clearArchManualChecks() {
+    if (state.manualState.levelOverrides && typeof state.manualState.levelOverrides === 'object') {
+      delete state.manualState.levelOverrides.archUpgrades;
+    }
+    state.manualState.ownedArchUpgrades = {};
+    saveState();
+    renderAll();
+    showToast('Reset manual checks: Archaeology');
   }
 
   function hasAnyLevelOverride(buckets) {
@@ -2419,16 +2455,41 @@
     // 5. Archaeology Card
     {
       const r = recs.archaeology;
+      const hasArchOverrides =
+        hasAnyLevelOverride(['archUpgrades']) ||
+        Object.keys((state.manualState && state.manualState.ownedArchUpgrades) || {}).length > 0;
+
       const subGrid = r.unlocked
         ? el('div', { className: 'advisor-subgrid' }, [
             el('div', { className: 'advisor-subbox' }, [
-              el('div', { className: 'advisor-subbox-label', textContent: 'Next Upgrade' }),
+              el('div', { className: 'subbox-header-row' }, [
+                el('div', { className: 'advisor-subbox-label', textContent: 'Next Upgrade' }),
+                r.nextUpgrade
+                  ? el('button', {
+                      type: 'button',
+                      className: 'upgrade-check-btn',
+                      textContent: '✓ +1 Lv',
+                      onClick: () =>
+                        setArchUpgradeLevel(
+                          r.nextUpgrade.id,
+                          r.nextUpgrade.level,
+                          r.nextUpgrade.maxLevel,
+                          r.nextUpgrade.name
+                        ),
+                    })
+                  : null,
+              ]),
               el('div', {
                 className: 'advisor-subbox-title',
-                textContent: r.nextUpgrade ? r.nextUpgrade.name : 'All tracked upgrades owned',
+                textContent: r.nextUpgrade
+                  ? `${r.nextUpgrade.name} — Lv ${r.nextUpgrade.level}/${r.nextUpgrade.maxLevel}`
+                  : 'All tracked upgrades owned',
               }),
               r.nextUpgrade
-                ? el('div', { className: 'advisor-subbox-note', textContent: r.nextUpgrade.costNote || r.nextUpgrade.currency })
+                ? el('div', {
+                    className: 'advisor-subbox-note',
+                    textContent: r.nextUpgrade.costNote || r.nextUpgrade.costLabel || r.nextUpgrade.currency,
+                  })
                 : null,
             ]),
             el('div', { className: 'advisor-subbox' }, [
@@ -2445,6 +2506,171 @@
             ]),
           ])
         : null;
+
+      // Individual Upgrade Order (Each Level)
+      const levelOrder = r.levelOrder || {};
+      const visibleRarities = Array.isArray(r.visibleRarities) ? r.visibleRarities : ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+      const filterOptions = ['All Frags', ...visibleRarities, 'Gems'];
+      const activeFilter = filterOptions.includes(state.archUpgradeFilter) ? state.archUpgradeFilter : 'All Frags';
+
+      let rawRows = [];
+      if (activeFilter === 'All Frags') {
+        rawRows = Array.isArray(levelOrder.allFrags) ? levelOrder.allFrags : [];
+      } else if (activeFilter === 'Gems') {
+        rawRows = Array.isArray(levelOrder.gems) ? levelOrder.gems : [];
+      } else {
+        rawRows = (levelOrder.byCurrency && Array.isArray(levelOrder.byCurrency[activeFilter]))
+          ? levelOrder.byCurrency[activeFilter]
+          : [];
+      }
+
+      const doneInFilter = rawRows.filter((row) => row.done).length;
+      const filteredRows = state.archShowDoneLevels ? rawRows : rawRows.filter((row) => !row.done);
+      const visibleRowLimit = 30;
+      const shownRows = state.archShowAllLevels ? filteredRows : filteredRows.slice(0, visibleRowLimit);
+
+      const isGemFilter = activeFilter === 'Gems';
+      const totalLvsLabel = isGemFilter
+        ? `${levelOrder.doneGemLevels || 0}/${levelOrder.totalGemLevels || 0} Gem lvs done • A${r.activeAscension}`
+        : `${levelOrder.doneFragLevels || 0}/${levelOrder.totalFragLevels || 0} Frag lvs done • A${r.activeAscension}`;
+
+      const gemSummaryBar =
+        isGemFilter && r.unlocked
+          ? el('div', { className: 'arch-gem-summary-bar' }, [
+              el('span', {
+                textContent: `Remaining: ${Math.round(levelOrder.remainingGemTotal || 0).toLocaleString('en-US')} Gems (total ${Math.round(levelOrder.totalGemCost || 0).toLocaleString('en-US')})`,
+              }),
+              el('span', {
+                className: 'arch-gem-cap-note',
+                textContent:
+                  r.activeAscension === 0
+                    ? 'Cap: Arch Lv + 4'
+                    : r.activeAscension === 1
+                    ? 'Optional in A1 (0/10/10 recommended)'
+                    : '50× base cost in A2',
+              }),
+            ])
+          : null;
+
+      const levelOrderSection =
+        r.unlocked && filterOptions.length > 0
+          ? el('div', { className: 'arch-level-order-section' }, [
+              el('div', { className: 'arch-builds-header' }, [
+                el('span', { textContent: 'Upgrade Order (Each Level)' }),
+                el('span', { className: 'badge badge-muted', textContent: totalLvsLabel }),
+              ]),
+              el(
+                'div',
+                { className: 'mode-pills arch-goal-pills' },
+                filterOptions.map((opt) =>
+                  el('button', {
+                    type: 'button',
+                    className: `mode-pill ${activeFilter === opt ? 'is-active' : ''}`,
+                    textContent: opt,
+                    onClick: () => {
+                      state.archUpgradeFilter = opt;
+                      state.archShowAllLevels = false;
+                      renderAll();
+                    },
+                  })
+                )
+              ),
+              gemSummaryBar,
+              shownRows.length > 0
+                ? el('div', { className: 'ranked-stars-table-wrap arch-level-order-wrap' }, [
+                    el('table', { className: 'ranked-stars-table' }, [
+                      el('thead', {}, [
+                        el('tr', {}, [
+                          el('th', { textContent: '#' }),
+                          el('th', { textContent: 'Upgrade' }),
+                          el('th', { textContent: 'Lv' }),
+                          el('th', { textContent: 'Cost' }),
+                          el('th', { textContent: '' }),
+                        ]),
+                      ]),
+                      el(
+                        'tbody',
+                        {},
+                        shownRows.map((row) => {
+                          const rankNum = isGemFilter
+                            ? row.rank
+                            : activeFilter === 'All Frags'
+                            ? row.globalRank
+                            : row.currencyRank;
+                          const rarClass = `is-${String(row.fragmentType || '').toLowerCase()}`;
+                          const costText =
+                            isGemFilter && !row.done
+                              ? `${row.costLabel} (Σ ${Math.round(row.cumRemainingCost || 0).toLocaleString('en-US')})`
+                              : row.costLabel;
+                          return el('tr', { className: row.done ? 'arch-row-done' : '' }, [
+                            el('td', { textContent: String(rankNum || '') }),
+                            el('td', {}, [
+                              el('div', { className: 'arch-level-meta-row' }, [
+                                el('strong', { textContent: row.name }),
+                                activeFilter === 'All Frags'
+                                  ? el('span', { className: `arch-rarity-badge ${rarClass}`, textContent: row.fragmentType })
+                                  : null,
+                                row.stageUnlock > 0
+                                  ? el('span', { className: 'badge badge-muted', textContent: `Stg ${row.stageUnlock}` })
+                                  : null,
+                              ]),
+                              row.bonus
+                                ? el('div', { className: 'arch-level-bonus', textContent: row.bonus })
+                                : null,
+                            ]),
+                            el('td', { textContent: `${row.level}/${row.maxLevel}` }),
+                            el('td', { textContent: costText }),
+                            el('td', {}, [
+                              row.done
+                                ? el('span', { className: 'badge badge-muted', textContent: '✓' })
+                                : el('button', {
+                                    type: 'button',
+                                    className: 'arch-rarity-check-btn',
+                                    title: `Set ${row.name} to Lv ${row.level}`,
+                                    textContent: `✓ Lv ${row.level}`,
+                                    onClick: () =>
+                                      setArchUpgradeLevel(row.id, row.level, row.maxLevel, row.name),
+                                  }),
+                            ]),
+                          ]);
+                        })
+                      ),
+                    ]),
+                  ])
+                : el('p', {
+                    className: 'arch-respec-note',
+                    textContent: `All ${activeFilter} levels completed for A${r.activeAscension}.`,
+                  }),
+              el('div', { className: 'arch-order-footer-controls' }, [
+                filteredRows.length > visibleRowLimit
+                  ? el('button', {
+                      type: 'button',
+                      className: 'btn btn-secondary btn-sm',
+                      textContent: state.archShowAllLevels
+                        ? 'Show top 30'
+                        : `Show all ${filteredRows.length} levels`,
+                      onClick: () => {
+                        state.archShowAllLevels = !state.archShowAllLevels;
+                        renderAll();
+                      },
+                    })
+                  : null,
+                doneInFilter > 0
+                  ? el('button', {
+                      type: 'button',
+                      className: 'btn btn-secondary btn-sm',
+                      textContent: state.archShowDoneLevels
+                        ? `Hide done (${doneInFilter})`
+                        : `Show done (${doneInFilter})`,
+                      onClick: () => {
+                        state.archShowDoneLevels = !state.archShowDoneLevels;
+                        renderAll();
+                      },
+                    })
+                  : null,
+              ]),
+            ])
+          : null;
 
       const goalLabels = {
         all: 'All',
@@ -2496,6 +2722,7 @@
                     onClick: () => {
                       state.archBuildAscension = asc;
                       state.archBuildGoal = 'all';
+                      state.archShowAllLevels = false;
                       renderAll();
                     },
                   })
@@ -2535,20 +2762,45 @@
       const checklistEl =
         r.unlocked && checklistItems.length > 0
           ? el('details', { className: 'arch-checklist-details' }, [
-              el('summary', { textContent: `Fragment & Gem Upgrades (${ownedCount}/${checklistItems.length} owned)` }),
+              el('summary', { textContent: `Set Current Upgrade Levels (${ownedCount}/${checklistItems.length} maxed)` }),
               el(
                 'div',
                 { className: 'arch-checklist-list' },
-                checklistItems.map((up) =>
-                  el('label', { className: `arch-check-row ${up.owned ? 'is-owned' : ''}` }, [
-                    el('input', {
-                      type: 'checkbox',
-                      checked: up.owned,
-                      onChange: () => toggleManualOwned('ownedArchUpgrades', up.id, up.name),
-                    }),
-                    el('span', { textContent: `${up.name}${up.costNote ? ` (${up.costNote})` : ''}` }),
-                  ])
-                )
+                checklistItems.map((up) => {
+                  const rarClass = `is-${String(up.fragmentType || '').toLowerCase()}`;
+                  const curLv = Number(up.currentLevel || 0);
+                  const maxLv = Number(up.maxLevel || 1);
+                  return el('div', { className: `arch-stepper-row ${up.owned ? 'is-owned' : ''}` }, [
+                    el('div', { className: 'arch-stepper-info' }, [
+                      el('span', { className: `arch-rarity-badge ${rarClass}`, textContent: up.fragmentType || up.currency }),
+                      el('span', { className: 'arch-stepper-name', textContent: up.name }),
+                    ]),
+                    el('div', { className: 'arch-stepper-controls' }, [
+                      el('button', {
+                        type: 'button',
+                        className: 'arch-stepper-btn',
+                        disabled: curLv <= 0,
+                        textContent: '−',
+                        onClick: () => setArchUpgradeLevel(up.id, curLv - 1, maxLv, up.name),
+                      }),
+                      el('span', { className: 'arch-stepper-val', textContent: `${curLv}/${maxLv}` }),
+                      el('button', {
+                        type: 'button',
+                        className: 'arch-stepper-btn',
+                        disabled: curLv >= maxLv,
+                        textContent: '+',
+                        onClick: () => setArchUpgradeLevel(up.id, curLv + 1, maxLv, up.name),
+                      }),
+                      el('button', {
+                        type: 'button',
+                        className: 'arch-stepper-btn is-max',
+                        disabled: curLv >= maxLv,
+                        textContent: 'Max',
+                        onClick: () => setArchUpgradeLevel(up.id, maxLv, maxLv, up.name),
+                      }),
+                    ]),
+                  ]);
+                })
               ),
             ])
           : null;
@@ -2572,9 +2824,15 @@
                         ? el('button', {
                             type: 'button',
                             className: 'arch-rarity-check-btn',
-                            title: `Mark owned: ${row.nextUpgrade.name}`,
-                            textContent: '✓ Owned',
-                            onClick: () => toggleManualOwned('ownedArchUpgrades', row.nextUpgrade.id, row.nextUpgrade.name),
+                            title: `Mark Lv ${row.nextUpgrade.level} owned: ${row.nextUpgrade.name}`,
+                            textContent: '✓ +1 Lv',
+                            onClick: () =>
+                              setArchUpgradeLevel(
+                                row.nextUpgrade.id,
+                                row.nextUpgrade.level,
+                                row.nextUpgrade.maxLevel,
+                                row.nextUpgrade.name
+                              ),
                           })
                         : null,
                     ]),
@@ -2582,7 +2840,7 @@
                       el('strong', { textContent: 'Upgrade: ' }),
                       row.nextUpgrade
                         ? el('span', {
-                            textContent: `${row.nextUpgrade.name}${row.nextUpgrade.costNote ? ` (${row.nextUpgrade.costNote})` : ''}`,
+                            textContent: `${row.nextUpgrade.name} — Lv ${row.nextUpgrade.level}/${row.nextUpgrade.maxLevel}${row.nextUpgrade.costLabel ? ` (${row.nextUpgrade.costLabel})` : ''}`,
                           })
                         : el('span', { className: 'muted-inline', textContent: 'All tier upgrades owned' }),
                     ]),
@@ -2612,8 +2870,19 @@
             }),
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          hasArchOverrides
+            ? el('div', { className: 'advisor-card-actions' }, [
+                el('button', {
+                  type: 'button',
+                  className: 'upgrade-reset-btn',
+                  textContent: '↺ Reset manual checks',
+                  onClick: clearArchManualChecks,
+                }),
+              ])
+            : null,
           subGrid,
           raritySection,
+          levelOrderSection,
           buildsSection,
           checklistEl,
           ...renderAdvisorQueueAndFooter(r),
@@ -3392,7 +3661,7 @@
         )
       ) {
         state.checkedSet.clear();
-        state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {} };
+        state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
         state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
         state.exportStats = null;
         saveState();

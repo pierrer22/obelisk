@@ -2768,6 +2768,82 @@
   /* Domain 5: Archaeology                                                     */
   /* ------------------------------------------------------------------------ */
 
+  function getArchUpgradeLevel(manualState, up) {
+    if (!up) return 0;
+    var maxLv = Math.max(1, Math.floor(toNum(up.maxLevel, 1)));
+    var lo = manualState && manualState.levelOverrides && manualState.levelOverrides.archUpgrades;
+    if (lo && typeof lo === 'object' && Object.prototype.hasOwnProperty.call(lo, up.id)) {
+      var v = Math.floor(toNum(lo[up.id], 0));
+      if (v < 0) v = 0;
+      if (v > maxLv) v = maxLv;
+      return v;
+    }
+    return hasManualFlag(manualState, 'ownedArchUpgrades', up.id) ? maxLv : 0;
+  }
+
+  function calcArchLevelCost(up, level, ascTier) {
+    if (!up || level < 1) return null;
+    if (Array.isArray(up.customLevels)) {
+      for (var ci = 0; ci < up.customLevels.length; ci++) {
+        var entry = up.customLevels[ci];
+        if (toNum(entry.level, 0) === level) {
+          var customAmt = entry.costs && entry.costs[ascTier];
+          if (customAmt === undefined || customAmt === null) return null;
+          return {
+            currency: entry.fragmentType || up.fragmentType || 'Common',
+            amount: Number(customAmt),
+            bonus: entry.bonus || up.bonusPerLevel || ''
+          };
+        }
+      }
+      return null;
+    }
+    var base = up.baseCosts && up.baseCosts[ascTier];
+    if (base === undefined || base === null) return null;
+    var mult = toNum(up.costMult, 1.2);
+    var amt = Number(base) * Math.pow(mult, level - 1);
+    var cap = up.costCap && up.costCap[ascTier];
+    if (cap !== undefined && cap !== null && amt > Number(cap)) {
+      amt = Number(cap);
+    }
+    if (up.fragmentType === 'Gems') {
+      amt = Math.round(amt);
+    } else {
+      amt = Math.round(amt * 100) / 100;
+    }
+    return {
+      currency: up.fragmentType || 'Common',
+      amount: amt,
+      bonus: up.bonusPerLevel || ''
+    };
+  }
+
+  function formatArchCost(amount, currency) {
+    var num = toNum(amount, 0);
+    if (currency === 'Gems') {
+      return Math.round(num).toLocaleString('en-US') + ' Gems';
+    }
+    var str;
+    if (num >= 100) {
+      str = num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    } else if (num < 10) {
+      str = num.toFixed(2);
+    } else {
+      str = String(Math.round(num * 100) / 100);
+    }
+    return str + ' ' + currency;
+  }
+
+  function getArchValueWeight(category, ascTier) {
+    if (category === 'ability_unlock') return 3.5;
+    if (category === 'fragment_income') return 1.5;
+    if (category === 'stat_points_cap') return 1.35;
+    if (category === 'damage_crit') return 1.25;
+    if (category === 'exp_utility') return 1.1;
+    if (category === 'stamina') return ascTier >= 1 ? 0.55 : 1.0;
+    return 1.0;
+  }
+
   function buildArchaeologyRecommendation(ctx, catalog) {
     var archCatalog = (catalog && catalog.archaeology) ? catalog.archaeology : {};
     var sourceUrl = archCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide';
@@ -2785,6 +2861,18 @@
         queue: [],
         upgradeChecklist: [],
         nextByRarity: [],
+        visibleRarities: [],
+        levelOrder: {
+          allFrags: [],
+          byCurrency: {},
+          gems: [],
+          remainingGemTotal: 0,
+          totalGemCost: 0,
+          totalFragLevels: 0,
+          doneFragLevels: 0,
+          totalGemLevels: 0,
+          doneGemLevels: 0
+        },
         detectedAscension: 0,
         activeAscension: 0,
         activeGoal: 'all',
@@ -2802,26 +2890,213 @@
     var isA1 = !isA2 && (ctx.obeliskLevel >= 66 && (toNum(idols[24], 0) > 0 || toNum(idols[26], 0) > 0));
     var currentPhase = isA2 ? 'ascension_2' : (isA1 ? 'ascension_1' : (ctx.obeliskLevel >= 35 ? 'post_plat_gems' : 'early_fragments'));
 
+    var detectedAscension = isA2 ? 2 : (isA1 ? 1 : 0);
+    var requestedAsc = ctx.archBuildAscension;
+    var activeAscension = (requestedAsc === 0 || requestedAsc === 1 || requestedAsc === 2 ||
+      requestedAsc === '0' || requestedAsc === '1' || requestedAsc === '2')
+      ? Number(requestedAsc)
+      : detectedAscension;
+    var activeGoal = (ctx.archBuildGoal === 'farm' || ctx.archBuildGoal === 'push' ||
+      ctx.archBuildGoal === 'xp' || ctx.archBuildGoal === 'start')
+      ? ctx.archBuildGoal
+      : 'all';
+
+    var visibleRarities = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+    if (activeAscension >= 1 || detectedAscension >= 1 || ctx.obeliskLevel >= 66) {
+      visibleRarities.push('Divine');
+    }
+
+    var rarityScarcity = {
+      Common: 1,
+      Rare: 4,
+      Epic: 12,
+      Legendary: 35,
+      Mythic: 90,
+      Divine: 300
+    };
+
     var upgrades = Array.isArray(archCatalog.upgrades) ? archCatalog.upgrades.slice() : [];
     upgrades.sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
 
+    var levelOrderByCurrency = {};
+    for (var vr = 0; vr < visibleRarities.length; vr++) {
+      levelOrderByCurrency[visibleRarities[vr]] = [];
+    }
+
+    var allFragSteps = [];
+    var gemUpgrades = [];
     var upgradeChecklist = [];
-    var nextUpgrade = null;
+    var totalFragLevels = 0;
+    var doneFragLevels = 0;
+
     for (var i = 0; i < upgrades.length; i++) {
       var up = upgrades[i];
-      var owned = hasManualFlag(ctx.manualState, 'ownedArchUpgrades', up.id);
-      var inPhase = ctx.obeliskLevel >= toNum(up.minObelisk, 30);
+      var maxLv = Math.max(1, Math.floor(toNum(up.maxLevel, 1)));
+      var lv1Check = calcArchLevelCost(up, 1, activeAscension);
+      if (!lv1Check) continue;
+
+      var curLv = getArchUpgradeLevel(ctx.manualState, up);
+      var nextLv = curLv < maxLv ? curLv + 1 : null;
+      var nextCostInfo = nextLv ? calcArchLevelCost(up, nextLv, activeAscension) : null;
+
       upgradeChecklist.push({
         id: up.id,
         name: up.name,
         currency: up.currency,
+        fragmentType: up.fragmentType,
         phase: up.phase,
-        owned: owned,
+        currentLevel: curLv,
+        maxLevel: maxLv,
+        owned: curLv >= maxLv,
+        stageUnlock: toNum(up.stageUnlock, 0),
+        bonusPerLevel: up.bonusPerLevel || '',
+        nextCostLabel: nextCostInfo ? formatArchCost(nextCostInfo.amount, nextCostInfo.currency) : 'Maxed',
         costNote: up.costNote || '',
         reason: up.reason || ''
       });
-      if (!nextUpgrade && !owned && inPhase) {
-        nextUpgrade = up;
+
+      if (up.currency === 'gems' || up.fragmentType === 'Gems') {
+        gemUpgrades.push({ up: up, curLv: curLv, maxLv: maxLv });
+        continue;
+      }
+
+      var weight = getArchValueWeight(up.valueCategory, activeAscension);
+      var stageUnlock = toNum(up.stageUnlock, 0);
+      var prevGlobalScore = -1;
+      var prevCurrencyScore = -1;
+
+      for (var lv = 1; lv <= maxLv; lv++) {
+        var cInfo = calcArchLevelCost(up, lv, activeAscension);
+        if (!cInfo) continue;
+        var rar = cInfo.currency;
+        if (!levelOrderByCurrency[rar]) {
+          levelOrderByCurrency[rar] = [];
+        }
+        var done = lv <= curLv;
+        totalFragLevels += 1;
+        if (done) doneFragLevels += 1;
+
+        var currencyScore = cInfo.amount / weight;
+        if (up.id === 'a0-unlock-ability') {
+          currencyScore = 0.0001 * lv;
+        } else if (currencyScore <= prevCurrencyScore) {
+          currencyScore = prevCurrencyScore + 0.0001;
+        }
+        prevCurrencyScore = currencyScore;
+
+        var scarcity = rarityScarcity[rar] || 1;
+        var globalScore = (cInfo.amount / weight) * scarcity + stageUnlock * 0.5;
+        if (up.id === 'a0-unlock-ability') {
+          globalScore = lv === 1 ? 0.001 : (lv === 2 ? 0.002 : 0.003);
+        } else if (globalScore <= prevGlobalScore) {
+          globalScore = prevGlobalScore + 0.0001;
+        }
+        prevGlobalScore = globalScore;
+
+        var step = {
+          id: up.id,
+          name: up.name,
+          level: lv,
+          maxLevel: maxLv,
+          currentLevel: curLv,
+          fragmentType: rar,
+          stageUnlock: stageUnlock,
+          cost: cInfo.amount,
+          costLabel: formatArchCost(cInfo.amount, rar),
+          bonus: cInfo.bonus,
+          reason: up.reason || '',
+          done: done,
+          priorityRank: toNum(up.priorityRank, 99),
+          currencyScore: currencyScore,
+          globalScore: globalScore
+        };
+        levelOrderByCurrency[rar].push(step);
+        allFragSteps.push(step);
+      }
+    }
+
+    function compareCurrencySteps(a, b) {
+      if (a.currencyScore !== b.currencyScore) return a.currencyScore - b.currencyScore;
+      if (a.stageUnlock !== b.stageUnlock) return a.stageUnlock - b.stageUnlock;
+      if (a.cost !== b.cost) return a.cost - b.cost;
+      if (a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
+      return a.level - b.level;
+    }
+
+    function compareGlobalSteps(a, b) {
+      if (a.id === b.id) return a.level - b.level;
+      if (a.globalScore !== b.globalScore) return a.globalScore - b.globalScore;
+      if (a.stageUnlock !== b.stageUnlock) return a.stageUnlock - b.stageUnlock;
+      if (a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
+      return a.level - b.level;
+    }
+
+    var rarKeys = Object.keys(levelOrderByCurrency);
+    for (var rk = 0; rk < rarKeys.length; rk++) {
+      var list = levelOrderByCurrency[rarKeys[rk]];
+      list.sort(compareCurrencySteps);
+      for (var li = 0; li < list.length; li++) {
+        list[li].currencyRank = li + 1;
+      }
+    }
+
+    allFragSteps.sort(compareGlobalSteps);
+    for (var gi2 = 0; gi2 < allFragSteps.length; gi2++) {
+      allFragSteps[gi2].globalRank = gi2 + 1;
+    }
+
+    gemUpgrades.sort(function (a, b) {
+      return toNum(a.up.gemOrder, toNum(a.up.priorityRank, 99)) - toNum(b.up.gemOrder, toNum(b.up.priorityRank, 99));
+    });
+
+    var gemSteps = [];
+    var totalGemCost = 0;
+    var remainingGemTotal = 0;
+    var totalGemLevels = 0;
+    var doneGemLevels = 0;
+    var nextGemStep = null;
+
+    for (var gu = 0; gu < gemUpgrades.length; gu++) {
+      var gItem = gemUpgrades[gu];
+      for (var glv = 1; glv <= gItem.maxLv; glv++) {
+        var gc = calcArchLevelCost(gItem.up, glv, activeAscension);
+        if (!gc) continue;
+        var gDone = glv <= gItem.curLv;
+        totalGemLevels += 1;
+        totalGemCost += gc.amount;
+        if (gDone) {
+          doneGemLevels += 1;
+        } else {
+          remainingGemTotal += gc.amount;
+        }
+        var gStep = {
+          id: gItem.up.id,
+          name: gItem.up.name,
+          level: glv,
+          maxLevel: gItem.maxLv,
+          currentLevel: gItem.curLv,
+          fragmentType: 'Gems',
+          stageUnlock: 0,
+          cost: gc.amount,
+          costLabel: formatArchCost(gc.amount, 'Gems'),
+          bonus: gc.bonus,
+          reason: gItem.up.reason || '',
+          done: gDone,
+          rank: gemSteps.length + 1,
+          cumRemainingCost: gDone ? 0 : remainingGemTotal
+        };
+        gemSteps.push(gStep);
+        if (!nextGemStep && !gDone) {
+          nextGemStep = gStep;
+        }
+      }
+    }
+
+    var nextFragStep = null;
+    for (var nf = 0; nf < allFragSteps.length; nf++) {
+      if (!allFragSteps[nf].done) {
+        nextFragStep = allFragSteps[nf];
+        break;
       }
     }
 
@@ -2854,15 +3129,56 @@
       }
     }
 
-    var nextAction = nextUpgrade
-      ? nextUpgrade.name
+    var nextUpgrade = null;
+    if (currentPhase === 'post_plat_gems' && activeAscension === 0 && nextGemStep) {
+      nextUpgrade = nextGemStep;
+    } else if (nextFragStep) {
+      nextUpgrade = nextFragStep;
+    } else if (nextGemStep) {
+      nextUpgrade = nextGemStep;
+    }
+
+    var nextUpgradeCostNote = '';
+    if (nextUpgrade) {
+      if (nextUpgrade.fragmentType === 'Gems') {
+        var upRemainingGems = 0;
+        for (var ug = 0; ug < gemSteps.length; ug++) {
+          if (gemSteps[ug].id === nextUpgrade.id && !gemSteps[ug].done) {
+            upRemainingGems += gemSteps[ug].cost;
+          }
+        }
+        nextUpgradeCostNote = nextUpgrade.costLabel + ' (' + Math.round(upRemainingGems).toLocaleString('en-US') + ' remaining)';
+      } else {
+        nextUpgradeCostNote = nextUpgrade.costLabel;
+      }
+    }
+
+    var nextUpgradeObj = nextUpgrade
+      ? {
+          id: nextUpgrade.id,
+          name: nextUpgrade.name,
+          level: nextUpgrade.level,
+          maxLevel: nextUpgrade.maxLevel,
+          currentLevel: nextUpgrade.currentLevel,
+          fragmentType: nextUpgrade.fragmentType,
+          currency: nextUpgrade.fragmentType === 'Gems' ? 'gems' : 'fragments',
+          cost: nextUpgrade.cost,
+          costLabel: nextUpgrade.costLabel,
+          costNote: nextUpgradeCostNote,
+          bonus: nextUpgrade.bonus,
+          reason: nextUpgrade.reason
+        }
+      : null;
+
+    var nextAction = nextUpgradeObj
+      ? (nextUpgradeObj.name + ' — Lv ' + nextUpgradeObj.level + '/' + nextUpgradeObj.maxLevel)
       : (nextIdol ? 'Idol Target: ' + nextIdol.name + ' (' + nextIdol.currentLevel + '/' + nextIdol.targetLevel + ')' : 'Push Arch Highest Stage / Ascension');
-    var cost = nextUpgrade ? (nextUpgrade.costNote || nextUpgrade.currency) : 'Fragments / Idol Tokens';
-    var reason = nextUpgrade ? nextUpgrade.reason : (nextIdol ? nextIdol.reason : 'Continue farming fragments and banked seconds.');
+    var cost = nextUpgradeObj ? nextUpgradeObj.costNote : 'Fragments / Idol Tokens';
+    var reason = nextUpgradeObj ? nextUpgradeObj.reason : (nextIdol ? nextIdol.reason : 'Continue farming fragments and banked seconds.');
 
     var queue = [];
-    if (nextUpgrade) {
-      queue.push({ title: '[Upgrade] ' + nextUpgrade.name, cost: cost, reason: nextUpgrade.reason });
+    if (nextUpgradeObj) {
+      queue.push({ title: '[Upgrade] ' + nextAction, cost: cost, reason: nextUpgradeObj.reason });
     }
     if (nextIdol) {
       queue.push({
@@ -2871,17 +3187,6 @@
         reason: nextIdol.reason
       });
     }
-
-    var detectedAscension = isA2 ? 2 : (isA1 ? 1 : 0);
-    var requestedAsc = ctx.archBuildAscension;
-    var activeAscension = (requestedAsc === 0 || requestedAsc === 1 || requestedAsc === 2 ||
-      requestedAsc === '0' || requestedAsc === '1' || requestedAsc === '2')
-      ? Number(requestedAsc)
-      : detectedAscension;
-    var activeGoal = (ctx.archBuildGoal === 'farm' || ctx.archBuildGoal === 'push' ||
-      ctx.archBuildGoal === 'xp' || ctx.archBuildGoal === 'start')
-      ? ctx.archBuildGoal
-      : 'all';
 
     var allBuilds = Array.isArray(archCatalog.builds) ? archCatalog.builds : [];
     var ascBuilds = allBuilds.filter(function (b) { return toNum(b.ascension, 0) === activeAscension; });
@@ -2934,32 +3239,26 @@
         };
       });
 
-    var visibleRarities = ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
-    if (detectedAscension >= 1 || ctx.obeliskLevel >= 66) {
-      visibleRarities.push('Divine');
-    }
-
-    function upgradePhaseAllowed(up) {
-      if (up.phase === 'ascension_2') return detectedAscension >= 2;
-      if (up.phase === 'ascension_1') return detectedAscension >= 1 || ctx.obeliskLevel >= 66;
-      return true;
-    }
-
     var nextByRarity = visibleRarities.map(function (rar) {
+      var rarList = levelOrderByCurrency[rar] || [];
       var rarUpgrade = null;
-      for (var ru = 0; ru < upgrades.length; ru++) {
-        var u = upgrades[ru];
-        if (u.fragmentType !== rar) continue;
-        if (hasManualFlag(ctx.manualState, 'ownedArchUpgrades', u.id)) continue;
-        if (ctx.obeliskLevel < toNum(u.minObelisk, 30)) continue;
-        if (!upgradePhaseAllowed(u)) continue;
-        rarUpgrade = {
-          id: u.id,
-          name: u.name,
-          costNote: u.costNote || '',
-          reason: u.reason || ''
-        };
-        break;
+      for (var ru = 0; ru < rarList.length; ru++) {
+        if (!rarList[ru].done) {
+          var st = rarList[ru];
+          rarUpgrade = {
+            id: st.id,
+            name: st.name,
+            level: st.level,
+            maxLevel: st.maxLevel,
+            currentLevel: st.currentLevel,
+            cost: st.cost,
+            costLabel: st.costLabel,
+            bonus: st.bonus,
+            costNote: st.costLabel,
+            reason: st.reason
+          };
+          break;
+        }
       }
 
       var rarIdol = null;
@@ -2999,13 +3298,25 @@
       unlockObelisk: unlockObelisk,
       phase: currentPhase,
       nextAction: nextAction,
-      nextUpgrade: nextUpgrade,
+      nextUpgrade: nextUpgradeObj,
       nextIdol: nextIdol,
       cost: cost,
       reason: reason,
       queue: queue,
       upgradeChecklist: upgradeChecklist,
       nextByRarity: nextByRarity,
+      visibleRarities: visibleRarities,
+      levelOrder: {
+        allFrags: allFragSteps,
+        byCurrency: levelOrderByCurrency,
+        gems: gemSteps,
+        remainingGemTotal: remainingGemTotal,
+        totalGemCost: totalGemCost,
+        totalFragLevels: totalFragLevels,
+        doneFragLevels: doneFragLevels,
+        totalGemLevels: totalGemLevels,
+        doneGemLevels: doneGemLevels
+      },
       detectedAscension: detectedAscension,
       activeAscension: activeAscension,
       activeGoal: activeGoal,
@@ -3989,9 +4300,18 @@
     if (gemId === 't4-arch-gem-upgrades') {
       var owned = (ctx.manualState && ctx.manualState.ownedArchUpgrades) || {};
       var archSteps = [
-        { done: Boolean(owned['gem-fragment-gain']), label: 'Fragment Gain & Loot Mod Chance (20,790 Gems)' },
-        { done: Boolean(owned['gem-max-stamina']), label: 'Max Stamina & Stamina Mod Chance (39,320 Gems)' },
-        { done: Boolean(owned['gem-arch-exp']), label: 'Arch Exp Gain & Exp Mod Chance (18,217 Gems)' },
+        {
+          done: Boolean(owned['gem-fragment-gain']) || getArchUpgradeLevel(ctx.manualState, { id: 'gem-fragment-gain', maxLevel: 25 }) >= 25,
+          label: 'Fragment Gain & Loot Mod Chance (20,790 Gems)'
+        },
+        {
+          done: Boolean(owned['gem-max-stamina']) || getArchUpgradeLevel(ctx.manualState, { id: 'gem-max-stamina', maxLevel: 50 }) >= 50,
+          label: 'Max Stamina & Stamina Mod Chance (39,320 Gems)'
+        },
+        {
+          done: Boolean(owned['gem-arch-exp']) || getArchUpgradeLevel(ctx.manualState, { id: 'gem-arch-exp', maxLevel: 25 }) >= 25,
+          label: 'Arch Exp Gain & Exp Mod Chance (18,217 Gems)'
+        },
         { done: false, label: 'Spend saved Archaeology Seconds' }
       ];
       var ai = archSteps.findIndex(function (st) { return !st.done; });
