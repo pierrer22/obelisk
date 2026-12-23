@@ -3419,6 +3419,15 @@
                         className: `badge ${m.built ? 'badge-repeatable' : m.missingVein ? 'badge-current' : m.obReady ? 'badge-world' : 'badge-muted'}`,
                         textContent: m.statusLabel,
                       }),
+                      !m.built
+                        ? el('button', {
+                            type: 'button',
+                            className: 'upgrade-check-btn',
+                            textContent: '✓ Built',
+                            title: `Mark ${m.name} built (unlocks World ${m.targetWorld})`,
+                            onClick: () => setLevelOverride('worldsUnlocked', null, m.targetWorld, `Built ${m.name}`),
+                          })
+                        : null,
                     ]),
                     !m.built ? el('div', { className: 'advisor-subbox-note', textContent: m.cost }) : null,
                     m.built && m.unlockCode && !m.unlockCodeRedeemed
@@ -3456,7 +3465,7 @@
             }),
           ]),
           renderExplicitNextBox(c.nextAction, c.cost, c.reason),
-          c.nextVeinResearchAction || hasAnyLevelOverride(['veinResearched', 'vein2xSpawn'])
+          c.nextVeinResearchAction || c.nextMonumentAction || hasAnyLevelOverride(['veinResearched', 'vein2xSpawn', 'worldsUnlocked'])
             ? el('div', { className: 'advisor-card-actions' }, [
                 c.nextVeinResearchAction
                   ? el('button', {
@@ -3472,12 +3481,26 @@
                         ),
                     })
                   : null,
-                hasAnyLevelOverride(['veinResearched', 'vein2xSpawn'])
+                c.nextMonumentAction
+                  ? el('button', {
+                      type: 'button',
+                      className: 'btn btn-secondary btn-sm',
+                      textContent: '✓ Mark Built',
+                      onClick: () =>
+                        setLevelOverride(
+                          'worldsUnlocked',
+                          null,
+                          c.nextMonumentAction.targetWorld,
+                          `Built ${c.nextMonumentAction.name}`
+                        ),
+                    })
+                  : null,
+                hasAnyLevelOverride(['veinResearched', 'vein2xSpawn', 'worldsUnlocked'])
                   ? el('button', {
                       type: 'button',
                       className: 'upgrade-reset-btn',
-                      textContent: '↺ Reset vein checks',
-                      onClick: () => clearLevelOverrides(['veinResearched', 'vein2xSpawn'], 'Construct Veins'),
+                      textContent: '↺ Reset manual checks',
+                      onClick: () => clearLevelOverrides(['veinResearched', 'vein2xSpawn', 'worldsUnlocked'], 'Construct'),
                     })
                   : null,
               ])

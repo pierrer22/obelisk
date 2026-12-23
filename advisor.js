@@ -2438,6 +2438,7 @@
         nextMonument: null,
         statues: { sets: [], nextStatueStep: null },
         nextVeinResearchAction: null,
+        nextMonumentAction: null,
         queue: [],
         sourceUrl: sourceUrl
       };
@@ -2618,6 +2619,7 @@
     var cost = '—';
     var reason = 'Keep buying 2x Vein Spawn upgrades as veins are needed.';
     var nextVeinResearchAction = null;
+    var nextMonumentAction = null;
 
     var sgOutstanding = Array.isArray(veinUpgrades.outstandingNeededVeins) ? veinUpgrades.outstandingNeededVeins : [];
     var urgentMonumentVein = (hasVeinData && nextMonument && nextMonument.obReady && nextMonument.missingVein);
@@ -2645,6 +2647,11 @@
       nextAction = 'Build ' + nextMonument.name;
       cost = nextMonument.cost;
       reason = nextMonument.reason;
+      nextMonumentAction = {
+        id: nextMonument.id,
+        name: nextMonument.name,
+        targetWorld: nextMonument.targetWorld
+      };
     } else if (nextStatueStep) {
       nextAction = nextStatueStep.title;
       cost = nextStatueStep.cost;
@@ -2692,6 +2699,7 @@
         nextStatueStep: nextStatueStep
       },
       nextVeinResearchAction: nextVeinResearchAction,
+      nextMonumentAction: nextMonumentAction,
       queue: queue,
       sourceUrl: sourceUrl
     };
@@ -5699,8 +5707,21 @@
     if (Number.isFinite(Number(lo.vein2xSpawn)) && Number(lo.vein2xSpawn) > 0) {
       s.vein_2x_spawn_array = Math.max(toNum(s.vein_2x_spawn_array, 0), Math.floor(Number(lo.vein2xSpawn)));
     }
+    var manualWorld = getManualWorldOverride(manualState);
+    if (manualWorld > 0) {
+      s.worlds_unlocked = Math.max(toNum(s.worlds_unlocked, 1), manualWorld);
+    }
 
     return s;
+  }
+
+  function getManualWorldOverride(manualState) {
+    var lo = (manualState && manualState.levelOverrides) || {};
+    var w = Number.isFinite(Number(lo.worldsUnlocked)) ? Math.max(0, Math.floor(Number(lo.worldsUnlocked))) : 0;
+    if (hasManualFlag(manualState, 'ownedGems', 't2-world-2')) w = Math.max(w, 2);
+    if (hasManualFlag(manualState, 'ownedGems', 't4-world-3')) w = Math.max(w, 3);
+    if (hasManualFlag(manualState, 'ownedGems', 't5-world-4')) w = Math.max(w, 4);
+    return w;
   }
 
   function applyDroneConfigOverrides(statsLower, droneConfig) {
@@ -5734,7 +5755,9 @@
     var statsLower = applyStatsLevelOverrides(rawStatsLower, opts.manualState);
     statsLower = applyDroneConfigOverrides(statsLower, opts.platStrat && opts.platStrat.droneConfig);
     var obeliskLevel = toNum(opts.obeliskLevel, rawStatsLower ? toNum(rawStatsLower.obelisk_level, 0) : 0);
-    var world = rawStatsLower ? toNum(rawStatsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel)) : inferWorldFromObelisk(obeliskLevel);
+    var manualWorld = getManualWorldOverride(opts.manualState);
+    var baseWorld = statsLower ? toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel)) : inferWorldFromObelisk(obeliskLevel);
+    var world = Math.max(baseWorld, manualWorld);
 
     var skillPointsOwned = Math.max(
       0,
