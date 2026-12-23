@@ -2808,10 +2808,10 @@
     } else {
       pushDrone('veinseeker', 'Veinseeker', 4, 'Vein Spawn & Gold');
       if (result.useVoidDrone) pushDrone('void', 'Void', 7, 'Void Portal veins');
-      pushDrone('chain', 'Chain', 1, 'Fast floor clears');
-      pushDrone('elixir', 'Elixir', 6, '3x Vein & 2x Speed');
+      pushDrone('elixir', 'Elixir', 6, '3x Vein & 10x Bomb');
+      pushDrone('bear', 'Bear', 0, 'Lootbug Spawn & Bomb Dmg');
       if (world >= 4 && result.useVoidDrone) pushDrone('minotaur', 'Minotaur', 10, 'All Portal Multi');
-      pushDrone('frogger', 'Frogger', 3, 'Free bombs');
+      pushDrone('frogger', 'Frogger', 3, 'Free VM/Gem bombs');
     }
     result.recommendedDrones = { slots: droneSlots, drones: droneRecs };
     return result;
