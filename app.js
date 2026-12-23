@@ -138,6 +138,13 @@
   let draggingCardId = null;
   let dragAllowedCardId = null;
 
+  function getAdvisorColumnCount() {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1440) return 3;
+    return 2;
+  }
+  let lastAdvisorColCount = getAdvisorColumnCount();
+  let advisorResizeTimer = null;
+
   function normalizeAdvisorCardOrder(raw) {
     const out = [];
     if (Array.isArray(raw)) {
@@ -4879,14 +4886,16 @@
     }
 
     const order = normalizeAdvisorCardOrder(state.advisorCardOrder);
-    let segLeft = null;
-    let segRight = null;
+    const colCount = getAdvisorColumnCount();
+    lastAdvisorColCount = colCount;
+    let segCols = null;
     let segCount = 0;
     const flushMasonry = () => {
-      if (segLeft) {
-        grid.appendChild(el('div', { className: 'advisor-masonry' }, [segLeft, segRight]));
-        segLeft = null;
-        segRight = null;
+      if (segCols) {
+        const segEl = el('div', { className: 'advisor-masonry' }, segCols);
+        segEl.style.setProperty('--advisor-cols', String(colCount));
+        grid.appendChild(segEl);
+        segCols = null;
         segCount = 0;
       }
     };
@@ -4898,11 +4907,10 @@
         flushMasonry();
         grid.appendChild(entry.el);
       } else {
-        if (!segLeft) {
-          segLeft = el('div', { className: 'advisor-col advisor-col-left' });
-          segRight = el('div', { className: 'advisor-col advisor-col-right' });
+        if (!segCols) {
+          segCols = Array.from({ length: colCount }, (_, i) => el('div', { className: `advisor-col advisor-col-${i}` }));
         }
-        (segCount % 2 === 0 ? segLeft : segRight).appendChild(entry.el);
+        segCols[segCount % colCount].appendChild(entry.el);
         segCount += 1;
       }
     });
@@ -5381,6 +5389,16 @@
     });
 
     $('btn-retry-load').addEventListener('click', init);
+
+    window.addEventListener('resize', () => {
+      if (advisorResizeTimer) clearTimeout(advisorResizeTimer);
+      advisorResizeTimer = setTimeout(() => {
+        const nextCols = getAdvisorColumnCount();
+        if (nextCols !== lastAdvisorColCount && state.activeTab === 'advisor') {
+          renderAdvisorTab(computeAdvisorRecs());
+        }
+      }, 120);
+    });
   }
 
   // ---------- Init ----------
