@@ -2108,6 +2108,61 @@ select {
   line-height: 1.35;
 }
 
+.manual-lootbug-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.manual-lootbug-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.lb-preset-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.lb-preset-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.14rem 0.45rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.lb-preset-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+}
+
+.manual-lootbug-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.lb-chip-cost {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono, monospace);
+}
+
+.plat-poly-chip.is-active .lb-chip-cost {
+  color: var(--accent-cyan);
+}
+
 /* Gem Income Summary Box (always shown inside Next Gem Purchase card) */
 .gem-income-box {
   border: 1px solid rgba(52, 211, 153, 0.28);

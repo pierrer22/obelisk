@@ -3,6 +3,33 @@
 
   const STORAGE_KEY = 'iom_checklist_v1';
   const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'stargazing', 'archaeology', 'fishing'];
+  const DEFAULT_LOOTBUG_BUYS = {
+    ore2x: true,
+    bomb10x: true,
+    gameSpeed2x: false,
+    relicChest: false,
+    itemChest: false,
+    vein3x: false,
+    cherryCharges: false,
+    star2x: false,
+    autoCatch: false,
+    archSeconds: false,
+    fishingTicks: false,
+  };
+  function normalizeLootbugBuys(raw, fallbackSpendLootbugs) {
+    const out = {};
+    const hasExplicit = raw && typeof raw === 'object';
+    for (const key of Object.keys(DEFAULT_LOOTBUG_BUYS)) {
+      if (hasExplicit) {
+        out[key] = Boolean(raw[key]);
+      } else if (fallbackSpendLootbugs === false) {
+        out[key] = false;
+      } else {
+        out[key] = Boolean(DEFAULT_LOOTBUG_BUYS[key]);
+      }
+    }
+    return out;
+  }
   const PRIORITY_ORDER = { critical: 0, high: 1, recommended: 2, optional: 3 };
   const PRIORITY_LABELS = {
     critical: 'Critical',
@@ -38,6 +65,7 @@
       tinCardTier: 'poly',
       bopCardTier: 'gilded',
       spendLootbugs: true,
+      lootbugBuys: { ...DEFAULT_LOOTBUG_BUYS },
       cherryTarget: 'auto',
       polyBombCards: { gem: false, cherry: false, battery: false, d20: false },
     },
@@ -423,6 +451,7 @@
               ? parsed.platStrat.bopCardTier
               : 'gilded',
           spendLootbugs: parsed.platStrat.spendLootbugs !== false,
+          lootbugBuys: normalizeLootbugBuys(parsed.platStrat.lootbugBuys, parsed.platStrat.spendLootbugs),
           cherryTarget:
             parsed.platStrat.cherryTarget === 'gem' || parsed.platStrat.cherryTarget === 'battery'
               ? parsed.platStrat.cherryTarget
@@ -1494,6 +1523,52 @@
     renderAll();
   }
 
+  function toggleLootbugBuy(key, checked) {
+    const cur = normalizeLootbugBuys(state.platStrat.lootbugBuys, state.platStrat.spendLootbugs);
+    const next = { ...cur, [key]: Boolean(checked) };
+    state.platStrat = {
+      ...state.platStrat,
+      lootbugBuys: next,
+      spendLootbugs: Object.values(next).some(Boolean),
+    };
+    saveState();
+    renderAll();
+  }
+
+  function togglePlatCoreLootbugs(checked) {
+    const cur = normalizeLootbugBuys(state.platStrat.lootbugBuys, state.platStrat.spendLootbugs);
+    const next = { ...cur, ore2x: Boolean(checked), bomb10x: Boolean(checked) };
+    state.platStrat = {
+      ...state.platStrat,
+      lootbugBuys: next,
+      spendLootbugs: Object.values(next).some(Boolean),
+    };
+    saveState();
+    renderAll();
+  }
+
+  function applyLootbugPreset(preset, availableKeys) {
+    const next = {};
+    for (const key of Object.keys(DEFAULT_LOOTBUG_BUYS)) {
+      if (preset === 'none') {
+        next[key] = false;
+      } else if (preset === 'plat') {
+        next[key] = key === 'ore2x' || key === 'bomb10x';
+      } else if (preset === 'all') {
+        next[key] = Array.isArray(availableKeys) ? availableKeys.includes(key) : true;
+      } else {
+        next[key] = Boolean(DEFAULT_LOOTBUG_BUYS[key]);
+      }
+    }
+    state.platStrat = {
+      ...state.platStrat,
+      lootbugBuys: next,
+      spendLootbugs: Object.values(next).some(Boolean),
+    };
+    saveState();
+    renderAll();
+  }
+
   function markPlatMeantimeBought(pick) {
     if (!pick || !pick.id) return;
     if (!state.manualState.ownedGems) state.manualState.ownedGems = {};
@@ -1605,12 +1680,24 @@
         ])
       );
     }
-    if (gi.hasLootbugs && gi.spendLootbugs) {
+    const activeLbOpts = Array.isArray(gi.lootbugOptions)
+      ? gi.lootbugOptions.filter((o) => o.enabled && o.spendPerDay > 0)
+      : [];
+    if (gi.hasLootbugs && activeLbOpts.length > 0) {
+      const lbDetails = activeLbOpts
+        .map((o) => {
+          const base = `${o.label} −${o.spendPerDay.toLocaleString('en-US')}`;
+          if (o.key === 'bomb10x' && gi.lb10xBombGemsPerDay > 0) {
+            return `${base} → +${gi.lb10xBombGemsPerDay.toLocaleString('en-US')} 💎`;
+          }
+          return base;
+        })
+        .join(' • ');
       rows.push(
         el('div', { className: 'gem-income-row' }, [
           el('span', {
             className: 'gem-income-src',
-            textContent: `Lootbug Spend (2x Ore −${gi.lbSpendOreDay.toLocaleString('en-US')} • 10x −${gi.lbSpendBombDay.toLocaleString('en-US')} → +${gi.lb10xBombGemsPerDay.toLocaleString('en-US')} 💎)`,
+            textContent: `Lootbug Spend (${lbDetails})`,
           }),
           el('strong', { className: 'gem-income-amt is-neg', textContent: `−${gi.lootbugSpendPerDay.toLocaleString('en-US')}/d` }),
         ])
@@ -1756,17 +1843,21 @@
             textContent: `Hold gems — save until your ${pb.gemReserve.toLocaleString('en-US')} Gem Plat Statue reserve is covered.`,
           });
 
+    const coreLbOn = Boolean(pb.lootbugBuys && pb.lootbugBuys.ore2x && pb.lootbugBuys.bomb10x);
+    const extraLbCount = Array.isArray(pb.lootbugOptions)
+      ? pb.lootbugOptions.filter((o) => o.enabled && o.key !== 'ore2x' && o.key !== 'bomb10x').length
+      : 0;
     const lootbugToggle = el('label', { className: 'arch-check-row', style: 'margin-top: 0.1rem;' }, [
       el('input', {
         type: 'checkbox',
         id: 'plat-spend-lootbugs',
-        checked: pb.spendLootbugs !== false,
-        onChange: (e) => updatePlatStratField('spendLootbugs', e.target.checked),
+        checked: coreLbOn,
+        onChange: (e) => togglePlatCoreLootbugs(e.target.checked),
       }),
       el('span', {
-        textContent: pb.spendLootbugs
-          ? `Buy Lootbug 2x Ore + 10x Bomb (−${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')} 💎/d cost, +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')} 💎/d from 10x Gem Bombs, 10x uptime ${pb.uptime10xPct ?? 0}%)`
-          : `Buy Lootbug 2x Ore + 10x Bomb (off — 10x uptime ${pb.uptime10xPct ?? 0}% via Elixir only)`,
+        textContent: coreLbOn
+          ? `Buy Lootbug 2x Ore + 10x Bomb (−${(pb.lootbugSpendPerDay || 0).toLocaleString('en-US')} 💎/d total LB spend${extraLbCount > 0 ? ` incl. ${extraLbCount} extra` : ''}, +${(pb.lb10xBombGemsPerDay || 0).toLocaleString('en-US')} 💎/d from 10x Gem Bombs, 10x uptime ${pb.uptime10xPct ?? 0}%)`
+          : `Buy Lootbug 2x Ore + 10x Bomb (off — 10x uptime ${pb.uptime10xPct ?? 0}% via Elixir only${pb.lootbugSpendPerDay > 0 ? `, −${pb.lootbugSpendPerDay.toLocaleString('en-US')} 💎/d other LB buys` : ''})`,
       }),
     ]);
 
@@ -2097,6 +2188,62 @@
         );
       }
 
+      const lbOpts = gi && gi.hasLootbugs && Array.isArray(gi.lootbugOptions) ? gi.lootbugOptions : [];
+      const lbAvailKeys = lbOpts.map((o) => o.key);
+      const lootbugBuysRow = lbOpts.length > 0
+        ? el('div', { className: 'manual-lootbug-row' }, [
+            el('div', { className: 'manual-lootbug-head' }, [
+              el('span', { className: 'plat-poly-label', textContent: 'Lootbug Gem Buys:' }),
+              el('div', { className: 'lb-preset-group' }, [
+                el('button', {
+                  type: 'button',
+                  className: 'lb-preset-btn',
+                  textContent: 'None',
+                  onClick: () => applyLootbugPreset('none', lbAvailKeys),
+                }),
+                el('button', {
+                  type: 'button',
+                  className: 'lb-preset-btn',
+                  textContent: 'Ore+10x',
+                  onClick: () => applyLootbugPreset('plat', lbAvailKeys),
+                }),
+                el('button', {
+                  type: 'button',
+                  className: 'lb-preset-btn',
+                  textContent: 'All',
+                  onClick: () => applyLootbugPreset('all', lbAvailKeys),
+                }),
+              ]),
+              el('span', {
+                className: 'badge badge-muted',
+                textContent: `−${(gi.lootbugSpendPerDay || 0).toLocaleString('en-US')} 💎/d`,
+              }),
+            ]),
+            el(
+              'div',
+              { className: 'manual-lootbug-chips' },
+              lbOpts.map((opt) =>
+                el(
+                  'label',
+                  {
+                    className: `plat-poly-chip ${opt.enabled ? 'is-active' : ''}`,
+                    title: `${opt.buff} • ${opt.effCost}💎 (base ${opt.baseCost}💎) • weight ${opt.weight}/${opt.totalGemWeight} (~${opt.procsPerDay}/d${opt.enabled ? `, −${opt.spendPerDay.toLocaleString('en-US')}💎/d` : ''})`,
+                  },
+                  [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(opt.enabled),
+                      onChange: (e) => toggleLootbugBuy(opt.key, e.target.checked),
+                    }),
+                    el('span', { textContent: opt.label }),
+                    el('span', { className: 'lb-chip-cost', textContent: `${opt.effCost}💎` }),
+                  ]
+                )
+              )
+            ),
+          ])
+        : null;
+
       const togglesRow = econSource
         ? el('div', { className: 'manual-inputs-toggles' }, [
             el('div', { className: 'plat-poly-bombs-row' }, [
@@ -2120,21 +2267,13 @@
             el('label', { className: 'arch-check-row', style: 'margin: 0;' }, [
               el('input', {
                 type: 'checkbox',
-                id: 'manual-plat-lootbugs',
-                checked: econSource.spendLootbugs !== false,
-                onChange: (e) => updatePlatStratField('spendLootbugs', e.target.checked),
-              }),
-              el('span', { textContent: 'Lootbug 2x Ore + 10x Bomb' }),
-            ]),
-            el('label', { className: 'arch-check-row', style: 'margin: 0;' }, [
-              el('input', {
-                type: 'checkbox',
                 id: 'manual-plat-cherry',
                 checked: econSource.cherryTarget === 'gem',
                 onChange: (e) => updatePlatStratField('cherryTarget', e.target.checked ? 'gem' : 'battery'),
               }),
               el('span', { textContent: 'Cherry → Gem Bomb' }),
             ]),
+            lootbugBuysRow,
           ])
         : null;
 
@@ -4455,6 +4594,7 @@
               ? p.platStrat.bopCardTier
               : 'gilded',
           spendLootbugs: p.platStrat.spendLootbugs !== false,
+          lootbugBuys: normalizeLootbugBuys(p.platStrat.lootbugBuys, p.platStrat.spendLootbugs),
           cherryTarget:
             p.platStrat.cherryTarget === 'gem' || p.platStrat.cherryTarget === 'battery'
               ? p.platStrat.cherryTarget
@@ -4650,7 +4790,7 @@
         state.checkedSet.clear();
         state.advisorCardOrder = DEFAULT_ADVISOR_CARD_ORDER.slice();
         state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
-        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
+        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, lootbugBuys: { ...DEFAULT_LOOTBUG_BUYS }, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
         state.exportStats = null;
         saveState();
         renderAll();

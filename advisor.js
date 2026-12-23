@@ -383,6 +383,36 @@
     { key: 'minotaur', base: 65, step: 3.25 }
   ];
 
+  var LOOTBUG_GEM_BUFFS = [
+    { key: 'ore2x', label: '2x Ore', buff: '10m 2x Ore Income', baseCost: 15, defaultOn: true },
+    { key: 'bomb10x', label: '10x Bomb', buff: '2m 10x Bomb Recharge', baseCost: 15, defaultOn: true },
+    { key: 'gameSpeed2x', label: '2x Speed', buff: '10m 2x Game Speed', baseCost: 15, defaultOn: false },
+    { key: 'relicChest', label: 'Relic Chest', buff: '+1 Relic Chest', baseCost: 15, defaultOn: false },
+    { key: 'itemChest', label: 'Item Chests', buff: '+3 Item Chests', baseCost: 15, defaultOn: false },
+    { key: 'vein3x', label: '3x Veins', buff: '10m 3x Vein Spawn', baseCost: 15, defaultOn: false },
+    { key: 'cherryCharges', label: 'Cherry +100', buff: '+100 Cherry Charges', baseCost: 15, defaultOn: false },
+    { key: 'star2x', label: '2x Stars', buff: '10m 2x Star Spawn', baseCost: 25, defaultOn: false },
+    { key: 'autoCatch', label: 'Auto-Catch', buff: '20m 100% Auto-Catch', baseCost: 25, defaultOn: false },
+    { key: 'archSeconds', label: 'Arch Secs', buff: 'Banked Arch Seconds', baseCost: 25, defaultOn: false },
+    { key: 'fishingTicks', label: 'Fish Ticks', buff: '+12 Fishing Ticks', baseCost: 35, defaultOn: false }
+  ];
+
+  function normalizeLootbugBuys(ps) {
+    var out = {};
+    var hasExplicit = ps && ps.lootbugBuys && typeof ps.lootbugBuys === 'object';
+    for (var i = 0; i < LOOTBUG_GEM_BUFFS.length; i++) {
+      var b = LOOTBUG_GEM_BUFFS[i];
+      if (hasExplicit) {
+        out[b.key] = Boolean(ps.lootbugBuys[b.key]);
+      } else if (ps && ps.spendLootbugs === false) {
+        out[b.key] = false;
+      } else {
+        out[b.key] = Boolean(b.defaultOn);
+      }
+    }
+    return out;
+  }
+
   var PLAT_MEANTIME_PRIORITY = [
     { id: 'gild-void-misc-card', tag: 'Tin Boost', skillId: null },
     { id: 'gild-world1-misc-card', tag: 'Tin Boost', skillId: null },
@@ -502,16 +532,47 @@
     var freeLbGemsPerDay = 0;
     var lb10xGmin = 0;
     var lb2xSpeedGmin = 0;
+    var lbCherryChargesDay = 0;
+    var lootbugBuys = normalizeLootbugBuys(ps);
+    var lootbugOptions = [];
+    var procsByKey = {};
 
+    var hasFishing = ctx.obeliskLevel >= 37;
+    var hasArch = ctx.obeliskLevel >= 30;
+    var hasCherryBuff = ctx.obeliskLevel >= 10 && !hasFishing;
+    var hasStoneVein = ctx.statsLower
+      ? (parseVeinResearchedRaw(s.vein_researched_array) >= 1 || ctx.obeliskLevel >= 18)
+      : (ctx.obeliskLevel >= 18);
+    var telescopeLv = ctx.statsLower
+      ? toNum(toArray(s.stars_regular_upgrades_array)[0], ctx.obeliskLevel >= 23 ? 1 : 0)
+      : (ctx.obeliskLevel >= 23 ? 1 : 0);
+    var hasTelescope = telescopeLv >= 1 || ctx.obeliskLevel >= 23;
     var autoCatchPct = toNum(s.star_auto_catch_chance, 100);
-    var totalGemWeight = 140;
+
+    var gemWeights = {
+      itemChest: hasFishing ? 14 : 18,
+      relicChest: 10,
+      cherryCharges: hasCherryBuff ? 20 : 0,
+      ore2x: 24,
+      vein3x: hasStoneVein ? 20 : 0,
+      gameSpeed2x: 24,
+      bomb10x: 3,
+      star2x: hasTelescope ? (autoCatchPct < 75 ? 16 : 26) : 0,
+      autoCatch: (hasTelescope && autoCatchPct < 75) ? 20 : 0,
+      archSeconds: hasArch ? 8 : 0,
+      fishingTicks: hasFishing ? 11 : 0
+    };
+    var totalGemWeight = 0;
+    for (var wi = 0; wi < LOOTBUG_GEM_BUFFS.length; wi++) {
+      totalGemWeight += Math.max(0, toNum(gemWeights[LOOTBUG_GEM_BUFFS[wi].key], 0));
+    }
+    if (totalGemWeight <= 0) totalGemWeight = 1;
+
     var freeWeightTotal = 146;
     if (ctx.obeliskLevel < 37) {
-      totalGemWeight += 4 + 20 - 11; // +4 Item, +20 Cherry, -11 Fish
       freeWeightTotal += 20;         // +20 Cherry
     }
     if (autoCatchPct < 75) {
-      totalGemWeight += 20 - 10;     // +20 AutoCatch, -10 Star
       freeWeightTotal += 20 - 10;    // +20 AutoCatch, -10 Star
     }
 
@@ -520,14 +581,41 @@
       bugsPerDay = claimingMode === 'casual'
         ? (8 * lbPerHr + lbBankCap)
         : (claimingMode === 'active247' ? 24 * lbPerHr : (14 * lbPerHr + lbBankCap));
-      var lbBuffCost = Math.max(1, 15 - lbGemCostRed) * (1 - lbGoldChance);
-      lbSpendOreDay = spendLootbugs ? bugsPerDay * (24 / totalGemWeight) * lbBuffCost : 0;
-      lbSpendBombDay = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * lbBuffCost : 0;
-      lootbugSpendPerDay = lbSpendOreDay + lbSpendBombDay;
+      for (var bi = 0; bi < LOOTBUG_GEM_BUFFS.length; bi++) {
+        var bDef = LOOTBUG_GEM_BUFFS[bi];
+        var w = Math.max(0, toNum(gemWeights[bDef.key], 0));
+        if (w <= 0) continue;
+        var effCost = Math.max(1, bDef.baseCost - lbGemCostRed);
+        var avgCost = effCost * (1 - lbGoldChance);
+        var procsPerDay = bugsPerDay * (w / totalGemWeight);
+        procsByKey[bDef.key] = procsPerDay;
+        var enabled = Boolean(lootbugBuys[bDef.key]);
+        var optSpend = enabled ? procsPerDay * avgCost : 0;
+        if (bDef.key === 'ore2x') lbSpendOreDay = optSpend;
+        if (bDef.key === 'bomb10x') lbSpendBombDay = optSpend;
+        lootbugSpendPerDay += optSpend;
+        lootbugOptions.push({
+          key: bDef.key,
+          label: bDef.label,
+          buff: bDef.buff,
+          baseCost: bDef.baseCost,
+          effCost: effCost,
+          weight: w,
+          totalGemWeight: totalGemWeight,
+          enabled: enabled,
+          procsPerDay: Math.round(procsPerDay * 10) / 10,
+          spendPerDay: Math.round(optSpend)
+        });
+      }
       freeLbGemsPerDay = bugsPerDay * (30 / freeWeightTotal) * (2 * lbLootMulti);
-      lb10xGmin = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * (2 * lbLootMulti) : 0;
-      lb2xSpeedGmin = bugsPerDay * (15 / freeWeightTotal) * (2 * lbLootMulti);
+      lb10xGmin = lootbugBuys.bomb10x ? (procsByKey.bomb10x || 0) * (2 * lbLootMulti) : 0;
+      lb2xSpeedGmin = bugsPerDay * (15 / freeWeightTotal) * (2 * lbLootMulti) +
+        (lootbugBuys.gameSpeed2x ? (procsByKey.gameSpeed2x || 0) * (10 * lbLootMulti) : 0);
+      lbCherryChargesDay = (lootbugBuys.cherryCharges && (procsByKey.cherryCharges || 0) > 0)
+        ? ((procsByKey.cherryCharges || 0) * 100 * lbLootMulti)
+        : 0;
     }
+    spendLootbugs = lootbugOptions.some(function (o) { return o.enabled; });
 
     // Sustained 10x Bomb Recharge & 2x Game Speed uptime (Lootbugs + fueled Elixir Drone)
     var elixirFueled = ctx.statsLower ? Boolean(s.is_drone_elixir_equipped_and_fueled) : false;
@@ -653,15 +741,16 @@
     );
     var simFull = simulateBombChain(
       calcPassiveBombCharges(315, gemCardMult, true),
-      calcPassiveBombCharges(330, cherryCardMult, true),
+      calcPassiveBombCharges(330, cherryCardMult, true) + lbCherryChargesDay,
       calcPassiveBombCharges(345, batteryCardMult, true),
       calcPassiveBombCharges(400, d20CardMult, true)
     );
 
     var gemBombBaseGemsPerDay = simBase.gems;
-    var gemBombGemsPerDay = (spendLootbugs && hasLootbugs) ? simFull.gems : gemBombBaseGemsPerDay;
+    var useLbFullSim = hasLootbugs && (Boolean(lootbugBuys.bomb10x) || lbCherryChargesDay > 0);
+    var gemBombGemsPerDay = useLbFullSim ? simFull.gems : gemBombBaseGemsPerDay;
     var lb10xBombGemsPerDay = Math.max(0, gemBombGemsPerDay - gemBombBaseGemsPerDay);
-    var bombCapPerDay = Math.round((spendLootbugs && hasLootbugs) ? simFull.capPerDay : simBase.capPerDay);
+    var bombCapPerDay = Math.round(useLbFullSim ? simFull.capPerDay : simBase.capPerDay);
 
     var refreshChance = Math.max(0, Math.min(0.9, toNum(s.freebie_refresh_chance, 6) / 100));
     var packsPerHr = (3600 / Math.max(freebieCd / Math.max(gameSpeed, 0.1), 30)) / Math.max(1 - refreshChance, 0.1);
@@ -734,6 +823,8 @@
       lbSpendOreDay: Math.round(lbSpendOreDay),
       lbSpendBombDay: Math.round(lbSpendBombDay),
       spendLootbugs: spendLootbugs,
+      lootbugBuys: lootbugBuys,
+      lootbugOptions: lootbugOptions,
       uptime10xPct: Math.round(uptime10x * 1000) / 10,
       uptime2xSpeedPct: Math.round(uptime2xSpeed * 1000) / 10,
       claimingMode: claimingMode,
@@ -828,12 +919,13 @@
     var rbMulti = toNum(s.rainbow_floor_multi, 80);
 
     var oreIncome = toNum(s.ore_income_multi, 2);
+    var lbOre2xEnabled = Boolean(econ.lootbugBuys && econ.lootbugBuys.ore2x);
     if (ctx.statsLower) {
-      if (spendLootbugs && toNum(uptimeArr[0], 0) <= 0) {
+      if (lbOre2xEnabled && toNum(uptimeArr[0], 0) <= 0) {
         oreIncome = oreIncome * 2;
       }
     } else {
-      oreIncome = spendLootbugs ? Math.max(oreIncome, 2) : oreIncome;
+      oreIncome = lbOre2xEnabled ? Math.max(oreIncome, 2) : oreIncome;
     }
 
     // Baseline Tin multipliers before layering newly bought manual goals
@@ -1011,6 +1103,8 @@
       bopCardTier: bopCardTier,
       bopCardMult: bopCardMult,
       spendLootbugs: spendLootbugs,
+      lootbugBuys: econ.lootbugBuys,
+      lootbugOptions: econ.lootbugOptions,
       cherryTarget: econ.cherryTarget,
       polyBombCards: econ.polyBombCards,
       d20MaxCharges: econ.d20MaxCharges,
