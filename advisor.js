@@ -2681,7 +2681,7 @@
         result.bestScoreLabel = result.rankedFloors[0].valuePct.toFixed(1) + '% of perfect';
       }
 
-      // BoP vs Transmuter Bomb (exact V3.4.5 Best Ore!Y70 vs Y71)
+      // BoP vs Transmuter Bomb (fixes V3.4.5 Best Ore!Y71 typo: no-BoP branch uses y67Rb, matching tabatkins.com/obelisk/transmuter/)
       var bopMulti = Math.max(1, toNum(s.bomb_of_plenty_multi, 1));
       var transMulti = Math.max(1, toNum(s.bomb_transmuter_multi, 1));
       var transBopC = clamp01(toNum(s.bomb_trans_apply_bop_chance, 0) / 100);
@@ -2695,12 +2695,12 @@
         (1 + 9 * clamp01(toNum(s.craft_10x_chance, 0) / 100)) *
         (1 + 19 * clamp01(toNum(s.craft_20x_chance, 0) / 100)) *
         (1 + 99 * clamp01(toNum(s.craft_100x_chance, 0) / 100));
-      var barCost = Math.max(0.1, selectedOre.baseCost * toNum(s.bar_craft_cost_multi, 1));
+      var barCost = Math.max(1, Math.floor(selectedOre.baseCost * toNum(s.bar_craft_cost_multi, 1)));
       var z67 = ((gOreC + (1 - gOreC) * bopGoldC) * (1 - rbOreC)) * gOreM +
         ((gOreC + (1 - gOreC) * bopGoldC) * rbOreC) * gOreM * rbOreM +
         (1 - (gOreC + (1 - gOreC) * bopGoldC));
       var bopScore = (bopMulti * craftMult / barCost) * z67;
-      var transScore = (bopMulti * craftMult / barCost) * (1 - transBopC) +
+      var transScore = (y67Rb * craftMult / barCost) * (1 - transBopC) +
         y67Rb * transMulti * (1 - transBopC) +
         bopMulti * z67 * craftMult / barCost * transBopC +
         z67 * bopMulti * transMulti * transBopC;
