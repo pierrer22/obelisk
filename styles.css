@@ -1249,6 +1249,40 @@ select {
   color: var(--text-secondary);
 }
 
+.advisor-layout-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  margin-bottom: 0.45rem;
+  padding: 0 0.1rem;
+  flex-wrap: wrap;
+}
+
+.advisor-layout-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.advisor-layout-reset {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs, 6px);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.16rem 0.5rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.advisor-layout-reset:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
 .advisor-grid {
   display: flex;
   flex-direction: column;
@@ -1275,15 +1309,6 @@ select {
     display: contents;
   }
 }
-
-/* Balanced card pairing: Gem wide on top, then 3 matched pairs */
-#advisor-card-gem { order: 1; }
-#advisor-card-obelisk { order: 2; }
-#advisor-card-skillTree { order: 3; }
-#advisor-card-bestStar { order: 4; }
-#advisor-card-stargazing { order: 5; }
-#advisor-card-archaeology { order: 6; }
-#advisor-card-fishing { order: 7; }
 
 .advisor-card.is-wide {
   grid-column: 1 / -1;
@@ -1348,6 +1373,98 @@ select {
   gap: 0.5rem;
   flex-wrap: wrap;
   min-width: 0;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.card-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1;
+  letter-spacing: -0.12em;
+  padding: 0.15rem 0.2rem;
+  border-radius: 4px;
+  cursor: grab;
+  user-select: none;
+  opacity: 0.6;
+  transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.advisor-card-header:hover .card-drag-handle {
+  opacity: 1;
+  color: var(--text-secondary);
+}
+
+.card-drag-handle:active {
+  cursor: grabbing;
+}
+
+.card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+}
+
+.card-order-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+}
+
+.card-order-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.card-order-btn:hover:not(:disabled) {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+}
+
+.card-order-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.advisor-card.is-dragging {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--accent-cyan);
+}
+
+.advisor-card.is-drop-before {
+  border-top-color: var(--accent-cyan);
+  box-shadow: 0 -3px 0 0 var(--accent-cyan), var(--shadow-card);
+}
+
+.advisor-card.is-drop-after {
+  border-bottom-color: var(--accent-cyan);
+  box-shadow: 0 3px 0 0 var(--accent-cyan), var(--shadow-card);
 }
 
 .advisor-card-title {
@@ -1989,6 +2106,84 @@ select {
   font-size: 0.76rem;
   color: var(--text-muted);
   line-height: 1.35;
+}
+
+/* Gem Income Summary Box (always shown inside Next Gem Purchase card) */
+.gem-income-box {
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  border-radius: var(--radius-sm);
+  background: rgba(16, 185, 129, 0.05);
+  padding: 0.6rem 0.72rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.gem-income-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+}
+
+.gem-income-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.gem-wide-left .gem-income-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .gem-income-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.plat-metric-pill.is-warn {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.gem-income-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.gem-income-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  min-width: 0;
+}
+
+.gem-income-src {
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gem-income-amt {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.gem-income-amt.is-pos {
+  color: var(--accent-emerald);
+}
+
+.gem-income-amt.is-neg {
+  color: var(--accent-rose, #f43f5e);
 }
 
 /* Plat Strat Tin Bar & Meantime Gem Budget */

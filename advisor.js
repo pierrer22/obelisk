@@ -404,73 +404,24 @@
     { id: 't3-skill-poly-power', tag: 'Damage / Poly', skillId: 'polychrome-power' }
   ];
 
-  function buildPlatStratBudget(ctx, catalog, gemSteps) {
-    if (ctx.obeliskLevel < 35) return null;
-    var platStep = null;
+  function buildGemEconomy(ctx, catalog, gemSteps) {
     var stepById = {};
     for (var i = 0; i < gemSteps.length; i++) {
       stepById[gemSteps[i].id] = gemSteps[i];
-      if (gemSteps[i].id === 't3-plat-strat') platStep = gemSteps[i];
-    }
-    var platDone = ctx.statsLower ? countStatues(ctx.statsLower, 3, 1) : 0;
-    if (platDone >= 9 || (platStep && isGemStepCompleted(platStep, ctx))) {
-      return null;
     }
 
     var ps = ctx.platStrat || {};
-    var tinTargetQ = 10;
-    var tinOwnedQ = ps.tinOwnedQ !== undefined
-      ? Math.max(0, toNum(ps.tinOwnedQ, 0))
-      : Math.max(0, Math.round((tinTargetQ - toNum(ps.tinRemainingQ, tinTargetQ)) * 1000) / 1000);
-    var tinRemainingQ = Math.max(0, Math.round((tinTargetQ - tinOwnedQ) * 1000) / 1000);
     var currentGems = Math.max(0, toNum(ps.currentGems, 0));
     var claimingMode = (ps.claimingMode === 'casual' || ps.claimingMode === 'active247') ? ps.claimingMode : 'typical';
-    var tinCardTier = (ps.tinCardTier === 'gilded' || ps.tinCardTier === 'base') ? ps.tinCardTier : 'poly';
-    var bopCardTier = (ps.bopCardTier === 'poly' || ps.bopCardTier === 'standard') ? ps.bopCardTier : 'gilded';
-    var bopCardMult = bopCardTier === 'poly' ? 3 : (bopCardTier === 'standard' ? 1.5 : 2);
     var spendLootbugs = ps.spendLootbugs !== false;
-
-    var gemReserve = 0;
-    for (var k = platDone; k < 9; k++) {
-      gemReserve += 2500 + 250 * k;
-    }
-
     var s = ctx.statsLower || {};
     var uptimeArr = toArray(s.lootbug_and_elixir_uptime_array);
-    var tinCost = 5 * toNum(s.bar_craft_cost_multi, 0.65);
-    var freeCraft = Math.max(0, Math.min(0.9, toNum(s.free_craft_chance, 20) / 100));
-    var craftMult =
-      (1 / (1 - freeCraft)) *
-      (1 + toNum(s.double_craft_chance, 50) / 100) *
-      (1 + 2 * toNum(s.triple_craft_chance, 40) / 100) *
-      (1 + 4 * toNum(s.craft_5x_chance, 100) / 100) *
-      (1 + 9 * toNum(s.craft_10x_chance, 5) / 100) *
-      (1 + 19 * toNum(s.craft_20x_chance, 30) / 100) *
-      (1 + 99 * toNum(s.craft_100x_chance, 0) / 100);
-    var cardMult = tinCardTier === 'poly' ? 16 : (tinCardTier === 'gilded' ? 4 : 1);
-
-    var vpChance = Math.max(0, Math.min(1, toNum(s.void_portal_chance, 30) / 100));
-    var vpMulti = toNum(s.void_portal_multi, 15);
-    var gChance = Math.max(0, Math.min(1, toNum(s.golden_floor_chance, 100) / 100));
-    var gMulti = toNum(s.golden_floor_multi, 150);
-    var rbChance = Math.max(0, Math.min(1, toNum(s.rainbow_floor_chance, 8) / 100));
-    var rbMulti = toNum(s.rainbow_floor_multi, 80);
-
-    var oreIncome = toNum(s.ore_income_multi, 2);
-    if (ctx.statsLower) {
-      if (spendLootbugs && toNum(uptimeArr[0], 0) <= 0) {
-        oreIncome = oreIncome * 2;
-      }
-    } else {
-      oreIncome = spendLootbugs ? Math.max(oreIncome, 2) : oreIncome;
-    }
 
     var gameSpeed = toNum(s.game_speed_multi, 2.0);
     var rawRecharge = toNum(s.bomb_recharge_speed, 25);
     var baseRecharge = toNum(uptimeArr[2], 0) > 0 ? rawRecharge / 10 : rawRecharge;
     var freeBomb = Math.max(0, Math.min(0.9, toNum(s.bomb_free_chance, 20) / 100));
 
-    // Mutable stats updated dynamically as Plat Meantime goals are marked bought
     var lbSpawnRate = toNum(s.lootbug_spawn_rate, 1.5);
     var lbTriple = Math.max(0, Math.min(1, toNum(s.lootbug_triple_chance, 40) / 100));
     var lbBankCap = toNum(s.lootbug_bank_cap, 12);
@@ -483,13 +434,6 @@
     var bankCap = toNum(s.freebie_bank_cap, 30);
     var durMulti = toNum(s.coal_fuel_duration_multi, 1.7);
 
-    // Baseline Tin multipliers before layering newly bought manual goals
-    var baseTinCost = tinCost;
-    var baseGMulti = gMulti;
-    var baseRbChance = rbChance;
-    var baseRbMulti = rbMulti;
-    var baseVpMulti = vpMulti;
-
     function isManualGoalBoostActive(id) {
       if (!hasManualFlag(ctx.manualState, 'ownedGems', id)) return false;
       if (hasManualFlag(ctx.manualState, 'ownedGemsAtImport', id)) return false;
@@ -500,116 +444,64 @@
       return true;
     }
 
-    var appliedGoalBoosts = [];
-    function applyGoalBoost(id, fallbackTitle, effectLabel, fn) {
+    var appliedGemBoosts = [];
+    function applyGemBoost(id, fallbackTitle, effectLabel, fn) {
       if (!isManualGoalBoostActive(id)) return;
       fn();
       var st = stepById[id];
-      appliedGoalBoosts.push({
+      appliedGemBoosts.push({
         id: id,
         title: (st && st.title) ? st.title : fallbackTitle,
         effect: effectLabel
       });
     }
 
-    applyGoalBoost('gild-penguin-pet-card', 'Gild Penguin Pet Card', '+11.1% Golden Multi', function () {
-      gMulti *= 10 / 9;
-    });
-    applyGoalBoost('gild-axolotl-pet-card', 'Gild Axolotl Pet Card', '+3.2% Tin Bars', function () {
-      tinCost *= 0.94 / 0.97;
-    });
-    applyGoalBoost('gild-leprechaun-pet-card', 'Gild Leprechaun Pet Card', '+9.1% Rainbow Multi', function () {
-      rbMulti *= 1.20 / 1.10;
-    });
-    applyGoalBoost('buy-leprechaun-skin', 'Buy Leprechaun Skin', '+1% Rainbow Chance', function () {
-      rbChance = Math.min(1, rbChance + 0.01);
-    });
-    applyGoalBoost('gild-world1-misc-card', 'Gild World 1 Misc Card', '+5.7% Golden Multi', function () {
-      gMulti *= 1.12 / 1.06;
-    });
-    applyGoalBoost('gild-world2-misc-card', 'Gild World 2 Misc Card', '+5.7% Rainbow Multi', function () {
-      rbMulti *= 1.12 / 1.06;
-    });
-    applyGoalBoost('gild-void-misc-card', 'Gild Void Portal Misc Card', '+4.8% Void Multi', function () {
-      vpMulti *= 1.10 / 1.05;
-    });
-    applyGoalBoost('buy-penguin-quest', 'Buy Penguin Quest', '+2% Golden, +0.25% RB Chance', function () {
-      gMulti *= 1.02;
-      rbChance = Math.min(1, rbChance + 0.0025);
-    });
-    applyGoalBoost('buy-axolotl-skin', 'Buy Axolotl Skin (Dorp)', '+10% Fuel Duration', function () {
+    applyGemBoost('buy-axolotl-skin', 'Buy Axolotl Skin (Dorp)', '+10% Fuel Duration', function () {
       durMulti *= 1.10;
     });
-    applyGoalBoost('buy-whale-skin', 'Buy Whale Skin', '-2 Lootbug Gem Cost', function () {
+    applyGemBoost('buy-whale-skin', 'Buy Whale Skin', '-2 Lootbug Gem Cost', function () {
       lbGemCostRed += 2;
     });
-    applyGoalBoost('gild-freebie-misc-card', 'Gild Freebie Misc Card', '+1 Freebie Gem/pack', function () {
+    applyGemBoost('gild-freebie-misc-card', 'Gild Freebie Misc Card', '+1 Freebie Gem/pack', function () {
       freebieGemsBonus += 1;
     });
-    applyGoalBoost('gild-store-misc-card', 'Gild Store Misc Card', '-2s Freebie Cooldown', function () {
+    applyGemBoost('gild-store-misc-card', 'Gild Store Misc Card', '-2s Freebie Cooldown', function () {
       freebieCd = Math.max(30, freebieCd - 2);
     });
-    applyGoalBoost('gild-relic-misc-card', 'Gild Relic Misc Card', '+1% Freebie Relic Chance', function () {
+    applyGemBoost('gild-relic-misc-card', 'Gild Relic Misc Card', '+1% Freebie Relic Chance', function () {
       // Relic bonus does not alter Tin/Gem rates directly
     });
-    applyGoalBoost('gild-lootbug-misc-card', 'Gild Lootbug Misc Card', '+9.1% LB Loot & 10x Dur', function () {
+    applyGemBoost('gild-lootbug-misc-card', 'Gild Lootbug Misc Card', '+9.1% LB Loot & 10x Dur', function () {
       lbLootMulti *= 1.20 / 1.10;
     });
-    applyGoalBoost('gild-duck-pet-card', 'Gild Duck Pet Card', '+4.8% LB Spawn Rate', function () {
+    applyGemBoost('gild-duck-pet-card', 'Gild Duck Pet Card', '+4.8% LB Spawn Rate', function () {
       lbSpawnRate *= 1.10 / 1.05;
     });
-    applyGoalBoost('gild-whale-pet-card', 'Gild Whale Pet Card', '+5% Triple LB Chance', function () {
+    applyGemBoost('gild-whale-pet-card', 'Gild Whale Pet Card', '+5% Triple LB Chance', function () {
       lbTriple = Math.min(1, lbTriple + 0.05);
     });
-    applyGoalBoost('buy-whale-quest', 'Buy Whale Quest', '+0.10% Gem Bomb, +1 LB Bank', function () {
+    applyGemBoost('buy-whale-quest', 'Buy Whale Quest', '+0.10% Gem Bomb, +1 LB Bank', function () {
       whaleQuestRank += 1;
       lbBankCap += 1;
     });
     if (bankCap < 50) {
-      applyGoalBoost('plat-freebie-bank-cap', 'Raise Freebie Bank Cap', 'Bank Cap -> 50', function () {
+      applyGemBoost('plat-freebie-bank-cap', 'Raise Freebie Bank Cap', 'Bank Cap -> 50', function () {
         bankCap = 50;
       });
     }
 
-    var craftBarsPerOre = (craftMult / Math.max(tinCost, 0.5)) * toNum(s.bar_output_multi, 1.2);
-    var voidAvg = (1 - vpChance) + vpChance * vpMulti;
-    var goldenAvg = (1 - gChance) + gChance * gMulti;
-    var rbAvg = (1 - rbChance) + rbChance * rbMulti;
+    var hasLootbugs = ctx.statsLower
+      ? (toNum(s.lootbug_spawn_rate, 0) > 0 || ctx.obeliskLevel >= 23)
+      : (ctx.obeliskLevel >= 23);
 
-    var baseCraftBarsPerOre = (craftMult / Math.max(baseTinCost, 0.5)) * toNum(s.bar_output_multi, 1.2);
-    var baseVoidAvg = (1 - vpChance) + vpChance * baseVpMulti;
-    var baseGoldenAvg = (1 - gChance) + gChance * baseGMulti;
-    var baseRbAvg = (1 - baseRbChance) + baseRbChance * baseRbMulti;
-
-    // Note: all_floor_multipliers is already baked into golden_floor_multi & rainbow_floor_multi (per Stats/Ore wiki)
-    var tinPerAvgFloor =
-      toNum(s.ores_per_screen, 12) *
-      (1 + 2 * (toNum(s.multi_rock_chance, 120) / 100)) *
-      oreIncome *
-      goldenAvg *
-      voidAvg *
-      toNum(s.bomb_of_plenty_multi, 15.5) *
-      craftBarsPerOre *
-      rbAvg *
-      cardMult;
-
-    var baseTinPerAvgFloor =
-      toNum(s.ores_per_screen, 12) *
-      (1 + 2 * (toNum(s.multi_rock_chance, 120) / 100)) *
-      oreIncome *
-      baseGoldenAvg *
-      baseVoidAvg *
-      toNum(s.bomb_of_plenty_multi, 15.5) *
-      baseCraftBarsPerOre *
-      baseRbAvg *
-      cardMult;
-
-    // Lootbug spawn rate, gem spend (2x Ore + 10x Bomb Recharge), and free gem drops
-    var lbPerHr = (60 / (20 / Math.max(lbSpawnRate, 0.1))) * gameSpeed * (1 + 2 * lbTriple);
-    var bugsPerDay = claimingMode === 'casual'
-      ? (8 * lbPerHr + lbBankCap)
-      : (claimingMode === 'active247' ? 24 * lbPerHr : (14 * lbPerHr + lbBankCap));
-    var lbBuffCost = Math.max(1, 15 - lbGemCostRed) * (1 - lbGoldChance);
+    var lbPerHr = 0;
+    var bugsPerDay = 0;
+    var lbSpendOreDay = 0;
+    var lbSpendBombDay = 0;
+    var lootbugSpendPerDay = 0;
+    var freeLbGemsPerDay = 0;
+    var lb10xGmin = 0;
+    var lb2xSpeedGmin = 0;
 
     var autoCatchPct = toNum(s.star_auto_catch_chance, 100);
     var totalGemWeight = 140;
@@ -622,14 +514,23 @@
       totalGemWeight += 20 - 10;     // +20 AutoCatch, -10 Star
       freeWeightTotal += 20 - 10;    // +20 AutoCatch, -10 Star
     }
-    var lbSpendOreDay = spendLootbugs ? bugsPerDay * (24 / totalGemWeight) * lbBuffCost : 0;
-    var lbSpendBombDay = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * lbBuffCost : 0;
-    var lootbugSpendPerDay = lbSpendOreDay + lbSpendBombDay;
-    var freeLbGemsPerDay = bugsPerDay * (30 / freeWeightTotal) * (2 * lbLootMulti);
+
+    if (hasLootbugs) {
+      lbPerHr = (60 / (20 / Math.max(lbSpawnRate, 0.1))) * gameSpeed * (1 + 2 * lbTriple);
+      bugsPerDay = claimingMode === 'casual'
+        ? (8 * lbPerHr + lbBankCap)
+        : (claimingMode === 'active247' ? 24 * lbPerHr : (14 * lbPerHr + lbBankCap));
+      var lbBuffCost = Math.max(1, 15 - lbGemCostRed) * (1 - lbGoldChance);
+      lbSpendOreDay = spendLootbugs ? bugsPerDay * (24 / totalGemWeight) * lbBuffCost : 0;
+      lbSpendBombDay = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * lbBuffCost : 0;
+      lootbugSpendPerDay = lbSpendOreDay + lbSpendBombDay;
+      freeLbGemsPerDay = bugsPerDay * (30 / freeWeightTotal) * (2 * lbLootMulti);
+      lb10xGmin = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * (2 * lbLootMulti) : 0;
+      lb2xSpeedGmin = bugsPerDay * (15 / freeWeightTotal) * (2 * lbLootMulti);
+    }
 
     // Sustained 10x Bomb Recharge & 2x Game Speed uptime (Lootbugs + fueled Elixir Drone)
-    var lb10xGmin = spendLootbugs ? bugsPerDay * (3 / totalGemWeight) * (2 * lbLootMulti) : 0;
-    var elixirFueled = ctx.statsLower ? Boolean(s.is_drone_elixir_equipped_and_fueled) : true;
+    var elixirFueled = ctx.statsLower ? Boolean(s.is_drone_elixir_equipped_and_fueled) : false;
     var elixirLv = toNum(toArray(s.drones_suit_level_array)[4], 10);
     var elixirGrade = toNum(s.elixir_fuel_grade, 15);
     var elixirInterval = Math.max(60, 360 - 15 * elixirLv);
@@ -637,16 +538,13 @@
     var elixirCrit = Math.max(0, Math.min(1, toNum(s.elixir_crit_chance, 0) / 100));
     var elixirCritMulti = Math.max(1, toNum(s.elixir_crit_multi, 3));
     var elixirDurScale = (1.60 + 0.06 * elixirGrade) * (1 + elixirCrit * (elixirCritMulti - 1));
-    // elixirInterval is in game-seconds, so procs/real-day = (86400 * gameSpeed) / elixirInterval
     var elixirProcsDay = elixirFueled ? ((86400 * Math.max(gameSpeed, 0.1)) / elixirInterval) : 0;
     var elixir10xGmin = elixirProcsDay * (1 / elixirBuffCount) * (1 * elixirDurScale);
     var uElixir10x = Math.max(0, Math.min(1, elixir10xGmin / (1440 * Math.max(gameSpeed, 0.1))));
     var uptime10x = Math.max(0, Math.min(1, (lb10xGmin + elixir10xGmin) / (1440 * Math.max(gameSpeed, 0.1))));
     var avgRechargeMult = 1 + 9 * uptime10x;
 
-    // Sustained 2x Game Speed uptime (Elixir Drone 2m base + Free Lootbugs weight 15)
     var elixir2xSpeedGmin = elixirProcsDay * (1 / elixirBuffCount) * (2 * elixirDurScale);
-    var lb2xSpeedGmin = bugsPerDay * (15 / freeWeightTotal) * (2 * lbLootMulti);
     var uptime2xSpeed = Math.max(0, Math.min(1, (elixir2xSpeedGmin + lb2xSpeedGmin) / (1440 * Math.max(gameSpeed, 0.1))));
     var effGameSpeed = gameSpeed * (1 + uptime2xSpeed);
 
@@ -656,7 +554,10 @@
       ? ps.cherryTarget
       : (bombCap >= 100000 ? 'gem' : 'battery');
     var cherryToGem = cherryTarget === 'gem';
-    var hasGemBomb = ctx.statsLower ? toNum(toArray(s.skill_tree_nodes_array)[16], 1) > 0 : true;
+    var skillArrForBombs = toArray(s.skill_tree_nodes_array);
+    var hasGemBomb = ctx.statsLower
+      ? (skillArrForBombs.length > 16 ? toNum(skillArrForBombs[16], 0) > 0 : ctx.obeliskLevel >= 12)
+      : (ctx.obeliskLevel >= 12);
     var hasGoldenGemBomb = toNum(toArray(s.fishing_legendary_tribute_levels_array)[6], 0) >= 2;
     var gemBombChance = (0.03 + 0.001 * whaleQuestRank) * (hasGoldenGemBomb ? 1.25 : 1);
     var polyBombs = (ps.polyBombCards && typeof ps.polyBombCards === 'object') ? ps.polyBombCards : {};
@@ -665,7 +566,6 @@
     var batteryCardMult = polyBombs.battery ? 3 : 2;
     var d20CardMult = polyBombs.d20 ? 3 : 2;
     var workshopArr = toArray(s.workshop_array);
-    var skillArrForBombs = toArray(s.skill_tree_nodes_array);
     var d20MaxCharges = 20 + toNum(workshopArr[11], 20);
     var d20RefillAvg = d20MaxCharges * 0.05;
     var unlockedBombs = ctx.statsLower
@@ -759,30 +659,9 @@
     );
 
     var gemBombBaseGemsPerDay = simBase.gems;
-    var gemBombGemsPerDay = spendLootbugs ? simFull.gems : gemBombBaseGemsPerDay;
+    var gemBombGemsPerDay = (spendLootbugs && hasLootbugs) ? simFull.gems : gemBombBaseGemsPerDay;
     var lb10xBombGemsPerDay = Math.max(0, gemBombGemsPerDay - gemBombBaseGemsPerDay);
-    var bombCapPerDay = Math.round(spendLootbugs ? simFull.capPerDay : simBase.capPerDay);
-
-    // Auto-Bomb BoP rate WITH BoP card multiplier + exact Battery/D20 chain refills + 2x Game Speed
-    var freeDivBop = Math.max(1 - freeBomb, 0.1);
-    var directBopPerHr = ((baseRecharge * effGameSpeed) / 110) * bopCardMult * avgRechargeMult / freeDivBop * 3600;
-    var simHrBop = simulateBombChain(
-      0,
-      ((baseRecharge * effGameSpeed) / 330) * cherryCardMult * avgRechargeMult * 3600,
-      ((baseRecharge * effGameSpeed) / 345) * batteryCardMult * avgRechargeMult * 3600,
-      ((baseRecharge * effGameSpeed) / 400) * d20CardMult * avgRechargeMult * 3600
-    );
-    var indirectBopPerHr = ((simHrBop.batFiredTotal * (2 / otherBombs)) + (simHrBop.d20FiredTotal * (d20RefillAvg / otherBombs))) / freeDivBop;
-    // Exact wiki Auto-Bomber cap: 1 bomb every 1.25 game-seconds (Skill-Tree#AutoBomb)
-    var maxAutoBopPerHr = 3600 / (1.25 / Math.max(effGameSpeed, 0.1));
-    var bopSupplyPerHr = directBopPerHr + indirectBopPerHr;
-    var bopPerHr = Math.min(maxAutoBopPerHr, bopSupplyPerHr);
-    var bopSaturated = bopSupplyPerHr >= maxAutoBopPerHr;
-
-    var tinBarsPerHr = tinPerAvgFloor * bopPerHr;
-    var tinBoostRatio = baseTinPerAvgFloor > 0 ? (tinPerAvgFloor / baseTinPerAvgFloor) : 1;
-    var tinGoalBoostPct = Math.round((tinBoostRatio - 1) * 1000) / 10;
-    var etaHours = tinRemainingQ > 0 ? (tinRemainingQ * 1e15) / Math.max(tinBarsPerHr, 1) : 0;
+    var bombCapPerDay = Math.round((spendLootbugs && hasLootbugs) ? simFull.capPerDay : simBase.capPerDay);
 
     var refreshChance = Math.max(0, Math.min(0.9, toNum(s.freebie_refresh_chance, 6) / 100));
     var packsPerHr = (3600 / Math.max(freebieCd / Math.max(gameSpeed, 0.1), 30)) / Math.max(1 - refreshChance, 0.1);
@@ -796,21 +675,24 @@
     var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
     var effGemPerFuel = 5 * (1 - fuelSave);
     var fuelGemsHr = 0;
+    var fueledDroneCount = 0;
     if (ctx.statsLower) {
       for (var d = 0; d < DRONE_FUEL_PARAMS.length; d++) {
         var dp = DRONE_FUEL_PARAMS[d];
         if (s['is_drone_' + dp.key + '_equipped_and_fueled']) {
+          fueledDroneCount++;
           var grade = toNum(s[dp.key + '_fuel_grade'], 10);
           var dur = (dp.base + dp.step * grade) * durMulti;
           fuelGemsHr += (3600 / Math.max(dur, 10)) * effGemPerFuel;
         }
       }
-    } else {
+    } else if (ctx.obeliskLevel >= 25) {
       var fallbackDrones = [
         { base: 180, step: 9, grade: 10 },
         { base: 220, step: 11, grade: 12 },
         { base: 210, step: 10.5, grade: 15 }
       ];
+      fueledDroneCount = fallbackDrones.length;
       for (var fd = 0; fd < fallbackDrones.length; fd++) {
         var fdur = (fallbackDrones[fd].base + fallbackDrones[fd].step * fallbackDrones[fd].grade) * durMulti;
         fuelGemsHr += (3600 / Math.max(fdur, 10)) * effGemPerFuel;
@@ -819,14 +701,250 @@
 
     var freebieGemsPerDay = packsPerDay * gemsPerPack;
     var fuelGemsPerDay = fuelGemsHr * 24;
-    var netGemsPerDay = Math.max(0, freebieGemsPerDay + freeLbGemsPerDay + gemBombGemsPerDay - fuelGemsPerDay - lootbugSpendPerDay);
+    var grossGemsPerDay = freebieGemsPerDay + freeLbGemsPerDay + gemBombGemsPerDay;
+    var rawNetGemsPerDay = grossGemsPerDay - fuelGemsPerDay - lootbugSpendPerDay;
+    var netGemsPerDay = Math.max(0, rawNetGemsPerDay);
+
+    return {
+      grossGemsPerDay: Math.round(grossGemsPerDay),
+      grossGemsPerHr: Math.round(grossGemsPerDay / 24),
+      netGemsPerDay: Math.round(netGemsPerDay),
+      netGemsPerHr: Math.round(netGemsPerDay / 24),
+      rawNetGemsPerDay: Math.round(rawNetGemsPerDay),
+      freebieGemsPerDay: Math.round(freebieGemsPerDay),
+      freebieGemsPerHr: Math.round(freebieGemsPerDay / 24),
+      packsPerHr: Math.round(packsPerHr * 10) / 10,
+      gemsPerPack: Math.round(gemsPerPack * 10) / 10,
+      bankCap: bankCap,
+      bankFillLabel: formatHours(bankCap / Math.max(packsPerHr, 0.1)),
+      freeLbGemsPerDay: Math.round(freeLbGemsPerDay),
+      bugsPerDay: Math.round(bugsPerDay),
+      hasLootbugs: hasLootbugs,
+      gemBombGemsPerDay: Math.round(gemBombGemsPerDay),
+      lb10xBombGemsPerDay: Math.round(lb10xBombGemsPerDay),
+      bombCapPerDay: bombCapPerDay,
+      hasGemBomb: hasGemBomb,
+      cherryTarget: cherryTarget,
+      d20MaxCharges: d20MaxCharges,
+      totalBombs: unlockedBombs,
+      otherBombs: otherBombs,
+      fuelGemsPerDay: Math.round(fuelGemsPerDay),
+      fueledDroneCount: fueledDroneCount,
+      lootbugSpendPerDay: Math.round(lootbugSpendPerDay),
+      lbSpendOreDay: Math.round(lbSpendOreDay),
+      lbSpendBombDay: Math.round(lbSpendBombDay),
+      spendLootbugs: spendLootbugs,
+      uptime10xPct: Math.round(uptime10x * 1000) / 10,
+      uptime2xSpeedPct: Math.round(uptime2xSpeed * 1000) / 10,
+      claimingMode: claimingMode,
+      currentGems: currentGems,
+      polyBombCards: {
+        gem: Boolean(polyBombs.gem),
+        cherry: Boolean(polyBombs.cherry),
+        battery: Boolean(polyBombs.battery),
+        d20: Boolean(polyBombs.d20)
+      },
+      _internal: {
+        stepById: stepById,
+        appliedGemBoosts: appliedGemBoosts,
+        baseRecharge: baseRecharge,
+        freeBomb: freeBomb,
+        effGameSpeed: effGameSpeed,
+        avgRechargeMult: avgRechargeMult,
+        otherBombs: otherBombs,
+        d20RefillAvg: d20RefillAvg,
+        simulateBombChain: simulateBombChain,
+        cherryCardMult: cherryCardMult,
+        batteryCardMult: batteryCardMult,
+        d20CardMult: d20CardMult,
+        netGemsPerDayExact: netGemsPerDay,
+        packsPerHr: packsPerHr,
+        bankCap: bankCap,
+        uptime10x: uptime10x,
+        uptime2xSpeed: uptime2xSpeed,
+        isManualGoalBoostActive: isManualGoalBoostActive,
+        freebieGemsPerDayExact: freebieGemsPerDay,
+        freeLbGemsPerDayExact: freeLbGemsPerDay,
+        gemBombGemsPerDayExact: gemBombGemsPerDay,
+        lb10xBombGemsPerDayExact: lb10xBombGemsPerDay,
+        fuelGemsPerDayExact: fuelGemsPerDay,
+        lbSpendOreDayExact: lbSpendOreDay,
+        lbSpendBombDayExact: lbSpendBombDay,
+        lootbugSpendPerDayExact: lootbugSpendPerDay
+      }
+    };
+  }
+
+  function buildPlatStratBudget(ctx, catalog, gemSteps, econ) {
+    if (ctx.obeliskLevel < 35) return null;
+    if (!econ || !econ._internal) {
+      econ = buildGemEconomy(ctx, catalog, gemSteps);
+    }
+    var ei = econ._internal;
+    var stepById = ei.stepById;
+    var platStep = stepById['t3-plat-strat'] || null;
+    var platDone = ctx.statsLower ? countStatues(ctx.statsLower, 3, 1) : 0;
+    if (platDone >= 9 || (platStep && isGemStepCompleted(platStep, ctx))) {
+      return null;
+    }
+
+    var ps = ctx.platStrat || {};
+    var tinTargetQ = 10;
+    var tinOwnedQ = ps.tinOwnedQ !== undefined
+      ? Math.max(0, toNum(ps.tinOwnedQ, 0))
+      : Math.max(0, Math.round((tinTargetQ - toNum(ps.tinRemainingQ, tinTargetQ)) * 1000) / 1000);
+    var tinRemainingQ = Math.max(0, Math.round((tinTargetQ - tinOwnedQ) * 1000) / 1000);
+    var currentGems = econ.currentGems;
+    var claimingMode = econ.claimingMode;
+    var tinCardTier = (ps.tinCardTier === 'gilded' || ps.tinCardTier === 'base') ? ps.tinCardTier : 'poly';
+    var bopCardTier = (ps.bopCardTier === 'poly' || ps.bopCardTier === 'standard') ? ps.bopCardTier : 'gilded';
+    var bopCardMult = bopCardTier === 'poly' ? 3 : (bopCardTier === 'standard' ? 1.5 : 2);
+    var spendLootbugs = econ.spendLootbugs;
+
+    var gemReserve = 0;
+    for (var k = platDone; k < 9; k++) {
+      gemReserve += 2500 + 250 * k;
+    }
+
+    var s = ctx.statsLower || {};
+    var uptimeArr = toArray(s.lootbug_and_elixir_uptime_array);
+    var tinCost = 5 * toNum(s.bar_craft_cost_multi, 0.65);
+    var freeCraft = Math.max(0, Math.min(0.9, toNum(s.free_craft_chance, 20) / 100));
+    var craftMult =
+      (1 / (1 - freeCraft)) *
+      (1 + toNum(s.double_craft_chance, 50) / 100) *
+      (1 + 2 * toNum(s.triple_craft_chance, 40) / 100) *
+      (1 + 4 * toNum(s.craft_5x_chance, 100) / 100) *
+      (1 + 9 * toNum(s.craft_10x_chance, 5) / 100) *
+      (1 + 19 * toNum(s.craft_20x_chance, 30) / 100) *
+      (1 + 99 * toNum(s.craft_100x_chance, 0) / 100);
+    var cardMult = tinCardTier === 'poly' ? 16 : (tinCardTier === 'gilded' ? 4 : 1);
+
+    var vpChance = Math.max(0, Math.min(1, toNum(s.void_portal_chance, 30) / 100));
+    var vpMulti = toNum(s.void_portal_multi, 15);
+    var gChance = Math.max(0, Math.min(1, toNum(s.golden_floor_chance, 100) / 100));
+    var gMulti = toNum(s.golden_floor_multi, 150);
+    var rbChance = Math.max(0, Math.min(1, toNum(s.rainbow_floor_chance, 8) / 100));
+    var rbMulti = toNum(s.rainbow_floor_multi, 80);
+
+    var oreIncome = toNum(s.ore_income_multi, 2);
+    if (ctx.statsLower) {
+      if (spendLootbugs && toNum(uptimeArr[0], 0) <= 0) {
+        oreIncome = oreIncome * 2;
+      }
+    } else {
+      oreIncome = spendLootbugs ? Math.max(oreIncome, 2) : oreIncome;
+    }
+
+    // Baseline Tin multipliers before layering newly bought manual goals
+    var baseTinCost = tinCost;
+    var baseGMulti = gMulti;
+    var baseRbChance = rbChance;
+    var baseRbMulti = rbMulti;
+    var baseVpMulti = vpMulti;
+
+    var tinBoosts = [];
+    function applyTinBoost(id, fallbackTitle, effectLabel, fn) {
+      if (!ei.isManualGoalBoostActive(id)) return;
+      fn();
+      var st = stepById[id];
+      tinBoosts.push({
+        id: id,
+        title: (st && st.title) ? st.title : fallbackTitle,
+        effect: effectLabel
+      });
+    }
+
+    applyTinBoost('gild-penguin-pet-card', 'Gild Penguin Pet Card', '+11.1% Golden Multi', function () {
+      gMulti *= 10 / 9;
+    });
+    applyTinBoost('gild-axolotl-pet-card', 'Gild Axolotl Pet Card', '+3.2% Tin Bars', function () {
+      tinCost *= 0.94 / 0.97;
+    });
+    applyTinBoost('gild-leprechaun-pet-card', 'Gild Leprechaun Pet Card', '+9.1% Rainbow Multi', function () {
+      rbMulti *= 1.20 / 1.10;
+    });
+    applyTinBoost('buy-leprechaun-skin', 'Buy Leprechaun Skin', '+1% Rainbow Chance', function () {
+      rbChance = Math.min(1, rbChance + 0.01);
+    });
+    applyTinBoost('gild-world1-misc-card', 'Gild World 1 Misc Card', '+5.7% Golden Multi', function () {
+      gMulti *= 1.12 / 1.06;
+    });
+    applyTinBoost('gild-world2-misc-card', 'Gild World 2 Misc Card', '+5.7% Rainbow Multi', function () {
+      rbMulti *= 1.12 / 1.06;
+    });
+    applyTinBoost('gild-void-misc-card', 'Gild Void Portal Misc Card', '+4.8% Void Multi', function () {
+      vpMulti *= 1.10 / 1.05;
+    });
+    applyTinBoost('buy-penguin-quest', 'Buy Penguin Quest', '+2% Golden, +0.25% RB Chance', function () {
+      gMulti *= 1.02;
+      rbChance = Math.min(1, rbChance + 0.0025);
+    });
+
+    var appliedGoalBoosts = tinBoosts.concat(ei.appliedGemBoosts);
+
+    var craftBarsPerOre = (craftMult / Math.max(tinCost, 0.5)) * toNum(s.bar_output_multi, 1.2);
+    var voidAvg = (1 - vpChance) + vpChance * vpMulti;
+    var goldenAvg = (1 - gChance) + gChance * gMulti;
+    var rbAvg = (1 - rbChance) + rbChance * rbMulti;
+
+    var baseCraftBarsPerOre = (craftMult / Math.max(baseTinCost, 0.5)) * toNum(s.bar_output_multi, 1.2);
+    var baseVoidAvg = (1 - vpChance) + vpChance * baseVpMulti;
+    var baseGoldenAvg = (1 - gChance) + gChance * baseGMulti;
+    var baseRbAvg = (1 - baseRbChance) + baseRbChance * baseRbMulti;
+
+    // Note: all_floor_multipliers is already baked into golden_floor_multi & rainbow_floor_multi (per Stats/Ore wiki)
+    var tinPerAvgFloor =
+      toNum(s.ores_per_screen, 12) *
+      (1 + 2 * (toNum(s.multi_rock_chance, 120) / 100)) *
+      oreIncome *
+      goldenAvg *
+      voidAvg *
+      toNum(s.bomb_of_plenty_multi, 15.5) *
+      craftBarsPerOre *
+      rbAvg *
+      cardMult;
+
+    var baseTinPerAvgFloor =
+      toNum(s.ores_per_screen, 12) *
+      (1 + 2 * (toNum(s.multi_rock_chance, 120) / 100)) *
+      oreIncome *
+      baseGoldenAvg *
+      baseVoidAvg *
+      toNum(s.bomb_of_plenty_multi, 15.5) *
+      baseCraftBarsPerOre *
+      baseRbAvg *
+      cardMult;
+
+    // Auto-Bomb BoP rate WITH BoP card multiplier + exact Battery/D20 chain refills + 2x Game Speed
+    var freeDivBop = Math.max(1 - ei.freeBomb, 0.1);
+    var directBopPerHr = ((ei.baseRecharge * ei.effGameSpeed) / 110) * bopCardMult * ei.avgRechargeMult / freeDivBop * 3600;
+    var simHrBop = ei.simulateBombChain(
+      0,
+      ((ei.baseRecharge * ei.effGameSpeed) / 330) * ei.cherryCardMult * ei.avgRechargeMult * 3600,
+      ((ei.baseRecharge * ei.effGameSpeed) / 345) * ei.batteryCardMult * ei.avgRechargeMult * 3600,
+      ((ei.baseRecharge * ei.effGameSpeed) / 400) * ei.d20CardMult * ei.avgRechargeMult * 3600
+    );
+    var indirectBopPerHr = ((simHrBop.batFiredTotal * (2 / ei.otherBombs)) + (simHrBop.d20FiredTotal * (ei.d20RefillAvg / ei.otherBombs))) / freeDivBop;
+    // Exact wiki Auto-Bomber cap: 1 bomb every 1.25 game-seconds (Skill-Tree#AutoBomb)
+    var maxAutoBopPerHr = 3600 / (1.25 / Math.max(ei.effGameSpeed, 0.1));
+    var bopSupplyPerHr = directBopPerHr + indirectBopPerHr;
+    var bopPerHr = Math.min(maxAutoBopPerHr, bopSupplyPerHr);
+    var bopSaturated = bopSupplyPerHr >= maxAutoBopPerHr;
+
+    var tinBarsPerHr = tinPerAvgFloor * bopPerHr;
+    var tinBoostRatio = baseTinPerAvgFloor > 0 ? (tinPerAvgFloor / baseTinPerAvgFloor) : 1;
+    var tinGoalBoostPct = Math.round((tinBoostRatio - 1) * 1000) / 10;
+    var etaHours = tinRemainingQ > 0 ? (tinRemainingQ * 1e15) / Math.max(tinBarsPerHr, 1) : 0;
+
+    var netGemsPerDay = ei.netGemsPerDayExact;
     var netGemsEarned = netGemsPerDay * (etaHours / 24);
     var spendableNow = Math.max(0, Math.floor(currentGems + netGemsEarned - gemReserve));
     var reserveRebuildHours = netGemsPerDay > 0 ? (gemReserve / netGemsPerDay) * 24 : Infinity;
     var stopSpendingLabel = Number.isFinite(reserveRebuildHours) ? formatHours(reserveRebuildHours) : null;
 
     var candidatePicks = [];
-    if (bankCap < 50 && !hasManualFlag(ctx.manualState, 'ownedGems', 'plat-freebie-bank-cap')) {
+    if (ei.bankCap < 50 && !hasManualFlag(ctx.manualState, 'ownedGems', 'plat-freebie-bank-cap')) {
       candidatePicks.push({
         id: 'plat-freebie-bank-cap',
         title: 'Raise Freebie Bank Cap (Store)',
@@ -834,7 +952,7 @@
         costDisplay: '~1,500 Gems',
         tag: 'Gem ROI',
         skillId: null,
-        reason: 'Bank cap (' + bankCap + ') fills in ' + formatHours(bankCap / Math.max(packsPerHr, 0.1)) + ' — raising it stops overnight gem loss.'
+        reason: 'Bank cap (' + ei.bankCap + ') fills in ' + formatHours(ei.bankCap / Math.max(ei.packsPerHr, 0.1)) + ' — raising it stops overnight gem loss.'
       });
     }
 
@@ -893,17 +1011,12 @@
       bopCardTier: bopCardTier,
       bopCardMult: bopCardMult,
       spendLootbugs: spendLootbugs,
-      cherryTarget: cherryTarget,
-      polyBombCards: {
-        gem: Boolean(polyBombs.gem),
-        cherry: Boolean(polyBombs.cherry),
-        battery: Boolean(polyBombs.battery),
-        d20: Boolean(polyBombs.d20)
-      },
-      d20MaxCharges: d20MaxCharges,
-      totalBombs: unlockedBombs,
-      otherBombs: otherBombs,
-      bombCapPerDay: bombCapPerDay,
+      cherryTarget: econ.cherryTarget,
+      polyBombCards: econ.polyBombCards,
+      d20MaxCharges: econ.d20MaxCharges,
+      totalBombs: econ.totalBombs,
+      otherBombs: econ.otherBombs,
+      bombCapPerDay: econ.bombCapPerDay,
       gemReserve: gemReserve,
       tinBarsPerHr: tinBarsPerHr,
       tinBarsPerHrLabel: formatCompactNumber(tinBarsPerHr) + '/hr',
@@ -915,24 +1028,24 @@
       indirectBopPerHr: Math.round(indirectBopPerHr),
       appliedGoalBoosts: appliedGoalBoosts,
       tinGoalBoostPct: tinGoalBoostPct,
-      uptime10xPct: Math.round(uptime10x * 1000) / 10,
-      uptime2xSpeedPct: Math.round(uptime2xSpeed * 1000) / 10,
+      uptime10xPct: econ.uptime10xPct,
+      uptime2xSpeedPct: econ.uptime2xSpeedPct,
       etaHours: etaHours,
       etaLabel: formatHours(etaHours),
-      freebieGemsPerDay: Math.round(freebieGemsPerDay),
-      freeLbGemsPerDay: Math.round(freeLbGemsPerDay),
-      gemBombGemsPerDay: Math.round(gemBombGemsPerDay),
-      lb10xBombGemsPerDay: Math.round(lb10xBombGemsPerDay),
-      fuelGemsPerDay: Math.round(fuelGemsPerDay),
-      lbSpendOreDay: Math.round(lbSpendOreDay),
-      lbSpendBombDay: Math.round(lbSpendBombDay),
-      lootbugSpendPerDay: Math.round(lootbugSpendPerDay),
-      netGemsPerDay: Math.round(netGemsPerDay),
+      freebieGemsPerDay: econ.freebieGemsPerDay,
+      freeLbGemsPerDay: econ.freeLbGemsPerDay,
+      gemBombGemsPerDay: econ.gemBombGemsPerDay,
+      lb10xBombGemsPerDay: econ.lb10xBombGemsPerDay,
+      fuelGemsPerDay: econ.fuelGemsPerDay,
+      lbSpendOreDay: econ.lbSpendOreDay,
+      lbSpendBombDay: econ.lbSpendBombDay,
+      lootbugSpendPerDay: econ.lootbugSpendPerDay,
+      netGemsPerDay: econ.netGemsPerDay,
       netGemsEarned: Math.round(netGemsEarned),
       spendableNow: spendableNow,
       reserveRebuildHours: Number.isFinite(reserveRebuildHours) ? Math.round(reserveRebuildHours * 10) / 10 : null,
       stopSpendingLabel: stopSpendingLabel,
-      bankFillLabel: formatHours(bankCap / Math.max(packsPerHr, 0.1)),
+      bankFillLabel: econ.bankFillLabel,
       affordablePicks: affordablePicks,
       overBudgetPicks: overBudgetPicks
     };
@@ -1172,7 +1285,24 @@
       };
     });
 
-    var platStratBudget = buildPlatStratBudget(ctx, catalog, steps);
+    var gemEcon = buildGemEconomy(ctx, catalog, steps);
+    var platStratBudget = buildPlatStratBudget(ctx, catalog, steps, gemEcon);
+
+    var nextCostResolved = nextStep ? resolveGemStepCost(nextStep, ctx.skillPointsOwned) : null;
+    var nextStepCostGems = nextCostResolved ? toNum(nextCostResolved.costGems, 0) : 0;
+    var nextStepGemsNeeded = nextStepCostGems > 0 ? Math.max(0, nextStepCostGems - gemEcon.currentGems) : 0;
+    var nextStepEtaLabel = nextStepCostGems <= 0
+      ? null
+      : (nextStepGemsNeeded === 0
+        ? 'Ready now'
+        : (gemEcon.netGemsPerDay > 0 ? formatHours((nextStepGemsNeeded / gemEcon.netGemsPerDay) * 24) : '—'));
+
+    var gemIncome = Object.assign({}, gemEcon, {
+      nextStepCostGems: nextStepCostGems,
+      nextStepGemsNeeded: nextStepGemsNeeded,
+      nextStepEtaLabel: nextStepEtaLabel
+    });
+    delete gemIncome._internal;
 
     if (!nextStep) {
       return {
@@ -1185,6 +1315,7 @@
         queue: [],
         deferredSteps: deferredSteps.slice(0, 3),
         cardGildChecklist: cardGildChecklist,
+        gemIncome: gemIncome,
         platStratBudget: platStratBudget,
         codesSummary: codesSummary,
         w3QuickDipActive: false,
@@ -1214,6 +1345,7 @@
       queue: orderedQueue,
       deferredSteps: deferredSteps.slice(0, 3),
       cardGildChecklist: cardGildChecklist,
+      gemIncome: gemIncome,
       platStratBudget: platStratBudget,
       codesSummary: codesSummary,
       w3QuickDipActive: w3QuickDipActive,

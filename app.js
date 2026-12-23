@@ -2,6 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'iom_checklist_v1';
+  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'stargazing', 'archaeology', 'fishing'];
   const PRIORITY_ORDER = { critical: 0, high: 1, recommended: 2, optional: 3 };
   const PRIORITY_LABELS = {
     critical: 'Critical',
@@ -42,6 +43,7 @@
     },
 
     // Ephemeral UI state
+    advisorCardOrder: DEFAULT_ADVISOR_CARD_ORDER.slice(),
     phaseDrawerUserToggled: false,
     manualInputsOpen: true,
     advisorDetailsOpen: {},
@@ -68,6 +70,206 @@
   };
 
   let toastTimer = null;
+  let draggingCardId = null;
+  let dragAllowedCardId = null;
+
+  function normalizeAdvisorCardOrder(raw) {
+    const out = [];
+    if (Array.isArray(raw)) {
+      for (const id of raw) {
+        if (typeof id === 'string' && DEFAULT_ADVISOR_CARD_ORDER.includes(id) && !out.includes(id)) {
+          out.push(id);
+        }
+      }
+    }
+    for (const id of DEFAULT_ADVISOR_CARD_ORDER) {
+      if (!out.includes(id)) out.push(id);
+    }
+    return out;
+  }
+
+  function isDefaultAdvisorCardOrder(order) {
+    const norm = normalizeAdvisorCardOrder(order);
+    return norm.length === DEFAULT_ADVISOR_CARD_ORDER.length && norm.every((id, i) => id === DEFAULT_ADVISOR_CARD_ORDER[i]);
+  }
+
+  function moveAdvisorCard(cardId, delta) {
+    const order = normalizeAdvisorCardOrder(state.advisorCardOrder);
+    const idx = order.indexOf(cardId);
+    if (idx === -1) return;
+    const nextIdx = Math.max(0, Math.min(order.length - 1, idx + delta));
+    if (nextIdx === idx) return;
+    order.splice(idx, 1);
+    order.splice(nextIdx, 0, cardId);
+    state.advisorCardOrder = order;
+    saveState();
+    renderAdvisorTab(computeAdvisorRecs());
+    const moved = $(`advisor-card-${cardId}`);
+    if (moved) {
+      moved.classList.add('is-highlighted');
+      setTimeout(() => moved.classList.remove('is-highlighted'), 700);
+    }
+  }
+
+  function reorderAdvisorCard(sourceId, targetId, placeAfter) {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const order = normalizeAdvisorCardOrder(state.advisorCardOrder);
+    const srcIdx = order.indexOf(sourceId);
+    if (srcIdx === -1) return;
+    order.splice(srcIdx, 1);
+    const targetIdx = order.indexOf(targetId);
+    if (targetIdx === -1) return;
+    const insertIdx = placeAfter ? targetIdx + 1 : targetIdx;
+    order.splice(insertIdx, 0, sourceId);
+    state.advisorCardOrder = order;
+    saveState();
+    renderAdvisorTab(computeAdvisorRecs());
+  }
+
+  function resetAdvisorCardOrder() {
+    state.advisorCardOrder = DEFAULT_ADVISOR_CARD_ORDER.slice();
+    saveState();
+    renderAdvisorTab(computeAdvisorRecs());
+    showToast('Card order reset to default.');
+  }
+
+  function clearCardDragClasses() {
+    const grid = $('advisor-grid');
+    if (!grid) return;
+    grid.querySelectorAll('.advisor-card').forEach((c) => {
+      c.classList.remove('is-dragging', 'is-drop-before', 'is-drop-after');
+      c.removeAttribute('draggable');
+    });
+  }
+
+  function decorateReorderableCard(cardEl, cardId, index, total) {
+    cardEl.dataset.cardId = cardId;
+    cardEl.style.order = String(index);
+
+    const header = cardEl.querySelector('.advisor-card-header');
+    if (!header) return;
+
+    const titleEl = header.querySelector('.advisor-card-title');
+    const otherChildren = Array.from(header.children).filter((ch) => ch !== titleEl);
+
+    header.replaceChildren();
+    if (titleEl) {
+      const handle = el('span', {
+        className: 'card-drag-handle',
+        title: 'Drag to reorder card',
+        'aria-hidden': 'true',
+        textContent: '⋮⋮',
+      });
+      header.appendChild(el('div', { className: 'card-title-group' }, [handle, titleEl]));
+    }
+
+    const orderControls = el('div', { className: 'card-order-controls' }, [
+      el('button', {
+        type: 'button',
+        className: 'card-order-btn',
+        title: 'Move card up',
+        'aria-label': 'Move card up',
+        textContent: '↑',
+        disabled: index === 0,
+        onClick: (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          moveAdvisorCard(cardId, -1);
+        },
+      }),
+      el('button', {
+        type: 'button',
+        className: 'card-order-btn',
+        title: 'Move card down',
+        'aria-label': 'Move card down',
+        textContent: '↓',
+        disabled: index === total - 1,
+        onClick: (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          moveAdvisorCard(cardId, 1);
+        },
+      }),
+    ]);
+
+    header.appendChild(el('div', { className: 'card-header-right' }, [...otherChildren, orderControls]));
+
+    const allowDrag = (e) => {
+      if (e.target.closest('button, input, select, a, label')) {
+        dragAllowedCardId = null;
+        cardEl.removeAttribute('draggable');
+        return;
+      }
+      dragAllowedCardId = cardId;
+      cardEl.setAttribute('draggable', 'true');
+    };
+    const clearAllow = () => {
+      if (!draggingCardId) {
+        dragAllowedCardId = null;
+        cardEl.removeAttribute('draggable');
+      }
+    };
+
+    header.addEventListener('pointerdown', allowDrag);
+    header.addEventListener('mousedown', allowDrag);
+    header.addEventListener('pointerup', clearAllow);
+    header.addEventListener('mouseup', clearAllow);
+
+    cardEl.addEventListener('dragstart', (e) => {
+      if (dragAllowedCardId !== cardId) {
+        e.preventDefault();
+        return;
+      }
+      draggingCardId = cardId;
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', cardId);
+      }
+      cardEl.classList.add('is-dragging');
+    });
+
+    cardEl.addEventListener('dragend', () => {
+      draggingCardId = null;
+      dragAllowedCardId = null;
+      clearCardDragClasses();
+    });
+
+    cardEl.addEventListener('dragover', (e) => {
+      if (!draggingCardId || draggingCardId === cardId) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      const rect = cardEl.getBoundingClientRect();
+      const placeAfter = e.clientY > rect.top + rect.height / 2;
+      const grid = $('advisor-grid');
+      if (grid) {
+        grid.querySelectorAll('.advisor-card').forEach((other) => {
+          if (other !== cardEl) other.classList.remove('is-drop-before', 'is-drop-after');
+        });
+      }
+      cardEl.classList.toggle('is-drop-after', placeAfter);
+      cardEl.classList.toggle('is-drop-before', !placeAfter);
+    });
+
+    cardEl.addEventListener('dragleave', (e) => {
+      if (!cardEl.contains(e.relatedTarget)) {
+        cardEl.classList.remove('is-drop-before', 'is-drop-after');
+      }
+    });
+
+    cardEl.addEventListener('drop', (e) => {
+      if (!draggingCardId || draggingCardId === cardId) return;
+      e.preventDefault();
+      const rect = cardEl.getBoundingClientRect();
+      const placeAfter = e.clientY > rect.top + rect.height / 2;
+      const src = draggingCardId;
+      draggingCardId = null;
+      dragAllowedCardId = null;
+      clearCardDragClasses();
+      if (src && src !== cardId) {
+        reorderAdvisorCard(src, cardId, placeAfter);
+      }
+    });
+  }
 
   // ---------- DOM Helpers ----------
   function $(id) {
@@ -198,6 +400,9 @@
       if (Number.isFinite(Number(parsed.skillPointsOwned))) {
         state.skillPointsOwned = Math.max(0, Math.floor(Number(parsed.skillPointsOwned)));
       }
+      if (Array.isArray(parsed.advisorCardOrder)) {
+        state.advisorCardOrder = normalizeAdvisorCardOrder(parsed.advisorCardOrder);
+      }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
           tinOwnedQ:
@@ -251,6 +456,7 @@
         skillPointsOwned: state.skillPointsOwned,
         archBuildAscension: state.archBuildAscension,
         archBuildGoal: state.archBuildGoal,
+        advisorCardOrder: state.advisorCardOrder,
         platStrat: state.platStrat,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -368,6 +574,7 @@
         skillPointsOwned: state.skillPointsOwned,
         archBuildAscension: state.archBuildAscension,
         archBuildGoal: state.archBuildGoal,
+        advisorCardOrder: state.advisorCardOrder,
         platStrat: state.platStrat,
       },
       state.data,
@@ -1317,6 +1524,112 @@
     showToast('Marked current bought goals as already included in your save.');
   }
 
+  function renderGemIncomeBox(gi) {
+    if (!gi) return null;
+    const claimLabel =
+      gi.claimingMode === 'casual'
+        ? 'Casual ~8h'
+        : gi.claimingMode === 'active247'
+        ? '24/7 Active'
+        : 'Typical ~14h';
+    const isNegative = gi.rawNetGemsPerDay < 0;
+    const netDayText = `${(isNegative ? gi.rawNetGemsPerDay : gi.netGemsPerDay).toLocaleString('en-US')} 💎`;
+    const netHrVal = isNegative ? Math.round(gi.rawNetGemsPerDay / 24) : gi.netGemsPerHr;
+
+    const metrics = el('div', { className: 'gem-income-metrics' }, [
+      el('div', { className: `plat-metric-pill ${isNegative ? 'is-warn' : 'is-highlight'}` }, [
+        el('span', { className: 'plat-metric-label', textContent: 'Net / Day' }),
+        el('strong', { textContent: netDayText }),
+      ]),
+      el('div', { className: 'plat-metric-pill' }, [
+        el('span', { className: 'plat-metric-label', textContent: `Net / Hour • 10x ${gi.uptime10xPct ?? 0}%` }),
+        el('strong', { textContent: `${netHrVal.toLocaleString('en-US')} 💎/hr` }),
+      ]),
+      gi.nextStepCostGems > 0
+        ? el('div', { className: 'plat-metric-pill' }, [
+            el('span', {
+              className: 'plat-metric-label',
+              textContent:
+                gi.nextStepGemsNeeded > 0
+                  ? `Next ETA (${gi.nextStepGemsNeeded.toLocaleString('en-US')} 💎 left)`
+                  : `Next ETA (covered ${gi.nextStepCostGems.toLocaleString('en-US')})`,
+            }),
+            el('strong', { textContent: gi.nextStepEtaLabel || '—' }),
+          ])
+        : el('div', { className: 'plat-metric-pill' }, [
+            el('span', { className: 'plat-metric-label', textContent: 'Bomb Cap / Day' }),
+            el('strong', { textContent: `+${(gi.bombCapPerDay || 0).toLocaleString('en-US')}/d` }),
+          ]),
+      el('div', { className: 'plat-metric-pill' }, [
+        el('span', {
+          className: 'plat-metric-label',
+          textContent: `Bank Fill (Cap ${gi.bankCap} • ${Number(gi.gemsPerPack || 0).toFixed(1)}/pk)`,
+        }),
+        el('strong', { textContent: gi.bankFillLabel || '—' }),
+      ]),
+    ]);
+
+    const rows = [
+      el('div', { className: 'gem-income-row' }, [
+        el('span', { className: 'gem-income-src', textContent: `Freebies (${Number(gi.packsPerHr || 0).toFixed(1)} pk/hr)` }),
+        el('strong', { className: 'gem-income-amt is-pos', textContent: `+${gi.freebieGemsPerDay.toLocaleString('en-US')}/d` }),
+      ]),
+    ];
+    if (gi.hasLootbugs) {
+      rows.push(
+        el('div', { className: 'gem-income-row' }, [
+          el('span', { className: 'gem-income-src', textContent: `Free Lootbugs (${gi.bugsPerDay.toLocaleString('en-US')}/d)` }),
+          el('strong', { className: 'gem-income-amt is-pos', textContent: `+${gi.freeLbGemsPerDay.toLocaleString('en-US')}/d` }),
+        ])
+      );
+    }
+    if (gi.hasGemBomb) {
+      rows.push(
+        el('div', { className: 'gem-income-row' }, [
+          el('span', {
+            className: 'gem-income-src',
+            textContent: `Gem Bombs (Cherry→${gi.cherryTarget === 'gem' ? 'Gem' : 'Bat'} • +${(gi.bombCapPerDay || 0).toLocaleString('en-US')} cap)`,
+          }),
+          el('strong', { className: 'gem-income-amt is-pos', textContent: `+${gi.gemBombGemsPerDay.toLocaleString('en-US')}/d` }),
+        ])
+      );
+    }
+    if (gi.fuelGemsPerDay > 0 || gi.fueledDroneCount > 0) {
+      rows.push(
+        el('div', { className: 'gem-income-row' }, [
+          el('span', {
+            className: 'gem-income-src',
+            textContent: `Drone Fuel (${gi.fueledDroneCount} fueled)`,
+          }),
+          el('strong', { className: 'gem-income-amt is-neg', textContent: `−${gi.fuelGemsPerDay.toLocaleString('en-US')}/d` }),
+        ])
+      );
+    }
+    if (gi.hasLootbugs && gi.spendLootbugs) {
+      rows.push(
+        el('div', { className: 'gem-income-row' }, [
+          el('span', {
+            className: 'gem-income-src',
+            textContent: `Lootbug Spend (2x Ore −${gi.lbSpendOreDay.toLocaleString('en-US')} • 10x −${gi.lbSpendBombDay.toLocaleString('en-US')} → +${gi.lb10xBombGemsPerDay.toLocaleString('en-US')} 💎)`,
+          }),
+          el('strong', { className: 'gem-income-amt is-neg', textContent: `−${gi.lootbugSpendPerDay.toLocaleString('en-US')}/d` }),
+        ])
+      );
+    }
+
+    return el('div', { id: 'gem-income-box', className: 'gem-income-box' }, [
+      el('div', { className: 'gem-income-header' }, [
+        el('strong', { textContent: '💰 Gem Income' }),
+        el('span', {
+          className: 'badge badge-muted',
+          textContent: `${claimLabel} • Gross ${gi.grossGemsPerDay.toLocaleString('en-US')}/d`,
+        }),
+      ]),
+      metrics,
+      el('div', { className: 'gem-income-breakdown' }, rows),
+    ]);
+  }
+
   function renderPlatStratBudgetBox(pb) {
     if (!pb || !pb.active) return null;
 
@@ -1584,6 +1897,8 @@
       if (scroller) state.advisorDetailsScroll[d.id] = scroller.scrollTop;
     });
     grid.replaceChildren();
+    const layoutBar = $('advisor-layout-bar');
+    if (layoutBar) layoutBar.replaceChildren();
     if (!recs) {
       const manualHostEmpty = $('advisor-manual-inputs');
       if (manualHostEmpty) manualHostEmpty.replaceChildren();
@@ -1591,11 +1906,30 @@
       return;
     }
 
+    if (layoutBar) {
+      layoutBar.appendChild(
+        el('span', { className: 'advisor-layout-hint', textContent: 'Drag ⋮⋮ or click ↑↓ to reorder cards' })
+      );
+      if (!isDefaultAdvisorCardOrder(state.advisorCardOrder)) {
+        layoutBar.appendChild(
+          el('button', {
+            type: 'button',
+            id: 'btn-reset-card-order',
+            className: 'advisor-layout-reset',
+            textContent: '↺ Reset order',
+            onClick: resetAdvisorCardOrder,
+          })
+        );
+      }
+    }
+
     // Consolidated Manual Inputs panel (fields not covered by ExportStats JSON)
     const manualHost = $('advisor-manual-inputs');
     if (manualHost) {
       manualHost.replaceChildren();
+      const gi = recs.gem && recs.gem.gemIncome ? recs.gem.gemIncome : null;
       const pb = recs.gem && recs.gem.platStratBudget ? recs.gem.platStratBudget : null;
+      const econSource = pb || gi;
       const polyCardsVal = (recs.obelisk && recs.obelisk.polyCards !== undefined && recs.obelisk.polyCards !== null)
         ? recs.obelisk.polyCards
         : (state.obeliskPolyCards ?? 0);
@@ -1612,8 +1946,11 @@
         summaryBadges.push(el('span', { className: 'badge badge-ob', textContent: `SP: ${state.skillPointsOwned}` }));
       }
       summaryBadges.push(el('span', { className: 'badge badge-ob', textContent: `Poly: ${polyCardsVal} (${(1 + 0.03 * polyCardsVal).toFixed(2)}x)` }));
-      if (pb) {
-        summaryBadges.push(el('span', { className: 'badge badge-world', textContent: `Gems: ${Number(pb.currentGems || 0).toLocaleString('en-US')}` }));
+      if (econSource) {
+        summaryBadges.push(el('span', { className: 'badge badge-world', textContent: `Gems: ${Number(econSource.currentGems || 0).toLocaleString('en-US')}` }));
+      }
+      if (gi) {
+        summaryBadges.push(el('span', { className: 'badge badge-repeatable', textContent: `Net ${gi.netGemsPerDay.toLocaleString('en-US')}/d` }));
       }
       if (cs && cs.unredeemedCount > 0) {
         summaryBadges.push(el('span', { className: 'badge badge-current', textContent: `${cs.unredeemedCount} codes` }));
@@ -1694,7 +2031,7 @@
         ]),
       ];
 
-      if (pb) {
+      if (econSource) {
         fields.push(
           el('label', { className: 'plat-ctrl-field' }, [
             el('span', { textContent: 'Current Gems' }),
@@ -1703,10 +2040,26 @@
               id: 'manual-plat-gems',
               min: '0',
               step: '100',
-              value: String(pb.currentGems ?? 0),
+              value: String(econSource.currentGems ?? 0),
               onChange: (e) => updatePlatStratField('currentGems', Math.max(0, Math.floor(Number(e.target.value) || 0))),
             }),
           ]),
+          el('label', { className: 'plat-ctrl-field' }, [
+            el('span', { textContent: 'Claiming Mode' }),
+            el('select', {
+              id: 'manual-plat-claiming',
+              onChange: (e) => updatePlatStratField('claimingMode', e.target.value),
+            }, [
+              el('option', { value: 'casual', textContent: 'Casual (~8h + cap)', selected: econSource.claimingMode === 'casual' }),
+              el('option', { value: 'typical', textContent: 'Typical (~14h + cap)', selected: econSource.claimingMode === 'typical' }),
+              el('option', { value: 'active247', textContent: '24/7 Active', selected: econSource.claimingMode === 'active247' }),
+            ]),
+          ])
+        );
+      }
+
+      if (pb) {
+        fields.push(
           el('label', { className: 'plat-ctrl-field' }, [
             el('span', { textContent: 'Tin Bars Owned (q)' }),
             el('input', {
@@ -1718,17 +2071,6 @@
               value: String(pb.tinOwnedQ ?? 0),
               onChange: (e) => updatePlatStratField('tinOwnedQ', Math.max(0, Math.min(10, Number(e.target.value) || 0))),
             }),
-          ]),
-          el('label', { className: 'plat-ctrl-field' }, [
-            el('span', { textContent: 'Claiming Mode' }),
-            el('select', {
-              id: 'manual-plat-claiming',
-              onChange: (e) => updatePlatStratField('claimingMode', e.target.value),
-            }, [
-              el('option', { value: 'casual', textContent: 'Casual (~8h + cap)', selected: pb.claimingMode === 'casual' }),
-              el('option', { value: 'typical', textContent: 'Typical (~14h + cap)', selected: pb.claimingMode === 'typical' }),
-              el('option', { value: 'active247', textContent: '24/7 Active', selected: pb.claimingMode === 'active247' }),
-            ]),
           ]),
           el('label', { className: 'plat-ctrl-field' }, [
             el('span', { textContent: 'Tin Ore + Bar Cards' }),
@@ -1755,7 +2097,7 @@
         );
       }
 
-      const togglesRow = pb
+      const togglesRow = econSource
         ? el('div', { className: 'manual-inputs-toggles' }, [
             el('div', { className: 'plat-poly-bombs-row' }, [
               el('span', { className: 'plat-poly-label', textContent: 'Poly (3x) Bomb Cards:' }),
@@ -1765,10 +2107,10 @@
                 { key: 'battery', label: 'Battery' },
                 { key: 'd20', label: 'D20' },
               ].map((b) =>
-                el('label', { className: `plat-poly-chip ${(pb.polyBombCards || {})[b.key] ? 'is-active' : ''}` }, [
+                el('label', { className: `plat-poly-chip ${(econSource.polyBombCards || {})[b.key] ? 'is-active' : ''}` }, [
                   el('input', {
                     type: 'checkbox',
-                    checked: Boolean((pb.polyBombCards || {})[b.key]),
+                    checked: Boolean((econSource.polyBombCards || {})[b.key]),
                     onChange: (e) => togglePlatPolyBomb(b.key, e.target.checked),
                   }),
                   el('span', { textContent: b.label }),
@@ -1779,7 +2121,7 @@
               el('input', {
                 type: 'checkbox',
                 id: 'manual-plat-lootbugs',
-                checked: pb.spendLootbugs !== false,
+                checked: econSource.spendLootbugs !== false,
                 onChange: (e) => updatePlatStratField('spendLootbugs', e.target.checked),
               }),
               el('span', { textContent: 'Lootbug 2x Ore + 10x Bomb' }),
@@ -1788,7 +2130,7 @@
               el('input', {
                 type: 'checkbox',
                 id: 'manual-plat-cherry',
-                checked: pb.cherryTarget === 'gem',
+                checked: econSource.cherryTarget === 'gem',
                 onChange: (e) => updatePlatStratField('cherryTarget', e.target.checked ? 'gem' : 'battery'),
               }),
               el('span', { textContent: 'Cherry → Gem Bomb' }),
@@ -1868,9 +2210,7 @@
       manualHost.appendChild(panel);
     }
 
-    const colLeft = el('div', { className: 'advisor-col advisor-col-left' });
-    const colRight = el('div', { className: 'advisor-col advisor-col-right' });
-    const masonry = el('div', { className: 'advisor-masonry' }, [colLeft, colRight]);
+    const cardMap = {};
 
     // 1. Gem Priority Card
     {
@@ -2064,11 +2404,13 @@
             ])
           : null;
 
+      const gemIncomeEl = renderGemIncomeBox(r.gemIncome);
       const platBudgetEl = renderPlatStratBudgetBox(r.platStratBudget);
       const isWideGem = Boolean(platBudgetEl);
       const gemLeftCol = el('div', { className: 'gem-wide-left' }, [
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),
         buildGemActions(),
+        gemIncomeEl,
         priorityBannerEl,
         deferredEl,
         unifiedQueueEl,
@@ -2094,6 +2436,7 @@
               ]),
               renderExplicitNextBox(r.nextAction, r.cost, r.reason),
               buildGemActions(),
+              gemIncomeEl,
               priorityBannerEl,
               deferredEl,
               unifiedQueueEl,
@@ -2101,11 +2444,7 @@
               gemFooterEl,
             ]
       );
-      if (isWideGem) {
-        grid.appendChild(card);
-      } else {
-        colLeft.appendChild(card);
-      }
+      cardMap.gem = { el: card, isWide: isWideGem };
     }
 
     // 2. Skill-Tree Card
@@ -2203,7 +2542,7 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      colRight.appendChild(card);
+      cardMap.skillTree = { el: card, isWide: false };
     }
 
     // 3. Unified Stargazing Card (Best Star to Farm + Stargazing Upgrades)
@@ -2537,7 +2876,7 @@
           ...renderAdvisorQueueAndFooter(sgFooterSource),
         ]
       );
-      colRight.appendChild(card);
+      cardMap.stargazing = { el: card, isWide: false };
     }
 
     // 4. Construct Card (Vein Research & 2x Spawn, Statues & Monuments)
@@ -2765,7 +3104,7 @@
           ...renderAdvisorQueueAndFooter(c),
         ]
       );
-      colLeft.appendChild(card);
+      cardMap.construct = { el: card, isWide: false };
     }
 
     // 4b. Next Obelisk Pickaxe Calculator Card
@@ -3033,7 +3372,7 @@
           ]),
         ]),
       ]);
-      colLeft.appendChild(card);
+      cardMap.obelisk = { el: card, isWide: false };
     }
 
     // 5. Archaeology Card
@@ -3494,7 +3833,7 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      colLeft.appendChild(card);
+      cardMap.archaeology = { el: card, isWide: false };
     }
 
     // 6. Fishing Card
@@ -3831,10 +4170,38 @@
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
-      colRight.appendChild(card);
+      cardMap.fishing = { el: card, isWide: false };
     }
 
-    grid.appendChild(masonry);
+    const order = normalizeAdvisorCardOrder(state.advisorCardOrder);
+    let segLeft = null;
+    let segRight = null;
+    let segCount = 0;
+    const flushMasonry = () => {
+      if (segLeft) {
+        grid.appendChild(el('div', { className: 'advisor-masonry' }, [segLeft, segRight]));
+        segLeft = null;
+        segRight = null;
+        segCount = 0;
+      }
+    };
+    order.forEach((cardId, idx) => {
+      const entry = cardMap[cardId];
+      if (!entry) return;
+      decorateReorderableCard(entry.el, cardId, idx, order.length);
+      if (entry.isWide) {
+        flushMasonry();
+        grid.appendChild(entry.el);
+      } else {
+        if (!segLeft) {
+          segLeft = el('div', { className: 'advisor-col advisor-col-left' });
+          segRight = el('div', { className: 'advisor-col advisor-col-right' });
+        }
+        (segCount % 2 === 0 ? segLeft : segRight).appendChild(entry.el);
+        segCount += 1;
+      }
+    });
+    flushMasonry();
     grid.querySelectorAll('details[id]').forEach((d) => {
       if (Object.prototype.hasOwnProperty.call(state.advisorDetailsOpen, d.id)) {
         d.open = Boolean(state.advisorDetailsOpen[d.id]);
@@ -3936,6 +4303,7 @@
       starOptMode: state.starOptMode,
       obeliskItemMode: state.obeliskItemMode,
       skillPointsOwned: state.skillPointsOwned,
+      advisorCardOrder: state.advisorCardOrder,
       platStrat: state.platStrat,
       ...(state.exportStats ? { exportStats: state.exportStats } : {}),
     };
@@ -4063,6 +4431,9 @@
       }
       if (Number.isFinite(Number(p.skillPointsOwned))) {
         state.skillPointsOwned = Math.max(0, Math.floor(Number(p.skillPointsOwned)));
+      }
+      if (Array.isArray(p.advisorCardOrder)) {
+        state.advisorCardOrder = normalizeAdvisorCardOrder(p.advisorCardOrder);
       }
       if (p.platStrat && typeof p.platStrat === 'object') {
         state.platStrat = {
@@ -4277,6 +4648,7 @@
         )
       ) {
         state.checkedSet.clear();
+        state.advisorCardOrder = DEFAULT_ADVISOR_CARD_ORDER.slice();
         state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
         state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
         state.exportStats = null;
