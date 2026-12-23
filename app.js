@@ -43,6 +43,7 @@
 
     // Ephemeral UI state
     phaseDrawerUserToggled: false,
+    manualInputsOpen: true,
     archBuildAscension: 'auto',
     archBuildGoal: 'all',
     archUpgradeFilter: 'All Frags',
@@ -1577,8 +1578,246 @@
     const grid = $('advisor-grid');
     grid.replaceChildren();
     if (!recs) {
+      const manualHostEmpty = $('advisor-manual-inputs');
+      if (manualHostEmpty) manualHostEmpty.replaceChildren();
       grid.appendChild(el('p', { className: 'empty-inline', textContent: 'Advisor engine is loading…' }));
       return;
+    }
+
+    // Consolidated Manual Inputs panel (fields not covered by ExportStats JSON)
+    const manualHost = $('advisor-manual-inputs');
+    if (manualHost) {
+      manualHost.replaceChildren();
+      const pb = recs.gem && recs.gem.platStratBudget ? recs.gem.platStratBudget : null;
+      const polyCardsVal = (recs.obelisk && recs.obelisk.polyCards !== undefined && recs.obelisk.polyCards !== null)
+        ? recs.obelisk.polyCards
+        : (state.obeliskPolyCards ?? 0);
+      const cs = recs.gem && recs.gem.codesSummary ? recs.gem.codesSummary : null;
+      const cardGilds = (recs.gem && Array.isArray(recs.gem.cardGildChecklist)) ? recs.gem.cardGildChecklist : [];
+      const cardGildDone = cardGilds.filter((c) => c.owned).length;
+      const archUpgs = (recs.archaeology && recs.archaeology.unlocked && Array.isArray(recs.archaeology.upgradeChecklist))
+        ? recs.archaeology.upgradeChecklist
+        : [];
+      const archDone = archUpgs.filter((u) => u.owned).length;
+
+      const summaryBadges = [];
+      if (state.skillPointsOwned > 0) {
+        summaryBadges.push(el('span', { className: 'badge badge-ob', textContent: `SP: ${state.skillPointsOwned}` }));
+      }
+      summaryBadges.push(el('span', { className: 'badge badge-ob', textContent: `Poly: ${polyCardsVal}` }));
+      if (pb) {
+        summaryBadges.push(el('span', { className: 'badge badge-world', textContent: `Gems: ${Number(pb.currentGems || 0).toLocaleString('en-US')}` }));
+      }
+      if (cs && cs.unredeemedCount > 0) {
+        summaryBadges.push(el('span', { className: 'badge badge-current', textContent: `${cs.unredeemedCount} codes` }));
+      }
+
+      const fields = [
+        el('label', { className: 'plat-ctrl-field' }, [
+          el('span', { textContent: 'Skill Points Owned' }),
+          el('input', {
+            type: 'number',
+            id: 'manual-skill-points-owned',
+            min: '0',
+            step: '1',
+            value: String(state.skillPointsOwned || 0),
+            onChange: (e) => {
+              state.skillPointsOwned = Math.max(0, Math.floor(Number(e.target.value) || 0));
+              saveState();
+              renderAll();
+            },
+          }),
+        ]),
+        el('label', { className: 'plat-ctrl-field' }, [
+          el('span', { textContent: 'Poly Cards Owned' }),
+          el('input', {
+            type: 'number',
+            id: 'manual-poly-cards',
+            min: '0',
+            max: '300',
+            step: '1',
+            value: String(polyCardsVal),
+            onChange: (e) => {
+              const raw = e.target.value;
+              state.obeliskPolyCards = raw === '' ? null : Math.max(0, Math.floor(Number(raw) || 0));
+              saveState();
+              renderAll();
+            },
+          }),
+        ]),
+      ];
+
+      if (pb) {
+        fields.push(
+          el('label', { className: 'plat-ctrl-field' }, [
+            el('span', { textContent: 'Current Gems' }),
+            el('input', {
+              type: 'number',
+              id: 'manual-plat-gems',
+              min: '0',
+              step: '100',
+              value: String(pb.currentGems ?? 0),
+              onChange: (e) => updatePlatStratField('currentGems', Math.max(0, Math.floor(Number(e.target.value) || 0))),
+            }),
+          ]),
+          el('label', { className: 'plat-ctrl-field' }, [
+            el('span', { textContent: 'Tin Bars Owned (q)' }),
+            el('input', {
+              type: 'number',
+              id: 'manual-plat-tin',
+              min: '0',
+              max: '10',
+              step: '0.1',
+              value: String(pb.tinOwnedQ ?? 0),
+              onChange: (e) => updatePlatStratField('tinOwnedQ', Math.max(0, Math.min(10, Number(e.target.value) || 0))),
+            }),
+          ]),
+          el('label', { className: 'plat-ctrl-field' }, [
+            el('span', { textContent: 'Claiming Mode' }),
+            el('select', {
+              id: 'manual-plat-claiming',
+              onChange: (e) => updatePlatStratField('claimingMode', e.target.value),
+            }, [
+              el('option', { value: 'casual', textContent: 'Casual (~8h + cap)', selected: pb.claimingMode === 'casual' }),
+              el('option', { value: 'typical', textContent: 'Typical (~14h + cap)', selected: pb.claimingMode === 'typical' }),
+              el('option', { value: 'active247', textContent: '24/7 Active', selected: pb.claimingMode === 'active247' }),
+            ]),
+          ]),
+          el('label', { className: 'plat-ctrl-field' }, [
+            el('span', { textContent: 'Tin Ore + Bar Cards' }),
+            el('select', {
+              id: 'manual-plat-tin-tier',
+              onChange: (e) => updatePlatStratField('tinCardTier', e.target.value),
+            }, [
+              el('option', { value: 'poly', textContent: 'Both Poly (16x)', selected: pb.tinCardTier === 'poly' }),
+              el('option', { value: 'gilded', textContent: 'Both Gilded (4x)', selected: pb.tinCardTier === 'gilded' }),
+              el('option', { value: 'base', textContent: 'Base (1x)', selected: pb.tinCardTier === 'base' }),
+            ]),
+          ]),
+          el('label', { className: 'plat-ctrl-field' }, [
+            el('span', { textContent: 'BoP Bomb Card' }),
+            el('select', {
+              id: 'manual-plat-bop-tier',
+              onChange: (e) => updatePlatStratField('bopCardTier', e.target.value),
+            }, [
+              el('option', { value: 'standard', textContent: 'Standard (1.5x)', selected: pb.bopCardTier === 'standard' }),
+              el('option', { value: 'gilded', textContent: 'Gilded (2x)', selected: pb.bopCardTier === 'gilded' || !pb.bopCardTier }),
+              el('option', { value: 'poly', textContent: 'Poly (3x)', selected: pb.bopCardTier === 'poly' }),
+            ]),
+          ])
+        );
+      }
+
+      const togglesRow = pb
+        ? el('div', { className: 'manual-inputs-toggles' }, [
+            el('div', { className: 'plat-poly-bombs-row' }, [
+              el('span', { className: 'plat-poly-label', textContent: 'Poly (3x) Bomb Cards:' }),
+              ...[
+                { key: 'gem', label: 'Gem' },
+                { key: 'cherry', label: 'Cherry' },
+                { key: 'battery', label: 'Battery' },
+                { key: 'd20', label: 'D20' },
+              ].map((b) =>
+                el('label', { className: `plat-poly-chip ${(pb.polyBombCards || {})[b.key] ? 'is-active' : ''}` }, [
+                  el('input', {
+                    type: 'checkbox',
+                    checked: Boolean((pb.polyBombCards || {})[b.key]),
+                    onChange: (e) => togglePlatPolyBomb(b.key, e.target.checked),
+                  }),
+                  el('span', { textContent: b.label }),
+                ])
+              ),
+            ]),
+            el('label', { className: 'arch-check-row', style: 'margin: 0;' }, [
+              el('input', {
+                type: 'checkbox',
+                id: 'manual-plat-lootbugs',
+                checked: pb.spendLootbugs !== false,
+                onChange: (e) => updatePlatStratField('spendLootbugs', e.target.checked),
+              }),
+              el('span', { textContent: 'Lootbug 2x Ore + 10x Bomb' }),
+            ]),
+            el('label', { className: 'arch-check-row', style: 'margin: 0;' }, [
+              el('input', {
+                type: 'checkbox',
+                id: 'manual-plat-cherry',
+                checked: pb.cherryTarget === 'gem',
+                onChange: (e) => updatePlatStratField('cherryTarget', e.target.checked ? 'gem' : 'battery'),
+              }),
+              el('span', { textContent: 'Cherry → Gem Bomb' }),
+            ]),
+          ])
+        : null;
+
+      const openCardAndDrawer = (cardId, drawerId) => {
+        const drawer = $(drawerId);
+        if (drawer) drawer.open = true;
+        const cardEl = $(cardId);
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          cardEl.classList.add('is-highlighted');
+          setTimeout(() => cardEl.classList.remove('is-highlighted'), 1600);
+        }
+      };
+
+      const trackerButtons = [];
+      if (cardGilds.length > 0) {
+        trackerButtons.push(
+          el('button', {
+            type: 'button',
+            className: 'manual-tracker-btn',
+            textContent: `🃏 Card Gilds (${cardGildDone}/${cardGilds.length})`,
+            onClick: () => openCardAndDrawer('advisor-card-gem', 'gem-unified-queue'),
+          })
+        );
+      }
+      if (cs) {
+        trackerButtons.push(
+          el('button', {
+            type: 'button',
+            className: 'manual-tracker-btn',
+            textContent: `🎁 Codes (${cs.unredeemedCount} available)`,
+            onClick: () => openCardAndDrawer('advisor-card-gem', 'gem-codes-drawer'),
+          })
+        );
+      }
+      if (archUpgs.length > 0) {
+        trackerButtons.push(
+          el('button', {
+            type: 'button',
+            className: 'manual-tracker-btn',
+            textContent: `🏺 Arch Upgrades (${archDone}/${archUpgs.length})`,
+            onClick: () => openCardAndDrawer('advisor-card-archaeology', 'arch-upgrade-levels-drawer'),
+          })
+        );
+      }
+
+      const trackersStrip = trackerButtons.length > 0
+        ? el('div', { className: 'manual-trackers-strip' }, [
+            el('span', { className: 'manual-trackers-label', textContent: 'Manual checklists:' }),
+            ...trackerButtons,
+          ])
+        : null;
+
+      const panel = el('details', {
+        id: 'manual-inputs-panel',
+        className: 'manual-inputs-panel',
+        open: Boolean(state.manualInputsOpen),
+        onToggle: (e) => {
+          state.manualInputsOpen = Boolean(e.currentTarget.open);
+        },
+      }, [
+        el('summary', { className: 'manual-inputs-summary' }, [
+          el('span', { className: 'manual-inputs-title', textContent: '⚙️ Manual Inputs (Not in ExportStats JSON)' }),
+          el('div', { className: 'manual-inputs-badges' }, summaryBadges),
+        ]),
+        el('div', { className: 'manual-inputs-body' }, [
+          el('div', { className: 'manual-inputs-grid' }, fields),
+          togglesRow,
+          trackersStrip,
+        ]),
+      ]);
+      manualHost.appendChild(panel);
     }
 
     const colLeft = el('div', { className: 'advisor-col advisor-col-left' });
@@ -3071,7 +3310,7 @@
       const ownedCount = checklistItems.filter((u) => u.owned).length;
       const checklistEl =
         r.unlocked && checklistItems.length > 0
-          ? el('details', { className: 'arch-checklist-details' }, [
+          ? el('details', { className: 'arch-checklist-details', id: 'arch-upgrade-levels-drawer' }, [
               el('summary', { textContent: `Set Current Upgrade Levels (${ownedCount}/${checklistItems.length} maxed)` }),
               el(
                 'div',
