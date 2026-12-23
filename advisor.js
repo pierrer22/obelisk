@@ -164,7 +164,7 @@
       }
       return highest + 1;
     }
-    return Math.max(0, Math.floor(toNum(raw, -1)) + 1);
+    return Math.max(0, Math.floor(toNum(raw, 0)));
   }
 
   function getVeinResearchedCount(ctx, catalog) {
@@ -1965,7 +1965,7 @@
       ? Math.min(
           veins.length,
           Math.max(
-            ctx.statsLower ? Math.floor(toNum(sStats.vein_2x_spawn_array, -1)) + 1 : 0,
+            ctx.statsLower ? parseVeinResearchedRaw(sStats.vein_2x_spawn_array) : 0,
             Math.floor(toNum(sgLo.vein2xSpawn, 0))
           )
         )
@@ -5270,10 +5270,10 @@
     mergeArray('fishing_notices_array', lo.fishingNotices);
 
     if (Number.isFinite(Number(lo.veinResearched)) && Number(lo.veinResearched) > 0) {
-      s.vein_researched_array = Math.max(toNum(s.vein_researched_array, -1), Math.floor(Number(lo.veinResearched)) - 1);
+      s.vein_researched_array = Math.max(toNum(s.vein_researched_array, 0), Math.floor(Number(lo.veinResearched)));
     }
     if (Number.isFinite(Number(lo.vein2xSpawn)) && Number(lo.vein2xSpawn) > 0) {
-      s.vein_2x_spawn_array = Math.max(toNum(s.vein_2x_spawn_array, -1), Math.floor(Number(lo.vein2xSpawn)) - 1);
+      s.vein_2x_spawn_array = Math.max(toNum(s.vein_2x_spawn_array, 0), Math.floor(Number(lo.vein2xSpawn)));
     }
 
     return s;
@@ -5430,7 +5430,7 @@
           stars_star_level_array: [22, 20, 24, 22, 3, 25, 20, 50, 15, 20, 12, 4, 4, 15, 12, 8, 4, 2, 0, 0, 0, 0, 0],
           stars_regular_upgrades_array: [16, 15, 18, 16, 18, 15, 12, 10, 0, 0, 0, 0, 0, 0, 0, 0],
           stars_super_star_upgrades_array: [10, 10, 10, 10, 10, 2, 3, 3, 12, 5, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-          vein_researched_array: 11,
+          vein_researched_array: 12,
           idols_array: idolsLate,
           fishing_upgrades_array: [35, 30, 4, 25, 18, 12, 12, 15, 12, 10, 10, 8, 0, 0, 0, 0, 0, 0],
           fishing_enhance_array: [25, 15, 10, 10, 10, 8, 6, 5, 4, 0, 0, 0, 0, 0, 0],
