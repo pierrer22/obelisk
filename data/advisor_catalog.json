@@ -746,7 +746,7 @@
       "category": "Construct",
       "reason": "Alternate Statue → Vein → Statue; buy 2x Vein Spawn Rate if vein-bottlenecked.",
       "check": {
-        "type": "manual",
+        "type": "vein_researched_gte",
         "index": null,
         "value": 1
       },

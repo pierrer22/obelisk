@@ -25,7 +25,7 @@ VALID_GEM_CHECK_TYPES = {
     "manual", "drone_count_gte", "drone_owned", "gem_upgrade_gte",
     "skill_owned", "pet_owned", "pet_skin_a_owned", "pet_quest_owned",
     "obelisk_gte", "world_gte", "statues_built_gte", "statues_gilded_gte", "statues_plat_gte",
-    "star_level_gte", "idol_gte", "fishing_notice_gte",
+    "star_level_gte", "idol_gte", "fishing_notice_gte", "vein_researched_gte",
 }
 VALID_ARCH_PHASES = {"early_fragments", "post_plat_gems", "ascension_1", "ascension_2"}
 

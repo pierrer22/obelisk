@@ -1594,7 +1594,13 @@
                     el('input', {
                       type: 'checkbox',
                       checked: false,
-                      onChange: () => toggleManualOwned('ownedGems', q.manualToggleId || q.id, q.title),
+                      onChange: () => {
+                        if (q.isVeinResearch && q.targetResearchedCount) {
+                          setLevelOverride('veinResearched', null, q.targetResearchedCount, `Researched ${q.veinName}`);
+                        } else {
+                          toggleManualOwned('ownedGems', q.manualToggleId || q.id, q.title);
+                        }
+                      },
                     }),
                     el('div', { className: 'gem-queue-body' }, [
                       el('div', { className: 'gem-queue-head' }, [
@@ -1605,7 +1611,9 @@
                           : q.optional
                           ? el('span', { className: 'badge badge-priority-optional', textContent: 'Optional' })
                           : null,
-                        q.isCardGild
+                        q.isVeinResearch
+                          ? el('span', { className: 'badge badge-repeatable', textContent: 'Vein Research' })
+                          : q.isCardGild
                           ? el('span', { className: 'badge badge-repeatable', textContent: 'Card Gild' })
                           : null,
                         el('strong', { textContent: q.title }),
@@ -1653,8 +1661,14 @@
               el('button', {
                 type: 'button',
                 className: 'btn btn-secondary btn-sm',
-                textContent: '✓ Mark Owned',
-                onClick: () => toggleManualOwned('ownedGems', r.manualToggleId, r.nextAction),
+                textContent: r.nextVeinResearch ? '✓ Mark Researched' : '✓ Mark Owned',
+                onClick: () => {
+                  if (r.nextVeinResearch && r.nextVeinResearch.targetResearchedCount) {
+                    setLevelOverride('veinResearched', null, r.nextVeinResearch.targetResearchedCount, `Researched ${r.nextVeinResearch.name || r.nextVeinResearch.veinName}`);
+                  } else {
+                    toggleManualOwned('ownedGems', r.manualToggleId, r.nextAction);
+                  }
+                },
               }),
             ])
           : null,
@@ -1686,8 +1700,14 @@
                     el('button', {
                       type: 'button',
                       className: 'btn btn-secondary btn-sm',
-                      textContent: '✓ Mark Owned',
-                      onClick: () => toggleManualOwned('ownedGems', r.manualToggleId, r.nextAction),
+                      textContent: r.nextVeinResearch ? '✓ Mark Researched' : '✓ Mark Owned',
+                      onClick: () => {
+                        if (r.nextVeinResearch && r.nextVeinResearch.targetResearchedCount) {
+                          setLevelOverride('veinResearched', null, r.nextVeinResearch.targetResearchedCount, `Researched ${r.nextVeinResearch.name || r.nextVeinResearch.veinName}`);
+                        } else {
+                          toggleManualOwned('ownedGems', r.manualToggleId, r.nextAction);
+                        }
+                      },
                     }),
                   ])
                 : null,
@@ -2188,14 +2208,30 @@
           ]),
           holdBadge,
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
-          hasAnyLevelOverride(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'])
+          r.nextVeinResearchAction || hasAnyLevelOverride(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'])
             ? el('div', { className: 'advisor-card-actions' }, [
-                el('button', {
-                  type: 'button',
-                  className: 'upgrade-reset-btn',
-                  textContent: '↺ Reset manual checks',
-                  onClick: () => clearLevelOverrides(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'], 'Stargazing & Veins'),
-                }),
+                r.nextVeinResearchAction
+                  ? el('button', {
+                      type: 'button',
+                      className: 'btn btn-secondary btn-sm',
+                      textContent: '✓ Mark Researched',
+                      onClick: () =>
+                        setLevelOverride(
+                          'veinResearched',
+                          null,
+                          r.nextVeinResearchAction.targetResearchedCount,
+                          `Researched ${r.nextVeinResearchAction.name}`
+                        ),
+                    })
+                  : null,
+                hasAnyLevelOverride(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'])
+                  ? el('button', {
+                      type: 'button',
+                      className: 'upgrade-reset-btn',
+                      textContent: '↺ Reset manual checks',
+                      onClick: () => clearLevelOverrides(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'], 'Stargazing & Veins'),
+                    })
+                  : null,
               ])
             : null,
           subGrid,

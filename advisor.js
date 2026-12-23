@@ -145,6 +145,44 @@
     return total;
   }
 
+  function hasVeinResearchData(ctx) {
+    if (!ctx) return false;
+    var s = ctx.statsLower;
+    if (s && s.vein_researched_array !== undefined && s.vein_researched_array !== null) {
+      return true;
+    }
+    var lo = ctx.manualState && ctx.manualState.levelOverrides;
+    return Boolean(lo && lo.veinResearched !== undefined && lo.veinResearched !== null);
+  }
+
+  function parseVeinResearchedRaw(raw) {
+    if (raw === undefined || raw === null) return 0;
+    if (Array.isArray(raw)) {
+      var highest = -1;
+      for (var i = 0; i < raw.length; i++) {
+        if (toNum(raw[i], 0) > 0) highest = i;
+      }
+      return highest + 1;
+    }
+    return Math.max(0, Math.floor(toNum(raw, -1)) + 1);
+  }
+
+  function getVeinResearchedCount(ctx, catalog) {
+    if (!ctx || toNum(ctx.obeliskLevel, 0) < 19) return 0;
+    var veins = (catalog && catalog.stargazing && Array.isArray(catalog.stargazing.veins))
+      ? catalog.stargazing.veins
+      : [];
+    var maxCount = veins.length > 0 ? veins.length : 21;
+    var rawCount = (ctx.statsLower && ctx.statsLower.vein_researched_array !== undefined && ctx.statsLower.vein_researched_array !== null)
+      ? parseVeinResearchedRaw(ctx.statsLower.vein_researched_array)
+      : 0;
+    var lo = ctx.manualState && ctx.manualState.levelOverrides;
+    var ovCount = (lo && lo.veinResearched !== undefined && lo.veinResearched !== null)
+      ? Math.max(0, Math.floor(toNum(lo.veinResearched, 0)))
+      : 0;
+    return Math.min(maxCount, Math.max(rawCount, ovCount));
+  }
+
   function evaluateExportRule(rule, statsLower, context) {
     if (!rule || !statsLower) return false;
     var ob = context.obeliskLevel;
@@ -188,6 +226,9 @@
         return toNum(toArray(statsLower.idols_array)[rule.index], 0) >= toNum(rule.value, 1);
       case 'fishing_notice_gte':
         return toNum(toArray(statsLower.fishing_notices_array)[rule.index], 0) >= toNum(rule.value, 1);
+      case 'vein_researched_gte':
+        if (statsLower.vein_researched_array === undefined || statsLower.vein_researched_array === null) return false;
+        return parseVeinResearchedRaw(statsLower.vein_researched_array) >= toNum(rule.value, 1);
       default:
         return false;
     }
@@ -897,7 +938,7 @@
     };
   }
 
-  function buildGemRecommendation(ctx, catalog) {
+  function buildGemRecommendation(ctx, catalog, stargazing) {
     var steps = (catalog && Array.isArray(catalog.gemPriority)) ? catalog.gemPriority.slice() : [];
     steps.sort(function (a, b) { return toNum(a.order, 0) - toNum(b.order, 0); });
 
@@ -955,8 +996,103 @@
       }
     }
 
-    var w3QuickDipActive = w3DipEligible.length > 0;
-    var orderedEligible = w3DipEligible.concat(coreEligible, optionalEligible);
+    var hasVeinData = hasVeinResearchData(ctx) && ctx.obeliskLevel >= 19;
+    var veinsListCat = (catalog && catalog.stargazing && Array.isArray(catalog.stargazing.veins))
+      ? catalog.stargazing.veins
+      : [];
+    var veinResearchedNow = hasVeinData ? getVeinResearchedCount(ctx, catalog) : 0;
+    var emittedVeinSet = new Set();
+
+    function buildVeinStepsUpTo(maxIdx, opts, seenSet) {
+      if (!hasVeinData) return [];
+      var out = [];
+      for (var vi = veinResearchedNow; vi <= maxIdx && vi < veinsListCat.length; vi++) {
+        var v = veinsListCat[vi];
+        if (!v || seenSet.has(v.index) || toNum(v.world, 1) > ctx.world) continue;
+        seenSet.add(v.index);
+        out.push({
+          id: 'research-vein-' + v.index,
+          title: 'Research ' + v.name + ' (Construct)',
+          costDisplay: v.unlockCost || 'Veins / Ore',
+          tier: (opts && opts.tier) || 'Vein Research',
+          category: 'Veins',
+          isVeinResearch: true,
+          veinIndex: v.index,
+          veinName: v.name,
+          targetResearchedCount: v.index + 1,
+          w3QuickDip: Boolean(opts && opts.w3QuickDip),
+          focusW3: Boolean(opts && opts.focusW3),
+          optional: false,
+          minObelisk: 19,
+          reason: (opts && opts.reason) || ('Unlock ' + v.name + ' in Construct Research.'),
+          sourceUrl: 'https://shminer.miraheze.org/wiki/Construct#Veins'
+        });
+      }
+      return out;
+    }
+
+    function expandMilestoneVeins(step, list) {
+      if (!hasVeinData || !step) return;
+      if (step.id === 't2-stone-veins') {
+        emittedVeinSet.add(0);
+      } else if (step.id === 't2-world-2') {
+        buildVeinStepsUpTo(2, {
+          tier: step.tier,
+          reason: 'Needed for World 2 Monument (2k Stone/Magma/Virtual Veins).'
+        }, emittedVeinSet).forEach(function (vs) { list.push(vs); });
+      } else if (step.id === 't4-world-3') {
+        buildVeinStepsUpTo(10, {
+          tier: step.tier,
+          w3QuickDip: isW3Unlocked,
+          reason: 'Needed for World 3 Construct (750k Valley/Jungle/Volcano Veins).'
+        }, emittedVeinSet).forEach(function (vs) { list.push(vs); });
+      } else if (step.id === 't4-orion-star' && ctx.world >= 3) {
+        buildVeinStepsUpTo(11, {
+          tier: step.tier,
+          w3QuickDip: isW3Unlocked,
+          reason: 'Needed for W3 Quick Dip (63,663 Jurassic Veins → Telescope Lv 14 → Orion Star).'
+        }, emittedVeinSet).forEach(function (vs) { list.push(vs); });
+      } else if (step.id === 't4-defeat-ob42' && !isW3Unlocked && ctx.world >= 2) {
+        buildVeinStepsUpTo(10, {
+          tier: step.tier,
+          focusW3: true,
+          reason: 'Needed for World 3 Construct (750k Valley/Jungle/Volcano Veins) — unlock before OB 42.'
+        }, emittedVeinSet).forEach(function (vs) { list.push(vs); });
+      } else if (step.id === 't5-w3-statues' && ctx.world >= 3) {
+        buildVeinStepsUpTo(15, {
+          tier: step.tier,
+          reason: 'Needed for World 3 Statues & World 4 Monument prep.'
+        }, emittedVeinSet).forEach(function (vs) { list.push(vs); });
+      }
+    }
+
+    var w3DipWithVeins = [];
+    for (var wd = 0; wd < w3DipEligible.length; wd++) {
+      expandMilestoneVeins(w3DipEligible[wd], w3DipWithVeins);
+      w3DipWithVeins.push(w3DipEligible[wd]);
+    }
+
+    var sgVeinSteps = [];
+    var sgOutstanding = (hasVeinData && stargazing && stargazing.veinUpgrades && Array.isArray(stargazing.veinUpgrades.outstandingNeededVeins))
+      ? stargazing.veinUpgrades.outstandingNeededVeins
+      : [];
+    for (var ov = 0; ov < sgOutstanding.length; ov++) {
+      var oEntry = sgOutstanding[ov];
+      if (!oEntry || emittedVeinSet.has(oEntry.index)) continue;
+      buildVeinStepsUpTo(oEntry.index, {
+        tier: 'Stargazing Blocker',
+        reason: 'Needed before ' + oEntry.neededFor + ' in Stargazing.'
+      }, emittedVeinSet).forEach(function (vs) { sgVeinSteps.push(vs); });
+    }
+
+    var coreWithVeins = sgVeinSteps.slice();
+    for (var ce = 0; ce < coreEligible.length; ce++) {
+      expandMilestoneVeins(coreEligible[ce], coreWithVeins);
+      coreWithVeins.push(coreEligible[ce]);
+    }
+
+    var w3QuickDipActive = w3DipWithVeins.length > 0;
+    var orderedEligible = w3DipWithVeins.concat(coreWithVeins, optionalEligible);
     var priorityBanner = null;
     if (w3QuickDipActive) {
       priorityBanner = 'OB 42+ / World 3 unlocked — skipped briefly to W3 Quick Dip (Build W3 Construct → Jurassic Veins → Telescope Lv 14 → Orion Star). Unfinished OB 37–42 steps will resume automatically afterward.';
@@ -973,6 +1109,10 @@
         tier: st.tier,
         category: st.category || '',
         isCardGild: st.category === 'Cards',
+        isVeinResearch: Boolean(st.isVeinResearch),
+        veinIndex: st.isVeinResearch ? st.veinIndex : null,
+        veinName: st.isVeinResearch ? st.veinName : null,
+        targetResearchedCount: st.isVeinResearch ? st.targetResearchedCount : null,
         w3QuickDip: Boolean(st.w3QuickDip),
         focusW3: Boolean(st.focusW3) && !isW3Unlocked,
         optional: Boolean(st.optional),
@@ -998,6 +1138,7 @@
         platStratBudget: platStratBudget,
         w3QuickDipActive: false,
         priorityBanner: null,
+        nextVeinResearch: null,
         manualToggleId: null,
         sourceUrl: 'https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide'
       };
@@ -1020,6 +1161,14 @@
       platStratBudget: platStratBudget,
       w3QuickDipActive: w3QuickDipActive,
       priorityBanner: priorityBanner,
+      nextVeinResearch: nextStep.isVeinResearch
+        ? {
+            id: nextStep.id,
+            veinIndex: nextStep.veinIndex,
+            veinName: nextStep.veinName,
+            targetResearchedCount: nextStep.targetResearchedCount
+          }
+        : null,
       manualToggleId: nextStep.id,
       externalTools: [
         { label: 'Transmuter vs BoP ↗', url: 'https://tabatkins.com/obelisk/transmuter/' },
@@ -1841,8 +1990,10 @@
     var ssUpgrades = Array.isArray(sgCatalog.superStarUpgrades) ? sgCatalog.superStarUpgrades : [];
     var veins = Array.isArray(sgCatalog.veins) ? sgCatalog.veins : [];
     var veinWorldByName = {};
+    var veinByName = {};
     for (var vi = 0; vi < veins.length; vi++) {
       veinWorldByName[veins[vi].name] = toNum(veins[vi].world, 1);
+      veinByName[veins[vi].name] = veins[vi];
     }
 
     // Check exact remaining Super Star milestones & Vein costs on Regular Upgrades
@@ -1957,14 +2108,9 @@
     // Vein Upgrades (Construct Research & 2x Spawn)
     var sStats = ctx.statsLower || {};
     var veinUnlocked = ctx.obeliskLevel >= 19;
+    var hasVeinData = hasVeinResearchData(ctx);
     var researchedCount = veinUnlocked
-      ? Math.min(
-          veins.length,
-          Math.max(
-            ctx.statsLower ? Math.floor(toNum(sStats.vein_researched_array, -1)) + 1 : 0,
-            Math.floor(toNum(sgLo.veinResearched, 0))
-          )
-        )
+      ? getVeinResearchedCount(ctx, catalog)
       : 0;
     var spawn2xCount = veinUnlocked
       ? Math.min(
@@ -2012,6 +2158,7 @@
         rainbowChance: toNum(sStats.rainbow_vein_chance, 0)
       },
       veinBlocker: '',
+      outstandingNeededVeins: [],
       veinsList: veinsList
     };
 
@@ -2019,21 +2166,64 @@
     var nonDeferredReg = unmaxedRegular.filter(function (u) { return !u.avoidEarly; });
     var regPool = nonDeferredReg.length > 0 ? nonDeferredReg : unmaxedRegular;
     regPool.sort(function (a, b) { return a.priorityRank - b.priorityRank; });
-    var nextRegular = regPool.length > 0 ? regPool[0] : null;
 
-    // Check if Upgrade Telescope next level is blocked by an unresearched Vein
+    // Check required Vein Research for every upgrade in regPool
     var teleVeinMap = sgCatalog.telescopeVeinByLevel || {};
-    if (nextRegular && nextRegular.id === 'upgrade-telescope') {
-      var reqVeinIdx = teleVeinMap[String(nextRegular.currentLevel + 1)];
-      if (typeof reqVeinIdx === 'number' && reqVeinIdx >= researchedCount && veins[reqVeinIdx]) {
-        var reqVein = veins[reqVeinIdx];
-        var reqWorldLocked = reqVein.world > ctx.world;
-        veinUpgrades.veinBlocker = 'Telescope Lv ' + (nextRegular.currentLevel + 1) + ' needs ' +
-          reqVein.name + ' (#' + (reqVein.index + 1) + ', World ' + reqVein.world +
-          (reqWorldLocked ? ' — unlock World ' + reqVein.world + ' first' : ' — research it in Construct') + ').';
-        if (reqWorldLocked && regPool.length > 1) {
-          nextRegular = regPool[1];
+    for (var rp = 0; rp < regPool.length; rp++) {
+      var ru = regPool[rp];
+      var rVein = null;
+      if (ru.id === 'upgrade-telescope') {
+        var rIdx = teleVeinMap[String(ru.currentLevel + 1)];
+        if (typeof rIdx === 'number' && veins[rIdx]) {
+          rVein = veins[rIdx];
         }
+      } else if (ru.nextCostResource && veinByName[ru.nextCostResource]) {
+        rVein = veinByName[ru.nextCostResource];
+      }
+      ru.reqVein = rVein;
+      ru.reqVeinWorldLocked = Boolean(rVein && rVein.world > ctx.world);
+      ru.reqVeinUnresearched = Boolean(hasVeinData && rVein && rVein.world <= ctx.world && rVein.index >= researchedCount);
+    }
+
+    var nextRegular = regPool.find(function (u) { return !u.reqVeinWorldLocked; }) || (regPool.length > 0 ? regPool[0] : null);
+    if (regPool.length > 0 && regPool[0].reqVeinWorldLocked && regPool[0].reqVein) {
+      var topV = regPool[0].reqVein;
+      veinUpgrades.veinBlocker = regPool[0].name + ' Lv ' + (regPool[0].currentLevel + 1) + ' needs ' +
+        topV.name + ' (#' + (topV.index + 1) + ', World ' + topV.world + ' — unlock World ' + topV.world + ' first).';
+    }
+
+    var nextVeinResearchAction = null;
+    var outstandingVeinQueue = [];
+    if (nextRegular && nextRegular.reqVeinUnresearched && nextRegular.reqVein) {
+      var neededForLabel = nextRegular.name + ' Lv ' + (nextRegular.currentLevel + 1);
+      var outstandingChain = veins
+        .slice(researchedCount, nextRegular.reqVein.index + 1)
+        .filter(function (v) { return v && v.world <= ctx.world; });
+      if (outstandingChain.length > 0) {
+        veinUpgrades.outstandingNeededVeins = outstandingChain.map(function (v) {
+          return {
+            index: v.index,
+            name: v.name,
+            world: v.world,
+            unlockCost: v.unlockCost,
+            targetResearchedCount: v.index + 1,
+            neededFor: neededForLabel
+          };
+        });
+        veinUpgrades.veinBlocker = 'Needed before ' + neededForLabel + ': research ' +
+          outstandingChain.map(function (v) { return v.name; }).join(' → ') + ' in Construct.';
+        nextVeinResearchAction = {
+          index: outstandingChain[0].index,
+          name: outstandingChain[0].name,
+          targetResearchedCount: outstandingChain[0].index + 1
+        };
+        outstandingVeinQueue = outstandingChain.map(function (v) {
+          return {
+            title: '[Vein] Research ' + v.name,
+            cost: v.unlockCost,
+            reason: 'Needed for ' + neededForLabel
+          };
+        });
       }
     }
 
@@ -2078,7 +2268,14 @@
     var nextAction;
     var cost;
     var reason;
-    if (nextRegular) {
+    if (nextVeinResearchAction && veinUpgrades.outstandingNeededVeins.length > 0) {
+      var firstVein = veinUpgrades.outstandingNeededVeins[0];
+      var chainNames = veinUpgrades.outstandingNeededVeins.map(function (v) { return v.name; }).join(' → ');
+      nextAction = 'Research ' + firstVein.name + ' (Construct)';
+      cost = firstVein.unlockCost;
+      reason = 'Required before ' + firstVein.neededFor +
+        (veinUpgrades.outstandingNeededVeins.length > 1 ? ' (unlock chain: ' + chainNames + ')' : '') + '.';
+    } else if (nextRegular) {
       nextAction = prefixAction('Upgrade', nextRegular.name) + ' (Lv ' + nextRegular.currentLevel + '/' + nextRegular.maxLevel + ')';
       if (nextRegular.nextLevelSSCost > 0) {
         cost = nextRegular.nextLevelSSCost.toLocaleString('en-US') + ' Super Stars (Lv ' + (nextRegular.currentLevel + 1) + ')';
@@ -2112,13 +2309,13 @@
       reason = 'All unlocked Regular and Super Star upgrades are maxed.';
     }
 
-    var queue = regPool.slice(0, 3).map(function (u) {
+    var queue = outstandingVeinQueue.concat(regPool.slice(0, 3).map(function (u) {
       return {
         title: u.name + ' (' + u.currentLevel + '/' + u.maxLevel + ')',
         cost: u.costNote,
         reason: u.reason || u.effect
       };
-    });
+    }));
     if (nextSuperStar) {
       queue.push({
         title: '[SS] ' + nextSuperStar.name + ' (' + nextSuperStar.currentLevel + '/' + nextSuperStar.maxLevel + ')' +
@@ -2135,6 +2332,7 @@
       nextAction: nextAction,
       nextRegular: nextRegular,
       nextSuperStar: nextSuperStar,
+      nextVeinResearchAction: nextVeinResearchAction,
       holdSuperStars: holdSuperStars,
       holdSuperStarsCost: totalPendingSSCost,
       holdSuperStarsTargets: pendingSSTargets,
@@ -4460,16 +4658,27 @@
     if (gemId === 't4-orion-star') {
       var sg = domains.stargazing;
       var vu = sg.veinUpgrades || {};
-      var jurassicDone = (vu.researchedCount || 0) >= 12;
+      var vList = Array.isArray(vu.veinsList) ? vu.veinsList : [];
+      var rCount = vu.researchedCount || 0;
       var regArr = toArray(s.stars_regular_upgrades_array);
       var teleLv = toNum(regArr[0], 0);
       var orionDone = ctx.statsLower ? toNum(toArray(s.stars_star_level_array)[13], 0) >= 1 : false;
       var orionSteps = [
-        { done: ctx.world >= 3, label: 'Build World 3 Monument' },
-        { done: jurassicDone, label: 'Research Jurassic Vein (Construct)' },
-        { done: teleLv >= 14, label: 'Farm 63,663 Jurassic Veins → Telescope Lv 14' },
-        { done: orionDone, label: 'Discover Orion Star' }
+        { done: ctx.world >= 3, label: 'Build World 3 Monument' }
       ];
+      if (hasVeinResearchData(ctx) && rCount < 12) {
+        for (var vi = rCount; vi < 12; vi++) {
+          var vEntry = vList.find(function (vv) { return vv.index === vi; });
+          orionSteps.push({
+            done: false,
+            label: 'Research ' + (vEntry ? vEntry.name : ('Vein #' + (vi + 1))) + ' (Construct)'
+          });
+        }
+      } else {
+        orionSteps.push({ done: rCount >= 12, label: 'Research Jurassic Vein (Construct)' });
+      }
+      orionSteps.push({ done: teleLv >= 14, label: 'Farm 63,663 Jurassic Veins → Telescope Lv 14' });
+      orionSteps.push({ done: orionDone, label: 'Discover Orion Star' });
       var idx = orionSteps.findIndex(function (st) { return !st.done; });
       if (idx < 0) idx = orionSteps.length - 1;
       var orionRem = orionSteps.slice(idx + 1).map(function (st) { return st.label; });
@@ -4695,6 +4904,17 @@
     }
 
     // 4. Composite Gem guide step decomposition
+    if (domains.gem && domains.gem.nextVeinResearch) {
+      return finish({
+        domain: 'stargazing',
+        badge: domains.gem.w3QuickDipActive ? 'W3 Quick Dip • Vein' : 'Vein Research',
+        title: domains.gem.nextAction,
+        cost: domains.gem.cost,
+        reason: domains.gem.reason,
+        targetId: domains.gem.manualToggleId
+      });
+    }
+
     var decomposed = decomposeCompositeStep(ctx, domains);
     if (decomposed) {
       return finish(decomposed);
@@ -4818,10 +5038,10 @@
       platStrat: opts.platStrat || {}
     };
 
-    var gem = buildGemRecommendation(ctx, catalog);
+    var stargazing = buildStargazingRecommendation(ctx, catalog);
+    var gem = buildGemRecommendation(ctx, catalog, stargazing);
     var skillTree = buildSkillTreeRecommendation(ctx, catalog);
     var bestStar = buildBestStarRecommendation(ctx, catalog);
-    var stargazing = buildStargazingRecommendation(ctx, catalog);
     var obelisk = buildObeliskPickaxeRecommendation(ctx, catalog);
     var archaeology = buildArchaeologyRecommendation(ctx, catalog);
     var fishing = buildFishingRecommendation(ctx, catalog);
@@ -4932,6 +5152,7 @@
           stars_star_level_array: [22, 20, 24, 22, 3, 25, 20, 50, 15, 20, 12, 4, 4, 15, 12, 8, 4, 2, 0, 0, 0, 0, 0],
           stars_regular_upgrades_array: [16, 15, 18, 16, 18, 15, 12, 10, 0, 0, 0, 0, 0, 0, 0, 0],
           stars_super_star_upgrades_array: [10, 10, 10, 10, 10, 2, 3, 3, 12, 5, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          vein_researched_array: 11,
           idols_array: idolsLate,
           fishing_upgrades_array: [35, 30, 4, 25, 18, 12, 12, 15, 12, 10, 10, 8, 0, 0, 0, 0, 0, 0],
           fishing_enhance_array: [25, 15, 10, 10, 10, 8, 6, 5, 4, 0, 0, 0, 0, 0, 0],
