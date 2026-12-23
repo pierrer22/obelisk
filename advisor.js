@@ -370,17 +370,17 @@
   }
 
   var DRONE_FUEL_PARAMS = [
-    { key: 'bear', base: 240, step: 12 },
-    { key: 'chain', base: 220, step: 11 },
-    { key: 'midas', base: 200, step: 10 },
-    { key: 'frogger', base: 180, step: 9 },
-    { key: 'veinseeker', base: 160, step: 8 },
-    { key: 'starburst', base: 140, step: 7 },
-    { key: 'elixir', base: 210, step: 10.5 },
-    { key: 'void', base: 180, step: 9 },
-    { key: 'angler', base: 120, step: 6 },
-    { key: 'prism', base: 70, step: 3.5 },
-    { key: 'minotaur', base: 65, step: 3.25 }
+    { key: 'bear', label: 'Bear', minOb: 0, base: 240, step: 12 },
+    { key: 'chain', label: 'Chain', minOb: 0, base: 220, step: 11 },
+    { key: 'midas', label: 'Midas', minOb: 0, base: 200, step: 10 },
+    { key: 'frogger', label: 'Frogger', minOb: 8, base: 180, step: 9 },
+    { key: 'veinseeker', label: 'Veinseeker', minOb: 18, base: 160, step: 8 },
+    { key: 'starburst', label: 'Starburst', minOb: 23, base: 140, step: 7 },
+    { key: 'elixir', label: 'Elixir', minOb: 23, base: 210, step: 10.5 },
+    { key: 'void', label: 'Void', minOb: 29, base: 180, step: 9 },
+    { key: 'angler', label: 'Angler', minOb: 37, base: 120, step: 6 },
+    { key: 'prism', label: 'Prism', minOb: 42, base: 70, step: 3.5 },
+    { key: 'minotaur', label: 'Minotaur', minOb: 50, base: 65, step: 3.25 }
   ];
 
   var LOOTBUG_GEM_BUFFS = [
@@ -617,10 +617,68 @@
     }
     spendLootbugs = lootbugOptions.some(function (o) { return o.enabled; });
 
-    // Sustained 10x Bomb Recharge & 2x Game Speed uptime (Lootbugs + fueled Elixir Drone)
-    var elixirFueled = ctx.statsLower ? Boolean(s.is_drone_elixir_equipped_and_fueled) : false;
-    var elixirLv = toNum(toArray(s.drones_suit_level_array)[4], 10);
+    // Resolve drone fueled status, grades & fuel drain (shared with Elixir uptime below)
+    var dc = (ps.droneConfig && typeof ps.droneConfig === 'object') ? ps.droneConfig : null;
+    var droneConfigCustom = Boolean(dc);
+    var droneSlots = ctx.statsLower
+      ? Math.max(1, toNum(s.drone_count, 1))
+      : (ctx.obeliskLevel >= 26 ? 3 : (ctx.obeliskLevel >= 8 ? 2 : 1));
+    var ownedDronesArr = ctx.statsLower ? toArray(s.drones_suit_owned_array) : [];
+    var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
+    var effGemPerFuel = 5 * (1 - fuelSave);
+    var fuelGemsHr = 0;
+    var fueledDroneCount = 0;
+    var droneOptions = [];
+    var elixirFueled = false;
     var elixirGrade = toNum(s.elixir_fuel_grade, 15);
+    var fallbackFuelMap = (!ctx.statsLower && !dc && ctx.obeliskLevel >= 25)
+      ? { frogger: 10, chain: 12, elixir: 15 }
+      : null;
+
+    for (var di = 0; di < DRONE_FUEL_PARAMS.length; di++) {
+      var dp = DRONE_FUEL_PARAMS[di];
+      var defaultGrade = fallbackFuelMap && fallbackFuelMap[dp.key] !== undefined
+        ? fallbackFuelMap[dp.key]
+        : (dp.key === 'elixir' ? 15 : 10);
+      var grade = (dc && dc.grades && dc.grades[dp.key] !== undefined && Number.isFinite(Number(dc.grades[dp.key])))
+        ? Math.max(0, Math.min(50, Math.floor(Number(dc.grades[dp.key]))))
+        : (ctx.statsLower ? toNum(s[dp.key + '_fuel_grade'], defaultGrade) : defaultGrade);
+      var fueled;
+      if (dc && dc.fueled && typeof dc.fueled === 'object') {
+        fueled = Boolean(dc.fueled[dp.key]);
+      } else if (ctx.statsLower) {
+        fueled = Boolean(s['is_drone_' + dp.key + '_equipped_and_fueled']);
+      } else {
+        fueled = Boolean(fallbackFuelMap && fallbackFuelMap[dp.key] !== undefined);
+      }
+      var owned = (ctx.statsLower && ownedDronesArr.length > 0)
+        ? (toNum(ownedDronesArr[di], 0) > 0 || fueled)
+        : (ctx.obeliskLevel >= dp.minOb || fueled);
+      var dur = (dp.base + dp.step * grade) * durMulti;
+      var perHrCost = (3600 / Math.max(dur, 10)) * effGemPerFuel;
+      if (fueled) {
+        fueledDroneCount++;
+        fuelGemsHr += perHrCost;
+      }
+      if (dp.key === 'elixir') {
+        elixirFueled = Boolean(dc || ctx.statsLower) ? fueled : false;
+        elixirGrade = grade;
+      }
+      if (owned) {
+        droneOptions.push({
+          key: dp.key,
+          label: dp.label,
+          index: di,
+          fueled: fueled,
+          grade: grade,
+          durationSec: Math.round(dur),
+          fuelGemsPerDay: Math.round(perHrCost * 24)
+        });
+      }
+    }
+
+    // Sustained 10x Bomb Recharge & 2x Game Speed uptime (Lootbugs + fueled Elixir Drone)
+    var elixirLv = toNum(toArray(s.drones_suit_level_array)[6], 10);
     var elixirInterval = Math.max(60, 360 - 15 * elixirLv);
     var elixirBuffCount = ctx.obeliskLevel >= 37 ? 10 : 9;
     var elixirCrit = Math.max(0, Math.min(1, toNum(s.elixir_crit_chance, 0) / 100));
@@ -761,33 +819,6 @@
       ? (8 * packsPerHr + bankCap)
       : (claimingMode === 'active247' ? 24 * packsPerHr : (14 * packsPerHr + bankCap));
 
-    var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
-    var effGemPerFuel = 5 * (1 - fuelSave);
-    var fuelGemsHr = 0;
-    var fueledDroneCount = 0;
-    if (ctx.statsLower) {
-      for (var d = 0; d < DRONE_FUEL_PARAMS.length; d++) {
-        var dp = DRONE_FUEL_PARAMS[d];
-        if (s['is_drone_' + dp.key + '_equipped_and_fueled']) {
-          fueledDroneCount++;
-          var grade = toNum(s[dp.key + '_fuel_grade'], 10);
-          var dur = (dp.base + dp.step * grade) * durMulti;
-          fuelGemsHr += (3600 / Math.max(dur, 10)) * effGemPerFuel;
-        }
-      }
-    } else if (ctx.obeliskLevel >= 25) {
-      var fallbackDrones = [
-        { base: 180, step: 9, grade: 10 },
-        { base: 220, step: 11, grade: 12 },
-        { base: 210, step: 10.5, grade: 15 }
-      ];
-      fueledDroneCount = fallbackDrones.length;
-      for (var fd = 0; fd < fallbackDrones.length; fd++) {
-        var fdur = (fallbackDrones[fd].base + fallbackDrones[fd].step * fallbackDrones[fd].grade) * durMulti;
-        fuelGemsHr += (3600 / Math.max(fdur, 10)) * effGemPerFuel;
-      }
-    }
-
     var freebieGemsPerDay = packsPerDay * gemsPerPack;
     var fuelGemsPerDay = fuelGemsHr * 24;
     var grossGemsPerDay = freebieGemsPerDay + freeLbGemsPerDay + gemBombGemsPerDay;
@@ -819,6 +850,9 @@
       otherBombs: otherBombs,
       fuelGemsPerDay: Math.round(fuelGemsPerDay),
       fueledDroneCount: fueledDroneCount,
+      droneSlots: droneSlots,
+      droneConfigCustom: droneConfigCustom,
+      droneOptions: droneOptions,
       lootbugSpendPerDay: Math.round(lootbugSpendPerDay),
       lbSpendOreDay: Math.round(lbSpendOreDay),
       lbSpendBombDay: Math.round(lbSpendBombDay),
@@ -5581,10 +5615,36 @@
     return s;
   }
 
+  function applyDroneConfigOverrides(statsLower, droneConfig) {
+    if (!statsLower || !droneConfig || typeof droneConfig !== 'object') return statsLower;
+    var s = Object.assign({}, statsLower);
+    if (droneConfig.fueled && typeof droneConfig.fueled === 'object') {
+      for (var i = 0; i < DRONE_FUEL_PARAMS.length; i++) {
+        var dp = DRONE_FUEL_PARAMS[i];
+        var isFueled = Boolean(droneConfig.fueled[dp.key]);
+        s['is_drone_' + dp.key + '_equipped_and_fueled'] = isFueled;
+        if (dp.key === 'chain' && isFueled) {
+          s.is_drone_chain_equipped = true;
+        }
+      }
+    }
+    if (droneConfig.grades && typeof droneConfig.grades === 'object') {
+      for (var j = 0; j < DRONE_FUEL_PARAMS.length; j++) {
+        var dpg = DRONE_FUEL_PARAMS[j];
+        var gv = droneConfig.grades[dpg.key];
+        if (gv !== undefined && Number.isFinite(Number(gv))) {
+          s[dpg.key + '_fuel_grade'] = Math.max(0, Math.min(50, Math.floor(Number(gv))));
+        }
+      }
+    }
+    return s;
+  }
+
   function computeRecommendations(input, progressionData, catalog) {
     var opts = input || {};
     var rawStatsLower = extractStatsLower(opts.exportStats);
     var statsLower = applyStatsLevelOverrides(rawStatsLower, opts.manualState);
+    statsLower = applyDroneConfigOverrides(statsLower, opts.platStrat && opts.platStrat.droneConfig);
     var obeliskLevel = toNum(opts.obeliskLevel, rawStatsLower ? toNum(rawStatsLower.obelisk_level, 0) : 0);
     var world = rawStatsLower ? toNum(rawStatsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel)) : inferWorldFromObelisk(obeliskLevel);
 

@@ -30,6 +30,34 @@
     }
     return out;
   }
+  function normalizeDroneConfig(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const fueled = {};
+    const grades = {};
+    if (raw.fueled && typeof raw.fueled === 'object') {
+      for (const [k, v] of Object.entries(raw.fueled)) {
+        fueled[k] = Boolean(v);
+      }
+    }
+    if (raw.grades && typeof raw.grades === 'object') {
+      for (const [k, v] of Object.entries(raw.grades)) {
+        const n = Number(v);
+        if (Number.isFinite(n)) grades[k] = Math.max(0, Math.min(50, Math.floor(n)));
+      }
+    }
+    return { fueled, grades };
+  }
+  function buildCurrentDroneConfigSnapshot(droneOptions) {
+    const fueled = {};
+    const grades = {};
+    if (Array.isArray(droneOptions)) {
+      for (const opt of droneOptions) {
+        fueled[opt.key] = Boolean(opt.fueled);
+        grades[opt.key] = Math.max(0, Math.min(50, Math.floor(Number(opt.grade) || 0)));
+      }
+    }
+    return { fueled, grades };
+  }
   const PRIORITY_ORDER = { critical: 0, high: 1, recommended: 2, optional: 3 };
   const PRIORITY_LABELS = {
     critical: 'Critical',
@@ -66,6 +94,7 @@
       bopCardTier: 'gilded',
       spendLootbugs: true,
       lootbugBuys: { ...DEFAULT_LOOTBUG_BUYS },
+      droneConfig: null,
       cherryTarget: 'auto',
       polyBombCards: { gem: false, cherry: false, battery: false, d20: false },
     },
@@ -452,6 +481,7 @@
               : 'gilded',
           spendLootbugs: parsed.platStrat.spendLootbugs !== false,
           lootbugBuys: normalizeLootbugBuys(parsed.platStrat.lootbugBuys, parsed.platStrat.spendLootbugs),
+          droneConfig: normalizeDroneConfig(parsed.platStrat.droneConfig),
           cherryTarget:
             parsed.platStrat.cherryTarget === 'gem' || parsed.platStrat.cherryTarget === 'battery'
               ? parsed.platStrat.cherryTarget
@@ -1535,6 +1565,43 @@
     renderAll();
   }
 
+  function toggleDroneFueled(key, checked, droneOptions) {
+    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
+    base.fueled[key] = Boolean(checked);
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+  }
+
+  function setDroneFuelGrade(key, grade, droneOptions) {
+    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
+    base.grades[key] = Math.max(0, Math.min(50, Math.floor(Number(grade) || 0)));
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+  }
+
+  function applyDronePreset(preset, droneOptions) {
+    if (preset === 'save') {
+      state.platStrat = { ...state.platStrat, droneConfig: null };
+      saveState();
+      renderAll();
+      showToast('Drone config synced to imported save.');
+      return;
+    }
+    const base = buildCurrentDroneConfigSnapshot(droneOptions);
+    for (const k of Object.keys(base.fueled)) base.fueled[k] = false;
+    if (preset === 'elixir') {
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
+    } else if (preset === 'plat') {
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'void')) base.fueled.void = true;
+    }
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+  }
+
   function togglePlatCoreLootbugs(checked) {
     const cur = normalizeLootbugBuys(state.platStrat.lootbugBuys, state.platStrat.spendLootbugs);
     const next = { ...cur, ore2x: Boolean(checked), bomb10x: Boolean(checked) };
@@ -1543,6 +1610,43 @@
       lootbugBuys: next,
       spendLootbugs: Object.values(next).some(Boolean),
     };
+    saveState();
+    renderAll();
+  }
+
+  function toggleDroneFueled(key, checked, droneOptions) {
+    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
+    base.fueled[key] = Boolean(checked);
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+  }
+
+  function setDroneFuelGrade(key, grade, droneOptions) {
+    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
+    base.grades[key] = Math.max(0, Math.min(50, Math.floor(Number(grade) || 0)));
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+  }
+
+  function applyDronePreset(preset, droneOptions) {
+    if (preset === 'save') {
+      state.platStrat = { ...state.platStrat, droneConfig: null };
+      saveState();
+      renderAll();
+      showToast('Drone config synced to imported save.');
+      return;
+    }
+    const base = buildCurrentDroneConfigSnapshot(droneOptions);
+    for (const k of Object.keys(base.fueled)) base.fueled[k] = false;
+    if (preset === 'elixir') {
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
+    } else if (preset === 'plat') {
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'void')) base.fueled.void = true;
+    }
+    state.platStrat = { ...state.platStrat, droneConfig: base };
     saveState();
     renderAll();
   }
@@ -1565,6 +1669,43 @@
       lootbugBuys: next,
       spendLootbugs: Object.values(next).some(Boolean),
     };
+    saveState();
+    renderAll();
+  }
+
+  function toggleDroneFueled(key, checked, droneOptions) {
+    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
+    base.fueled[key] = Boolean(checked);
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+  }
+
+  function setDroneFuelGrade(key, grade, droneOptions) {
+    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
+    base.grades[key] = Math.max(0, Math.min(50, Math.floor(Number(grade) || 0)));
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+  }
+
+  function applyDronePreset(preset, droneOptions) {
+    if (preset === 'save') {
+      state.platStrat = { ...state.platStrat, droneConfig: null };
+      saveState();
+      renderAll();
+      showToast('Drone config synced to imported save.');
+      return;
+    }
+    const base = buildCurrentDroneConfigSnapshot(droneOptions);
+    for (const k of Object.keys(base.fueled)) base.fueled[k] = false;
+    if (preset === 'elixir') {
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
+    } else if (preset === 'plat') {
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
+      if (Object.prototype.hasOwnProperty.call(base.fueled, 'void')) base.fueled.void = true;
+    }
+    state.platStrat = { ...state.platStrat, droneConfig: base };
     saveState();
     renderAll();
   }
@@ -1670,11 +1811,16 @@
       );
     }
     if (gi.fuelGemsPerDay > 0 || gi.fueledDroneCount > 0) {
+      const fueledDroneList = Array.isArray(gi.droneOptions) ? gi.droneOptions.filter((o) => o.fueled) : [];
+      const droneLabel =
+        fueledDroneList.length > 0
+          ? `Drone Fuel (${fueledDroneList.map((o) => `${o.label} −${o.fuelGemsPerDay.toLocaleString('en-US')}`).join(' • ')})`
+          : `Drone Fuel (${gi.fueledDroneCount} fueled)`;
       rows.push(
         el('div', { className: 'gem-income-row' }, [
           el('span', {
             className: 'gem-income-src',
-            textContent: `Drone Fuel (${gi.fueledDroneCount} fueled)`,
+            textContent: droneLabel,
           }),
           el('strong', { className: 'gem-income-amt is-neg', textContent: `−${gi.fuelGemsPerDay.toLocaleString('en-US')}/d` }),
         ])
@@ -2244,6 +2390,101 @@
           ])
         : null;
 
+      const droneOpts = gi && Array.isArray(gi.droneOptions) ? gi.droneOptions : [];
+      const hasVoidDrone = droneOpts.some((o) => o.key === 'void');
+      const fueledDroneOpts = droneOpts.filter((o) => o.fueled);
+      const droneSlots = (gi && gi.droneSlots) || 1;
+      const droneConfigRow = droneOpts.length > 0
+        ? el('div', { className: 'manual-drone-row' }, [
+            el('div', { className: 'manual-drone-head' }, [
+              el('span', { className: 'plat-poly-label', textContent: 'Fueled Drones:' }),
+              el('div', { className: 'lb-preset-group' }, [
+                el('button', {
+                  type: 'button',
+                  className: 'lb-preset-btn',
+                  textContent: 'None',
+                  onClick: () => applyDronePreset('none', droneOpts),
+                }),
+                el('button', {
+                  type: 'button',
+                  className: 'lb-preset-btn',
+                  textContent: 'Elixir',
+                  onClick: () => applyDronePreset('elixir', droneOpts),
+                }),
+                hasVoidDrone
+                  ? el('button', {
+                      type: 'button',
+                      className: 'lb-preset-btn',
+                      textContent: 'Elixir+Void',
+                      onClick: () => applyDronePreset('plat', droneOpts),
+                    })
+                  : null,
+                gi.droneConfigCustom && recs.hasExportStats
+                  ? el('button', {
+                      type: 'button',
+                      className: 'lb-preset-btn',
+                      textContent: '↺ From Save',
+                      onClick: () => applyDronePreset('save', droneOpts),
+                    })
+                  : null,
+              ]),
+              el('span', {
+                className: `badge ${gi.fueledDroneCount > droneSlots ? 'is-over-slots' : 'badge-muted'}`,
+                textContent: `${gi.fueledDroneCount}/${droneSlots} slots`,
+              }),
+              el('span', {
+                className: 'badge badge-muted',
+                textContent: `−${(gi.fuelGemsPerDay || 0).toLocaleString('en-US')} 💎/d`,
+              }),
+            ]),
+            el(
+              'div',
+              { className: 'manual-drone-chips' },
+              droneOpts.map((opt) =>
+                el(
+                  'label',
+                  {
+                    className: `plat-poly-chip ${opt.fueled ? 'is-active' : ''}`,
+                    title: `${opt.label} Drone • Grade ${opt.grade} • ~${opt.durationSec}s/fuel • −${opt.fuelGemsPerDay.toLocaleString('en-US')} 💎/d when fueled`,
+                  },
+                  [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(opt.fueled),
+                      onChange: (e) => toggleDroneFueled(opt.key, e.target.checked, droneOpts),
+                    }),
+                    el('span', { textContent: opt.label }),
+                    el('span', {
+                      className: 'lb-chip-cost',
+                      textContent: opt.fueled ? `−${opt.fuelGemsPerDay}💎` : `G${opt.grade}`,
+                    }),
+                  ]
+                )
+              )
+            ),
+            fueledDroneOpts.length > 0
+              ? el('div', { className: 'manual-drone-grades' }, [
+                  el('span', { className: 'plat-poly-label', textContent: 'Fuel Grades:' }),
+                  ...fueledDroneOpts.map((opt) =>
+                    el('label', { className: 'drone-grade-pill' }, [
+                      el('span', { textContent: `${opt.label} G` }),
+                      el('input', {
+                        type: 'number',
+                        className: 'drone-grade-input',
+                        min: '0',
+                        max: '50',
+                        step: '1',
+                        value: String(opt.grade),
+                        'aria-label': `${opt.label} drone fuel grade`,
+                        onChange: (e) => setDroneFuelGrade(opt.key, e.target.value, droneOpts),
+                      }),
+                    ])
+                  ),
+                ])
+              : null,
+          ])
+        : null;
+
       const togglesRow = econSource
         ? el('div', { className: 'manual-inputs-toggles' }, [
             el('div', { className: 'plat-poly-bombs-row' }, [
@@ -2274,6 +2515,7 @@
               el('span', { textContent: 'Cherry → Gem Bomb' }),
             ]),
             lootbugBuysRow,
+            droneConfigRow,
           ])
         : null;
 
@@ -4507,6 +4749,9 @@
       }
       state.manualState.ownedGemsAtImport = { ...(state.manualState.ownedGems || {}) };
       state.manualState.levelOverrides = {};
+      if (state.platStrat) {
+        state.platStrat = { ...state.platStrat, droneConfig: null };
+      }
       if (Array.isArray(parsed.autoCheckIds)) {
         for (const id of parsed.autoCheckIds) {
           state.checkedSet.add(id);
@@ -4595,6 +4840,7 @@
               : 'gilded',
           spendLootbugs: p.platStrat.spendLootbugs !== false,
           lootbugBuys: normalizeLootbugBuys(p.platStrat.lootbugBuys, p.platStrat.spendLootbugs),
+          droneConfig: normalizeDroneConfig(p.platStrat.droneConfig),
           cherryTarget:
             p.platStrat.cherryTarget === 'gem' || p.platStrat.cherryTarget === 'battery'
               ? p.platStrat.cherryTarget
@@ -4790,7 +5036,7 @@
         state.checkedSet.clear();
         state.advisorCardOrder = DEFAULT_ADVISOR_CARD_ORDER.slice();
         state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
-        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, lootbugBuys: { ...DEFAULT_LOOTBUG_BUYS }, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
+        state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, lootbugBuys: { ...DEFAULT_LOOTBUG_BUYS }, droneConfig: null, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
         state.exportStats = null;
         saveState();
         renderAll();

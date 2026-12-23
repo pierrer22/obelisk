@@ -2163,6 +2163,64 @@ select {
   color: var(--accent-cyan);
 }
 
+.manual-drone-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.manual-drone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.manual-drone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.manual-drone-grades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.drone-grade-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.14rem 0.4rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.drone-grade-input {
+  width: 44px;
+  padding: 0.08rem 0.24rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+}
+
+.badge.is-over-slots {
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--accent-amber, #fbbf24);
+}
+
 /* Gem Income Summary Box (always shown inside Next Gem Purchase card) */
 .gem-income-box {
   border: 1px solid rgba(52, 211, 153, 0.28);
