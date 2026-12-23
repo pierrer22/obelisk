@@ -1794,7 +1794,10 @@
     if (gi.hasLootbugs) {
       rows.push(
         el('div', { className: 'gem-income-row' }, [
-          el('span', { className: 'gem-income-src', textContent: `Free Lootbugs (${gi.bugsPerDay.toLocaleString('en-US')}/d)` }),
+          el('span', {
+            className: 'gem-income-src',
+            textContent: `Free Lootbugs (${gi.bugsPerDay.toLocaleString('en-US')}/d${gi.bearSpawnBonusPct > 0 ? ` • Bear +${gi.bearSpawnBonusPct}%` : ''})`,
+          }),
           el('strong', { className: 'gem-income-amt is-pos', textContent: `+${gi.freeLbGemsPerDay.toLocaleString('en-US')}/d` }),
         ])
       );
@@ -1804,7 +1807,7 @@
         el('div', { className: 'gem-income-row' }, [
           el('span', {
             className: 'gem-income-src',
-            textContent: `Gem Bombs (Cherry→${gi.cherryTarget === 'gem' ? 'Gem' : 'Bat'} • +${(gi.bombCapPerDay || 0).toLocaleString('en-US')} cap)`,
+            textContent: `Gem Bombs (Cherry→${gi.cherryTarget === 'gem' ? 'Gem' : 'Bat'}${gi.froggerBombGemsPerDay > 0 ? ` • Frogger +${gi.froggerBombGemsPerDay.toLocaleString('en-US')}` : ''} • +${(gi.bombCapPerDay || 0).toLocaleString('en-US')} cap)`,
           }),
           el('strong', { className: 'gem-income-amt is-pos', textContent: `+${gi.gemBombGemsPerDay.toLocaleString('en-US')}/d` }),
         ])
@@ -1855,7 +1858,7 @@
         el('strong', { textContent: '💰 Gem Income' }),
         el('span', {
           className: 'badge badge-muted',
-          textContent: `${claimLabel} • Gross ${gi.grossGemsPerDay.toLocaleString('en-US')}/d`,
+          textContent: `${claimLabel} • ${Number(gi.effGameSpeed || 0).toFixed(2)}x spd (2x on) • Gross ${gi.grossGemsPerDay.toLocaleString('en-US')}/d`,
         }),
       ]),
       metrics,
@@ -2445,7 +2448,7 @@
                   'label',
                   {
                     className: `plat-poly-chip ${opt.fueled ? 'is-active' : ''}`,
-                    title: `${opt.label} Drone • Grade ${opt.grade} • ~${opt.durationSec}s/fuel • −${opt.fuelGemsPerDay.toLocaleString('en-US')} 💎/d when fueled`,
+                    title: `${opt.label} Drone • Grade ${opt.grade} • ~${opt.durationSec}s game (~${opt.realDurationSec}s real) • −${opt.fuelGemsPerDay.toLocaleString('en-US')} 💎/d${opt.effectSummary ? ` • ${opt.effectSummary}` : ''}`,
                   },
                   [
                     el('input', {

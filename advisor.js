@@ -447,7 +447,9 @@
     var s = ctx.statsLower || {};
     var uptimeArr = toArray(s.lootbug_and_elixir_uptime_array);
 
-    var gameSpeed = toNum(s.game_speed_multi, 2.0);
+    var baseGameSpeed = Math.max(0.1, toNum(s.game_speed_multi, 2.0));
+    var uptime2xSpeed = 1;
+    var effGameSpeed = baseGameSpeed * 2;
     var rawRecharge = toNum(s.bomb_recharge_speed, 25);
     var baseRecharge = toNum(uptimeArr[2], 0) > 0 ? rawRecharge / 10 : rawRecharge;
     var freeBomb = Math.max(0, Math.min(0.9, toNum(s.bomb_free_chance, 20) / 100));
@@ -520,6 +522,91 @@
       });
     }
 
+    // Resolve drone fueled status, grades & real-time fuel drain FIRST (scaled by effGameSpeed)
+    var rawS = ctx.rawStatsLower || null;
+    var dc = (ps.droneConfig && typeof ps.droneConfig === 'object') ? ps.droneConfig : null;
+    var droneConfigCustom = Boolean(dc);
+    var droneSlots = ctx.statsLower
+      ? Math.max(1, toNum(s.drone_count, 1))
+      : (ctx.obeliskLevel >= 26 ? 3 : (ctx.obeliskLevel >= 8 ? 2 : 1));
+    var ownedDronesArr = ctx.statsLower ? toArray(s.drones_suit_owned_array) : [];
+    var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
+    var effGemPerFuel = 5 * (1 - fuelSave);
+    var fuelGemsHr = 0;
+    var fueledDroneCount = 0;
+    var droneOptions = [];
+    var droneStateByKey = {};
+    var fallbackFuelMap = (!ctx.statsLower && !dc && ctx.obeliskLevel >= 25)
+      ? { frogger: 10, chain: 12, elixir: 15 }
+      : null;
+
+    for (var di = 0; di < DRONE_FUEL_PARAMS.length; di++) {
+      var dp = DRONE_FUEL_PARAMS[di];
+      var defaultGrade = fallbackFuelMap && fallbackFuelMap[dp.key] !== undefined
+        ? fallbackFuelMap[dp.key]
+        : (dp.key === 'elixir' ? 15 : 10);
+      var grade = (dc && dc.grades && dc.grades[dp.key] !== undefined && Number.isFinite(Number(dc.grades[dp.key])))
+        ? Math.max(0, Math.min(50, Math.floor(Number(dc.grades[dp.key]))))
+        : (ctx.statsLower ? toNum(s[dp.key + '_fuel_grade'], defaultGrade) : defaultGrade);
+      var fueled;
+      if (dc && dc.fueled && typeof dc.fueled === 'object') {
+        fueled = Boolean(dc.fueled[dp.key]);
+      } else if (ctx.statsLower) {
+        fueled = Boolean(s['is_drone_' + dp.key + '_equipped_and_fueled']);
+      } else {
+        fueled = Boolean(fallbackFuelMap && fallbackFuelMap[dp.key] !== undefined);
+      }
+      var owned = (ctx.statsLower && ownedDronesArr.length > 0)
+        ? (toNum(ownedDronesArr[di], 0) > 0 || fueled)
+        : (ctx.obeliskLevel >= dp.minOb || fueled);
+      var dur = (dp.base + dp.step * grade) * durMulti;
+      var realDurSec = dur / effGameSpeed;
+      var perHrCost = ((3600 * effGameSpeed) / Math.max(dur, 10)) * effGemPerFuel;
+      if (fueled) {
+        fueledDroneCount++;
+        fuelGemsHr += perHrCost;
+      }
+      droneStateByKey[dp.key] = { fueled: fueled, grade: grade, dur: dur, realDurSec: realDurSec, perHrCost: perHrCost };
+      if (owned) {
+        droneOptions.push({
+          key: dp.key,
+          label: dp.label,
+          index: di,
+          fueled: fueled,
+          grade: grade,
+          durationSec: Math.round(dur),
+          realDurationSec: Math.round(realDurSec),
+          fuelGemsPerDay: Math.round(perHrCost * 24),
+          effectSummary: ''
+        });
+      }
+    }
+
+    var bearState = droneStateByKey.bear || { fueled: false, grade: 10 };
+    var chainState = droneStateByKey.chain || { fueled: false, grade: 10 };
+    var froggerState = droneStateByKey.frogger || { fueled: false, grade: 10 };
+    var elixirState = droneStateByKey.elixir || { fueled: false, grade: 15 };
+    var voidState = droneStateByKey.void || { fueled: false, grade: 10 };
+    var minoState = droneStateByKey.minotaur || { fueled: false, grade: 10 };
+
+    // Delta-normalize Bomb Bear (+30% + 3%/G Lootbug Spawn Rate) against rawStatsLower
+    var rawBearMult = (rawS && rawS.is_drone_bear_equipped_and_fueled)
+      ? (1.30 + 0.03 * toNum(rawS.bear_fuel_grade, 10))
+      : 1;
+    var curBearMult = bearState.fueled ? (1.30 + 0.03 * bearState.grade) : 1;
+    lbSpawnRate = lbSpawnRate * (curBearMult / rawBearMult);
+    var bearSpawnBonusPct = bearState.fueled ? Math.round((0.30 + 0.03 * bearState.grade) * 100) : 0;
+
+    // Delta-normalize Minotaur (+0.25% + 0.25%/G Bomb Recharge Rate) against rawStatsLower
+    var rawMinoMult = (rawS && rawS.is_drone_minotaur_equipped_and_fueled)
+      ? (1 + 0.0025 * (1 + toNum(rawS.minotaur_fuel_grade, 10)))
+      : 1;
+    var curMinoMult = minoState.fueled ? (1 + 0.0025 * (1 + minoState.grade)) : 1;
+    baseRecharge = baseRecharge * (curMinoMult / rawMinoMult);
+
+    var elixirFueled = Boolean(dc || ctx.statsLower) ? elixirState.fueled : false;
+    var elixirGrade = elixirState.grade;
+
     var hasLootbugs = ctx.statsLower
       ? (toNum(s.lootbug_spawn_rate, 0) > 0 || ctx.obeliskLevel >= 23)
       : (ctx.obeliskLevel >= 23);
@@ -531,7 +618,6 @@
     var lootbugSpendPerDay = 0;
     var freeLbGemsPerDay = 0;
     var lb10xGmin = 0;
-    var lb2xSpeedGmin = 0;
     var lbCherryChargesDay = 0;
     var lootbugBuys = normalizeLootbugBuys(ps);
     var lootbugOptions = [];
@@ -577,7 +663,7 @@
     }
 
     if (hasLootbugs) {
-      lbPerHr = (60 / (20 / Math.max(lbSpawnRate, 0.1))) * gameSpeed * (1 + 2 * lbTriple);
+      lbPerHr = (60 / (20 / Math.max(lbSpawnRate, 0.1))) * effGameSpeed * (1 + 2 * lbTriple);
       bugsPerDay = claimingMode === 'casual'
         ? (8 * lbPerHr + lbBankCap)
         : (claimingMode === 'active247' ? 24 * lbPerHr : (14 * lbPerHr + lbBankCap));
@@ -609,90 +695,24 @@
       }
       freeLbGemsPerDay = bugsPerDay * (30 / freeWeightTotal) * (2 * lbLootMulti);
       lb10xGmin = lootbugBuys.bomb10x ? (procsByKey.bomb10x || 0) * (2 * lbLootMulti) : 0;
-      lb2xSpeedGmin = bugsPerDay * (15 / freeWeightTotal) * (2 * lbLootMulti) +
-        (lootbugBuys.gameSpeed2x ? (procsByKey.gameSpeed2x || 0) * (10 * lbLootMulti) : 0);
       lbCherryChargesDay = (lootbugBuys.cherryCharges && (procsByKey.cherryCharges || 0) > 0)
         ? ((procsByKey.cherryCharges || 0) * 100 * lbLootMulti)
         : 0;
     }
     spendLootbugs = lootbugOptions.some(function (o) { return o.enabled; });
 
-    // Resolve drone fueled status, grades & fuel drain (shared with Elixir uptime below)
-    var dc = (ps.droneConfig && typeof ps.droneConfig === 'object') ? ps.droneConfig : null;
-    var droneConfigCustom = Boolean(dc);
-    var droneSlots = ctx.statsLower
-      ? Math.max(1, toNum(s.drone_count, 1))
-      : (ctx.obeliskLevel >= 26 ? 3 : (ctx.obeliskLevel >= 8 ? 2 : 1));
-    var ownedDronesArr = ctx.statsLower ? toArray(s.drones_suit_owned_array) : [];
-    var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
-    var effGemPerFuel = 5 * (1 - fuelSave);
-    var fuelGemsHr = 0;
-    var fueledDroneCount = 0;
-    var droneOptions = [];
-    var elixirFueled = false;
-    var elixirGrade = toNum(s.elixir_fuel_grade, 15);
-    var fallbackFuelMap = (!ctx.statsLower && !dc && ctx.obeliskLevel >= 25)
-      ? { frogger: 10, chain: 12, elixir: 15 }
-      : null;
-
-    for (var di = 0; di < DRONE_FUEL_PARAMS.length; di++) {
-      var dp = DRONE_FUEL_PARAMS[di];
-      var defaultGrade = fallbackFuelMap && fallbackFuelMap[dp.key] !== undefined
-        ? fallbackFuelMap[dp.key]
-        : (dp.key === 'elixir' ? 15 : 10);
-      var grade = (dc && dc.grades && dc.grades[dp.key] !== undefined && Number.isFinite(Number(dc.grades[dp.key])))
-        ? Math.max(0, Math.min(50, Math.floor(Number(dc.grades[dp.key]))))
-        : (ctx.statsLower ? toNum(s[dp.key + '_fuel_grade'], defaultGrade) : defaultGrade);
-      var fueled;
-      if (dc && dc.fueled && typeof dc.fueled === 'object') {
-        fueled = Boolean(dc.fueled[dp.key]);
-      } else if (ctx.statsLower) {
-        fueled = Boolean(s['is_drone_' + dp.key + '_equipped_and_fueled']);
-      } else {
-        fueled = Boolean(fallbackFuelMap && fallbackFuelMap[dp.key] !== undefined);
-      }
-      var owned = (ctx.statsLower && ownedDronesArr.length > 0)
-        ? (toNum(ownedDronesArr[di], 0) > 0 || fueled)
-        : (ctx.obeliskLevel >= dp.minOb || fueled);
-      var dur = (dp.base + dp.step * grade) * durMulti;
-      var perHrCost = (3600 / Math.max(dur, 10)) * effGemPerFuel;
-      if (fueled) {
-        fueledDroneCount++;
-        fuelGemsHr += perHrCost;
-      }
-      if (dp.key === 'elixir') {
-        elixirFueled = Boolean(dc || ctx.statsLower) ? fueled : false;
-        elixirGrade = grade;
-      }
-      if (owned) {
-        droneOptions.push({
-          key: dp.key,
-          label: dp.label,
-          index: di,
-          fueled: fueled,
-          grade: grade,
-          durationSec: Math.round(dur),
-          fuelGemsPerDay: Math.round(perHrCost * 24)
-        });
-      }
-    }
-
-    // Sustained 10x Bomb Recharge & 2x Game Speed uptime (Lootbugs + fueled Elixir Drone)
+    // Sustained 10x Bomb Recharge uptime (Lootbugs + fueled Elixir Drone; 2x Game Speed assumed always on)
     var elixirLv = toNum(toArray(s.drones_suit_level_array)[6], 10);
     var elixirInterval = Math.max(60, 360 - 15 * elixirLv);
     var elixirBuffCount = ctx.obeliskLevel >= 37 ? 10 : 9;
     var elixirCrit = Math.max(0, Math.min(1, toNum(s.elixir_crit_chance, 0) / 100));
     var elixirCritMulti = Math.max(1, toNum(s.elixir_crit_multi, 3));
     var elixirDurScale = (1.60 + 0.06 * elixirGrade) * (1 + elixirCrit * (elixirCritMulti - 1));
-    var elixirProcsDay = elixirFueled ? ((86400 * Math.max(gameSpeed, 0.1)) / elixirInterval) : 0;
+    var elixirProcsDay = elixirFueled ? ((86400 * effGameSpeed) / elixirInterval) : 0;
     var elixir10xGmin = elixirProcsDay * (1 / elixirBuffCount) * (1 * elixirDurScale);
-    var uElixir10x = Math.max(0, Math.min(1, elixir10xGmin / (1440 * Math.max(gameSpeed, 0.1))));
-    var uptime10x = Math.max(0, Math.min(1, (lb10xGmin + elixir10xGmin) / (1440 * Math.max(gameSpeed, 0.1))));
+    var uElixir10x = Math.max(0, Math.min(1, elixir10xGmin / (1440 * effGameSpeed)));
+    var uptime10x = Math.max(0, Math.min(1, (lb10xGmin + elixir10xGmin) / (1440 * effGameSpeed)));
     var avgRechargeMult = 1 + 9 * uptime10x;
-
-    var elixir2xSpeedGmin = elixirProcsDay * (1 / elixirBuffCount) * (2 * elixirDurScale);
-    var uptime2xSpeed = Math.max(0, Math.min(1, (elixir2xSpeedGmin + lb2xSpeedGmin) / (1440 * Math.max(gameSpeed, 0.1))));
-    var effGameSpeed = gameSpeed * (1 + uptime2xSpeed);
 
     // Parallel Gem Bomb income (direct + Cherry/Battery/D20 indirect charges, scaled by 10x Bomb Recharge)
     var bombCap = Math.max(100, toNum(s.bomb_capacity, 5000));
@@ -734,24 +754,33 @@
     var freeMultBomb = 1 / Math.max(1 - freeBomb, 0.1);
     var cherryOutMult = 1 + 2 * cherry3x;
 
+    var froggerLv = toNum(toArray(s.drones_suit_level_array)[3], 10);
+    var froggerInterval = Math.max(7.5, 30 - 1.5 * froggerLv);
+    var froggerBombsPerProc = 5 + froggerState.grade;
+    var froggerProcsDay = froggerState.fueled ? ((86400 * effGameSpeed) / froggerInterval) : 0;
+    var froggerFiresPerBombDay = froggerState.fueled ? ((froggerProcsDay * froggerBombsPerProc) / Math.max(unlockedBombs, 1)) : 0;
+
     function calcPassiveBombCharges(cdSec, cardMult, includeLb10x) {
-      var rateHrElixir = (3600 * baseRecharge * gameSpeed * (1 + 9 * uElixir10x) / cdSec) * cardMult;
+      var rateHrElixir = (3600 * baseRecharge * effGameSpeed * (1 + 9 * uElixir10x) / cdSec) * cardMult;
       var lb10xExtra = includeLb10x ? (60 * 9 * lb10xGmin * baseRecharge / cdSec) * cardMult : 0;
       var offlineCharges = offlineHrs > 0 ? Math.min(offlineHrs * rateHrElixir, bombCap) : 0;
       return activeHrs * rateHrElixir + lb10xExtra + offlineCharges;
     }
 
-    function simulateBombChain(gemC, cherryC, batC, d20C) {
+    function simulateBombChain(gemC, cherryC, batC, d20C, froggerFiresPerBomb) {
       var gem = gemC;
       var cherry = cherryC;
       var bat = batC;
       var d20 = d20C;
-      var cherryCharges = 0;
-      var gemsFired = 0;
+      var fFires = Math.max(0, toNum(froggerFiresPerBomb, 0));
+      var cherryCharges = fFires * cherryOutMult;
+      var gemsFired = fFires;
+      var froggerBat = fFires;
+      var froggerD20 = fFires;
       var batFiredTotal = 0;
       var d20FiredTotal = 0;
       for (var iter = 0; iter < 80; iter++) {
-        if (cherry + bat + d20 + cherryCharges < 1e-4) break;
+        if (cherry + bat + d20 + cherryCharges + froggerBat + froggerD20 < 1e-4) break;
         if (cherry > 0) {
           cherryCharges += cherry * freeMultBomb * cherryOutMult;
           cherry = 0;
@@ -759,12 +788,13 @@
         var batFires;
         if (cherryToGem) {
           gemsFired += cherryCharges;
-          batFires = bat * freeMultBomb;
+          batFires = bat * freeMultBomb + froggerBat;
         } else {
-          batFires = bat * freeMultBomb + cherryCharges;
+          batFires = bat * freeMultBomb + cherryCharges + froggerBat;
         }
         cherryCharges = 0;
         bat = 0;
+        froggerBat = 0;
         batFiredTotal += batFires;
         if (batFires > 0) {
           var batAmt = batFires * (2 / otherBombs);
@@ -772,8 +802,9 @@
           cherry += batAmt;
           d20 += batAmt;
         }
-        var d20Fires = d20 * freeMultBomb;
+        var d20Fires = d20 * freeMultBomb + froggerD20;
         d20 = 0;
+        froggerD20 = 0;
         d20FiredTotal += d20Fires;
         if (d20Fires > 0) {
           var d20Amt = d20Fires * (d20RefillAvg / otherBombs);
@@ -795,23 +826,53 @@
       calcPassiveBombCharges(315, gemCardMult, false),
       calcPassiveBombCharges(330, cherryCardMult, false),
       calcPassiveBombCharges(345, batteryCardMult, false),
-      calcPassiveBombCharges(400, d20CardMult, false)
+      calcPassiveBombCharges(400, d20CardMult, false),
+      froggerFiresPerBombDay
     );
     var simFull = simulateBombChain(
       calcPassiveBombCharges(315, gemCardMult, true),
       calcPassiveBombCharges(330, cherryCardMult, true) + lbCherryChargesDay,
       calcPassiveBombCharges(345, batteryCardMult, true),
-      calcPassiveBombCharges(400, d20CardMult, true)
+      calcPassiveBombCharges(400, d20CardMult, true),
+      froggerFiresPerBombDay
     );
 
-    var gemBombBaseGemsPerDay = simBase.gems;
     var useLbFullSim = hasLootbugs && (Boolean(lootbugBuys.bomb10x) || lbCherryChargesDay > 0);
+    var simNoFrogger = froggerFiresPerBombDay > 0
+      ? simulateBombChain(
+          calcPassiveBombCharges(315, gemCardMult, useLbFullSim),
+          calcPassiveBombCharges(330, cherryCardMult, useLbFullSim) + (useLbFullSim ? lbCherryChargesDay : 0),
+          calcPassiveBombCharges(345, batteryCardMult, useLbFullSim),
+          calcPassiveBombCharges(400, d20CardMult, useLbFullSim),
+          0
+        )
+      : (useLbFullSim ? simFull : simBase);
+    var gemBombBaseGemsPerDay = simBase.gems;
     var gemBombGemsPerDay = useLbFullSim ? simFull.gems : gemBombBaseGemsPerDay;
+    var froggerBombGemsPerDay = Math.max(0, Math.round(gemBombGemsPerDay - simNoFrogger.gems));
     var lb10xBombGemsPerDay = Math.max(0, gemBombGemsPerDay - gemBombBaseGemsPerDay);
     var bombCapPerDay = Math.round(useLbFullSim ? simFull.capPerDay : simBase.capPerDay);
 
+    for (var oi = 0; oi < droneOptions.length; oi++) {
+      var opt = droneOptions[oi];
+      if (opt.key === 'bear') {
+        opt.effectSummary = '+' + Math.round((0.30 + 0.03 * opt.grade) * 100) + '% Lootbugs';
+      } else if (opt.key === 'frogger') {
+        opt.effectSummary = '+' + (5 + opt.grade) + ' free bombs/proc' +
+          (opt.fueled && froggerBombGemsPerDay > 0 ? ' (+' + froggerBombGemsPerDay.toLocaleString('en-US') + ' 💎/d)' : '');
+      } else if (opt.key === 'elixir') {
+        opt.effectSummary = '10x Bomb +' + (Math.round(uElixir10x * 1000) / 10) + '%';
+      } else if (opt.key === 'chain') {
+        opt.effectSummary = '+' + Math.round((0.50 + 0.10 * opt.grade) * 100) + '% Golden Multi';
+      } else if (opt.key === 'void') {
+        opt.effectSummary = '+' + (3 + opt.grade) + 'x Void Multi';
+      } else if (opt.key === 'minotaur') {
+        opt.effectSummary = '+' + (Math.round((0.25 * (1 + opt.grade)) * 100) / 100) + '% Recharge & Portal';
+      }
+    }
+
     var refreshChance = Math.max(0, Math.min(0.9, toNum(s.freebie_refresh_chance, 6) / 100));
-    var packsPerHr = (3600 / Math.max(freebieCd / Math.max(gameSpeed, 0.1), 30)) / Math.max(1 - refreshChance, 0.1);
+    var packsPerHr = (3600 / Math.max(freebieCd / effGameSpeed, 30)) / Math.max(1 - refreshChance, 0.1);
     var gemsPerPack =
       (5 + freebieGemsBonus) * (1 + 4 * toNum(s.freebie_5x_chance, 8) / 100) +
       (toNum(s.stonks_chance, 1) / 100) * (200 * toNum(s.stonks_multi, 1.2));
@@ -842,6 +903,10 @@
       hasLootbugs: hasLootbugs,
       gemBombGemsPerDay: Math.round(gemBombGemsPerDay),
       lb10xBombGemsPerDay: Math.round(lb10xBombGemsPerDay),
+      froggerBombGemsPerDay: froggerBombGemsPerDay,
+      froggerFiresPerBombDay: Math.round(froggerFiresPerBombDay),
+      bearSpawnBonusPct: bearSpawnBonusPct,
+      effGameSpeed: Math.round(effGameSpeed * 100) / 100,
       bombCapPerDay: bombCapPerDay,
       hasGemBomb: hasGemBomb,
       cherryTarget: cherryTarget,
@@ -882,6 +947,13 @@
         cherryCardMult: cherryCardMult,
         batteryCardMult: batteryCardMult,
         d20CardMult: d20CardMult,
+        froggerFiresPerBombHr: froggerFiresPerBombDay / 24,
+        chainFueled: chainState.fueled,
+        chainGrade: chainState.grade,
+        voidFueled: voidState.fueled,
+        voidGrade: voidState.grade,
+        rawMinoMult: rawMinoMult,
+        curMinoMult: curMinoMult,
         netGemsPerDayExact: netGemsPerDay,
         packsPerHr: packsPerHr,
         bankCap: bankCap,
@@ -951,6 +1023,21 @@
     var gMulti = toNum(s.golden_floor_multi, 150);
     var rbChance = Math.max(0, Math.min(1, toNum(s.rainbow_floor_chance, 8) / 100));
     var rbMulti = toNum(s.rainbow_floor_multi, 80);
+
+    // Delta-normalize Chain (Golden Floor Multi), Void (Portal Multi), and Minotaur (All Portal Multi)
+    var rawSPlat = ctx.rawStatsLower || null;
+    var rawChainMult = (rawSPlat && rawSPlat.is_drone_chain_equipped_and_fueled)
+      ? (1.50 + 0.10 * toNum(rawSPlat.chain_fuel_grade, 10))
+      : 1;
+    var curChainMult = ei.chainFueled ? (1.50 + 0.10 * ei.chainGrade) : 1;
+    gMulti *= curChainMult / rawChainMult;
+
+    var rawVoidAdd = (rawSPlat && rawSPlat.is_drone_void_equipped_and_fueled)
+      ? (3 + toNum(rawSPlat.void_fuel_grade, 10))
+      : 0;
+    var curVoidAdd = ei.voidFueled ? (3 + ei.voidGrade) : 0;
+    vpMulti = Math.max(1, vpMulti + (curVoidAdd - rawVoidAdd));
+    vpMulti *= ei.curMinoMult / ei.rawMinoMult;
 
     var oreIncome = toNum(s.ore_income_multi, 2);
     var lbOre2xEnabled = Boolean(econ.lootbugBuys && econ.lootbugBuys.ore2x);
@@ -1042,14 +1129,15 @@
       baseRbAvg *
       cardMult;
 
-    // Auto-Bomb BoP rate WITH BoP card multiplier + exact Battery/D20 chain refills + 2x Game Speed
+    // Auto-Bomb BoP rate WITH BoP card multiplier + exact Battery/D20 chain refills + Frogger + 2x Game Speed
     var freeDivBop = Math.max(1 - ei.freeBomb, 0.1);
-    var directBopPerHr = ((ei.baseRecharge * ei.effGameSpeed) / 110) * bopCardMult * ei.avgRechargeMult / freeDivBop * 3600;
+    var directBopPerHr = ((ei.baseRecharge * ei.effGameSpeed) / 110) * bopCardMult * ei.avgRechargeMult / freeDivBop * 3600 + ei.froggerFiresPerBombHr;
     var simHrBop = ei.simulateBombChain(
       0,
       ((ei.baseRecharge * ei.effGameSpeed) / 330) * ei.cherryCardMult * ei.avgRechargeMult * 3600,
       ((ei.baseRecharge * ei.effGameSpeed) / 345) * ei.batteryCardMult * ei.avgRechargeMult * 3600,
-      ((ei.baseRecharge * ei.effGameSpeed) / 400) * ei.d20CardMult * ei.avgRechargeMult * 3600
+      ((ei.baseRecharge * ei.effGameSpeed) / 400) * ei.d20CardMult * ei.avgRechargeMult * 3600,
+      ei.froggerFiresPerBombHr
     );
     var indirectBopPerHr = ((simHrBop.batFiredTotal * (2 / ei.otherBombs)) + (simHrBop.d20FiredTotal * (ei.d20RefillAvg / ei.otherBombs))) / freeDivBop;
     // Exact wiki Auto-Bomber cap: 1 bomb every 1.25 game-seconds (Skill-Tree#AutoBomb)
@@ -2968,7 +3056,7 @@
 
   function estimateNetGemsPerHr(ctx) {
     var s = ctx.statsLower || {};
-    var gameSpeed = Math.max(0.5, toNum(s.game_speed_multi, 2.0));
+    var gameSpeed = Math.max(0.5, toNum(s.game_speed_multi, 2.0)) * 2;
     var freebieCd = Math.max(60, toNum(s.freebie_cooldown_seconds, 480));
     var refreshChance = Math.max(0, Math.min(0.9, toNum(s.freebie_refresh_chance, 6) / 100));
     var packsPerHr = (3600 / Math.max(freebieCd / gameSpeed, 30)) / Math.max(1 - refreshChance, 0.1);
@@ -3000,7 +3088,7 @@
       var dp = DRONE_FUEL_PARAMS[d];
       if (s['is_drone_' + dp.key + '_equipped_and_fueled']) {
         var dur = (dp.base + dp.step * toNum(s[dp.key + '_fuel_grade'], 10)) * durMulti;
-        fuelHr += (3600 / Math.max(dur, 10)) * effGemPerFuel;
+        fuelHr += ((3600 * gameSpeed) / Math.max(dur, 10)) * effGemPerFuel;
       }
     }
     var netPerHr = (freebieGemsDay + freeLbDay + gbDay) / 24 - fuelHr;
