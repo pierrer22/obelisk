@@ -1604,7 +1604,7 @@
       if (state.skillPointsOwned > 0) {
         summaryBadges.push(el('span', { className: 'badge badge-ob', textContent: `SP: ${state.skillPointsOwned}` }));
       }
-      summaryBadges.push(el('span', { className: 'badge badge-ob', textContent: `Poly: ${polyCardsVal}` }));
+      summaryBadges.push(el('span', { className: 'badge badge-ob', textContent: `Poly: ${polyCardsVal} (${(1 + 0.03 * polyCardsVal).toFixed(2)}x)` }));
       if (pb) {
         summaryBadges.push(el('span', { className: 'badge badge-world', textContent: `Gems: ${Number(pb.currentGems || 0).toLocaleString('en-US')}` }));
       }
@@ -1634,12 +1634,52 @@
             type: 'number',
             id: 'manual-poly-cards',
             min: '0',
-            max: '300',
+            max: '500',
             step: '1',
             value: String(polyCardsVal),
+            onInput: (e) => {
+              const raw = e.target.value;
+              if (raw === '') return;
+              const cards = Math.max(0, Math.floor(Number(raw) || 0));
+              const multEl = $('manual-poly-power-mult');
+              if (multEl) multEl.value = (1 + 0.03 * cards).toFixed(2);
+              const obEl = $('obelisk-poly-cards');
+              if (obEl) obEl.value = String(cards);
+            },
             onChange: (e) => {
               const raw = e.target.value;
               state.obeliskPolyCards = raw === '' ? null : Math.max(0, Math.floor(Number(raw) || 0));
+              saveState();
+              renderAll();
+            },
+          }),
+        ]),
+        el('label', { className: 'plat-ctrl-field', title: 'Polychrome Power multiplier (1 + 0.03 × Poly Cards)' }, [
+          el('span', { textContent: 'Poly Power Mult (x)' }),
+          el('input', {
+            type: 'number',
+            id: 'manual-poly-power-mult',
+            min: '1',
+            max: '16',
+            step: '0.03',
+            value: (1 + 0.03 * polyCardsVal).toFixed(2),
+            onInput: (e) => {
+              const mult = Number(e.target.value);
+              if (!Number.isFinite(mult) || mult < 1) return;
+              const cards = Math.max(0, Math.round((mult - 1) / 0.03));
+              const cardsEl = $('manual-poly-cards');
+              if (cardsEl) cardsEl.value = String(cards);
+              const obEl = $('obelisk-poly-cards');
+              if (obEl) obEl.value = String(cards);
+            },
+            onChange: (e) => {
+              const raw = e.target.value;
+              if (raw === '') {
+                state.obeliskPolyCards = null;
+              } else {
+                const mult = Math.max(1, Number(raw) || 1);
+                state.obeliskPolyCards = Math.max(0, Math.round((mult - 1) / 0.03));
+              }
               saveState();
               renderAll();
             },
@@ -2845,9 +2885,18 @@
             type: 'number',
             id: 'obelisk-poly-cards',
             min: '0',
-            max: '300',
+            max: '500',
             step: '1',
             value: String(r.polyCards ?? 0),
+            onInput: (e) => {
+              const raw = e.target.value;
+              if (raw === '') return;
+              const cards = Math.max(0, Math.floor(Number(raw) || 0));
+              const manualCardsEl = $('manual-poly-cards');
+              if (manualCardsEl) manualCardsEl.value = String(cards);
+              const multEl = $('manual-poly-power-mult');
+              if (multEl) multEl.value = (1 + 0.03 * cards).toFixed(2);
+            },
             onChange: (e) => {
               const raw = e.target.value;
               state.obeliskPolyCards = raw === '' ? null : Math.max(0, Math.floor(Number(raw) || 0));
