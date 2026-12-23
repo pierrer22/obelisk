@@ -2912,11 +2912,11 @@
   }
 
   var CONTRACT_BUILDS = [
-    { id: 'vein_star', label: 'Veins & Stars', weights: { gameSpeed: 1.3, bombRecharge: 0.9, vein: 1.25, star: 1.25, floor: 0.75, ore: 0.15, craft: 0.0, barCost: 0.0, damage: 0.12, bombDmg: 0.25, portal: 0.6, lootfrog: 0.5, rune: 0.2 } },
-    { id: 'ore_bar', label: 'Ore & Bars', weights: { gameSpeed: 1.3, bombRecharge: 0.95, vein: 0.05, star: 0.0, floor: 1.15, ore: 1.0, craft: 1.25, barCost: 0.25, damage: 0.05, bombDmg: 0.15, portal: 0.9, lootfrog: 0.2, rune: 0.4 } },
-    { id: 'obelisk', label: 'Obelisk Push', weights: { gameSpeed: 1.1, bombRecharge: 0.7, vein: 0.0, star: 0.0, floor: 0.0, ore: 0.0, craft: 0.0, barCost: 0.0, damage: 1.6, bombDmg: 1.0, portal: 0.0, lootfrog: 0.0, rune: 0.0 } },
-    { id: 'gem_bomb', label: 'Gem / Bomb', weights: { gameSpeed: 1.4, bombRecharge: 1.4, vein: 0.25, star: 0.25, floor: 0.6, ore: 0.1, craft: 0.0, barCost: 0.0, damage: 0.0, bombDmg: 0.2, portal: 0.7, lootfrog: 1.1, rune: 0.1 } },
-    { id: 'balanced', label: 'Balanced', weights: { gameSpeed: 1.3, bombRecharge: 1.0, vein: 0.85, star: 0.85, floor: 0.75, ore: 0.45, craft: 0.55, barCost: 0.0, damage: 0.5, bombDmg: 0.35, portal: 0.6, lootfrog: 0.5, rune: 0.3 } }
+    { id: 'vein_star', label: 'Veins & Stars', weights: { gameSpeed: 1.35, bombRecharge: 1.0, vein: 1.25, star: 1.25, floor: 0.0, ore: 0.0, craft: 0.0, barCost: 0.0, damage: 0.0, bombDmg: 0.0, portal: 0.65, lootfrog: 0.45, rune: 0.15 } },
+    { id: 'ore_bar', label: 'Ore & Bars', weights: { gameSpeed: 1.35, bombRecharge: 1.0, vein: 0.0, star: 0.0, floor: 1.25, ore: 1.15, craft: 1.20, barCost: 0.15, damage: 0.0, bombDmg: 0.0, portal: 0.9, lootfrog: 0.25, rune: 0.3 } },
+    { id: 'obelisk', label: 'Obelisk Push', weights: { gameSpeed: 1.1, bombRecharge: 0.65, vein: 0.0, star: 0.0, floor: 0.0, ore: 0.0, craft: 0.0, barCost: 0.0, damage: 1.5, bombDmg: 0.85, portal: 0.0, lootfrog: 0.0, rune: 0.0 } },
+    { id: 'gem_bomb', label: 'Gem / Bomb', weights: { gameSpeed: 1.45, bombRecharge: 1.45, vein: 0.15, star: 0.15, floor: 0.0, ore: 0.0, craft: 0.0, barCost: 0.0, damage: 0.0, bombDmg: 0.0, portal: 0.5, lootfrog: 1.15, rune: 0.1 } },
+    { id: 'balanced', label: 'Balanced', weights: { gameSpeed: 1.4, bombRecharge: 1.05, vein: 0.9, star: 0.9, floor: 0.85, ore: 0.55, craft: 0.65, barCost: 0.0, damage: 0.20, bombDmg: 0.10, portal: 0.65, lootfrog: 0.45, rune: 0.25 } }
   ];
 
   function contractLevelCost(upg, level1Based, costMult) {
@@ -2960,16 +2960,13 @@
     };
     switch (id) {
       case 'w2_base_game_speed': {
-        var spdB = baseStats.gameSpeed + prevLv * 0.01;
-        return dLn(spdB, spdB + 0.01) * w.gameSpeed;
+        return dLn(1 + prevLv * 0.01, 1 + nextLv * 0.01) * w.gameSpeed;
       }
       case 'w1_bomb_recharge': {
-        var rB = baseStats.bombRecharge + prevLv * 0.03;
-        return dLn(rB, rB + 0.03) * w.bombRecharge;
+        return dLn(1 + prevLv * 0.03, 1 + nextLv * 0.03) * w.bombRecharge;
       }
       case 'w2_vein_income': {
-        var vB = baseStats.veinIncome + prevLv * 0.04;
-        return dLn(vB, vB + 0.04) * w.vein;
+        return dLn(1 + prevLv * 0.04, 1 + nextLv * 0.04) * w.vein;
       }
       case 'w2_golden_vein_chance': {
         var gc0 = clamp01(baseStats.gVeinC + prevLv * 0.01);
@@ -2979,12 +2976,12 @@
       }
       case 'w4_rainbow_vein_multi': {
         var rvc = Math.max(0.01, baseStats.rbVeinC);
-        var rvm0 = Math.max(1, baseStats.rbVeinM) + prevLv * 0.01;
-        return dLn(1 + rvc * (rvm0 - 1), 1 + rvc * (rvm0 + 0.01 - 1)) * w.vein;
+        var rvm0 = baseStats.rbVeinM * (1 + prevLv * 0.01);
+        var rvm1 = baseStats.rbVeinM * (1 + nextLv * 0.01);
+        return dLn((1 - rvc) + rvc * rvm0, (1 - rvc) + rvc * rvm1) * w.vein;
       }
       case 'w2_super_star_spawn': {
-        var ssB = baseStats.ssSpawn + prevLv * 0.03;
-        return dLn(ssB, ssB + 0.03) * w.star;
+        return dLn(1 + prevLv * 0.03, 1 + nextLv * 0.03) * w.star;
       }
       case 'w2_super_star_supernova': {
         var sn0 = clamp01(baseStats.snChance + prevLv * 0.0015);
@@ -3003,36 +3000,34 @@
         return dLn(1 + ssg0 * 4, 1 + ssg1 * 4) * w.star;
       }
       case 'w4_all_star_multi': {
-        var as0 = baseStats.allStarM + prevLv * 0.0065;
-        return dLn(as0, as0 + 0.0065) * w.star;
+        return dLn(1 + prevLv * 0.0065, 1 + nextLv * 0.0065) * w.star;
       }
       case 'w4_all_radiant_multi': {
-        var ar0 = baseStats.radiantM + prevLv * 0.01;
-        return dLn(ar0, ar0 + 0.01) * w.star;
+        return dLn(1 + prevLv * 0.01, 1 + nextLv * 0.01) * w.star;
       }
       case 'w2_golden_floor_multi': {
         var gfC = baseStats.gFloorC;
-        var gfM0 = baseStats.gFloorM + prevLv * 0.03;
-        var rbF = baseStats.rbFloorC + (allocMap.w3_rainbow_floor_chance || 0) * 0.003;
-        var rbM = baseStats.rbFloorM + (allocMap.w2_rainbow_floor_multi || 0) * 0.02;
-        var fMult = function (gm) { return (1 + gfC * (gm - 1)) * (1 + clamp01(rbF) * (rbM - 1)); };
-        return dLn(fMult(gfM0), fMult(gfM0 + 0.03)) * w.floor;
+        var gfm0 = baseStats.gFloorM * (1 + prevLv * 0.03);
+        var gfm1 = baseStats.gFloorM * (1 + nextLv * 0.03);
+        return dLn((1 - gfC) + gfC * gfm0, (1 - gfC) + gfC * gfm1) * w.floor;
       }
       case 'w2_rainbow_floor_multi': {
         var rbC0 = clamp01(baseStats.rbFloorC + (allocMap.w3_rainbow_floor_chance || 0) * 0.003);
-        var rbM0 = baseStats.rbFloorM + prevLv * 0.02;
-        return dLn(1 + rbC0 * (rbM0 - 1), 1 + rbC0 * (rbM0 + 0.02 - 1)) * w.floor;
+        var rbm0 = baseStats.rbFloorM * (1 + prevLv * 0.02);
+        var rbm1 = baseStats.rbFloorM * (1 + nextLv * 0.02);
+        return dLn((1 - rbC0) + rbC0 * rbm0, (1 - rbC0) + rbC0 * rbm1) * w.floor;
       }
       case 'w3_rainbow_floor_chance': {
         var rc0 = clamp01(baseStats.rbFloorC + prevLv * 0.003);
         var rc1 = clamp01(baseStats.rbFloorC + nextLv * 0.003);
-        var rMult = baseStats.rbFloorM + (allocMap.w2_rainbow_floor_multi || 0) * 0.02;
-        return dLn(1 + rc0 * (rMult - 1), 1 + rc1 * (rMult - 1)) * w.floor;
+        var rMult = baseStats.rbFloorM * (1 + (allocMap.w2_rainbow_floor_multi || 0) * 0.02);
+        return dLn((1 - rc0) + rc0 * rMult, (1 - rc1) + rc1 * rMult) * w.floor;
       }
       case 'w4_prismatic_floor_multi': {
         var pC = Math.max(0.01, baseStats.prismFloorC);
-        var pM0 = baseStats.prismFloorM + prevLv * 0.005;
-        return dLn(1 + pC * (pM0 - 1), 1 + pC * (pM0 + 0.005 - 1)) * w.floor;
+        var pm0 = baseStats.prismFloorM * (1 + prevLv * 0.005);
+        var pm1 = baseStats.prismFloorM * (1 + nextLv * 0.005);
+        return dLn((1 - pC) + pC * pm0, (1 - pC) + pC * pm1) * w.floor;
       }
       case 'w3_golden_ore_chance': {
         var go0 = clamp01(baseStats.gOreC + prevLv * 0.002);
@@ -3050,9 +3045,7 @@
         return dLn(1 + 9 * c10_0, 1 + 9 * c10_1) * w.craft;
       }
       case 'w1_upgrade_bar_cost': {
-        var bc0 = Math.max(0.15, baseStats.barCostMult - prevLv * 0.05);
-        var bc1 = Math.max(0.15, baseStats.barCostMult - nextLv * 0.05);
-        return dLn(bc0, bc1) * -1 > 0 ? 0 : (bc0 > bc1 ? Math.log(bc0 / bc1) * w.barCost : 0);
+        return dLn(Math.max(0.15, 1 - nextLv * 0.05), Math.max(0.15, 1 - prevLv * 0.05)) * w.barCost;
       }
       case 'w3_pickaxe_bomb_dmg': {
         return Math.log(1.08) * (w.damage + 0.5 * w.bombDmg);
@@ -3070,8 +3063,7 @@
         return dLn(bdc0, bdc0 + estContracts * 0.01) * w.bombDmg;
       }
       case 'w1_pickaxe_crit_dmg': {
-        var cd0 = Math.max(1.5, baseStats.critDmg) + prevLv * 0.08;
-        return dLn(cd0, cd0 + 0.08) * 0.7 * w.damage;
+        return dLn(1 + prevLv * 0.08, 1 + nextLv * 0.08) * 0.85 * w.damage;
       }
       case 'w1_pickaxe_super_crit': {
         var sc0 = clamp01(baseStats.superCrit + prevLv * 0.02);
@@ -3099,12 +3091,10 @@
         return dLn(1 + vp0 * (baseStats.gVoidPortalM - 1), 1 + vp1 * (baseStats.gVoidPortalM - 1)) * w.portal;
       }
       case 'w4_all_portal_multi': {
-        var ap0 = baseStats.allPortalM + prevLv * 0.004;
-        return dLn(ap0, ap0 + 0.004) * w.portal;
+        return dLn(1 + prevLv * 0.004, 1 + nextLv * 0.004) * w.portal;
       }
       case 'w4_rune_craft_multi': {
-        var rn0 = baseStats.runeCraftM + prevLv * 0.005;
-        return dLn(rn0, rn0 + 0.005) * w.rune;
+        return dLn(1 + prevLv * 0.005, 1 + nextLv * 0.005) * w.rune;
       }
       default:
         // w1_exp_gain, w1_prestige_point_gain, w2_ore_sell_price -> unlock tax only
@@ -3156,9 +3146,9 @@
     var rawGVC = toNum(s.golden_vein_chance, 0) / 100;
     var rawGVM = toNum(s.golden_vein_multi, 3);
     var rawGFC = toNum(s.golden_floor_chance, 10) / 100;
-    var rawGFM = toNum(s.golden_floor_multi, 3);
+    var rawGFM = toNum(s.golden_floor_multi, 5);
     var rawRBC = toNum(s.rainbow_floor_chance, 0) / 100;
-    var rawRBM = toNum(s.rainbow_floor_multi, 5);
+    var rawRBM = toNum(s.rainbow_floor_multi, 50);
     var rawGOC = toNum(s.golden_ore_chance, 0) / 100;
     var rawGOM = toNum(s.golden_ore_multi, 3);
     var rawTC = toNum(s.triple_craft_chance, 0) / 100;
@@ -3173,7 +3163,7 @@
       gVeinC: Math.max(0, rawGVC - curLv('w2_golden_vein_chance') * 0.01),
       gVeinM: Math.max(1.5, rawGVM),
       rbVeinC: Math.max(0.01, toNum(s.rainbow_vein_chance, 1) / 100),
-      rbVeinM: Math.max(1.5, toNum(s.rainbow_vein_multi, 3) - curLv('w4_rainbow_vein_multi') * 0.01),
+      rbVeinM: Math.max(1.5, toNum(s.rainbow_vein_multi, 3) / (1 + curLv('w4_rainbow_vein_multi') * 0.01)),
       ssSpawn: Math.max(1, rawSS - curLv('w2_super_star_spawn') * 0.03),
       snChance: Math.max(0, rawSnC - curLv('w2_super_star_supernova') * 0.0015),
       snMulti: rawSnM,
@@ -3182,11 +3172,11 @@
       allStarM: Math.max(1, toNum(s.all_star_multi, 1) - curLv('w4_all_star_multi') * 0.0065),
       radiantM: Math.max(1, toNum(s.star_radiant_multi, 1) - curLv('w4_all_radiant_multi') * 0.01),
       gFloorC: clamp01(rawGFC),
-      gFloorM: Math.max(1.5, rawGFM - curLv('w2_golden_floor_multi') * 0.03),
+      gFloorM: Math.max(1.5, rawGFM / (1 + curLv('w2_golden_floor_multi') * 0.03)),
       rbFloorC: Math.max(0, rawRBC - curLv('w3_rainbow_floor_chance') * 0.003),
-      rbFloorM: Math.max(2, rawRBM - curLv('w2_rainbow_floor_multi') * 0.02),
+      rbFloorM: Math.max(2, rawRBM / (1 + curLv('w2_rainbow_floor_multi') * 0.02)),
       prismFloorC: Math.max(0, toNum(s.prismatic_floor_chance, 0.5) / 100),
-      prismFloorM: Math.max(1.5, toNum(s.prismatic_floor_multi, 5) - curLv('w4_prismatic_floor_multi') * 0.005),
+      prismFloorM: Math.max(1.03, toNum(s.prismatic_floor_multi, 5) / (1 + curLv('w4_prismatic_floor_multi') * 0.005)),
       gOreC: Math.max(0, rawGOC - curLv('w3_golden_ore_chance') * 0.002),
       gOreM: Math.max(1.5, rawGOM),
       tripleCraft: Math.max(0, rawTC - curLv('w1_triple_craft') * 0.01),
