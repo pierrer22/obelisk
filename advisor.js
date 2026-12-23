@@ -182,6 +182,12 @@
           toNum(toArray(statsLower.pet_skin_set_b_array)[rule.index], 0) >= toNum(rule.value, 1) ||
           toNum(toArray(statsLower.pet_quest_array)[rule.index], 0) >= toNum(rule.value, 1)
         );
+      case 'star_level_gte':
+        return toNum(toArray(statsLower.stars_star_level_array)[rule.index], 0) >= toNum(rule.value, 1);
+      case 'idol_gte':
+        return toNum(toArray(statsLower.idols_array)[rule.index], 0) >= toNum(rule.value, 1);
+      case 'fishing_notice_gte':
+        return toNum(toArray(statsLower.fishing_notices_array)[rule.index], 0) >= toNum(rule.value, 1);
       default:
         return false;
     }
@@ -337,23 +343,23 @@
   ];
 
   var PLAT_MEANTIME_PRIORITY = [
-    { id: 'gild-penguin-pet-card', tag: 'Tin Boost', skillId: null },
-    { id: 'buy-leprechaun-skin', tag: 'Tin Boost', skillId: null },
-    { id: 'gild-leprechaun-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-void-misc-card', tag: 'Tin Boost', skillId: null },
     { id: 'gild-world1-misc-card', tag: 'Tin Boost', skillId: null },
     { id: 'gild-world2-misc-card', tag: 'Tin Boost', skillId: null },
-    { id: 'gild-void-misc-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-penguin-pet-card', tag: 'Tin Boost', skillId: null },
     { id: 'gild-axolotl-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'gild-leprechaun-pet-card', tag: 'Tin Boost', skillId: null },
+    { id: 'buy-leprechaun-skin', tag: 'Tin Boost', skillId: null },
     { id: 'buy-axolotl-skin', tag: 'Fuel Saver', skillId: null },
-    { id: 'gild-freebie-misc-card', tag: 'Gem ROI', skillId: null },
-    { id: 'buy-whale-skin', tag: 'Gem ROI', skillId: null },
-    { id: 'gild-lootbug-misc-card', tag: 'Gem ROI', skillId: null },
-    { id: 'gild-duck-pet-card', tag: 'Gem ROI', skillId: null },
-    { id: 'gild-whale-pet-card', tag: 'Gem ROI', skillId: null },
-    { id: 'gild-store-misc-card', tag: 'Gem ROI', skillId: null },
-    { id: 'gild-relic-misc-card', tag: 'Gem ROI', skillId: null },
-    { id: 'buy-penguin-quest', tag: 'Tin Boost', skillId: null },
     { id: 'buy-whale-quest', tag: 'Gem ROI', skillId: null },
+    { id: 'buy-whale-skin', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-whale-pet-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-duck-pet-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-lootbug-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-freebie-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-relic-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'gild-store-misc-card', tag: 'Gem ROI', skillId: null },
+    { id: 'buy-penguin-quest', tag: 'Tin Boost', skillId: null },
     { id: 't3-skill-poly-power', tag: 'Damage / Poly', skillId: 'polychrome-power' }
   ];
 
@@ -919,12 +925,16 @@
       }
     }
 
-    var eligible = [];
+    var isW3Unlocked = ctx.obeliskLevel >= 42 || ctx.world >= 3;
+    var w3DipEligible = [];
+    var coreEligible = [];
+    var optionalEligible = [];
     var deferredSteps = [];
     var future = [];
     for (var j = 0; j < uncompleted.length; j++) {
       var st = uncompleted[j];
-      if (ctx.obeliskLevel >= toNum(st.minObelisk, 0)) {
+      var isQuickDip = Boolean(st.w3QuickDip);
+      if (ctx.obeliskLevel >= toNum(st.minObelisk, 0) || (isQuickDip && isW3Unlocked)) {
         var reqNote = getGemStepRequirementNote(st, ctx, catalog);
         if (reqNote) {
           deferredSteps.push({
@@ -933,16 +943,29 @@
             cost: resolveGemStepCost(st, ctx.skillPointsOwned).costDisplay,
             note: reqNote
           });
+        } else if (isW3Unlocked && isQuickDip) {
+          w3DipEligible.push(st);
+        } else if (st.optional) {
+          optionalEligible.push(st);
         } else {
-          eligible.push(st);
+          coreEligible.push(st);
         }
       } else {
         future.push(st);
       }
     }
 
-    var nextStep = eligible.length > 0 ? eligible[0] : (future.length > 0 ? future[0] : null);
-    var orderedQueue = eligible.concat(future).slice(0, 15).map(function (st) {
+    var w3QuickDipActive = w3DipEligible.length > 0;
+    var orderedEligible = w3DipEligible.concat(coreEligible, optionalEligible);
+    var priorityBanner = null;
+    if (w3QuickDipActive) {
+      priorityBanner = 'OB 42+ / World 3 unlocked — skipped briefly to W3 Quick Dip (Build W3 Construct → Jurassic Veins → Telescope Lv 14 → Orion Star). Unfinished OB 37–42 steps will resume automatically afterward.';
+    } else if (ctx.obeliskLevel >= 35 && !isW3Unlocked) {
+      priorityBanner = "Focusing on W3 Unlock Path (OB 42) — prioritizing Polychrome Power, Gem-Gain Sprint & OB 42 push ahead of optional quests and the 'Gild All Remaining' grind.";
+    }
+
+    var nextStep = orderedEligible.length > 0 ? orderedEligible[0] : (future.length > 0 ? future[0] : null);
+    var orderedQueue = orderedEligible.concat(future).slice(0, 20).map(function (st) {
       return {
         id: st.id,
         title: st.title,
@@ -950,6 +973,9 @@
         tier: st.tier,
         category: st.category || '',
         isCardGild: st.category === 'Cards',
+        w3QuickDip: Boolean(st.w3QuickDip),
+        focusW3: Boolean(st.focusW3) && !isW3Unlocked,
+        optional: Boolean(st.optional),
         manualToggleId: st.id,
         minObelisk: toNum(st.minObelisk, 0),
         reason: st.reason || ''
@@ -970,12 +996,14 @@
         deferredSteps: deferredSteps.slice(0, 3),
         cardGildChecklist: cardGildChecklist,
         platStratBudget: platStratBudget,
+        w3QuickDipActive: false,
+        priorityBanner: null,
         manualToggleId: null,
         sourceUrl: 'https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide'
       };
     }
 
-    var obNote = toNum(nextStep.minObelisk, 0) > ctx.obeliskLevel
+    var obNote = toNum(nextStep.minObelisk, 0) > ctx.obeliskLevel && !(nextStep.w3QuickDip && isW3Unlocked)
       ? ' (Unlocks at OB ' + nextStep.minObelisk + ')'
       : '';
 
@@ -990,6 +1018,8 @@
       deferredSteps: deferredSteps.slice(0, 3),
       cardGildChecklist: cardGildChecklist,
       platStratBudget: platStratBudget,
+      w3QuickDipActive: w3QuickDipActive,
+      priorityBanner: priorityBanner,
       manualToggleId: nextStep.id,
       externalTools: [
         { label: 'Transmuter vs BoP ↗', url: 'https://tabatkins.com/obelisk/transmuter/' },
@@ -2062,6 +2092,9 @@
       } else {
         cost = nextRegular.costNote;
         reason = nextRegular.reason || nextRegular.effect;
+      }
+      if (nextRegular.id === 'upgrade-telescope' && nextRegular.currentLevel === 13 && ctx.world >= 3) {
+        reason += ' Quick W3 Dip: gather 63,663 Jurassic Veins (Veinseeker + Bear w/ Chaos Totems) → Telescope Lv 14 → Orion Star (farm W2 F65/F69, avoid F67).';
       }
     } else if (holdSuperStars) {
       nextAction = 'Save Super Stars for Regular Upgrades';
@@ -4386,29 +4419,94 @@
       };
     }
 
+    if (gemId === 't4-defeat-ob42') {
+      var obTitle = (domains.obelisk && domains.obelisk.hasExportStats && domains.obelisk.nextAction)
+        ? domains.obelisk.nextAction
+        : ('Reset Contracts (Stargazing / Speed / Pickaxe Dmg) & push OB ' + (ctx.obeliskLevel + 1) + ' → OB 42');
+      return {
+        domain: 'obelisk',
+        badge: 'W3 Unlock Path',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Next: Unlock World 3',
+        title: obTitle,
+        cost: (domains.obelisk && domains.obelisk.hasExportStats && domains.obelisk.cost) ? domains.obelisk.cost : 'OB 42 Milestone',
+        reason: domains.gem.reason,
+        remainingSubSteps: [
+          'Build World 3 Construct (7,500 Gems)',
+          'Quick W3 Dip: 63,663 Jurassic Veins → Telescope Lv 14 → Orion Star'
+        ],
+        targetId: gemId
+      };
+    }
+
+    if (gemId === 't4-world-3') {
+      return {
+        domain: 'gem',
+        badge: 'W3 Quick Dip • OB 42+',
+        parentStep: 'Quick W3 Dip (OB 42+)',
+        subStepLabel: 'Sub-step 1 of 4',
+        title: 'Build World 3 Construct (7,500 Gems)',
+        cost: domains.gem.cost,
+        reason: domains.gem.reason,
+        remainingSubSteps: [
+          'Unlock Veins up to Jurassic',
+          'Gather 63,663 Jurassic Veins → Telescope Lv 14',
+          'Purchase Orion Star Access (3,500 Gems)'
+        ],
+        targetId: gemId
+      };
+    }
+
     if (gemId === 't4-orion-star') {
       var sg = domains.stargazing;
       var vu = sg.veinUpgrades || {};
       var jurassicDone = (vu.researchedCount || 0) >= 12;
       var regArr = toArray(s.stars_regular_upgrades_array);
       var teleLv = toNum(regArr[0], 0);
+      var orionDone = ctx.statsLower ? toNum(toArray(s.stars_star_level_array)[13], 0) >= 1 : false;
       var orionSteps = [
         { done: ctx.world >= 3, label: 'Build World 3 Monument' },
         { done: jurassicDone, label: 'Research Jurassic Vein (Construct)' },
         { done: teleLv >= 14, label: 'Farm 63,663 Jurassic Veins → Telescope Lv 14' },
-        { done: false, label: 'Discover Orion Star' }
+        { done: orionDone, label: 'Discover Orion Star' }
       ];
       var idx = orionSteps.findIndex(function (st) { return !st.done; });
       if (idx < 0) idx = orionSteps.length - 1;
+      var orionRem = orionSteps.slice(idx + 1).map(function (st) { return st.label; });
+      var hasUnfinishedPreW3 = Array.isArray(domains.gem.queue) && domains.gem.queue.some(function (q) {
+        return !q.w3QuickDip && q.minObelisk <= 41;
+      });
+      if (hasUnfinishedPreW3) {
+        orionRem.push('Resume remaining OB 37–42 checklist steps');
+      }
       return {
         domain: 'stargazing',
-        badge: 'Stargazing • Sub-step',
+        badge: 'W3 Quick Dip • Sub-step',
         parentStep: domains.gem.nextAction,
         subStepLabel: 'Sub-step ' + (idx + 1) + ' of ' + orionSteps.length,
         title: orionSteps[idx].label,
         cost: domains.gem.cost,
         reason: domains.gem.reason,
-        remainingSubSteps: orionSteps.slice(idx + 1).map(function (st) { return st.label; }),
+        remainingSubSteps: orionRem,
+        targetId: gemId
+      };
+    }
+
+    if (gemId === 't4-fishing-enhance') {
+      var fishSteps = [
+        'Reach ~200k Fishing Gems & Motley School Lv 1–2 (Minnie DLC on)',
+        'Turn in as many Notices as possible FIRST',
+        'Dump gems into Token Multiplier (+5%/lvl stimulus) → Remove W3 -30% Debuff'
+      ];
+      return {
+        domain: 'fishing',
+        badge: 'Fishing • Sub-step',
+        parentStep: domains.gem.nextAction,
+        subStepLabel: 'Sub-step 1 of ' + fishSteps.length,
+        title: fishSteps[0],
+        cost: domains.gem.cost,
+        reason: domains.gem.reason,
+        remainingSubSteps: fishSteps.slice(1),
         targetId: gemId
       };
     }
@@ -4540,9 +4638,12 @@
 
     // 1. Defeat next Obelisk right now if pickaxe damage + items is already enough!
     if (domains.obelisk && domains.obelisk.hasExportStats && domains.obelisk.canBeatWithItems) {
+      var obMilestoneTag = domains.obelisk.targetObelisk === 42
+        ? ' • Unlocks W3'
+        : (domains.obelisk.targetObelisk === 37 ? ' • Unlocks Fishing' : '');
       return finish({
         domain: 'obelisk',
-        badge: 'OB ' + domains.obelisk.targetObelisk + (domains.obelisk.minItemsMode === 'none' ? ' Ready!' : ' Ready (Items)'),
+        badge: 'OB ' + domains.obelisk.targetObelisk + (domains.obelisk.minItemsMode === 'none' ? ' Ready!' : ' Ready (Items)') + obMilestoneTag,
         title: domains.obelisk.withItemsTitle,
         cost: domains.obelisk.withItemsCost,
         reason: domains.obelisk.withItemsReason,
@@ -4602,7 +4703,7 @@
     if (domains.gem.manualToggleId) {
       return finish({
         domain: 'gem',
-        badge: 'Gems',
+        badge: domains.gem.w3QuickDipActive ? 'W3 Quick Dip' : 'Gems',
         title: domains.gem.nextAction,
         cost: domains.gem.cost,
         reason: domains.gem.reason,

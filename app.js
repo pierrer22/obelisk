@@ -1561,6 +1561,11 @@
     // 1. Gem Priority Card
     {
       const r = recs.gem;
+      const priorityBannerEl = r.priorityBanner
+        ? el('div', { className: `gem-priority-banner${r.w3QuickDipActive ? ' is-w3-dip' : ''}` }, [
+            el('span', { textContent: r.priorityBanner }),
+          ])
+        : null;
       const deferredList = Array.isArray(r.deferredSteps) ? r.deferredSteps : [];
       const deferredEl =
         deferredList.length > 0
@@ -1593,6 +1598,13 @@
                     }),
                     el('div', { className: 'gem-queue-body' }, [
                       el('div', { className: 'gem-queue-head' }, [
+                        q.w3QuickDip
+                          ? el('span', { className: 'badge badge-current', textContent: 'W3 Quick Dip' })
+                          : q.focusW3
+                          ? el('span', { className: 'badge badge-world', textContent: 'W3 Path' })
+                          : q.optional
+                          ? el('span', { className: 'badge badge-priority-optional', textContent: 'Optional' })
+                          : null,
                         q.isCardGild
                           ? el('span', { className: 'badge badge-repeatable', textContent: 'Card Gild' })
                           : null,
@@ -1646,6 +1658,7 @@
               }),
             ])
           : null,
+        priorityBannerEl,
         deferredEl,
         unifiedQueueEl,
         gemFooterEl,
@@ -1678,6 +1691,7 @@
                     }),
                   ])
                 : null,
+              priorityBannerEl,
               deferredEl,
               unifiedQueueEl,
               gemFooterEl,

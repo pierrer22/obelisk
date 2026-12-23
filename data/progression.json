@@ -534,10 +534,10 @@
       "world": "World 2",
       "summary": "Execute the World 1 Platinize Statues loop (Floor 60 down to Floor 1) and launch Fishing (OB37) through Tier 1 Docks.",
       "focusNow": [
-        "Pre/Post Plat: Gild Void, W1, W2, Penguin, Axolotl, Leprechaun (+ Leprechaun Skin) & unlock Polychrome Power.",
+        "Pre/Post Plat: Gild Void, W1, W2, Penguin, Axolotl, Leprechaun (+ Leprechaun Skin, optional Penguin Quest) & unlock Polychrome Power.",
         "Run Plat Strat: Void + Chain + Elixir drones on Floor 60 → Floor 1; max BoP Ore & Transmuter Bar Multi on Hygiene Plat.",
-        "OB37–42 Gem Sprint: Enable Arch Seconds from Lootbugs, fuel Bear+Frogger+Elixir, buy Whale Quest/Skin & gild Whale/Duck/Lootbug/Freebie/Relic/Store + Leprechaun's Legacy.",
-        "At OB37 (Fishing): Follow Let's Go Fishing sheet (upgrades only, no gems/notices yet); save Arch seconds while maxing Fragment → Stamina → XP."
+        "OB 37–42 Gem Sprint (W3 Unlock Path): Start Fishing (upgrades only — no gems/notices), enable Arch Seconds, fuel Bear+Frogger+Elixir, finish Minos Lv5 Gem Shop, Whale Quest/Skin → gild Whale/Duck/Lootbug → Leprechaun's Legacy → gild Freebie/Relic/Store → remaining Misc (skip Celio's Hat & Julk) → reset contracts & defeat OB 42.",
+        "If you defeat OB 42 early, skip briefly to the W3 Quick Dip (Build W3 Construct → 63,663 Jurassic Veins → Telescope Lv14 → Orion Star), then resume any unfinished OB 37–42 steps."
       ],
       "avoid": [
         "Do not hoard bars for all 9 statues at once — upgrade each statue as soon as you can afford it.",
@@ -609,7 +609,7 @@
             37,
             41
           ],
-          "details": "Enable Arch Seconds from Lootbugs. Run/fuel Bear + Frogger + Elixir (or Starburst when idle). Finish Minos Lv5 + outstanding Gem Shop upgrades (pickaxe dmg, bomb dmg/cap, freebie cap, items in chest). Buy Whale Quest & Whale Skin (-2 Lootbug gem cost), gild Whale, Duck, Lootbug, Freebie, Relic, and Store cards, and unlock Skill: Leprechaun's Legacy.",
+          "details": "Exact V1.5 order: (1) OB 37 setup — start Let's Go Fishing sheet (upgrades only), enable Arch Seconds, fuel Bear + Frogger + Elixir (Starburst when idle); (2) Finish Minos Lv5 + outstanding Gem Shop upgrades (pickaxe dmg, bomb dmg/cap, freebie cap, items in chest); (3) Whale Quest → Whale Skin → gild Whale, Duck, Lootbug; (4) Skill: Leprechaun's Legacy; (5) gild Freebie, Relic, Store → remaining Misc (skip Celio's Hat & Julk); (6) Reset contracts (Stargazing, Game Speed, Pickaxe Dmg) & push OB 42 to unlock W3.",
           "repeatable": false,
           "sourceTitle": "Post OB37 Plat Strat Checklist V1.5",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
@@ -623,7 +623,7 @@
             37,
             41
           ],
-          "details": "Reset contracts to focus Stargazing, Game Speed, and Pickaxe Damage. Gild remaining Misc (skip Celio's Hat & Julk), Ore, Bar, Bomb, Drone, Pet, Vein, Star, Arch, and Fishing cards. Buy remaining Pet Skins and Pet Quests (except Happy-Bot, Leprechaun, and Starfish).",
+          "details": "Comes AFTER pushing OB 42 (if OB 42 is reached early, jump briefly to the W3 Quick Dip first, then resume here). Gild remaining Ore, Bar, Bomb, Drone, Pet, Vein, Star, Arch, and Fishing cards. Buy remaining Pet Skins and Pet Quests (except Happy-Bot, Leprechaun, and Starfish).",
           "repeatable": false,
           "sourceTitle": "Post OB37 Plat Strat Checklist V1.5",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards"
@@ -637,24 +637,10 @@
             37,
             41
           ],
-          "details": "Buy all upgrades on Dock 1, gild fish cards, repeat through Dock 4. At Dock 4: if Poseidon Idol is maxed, return to Dock 1 to Polychrome Guppy → max Fishing With Friends (Lv 3) → Dock 4+; otherwise continue Dock 4+ → max 'With This Fish I Summon Two More Fish' (Lv 3) → Poly Guppy by end of Tier 1. Grab Fishing Rod Misc Card at Dock 2 (repeatedly tap Assign Fisher). Turn in Notices for main-game boosts.",
+          "details": "OB 37–41: follow Let's Go Fishing sheet for fish upgrades ONLY — do NOT spend gems and do NOT turn in notices yet (save notices for the OB 42+ ~200k Token Multiplier stimulus). Grab Fishing Rod Misc Card at Dock 2 (repeatedly tap Assign Fisher). At Dock 4: if Poseidon Idol is maxed, return to Dock 1 to Polychrome Guppy → max Fishing With Friends (Lv 3) → Dock 4+; otherwise continue Dock 4+ → max 'With This Fish I Summon Two More Fish' (Lv 3) → Poly Guppy by end of Tier 1.",
           "repeatable": false,
           "sourceTitle": "Progression Guide",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide"
-        },
-        {
-          "id": "max-dionysus-idol-and-arch-upgrades",
-          "title": "Post-Plat Arch: Buy Arch Upgrades, then max Dionysus & Minos",
-          "category": "Archaeology",
-          "priority": "high",
-          "obeliskRange": [
-            37,
-            41
-          ],
-          "details": "Save Arch seconds from Lootbugs while maxing Arch Gem Upgrades (~78,327 gems total: Fragment 20,790 → Stamina 39,320 → XP 18,217). At Lv55 (going for Dionysus Epic Idol, needs Void Drone 15 + Gen Lv20 + Vydn Misc card), switch build to max Luck + max Perception + rest Strength and grab Block Bonker. Once Dionysus Lv5 is maxed, switch to max Luck + 50/50 Str/Agi until Lv60 (do NOT buy Avada — save SP for Fishing). At Lv60, switch to max Luck / max Strength.",
-          "repeatable": false,
-          "sourceTitle": "Archaeology Guide",
-          "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide"
         }
       ]
     },
@@ -705,6 +691,20 @@
           "repeatable": false,
           "sourceTitle": "Post OB37 Plat Strat Checklist V1.5",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide"
+        },
+        {
+          "id": "max-dionysus-idol-and-arch-upgrades",
+          "title": "Post-Plat Arch: Buy Arch Upgrades, then max Dionysus & Minos",
+          "category": "Archaeology",
+          "priority": "high",
+          "obeliskRange": [
+            42,
+            59
+          ],
+          "details": "Save Arch seconds from Lootbugs while maxing Arch Gem Upgrades (~78,327 gems total: Fragment 20,790 → Stamina 39,320 → XP 18,217). At Lv55 (going for Dionysus Epic Idol, needs Void Drone 15 + Gen Lv20 + Vydn Misc card), switch build to max Luck + max Perception + rest Strength and grab Block Bonker. Once Dionysus Lv5 is maxed, switch to max Luck + 50/50 Str/Agi until Lv60 (do NOT buy Avada — save SP for Fishing). At Lv60, switch to max Luck / max Strength.",
+          "repeatable": false,
+          "sourceTitle": "Archaeology Guide",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide"
         },
         {
           "id": "run-the-4-lootbug-trades",
@@ -1314,9 +1314,9 @@
           "obeliskNote": "OB 35–42",
           "bullets": [
             "Pre/Post Plat: Gild Void, W1, W2, Penguin, Axolotl, Leprechaun; buy Leprechaun Skin (+1% Rainbow Chance) & optional Penguin Quest; unlock Polychrome Power.",
-            "OB37+: Start Let's Go Fishing sheet (upgrades only; no gems/notices yet) and enable Arch Seconds from Lootbugs.",
-            "Run/fuel Bear + Frogger + Elixir (Starburst when idle); buy Minos Lv5 + remaining Pickaxe/Bomb/Freebie/Chest gem upgrades.",
-            "Gem-gain priority: Whale Quest → Whale Skin → gild Whale, Duck, Lootbug → Leprechaun's Legacy → gild Freebie, Relic, Store → gild remaining cards (skip Celio's Hat & Julk) & Pet Skins/Quests (except Happy-Bot, Leprechaun, Starfish)."
+            "OB 37 Setup: Start Let's Go Fishing sheet (fish upgrades ONLY — no gems/notices yet), enable Arch Seconds from Lootbugs, and fuel Bear + Frogger + Elixir (Starburst when idle).",
+            "W3 Unlock Sprint: Finish Minos Lv5 + Gem Shop (Pickaxe/Bomb/Freebie/Chest) → Whale Quest → Whale Skin → gild Whale, Duck, Lootbug → Leprechaun's Legacy → gild Freebie, Relic, Store → remaining Misc (skip Celio's Hat & Julk) → reset contracts (Stargazing, Game Speed, Pickaxe Dmg) & defeat OB 42.",
+            "If you defeat OB 42 early, jump briefly to Section 2 (W3 Quick Dip) to build W3 & unlock Orion Star, then resume remaining gilds/pet skins/quests (skip Happy-Bot, Leprechaun, Starfish)."
           ]
         },
         {

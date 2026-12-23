@@ -1916,6 +1916,21 @@ select {
   color: var(--text-primary);
 }
 
+.gem-priority-banner {
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--accent-cyan-soft);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.gem-priority-banner.is-w3-dip {
+  background: var(--accent-amber-soft);
+  border-color: var(--accent-amber);
+}
+
 .gem-deferred-box {
   display: flex;
   flex-direction: column;

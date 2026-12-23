@@ -966,7 +966,8 @@ window.IOM_ADVISOR_CATALOG = {
         "index": null,
         "value": 1
       },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide",
+      "optional": true
     },
     {
       "id": "t3-items-in-chests-13",
@@ -1092,7 +1093,8 @@ window.IOM_ADVISOR_CATALOG = {
         "index": 1,
         "value": 9
       },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide",
+      "focusW3": true
     },
     {
       "id": "t3-skill-poly-power",
@@ -1110,11 +1112,66 @@ window.IOM_ADVISOR_CATALOG = {
         "index": 41,
         "value": 1
       },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide",
+      "focusW3": true
+    },
+    {
+      "id": "gild-void-misc-card",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild Void Portal Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Void Portal Multiplier 1.05x → 1.10x Gilded → 1.20x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 39
+    },
+    {
+      "id": "gild-world1-misc-card",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild World 1 Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Golden Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 40
+    },
+    {
+      "id": "gild-world2-misc-card",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
+      "minObelisk": 35,
+      "maxObelisk": 42,
+      "title": "Gild World 2 Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Rainbow Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 41
     },
     {
       "id": "gild-penguin-pet-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
       "title": "Gild Penguin Pet Card",
@@ -1128,33 +1185,29 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 39
+      "order": 42
     },
     {
-      "id": "buy-leprechaun-skin",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "id": "gild-axolotl-pet-card",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
-      "title": "Buy Leprechaun Skin (Plutonium Paddy)",
-      "costGems": 1900,
-      "costDisplay": "1,900 Gems",
-      "category": "Pets",
-      "reason": "Rainbow Floor Chance +1% & Leprechaun Level Up Chance +15% (unlocks at Leprechaun Lv 5).",
+      "title": "Gild Axolotl Pet Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Bar Craft Cost -3% → -6% Gilded → -10% Polychrome.",
       "check": {
-        "type": "pet_skin_a_owned",
-        "index": 9,
+        "type": "manual",
+        "index": null,
         "value": 1
       },
-      "requires": {
-        "petIndex": 9,
-        "minLevel": 5
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 40
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 43
     },
     {
       "id": "gild-leprechaun-pet-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
       "title": "Gild Leprechaun Pet Card",
@@ -1172,105 +1225,33 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 41
-    },
-    {
-      "id": "gild-world1-misc-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Gild World 1 Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Golden Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 42
-    },
-    {
-      "id": "gild-world2-misc-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Gild World 2 Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Rainbow Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 43
-    },
-    {
-      "id": "gild-void-misc-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Gild Void Portal Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Void Portal Multiplier 1.05x → 1.10x Gilded → 1.20x Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
       "order": 44
     },
     {
-      "id": "gild-axolotl-pet-card",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "id": "buy-leprechaun-skin",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
-      "title": "Gild Axolotl Pet Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Bar Craft Cost -3% → -6% Gilded → -10% Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 45
-    },
-    {
-      "id": "buy-axolotl-skin",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
-      "minObelisk": 35,
-      "maxObelisk": 42,
-      "title": "Buy Axolotl Skin (Dorp)",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
+      "title": "Buy Leprechaun Skin (Plutonium Paddy)",
+      "costGems": 1900,
+      "costDisplay": "1,900 Gems",
       "category": "Pets",
-      "reason": "Fuel Duration +10% & Axolotl Level Up Chance +15% (unlocks at Axolotl Lv 5).",
+      "reason": "Rainbow Floor Chance +1% & Leprechaun Level Up Chance +15% (unlocks at Leprechaun Lv 5).",
       "check": {
         "type": "pet_skin_a_owned",
-        "index": 5,
+        "index": 9,
         "value": 1
       },
       "requires": {
-        "petIndex": 5,
+        "petIndex": 9,
         "minLevel": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 46
+      "order": 45
     },
     {
       "id": "buy-penguin-quest",
-      "tier": "Post-Plat Cleanup (OB 35-42)",
+      "tier": "Pre/Post Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
       "title": "Buy Penguin Quest (Count Waddle — Optional)",
@@ -1288,161 +1269,52 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 10
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 47
+      "order": 46,
+      "optional": true
     },
     {
       "id": "t4-lootbug-buffs",
-      "order": 48,
-      "tier": "Tier 4 (OB 37-59)",
+      "order": 47,
+      "tier": "Post-Plat Beginnings (OB 37-42)",
       "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Lootbug Buffs: 10x Bomb, Relics & Enable Arch Seconds",
+      "maxObelisk": 42,
+      "title": "OB 37 Setup: Start Fishing (Upgrades Only), Arch Seconds & Bear/Frogger/Elixir",
       "costGems": 115,
       "costDisplay": "115+ Gems (ongoing)",
       "category": "Lootbugs",
-      "reason": "Enable Arch Seconds from Lootbugs at OB37; keep buying 10x Bomb Recharge, Relic Chests, and Arch Seconds (add Fishing Ticks after 30–50k Fishing gems).",
+      "reason": "At OB 37: follow Let's Go Fishing sheet (fish upgrades only — no gems or notices yet), enable Arch Seconds from Lootbugs, and run/fuel Bear + Frogger + Elixir (Starburst when idle).",
       "check": {
         "type": "manual",
         "index": null,
         "value": 1
       },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide",
+      "focusW3": true
     },
     {
-      "id": "gild-freebie-misc-card",
-      "tier": "Tier 4 (OB 37-59)",
+      "id": "t4-outstanding-gem-shop",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
       "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Gild Freebie Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Freebie Gems +1 → +2 Gilded → +4 Polychrome.",
+      "maxObelisk": 42,
+      "focusW3": true,
+      "title": "Buy Outstanding Gem Shop Upgrades (Minos Lv 5)",
+      "costGems": 0,
+      "costDisplay": "Varies (Gem Shop)",
+      "category": "Gem Upgrade",
+      "reason": "Requires Minos Lv 5: buy remaining Pickaxe Damage, Bomb Damage/Cap, Freebie Cap, and Items in Chests. Pickaxe & Bomb Damage directly help beat OB 42 and enter W3.",
       "check": {
         "type": "manual",
         "index": null,
         "value": 1
       },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 49
-    },
-    {
-      "id": "buy-whale-skin",
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Buy Whale Skin (Meltdown Moby)",
-      "costGems": 1600,
-      "costDisplay": "1,600 Gems",
-      "category": "Pets",
-      "reason": "Lootbug Gem Cost -2 & Whale Level Up Chance +15% (unlocks at Whale Lv 5).",
-      "check": {
-        "type": "pet_skin_a_owned",
-        "index": 6,
-        "value": 1
-      },
-      "requires": {
-        "petIndex": 6,
-        "minLevel": 5
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 50
-    },
-    {
-      "id": "gild-lootbug-misc-card",
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Gild Lootbug Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Lootbug Loot Multiplier +10% → +20% Gilded → +30% Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 51
-    },
-    {
-      "id": "gild-duck-pet-card",
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Gild Duck Pet Card",
-      "costGems": 1050,
-      "costDisplay": "1,050 Gems",
-      "category": "Cards",
-      "reason": "Lootbug Spawn Rate +5% → +10% Gilded → +15% Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 52
-    },
-    {
-      "id": "gild-whale-pet-card",
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Gild Whale Pet Card",
-      "costGems": 1650,
-      "costDisplay": "1,650 Gems",
-      "category": "Cards",
-      "reason": "Triple Lootbug Chance +5% → +10% Gilded → +15% Polychrome.",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 53
-    },
-    {
-      "id": "gild-store-misc-card",
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Gild Store Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Freebie Timer -2s → -4s Gilded → -6s Polychrome (very easy Polychrome).",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 54
-    },
-    {
-      "id": "gild-relic-misc-card",
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Gild Relic Misc Card",
-      "costGems": 1500,
-      "costDisplay": "1,500 Gems",
-      "category": "Cards",
-      "reason": "Freebie Bonus Relic Chance +1% → +2% Gilded → +4% Polychrome (very easy Polychrome).",
-      "check": {
-        "type": "manual",
-        "index": null,
-        "value": 1
-      },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 55
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide",
+      "order": 48
     },
     {
       "id": "buy-whale-quest",
-      "tier": "Tier 4 (OB 37-59)",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
       "minObelisk": 37,
-      "maxObelisk": 59,
+      "maxObelisk": 42,
       "title": "Buy Whale Quest (Blubbercore)",
       "costGems": 4500,
       "costDisplay": "4,500 Gems",
@@ -1458,14 +1330,172 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 10
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 56
+      "order": 49,
+      "focusW3": true
+    },
+    {
+      "id": "buy-whale-skin",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "title": "Buy Whale Skin (Meltdown Moby)",
+      "costGems": 1600,
+      "costDisplay": "1,600 Gems",
+      "category": "Pets",
+      "reason": "Lootbug Gem Cost -2 & Whale Level Up Chance +15% (unlocks at Whale Lv 5).",
+      "check": {
+        "type": "pet_skin_a_owned",
+        "index": 6,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 6,
+        "minLevel": 5
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 50,
+      "focusW3": true
+    },
+    {
+      "id": "gild-whale-pet-card",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "title": "Gild Whale Pet Card",
+      "costGems": 1650,
+      "costDisplay": "1,650 Gems",
+      "category": "Cards",
+      "reason": "Triple Lootbug Chance +5% → +10% Gilded → +15% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 51,
+      "focusW3": true
+    },
+    {
+      "id": "gild-duck-pet-card",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "title": "Gild Duck Pet Card",
+      "costGems": 1050,
+      "costDisplay": "1,050 Gems",
+      "category": "Cards",
+      "reason": "Lootbug Spawn Rate +5% → +10% Gilded → +15% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 52,
+      "focusW3": true
+    },
+    {
+      "id": "gild-lootbug-misc-card",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "title": "Gild Lootbug Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Lootbug Loot Multiplier +10% → +20% Gilded → +30% Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 53,
+      "focusW3": true
+    },
+    {
+      "id": "t4-skill-leprechauns-legacy",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "focusW3": true,
+      "title": "Skill: Leprechaun's Legacy",
+      "costGems": 5625,
+      "costDisplay": "5,625 Gems (45 SP)",
+      "category": "Skill",
+      "reason": "1.10x All Star Multi, Vein Income Multi, Golden Floor Multi, and Bomb Recharge Rate.",
+      "check": {
+        "type": "skill_owned",
+        "index": 55,
+        "value": 1,
+        "skillId": "leprechauns-legacy"
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Skill-Tree",
+      "order": 54
+    },
+    {
+      "id": "gild-freebie-misc-card",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "title": "Gild Freebie Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Freebie Gems +1 → +2 Gilded → +4 Polychrome.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 55,
+      "focusW3": true
+    },
+    {
+      "id": "gild-relic-misc-card",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "title": "Gild Relic Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Freebie Bonus Relic Chance +1% → +2% Gilded → +4% Polychrome (very easy Polychrome).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 56,
+      "focusW3": true
+    },
+    {
+      "id": "gild-store-misc-card",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "title": "Gild Store Misc Card",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Cards",
+      "reason": "Freebie Timer -2s → -4s Gilded → -6s Polychrome (very easy Polychrome).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
+      "order": 57,
+      "focusW3": true
     },
     {
       "id": "gild-remaining-misc-cards",
-      "tier": "Tier 4 (OB 37-59)",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
       "minObelisk": 37,
-      "maxObelisk": 59,
-      "title": "Gild Remaining Misc Cards (skip Celio's Hat & Julk)",
+      "maxObelisk": 42,
+      "title": "Gild All Remaining Misc Cards (Skip Celio's Hat & Julk)",
       "costGems": 1500,
       "costDisplay": "1,500 Gems each",
       "category": "Cards",
@@ -1476,11 +1506,68 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 57
+      "order": 58
+    },
+    {
+      "id": "t4-defeat-ob42",
+      "tier": "Post-Plat Beginnings (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 42,
+      "focusW3": true,
+      "title": "Reset Contracts (Stargazing / Speed / Pickaxe Dmg) & Defeat OB 42",
+      "costGems": 0,
+      "costDisplay": "OB 42 Milestone",
+      "category": "Core",
+      "reason": "Before the long 'Gild All Remaining' grind, reset contracts for Stargazing, Game Speed & Pickaxe Damage and push Obelisks to OB 42 to unlock World 3.",
+      "check": {
+        "type": "obelisk_gte",
+        "index": null,
+        "value": 42
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+      "order": 59
+    },
+    {
+      "id": "t4-world-3",
+      "tier": "Quick W3 Dip (OB 42+)",
+      "minObelisk": 42,
+      "maxObelisk": 59,
+      "w3QuickDip": true,
+      "title": "Build World 3 Construct (Unlock W3)",
+      "costGems": 7500,
+      "costDisplay": "7,500 Gems + Veins",
+      "category": "Construct",
+      "reason": "OB 42+ Quick W3 Dip: build W3 Monument (7,500 Gems + 750k Valley/Jungle/Volcano Veins), grab Orion Star, then resume remaining OB 37–42 steps.",
+      "check": {
+        "type": "world_gte",
+        "index": null,
+        "value": 3
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Construct#Monuments",
+      "order": 60
+    },
+    {
+      "id": "t4-orion-star",
+      "order": 61,
+      "tier": "Quick W3 Dip (OB 42+)",
+      "minObelisk": 42,
+      "maxObelisk": 59,
+      "title": "Quick W3 Dip: Veins to Jurassic (63,663) → Telescope Lv 14 → Orion Star",
+      "costGems": 3500,
+      "costDisplay": "3,500 Gems",
+      "category": "Stargazing",
+      "reason": "Unlock all veins up to Jurassic, gather 63,663 Jurassic Veins (Veinseeker + Bear w/ Chaos Totems), upgrade Telescope to Lv 14, and buy Orion Star (100x craft & golden ore chance; farm W2 floors 65 & 69, avoid 67).",
+      "check": {
+        "type": "star_level_gte",
+        "index": 13,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide",
+      "w3QuickDip": true
     },
     {
       "id": "gild-remaining-all-cards",
-      "tier": "Tier 4 (OB 37-59)",
+      "tier": "Post-Plat Completionist Grind (OB 37-42)",
       "minObelisk": 37,
       "maxObelisk": 59,
       "title": "Gild Remaining Ore, Bar, Bomb, Drone, Pet, Vein, Star, Arch & Fishing Cards",
@@ -1494,37 +1581,95 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 58
+      "order": 62
     },
     {
-      "id": "t4-orion-star",
-      "order": 59,
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 42,
+      "id": "buy-axolotl-skin",
+      "tier": "Post-Plat Completionist Grind (OB 37-42)",
+      "minObelisk": 37,
       "maxObelisk": 59,
-      "title": "Quick W3 Dip: 63,663 Jurassic Veins → Telescope 14 → Orion Star",
-      "costGems": 3500,
-      "costDisplay": "3,500 Gems",
-      "category": "Stargazing",
-      "reason": "Gather 63,663 Jurassic Veins (Veinseeker + Bear w/ Chaos Totems), upgrade Telescope to Lv 14, and buy Orion Star (farm W2 floors 65/69, avoid 67 penalty).",
+      "title": "Buy Axolotl Skin (Dorp)",
+      "costGems": 1500,
+      "costDisplay": "1,500 Gems",
+      "category": "Pets",
+      "reason": "Fuel Duration +10% & Axolotl Level Up Chance +15% (unlocks at Axolotl Lv 5).",
+      "check": {
+        "type": "pet_skin_a_owned",
+        "index": 5,
+        "value": 1
+      },
+      "requires": {
+        "petIndex": 5,
+        "minLevel": 5
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 63
+    },
+    {
+      "id": "buy-remaining-pet-skins",
+      "tier": "Post-Plat Completionist Grind (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Buy All Remaining Pet Skins",
+      "costGems": 0,
+      "costDisplay": "Varies (Pets)",
+      "category": "Pets",
+      "reason": "Buy remaining Pet Skins alongside Obelisk pushes and W3 prep.",
       "check": {
         "type": "manual",
         "index": null,
         "value": 1
       },
-      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 64
+    },
+    {
+      "id": "buy-remaining-pet-quests",
+      "tier": "Post-Plat Completionist Grind (OB 37-42)",
+      "minObelisk": 37,
+      "maxObelisk": 59,
+      "title": "Buy All Remaining Pet Quests (Skip Happy-Bot, Leprechaun & Starfish)",
+      "costGems": 0,
+      "costDisplay": "Varies (Pets)",
+      "category": "Pets",
+      "reason": "Complete remaining Pet Quests except Happy-Bot, Leprechaun, and Starfish.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
+      "order": 65
+    },
+    {
+      "id": "t4-dionysus-idol",
+      "tier": "OB 42+ Archaeology Subsection",
+      "minObelisk": 42,
+      "maxObelisk": 59,
+      "title": "Unlock & Max Dionysus Idol (Lv 5) + Block Bonker",
+      "costGems": 0,
+      "costDisplay": "Epic Frags (Arch Lv 55+)",
+      "category": "Archaeology",
+      "reason": "At Arch Lv 55+ (needs Void Drone Grade 15), switch to Max Luck + Max Perception + rest Strength and grab Block Bonker to max Dionysus Lv 5 (+5 Coal Cap, +5 Drone Grade Cap). Pair with ~1 Generator upgrade/day.",
+      "check": {
+        "type": "idol_gte",
+        "index": 12,
+        "value": 5
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide",
+      "order": 66
     },
     {
       "id": "t4-arch-gem-upgrades",
-      "order": 60,
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
+      "order": 67,
+      "tier": "OB 42+ Archaeology Subsection",
+      "minObelisk": 42,
       "maxObelisk": 59,
       "title": "Arch Gem Upgrades: Fragment → Stamina → XP (Save Arch Seconds)",
       "costGems": 78327,
       "costDisplay": "~78,327 Gems",
       "category": "Archaeology",
-      "reason": "Exact order: Fragment (20,790) → Stamina (39,320) → XP (18,217). Save Arch seconds until all 3 are maxed.",
+      "reason": "Switch build to Max Luck + 50/50 Str/Agi until Lv 60 (skip Avada to save SP for Fishing). Exact gem order: Fragment (20,790) → Stamina (39,320) → XP (18,217). Save Arch seconds until all 3 are maxed.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1534,9 +1679,9 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t4-gen-20",
-      "order": 61,
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
+      "order": 68,
+      "tier": "OB 42+ Archaeology Subsection",
+      "minObelisk": 42,
       "maxObelisk": 59,
       "title": "Upgrade Generator to Level 20 + Vydn Misc Card",
       "costGems": 18105,
@@ -1552,15 +1697,15 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t4-fishing-30k-50k",
-      "order": 62,
-      "tier": "Tier 4 (OB 37-59)",
-      "minObelisk": 37,
+      "order": 69,
+      "tier": "OB 42+ Fishing Subsection",
+      "minObelisk": 42,
       "maxObelisk": 59,
       "title": "Spend 30–50k Gems on Fishing → Enable Lootbug Fishing Ticks",
       "costGems": 40000,
       "costDisplay": "30,000–50,000 Gems",
       "category": "Fishing",
-      "reason": "After Lv60 Arch, dump gems into Fishing via Let's Go Fishing sheet; enable Fishing Ticks from Lootbugs at 30–50k spent.",
+      "reason": "At Arch Lv 60 (switch to Max Luck / Max Strength), dump gems into Fishing via Let's Go Fishing sheet; enable Fishing Ticks from Lootbugs at 30–50k spent and follow the 7-step Phase 1 Fishing skill order.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1570,25 +1715,43 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t4-fishing-enhance",
-      "order": 63,
-      "tier": "Tier 4 (OB 37-59)",
+      "order": 70,
+      "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "~200k Fishing Gems → Notice Token Stimulus → Remove W3 Debuff",
+      "title": "~200k Fishing Gems → Turn In Notices FIRST → Token Multiplier Stimulus → Remove W3 Debuff",
       "costGems": 200000,
       "costDisplay": "~200,000+ Gems",
       "category": "Fishing",
       "reason": "At Motley School Lv 1–2 (~200k gems, Minnie DLC on), turn in Notices FIRST then buy Token Multiplier (+5%/lvl stimulus) to remove W3 -30% speed debuff.",
       "check": {
-        "type": "manual",
-        "index": null,
+        "type": "fishing_notice_gte",
+        "index": 14,
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
     },
     {
+      "id": "t4-fishing-t1-docks-and-notices",
+      "tier": "OB 42+ Fishing Subsection",
+      "minObelisk": 42,
+      "maxObelisk": 59,
+      "title": "Finish T1 Docks 1–5, Phase 2 Fishing Skills & Pre-Debuff Notices",
+      "costGems": 0,
+      "costDisplay": "Fishing + SP",
+      "category": "Fishing",
+      "reason": "Get all Fishing upgrades from Docks 1–5 (T1), finish Friendship Ended Lv 2–3 → Motley School Lv 3 → Completionist Gatekeeper Lv 1–3, and max all Notice upgrades prior to W3 Debuff.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Fishing",
+      "order": 71
+    },
+    {
       "id": "t5-w3-statues",
-      "order": 64,
+      "order": 72,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1606,7 +1769,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-tributes-p1",
-      "order": 65,
+      "order": 73,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1624,7 +1787,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-w3-gild-plat-2-4",
-      "order": 66,
+      "order": 74,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1642,7 +1805,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-tributes-p2",
-      "order": 67,
+      "order": 75,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1660,7 +1823,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-fishing-enhance-2m",
-      "order": 68,
+      "order": 76,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1678,7 +1841,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-cthulhu-t1-t2",
-      "order": 69,
+      "order": 77,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1696,7 +1859,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-gild-rest-leg-fish",
-      "order": 70,
+      "order": 78,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1714,7 +1877,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-w3-plat-5-9",
-      "order": 71,
+      "order": 79,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 62,
       "maxObelisk": 65,
