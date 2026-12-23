@@ -2628,6 +2628,17 @@
           })
         );
       }
+      const mcsTop = recs.gem && recs.gem.miscCardsSummary ? recs.gem.miscCardsSummary : null;
+      if (mcsTop && mcsTop.totalObtainAvailable > 0) {
+        trackerButtons.push(
+          el('button', {
+            type: 'button',
+            className: 'manual-tracker-btn',
+            textContent: `🃏 Misc Cards (${mcsTop.unobtainedCount} free • ${mcsTop.ungildedHighCount} gild)`,
+            onClick: () => openCardAndDrawer('advisor-card-gem', 'gem-misc-cards-drawer'),
+          })
+        );
+      }
       if (archUpgs.length > 0) {
         trackerButtons.push(
           el('button', {
@@ -2831,6 +2842,92 @@
             ])
           : null;
 
+      const mcs = r.miscCardsSummary;
+      const renderMiscGildRow = (c) =>
+        el('label', { className: `code-row ${c.gilded ? 'is-redeemed' : ''}` }, [
+          el('input', {
+            type: 'checkbox',
+            checked: Boolean(c.gilded),
+            onChange: () => toggleManualOwned('ownedGems', c.gildToggleId, `Gilded ${c.name} Misc Card`),
+          }),
+          el('div', { className: 'code-row-body' }, [
+            el('div', { className: 'code-row-head' }, [
+              el('span', { className: 'code-pill', textContent: c.name }),
+              el('span', { className: 'badge badge-ob', textContent: `Poly ${c.polyOdds}` }),
+              el('span', { className: 'badge badge-muted', textContent: `${c.gildGemCost.toLocaleString('en-US')} Gems` }),
+              !c.obtained && !c.gilded
+                ? el('span', { className: 'badge badge-priority-optional', textContent: 'Need base' })
+                : null,
+            ]),
+            el('div', {
+              className: 'advisor-subbox-note',
+              textContent: `${c.effectStandard} → ${c.effectGilded} → ${c.effectPoly}`,
+            }),
+          ]),
+        ]);
+
+      const renderMiscObtainRow = (c, isLocked) =>
+        el('label', { className: `code-row ${c.obtained ? 'is-redeemed' : ''} ${isLocked ? 'is-locked' : ''}` }, [
+          !isLocked
+            ? el('input', {
+                type: 'checkbox',
+                checked: Boolean(c.obtained),
+                onChange: () => toggleManualOwned('ownedGems', c.obtainToggleId, `Obtained ${c.name} Misc Card`),
+              })
+            : null,
+          el('div', { className: 'code-row-body' }, [
+            el('div', { className: 'code-row-head' }, [
+              el('span', { className: 'code-pill', textContent: c.name }),
+              isLocked
+                ? el('span', { className: 'badge badge-muted', textContent: c.requiresLabel })
+                : el('span', { className: 'badge badge-ob', textContent: c.stdOdds }),
+              isLocked && c.gildTier !== 'skip'
+                ? el('span', { className: 'badge badge-world', textContent: `Poly ${c.polyOdds}` })
+                : null,
+            ]),
+            el('div', {
+              className: 'advisor-subbox-note',
+              textContent: `${c.howToObtain} • ${c.effectStandard}`,
+            }),
+          ]),
+        ]);
+
+      const miscCardsDrawerEl =
+        mcs && (mcs.obtainAvailable.length > 0 || mcs.obtainUpcoming.length > 0)
+          ? el('details', { className: 'advisor-queue-details', id: 'gem-misc-cards-drawer' }, [
+              el('summary', {
+                textContent: `🃏 Misc Cards (${mcs.unobtainedCount} to obtain • ${mcs.ungildedHighCount} worth gilding)`,
+              }),
+              el('div', { className: 'codes-drawer-list' }, [
+                mcs.gildHighAvailable.length > 0
+                  ? el('div', {
+                      className: 'codes-section-label',
+                      textContent: `Worth Gilding — Trivial to Polychrome (${mcs.remainingHighGems.toLocaleString('en-US')} Gems left)`,
+                    })
+                  : null,
+                ...mcs.gildHighAvailable.map((c) => renderMiscGildRow(c)),
+                mcs.gildPolyCountAvailable.length > 0
+                  ? el('div', {
+                      className: 'codes-section-label',
+                      textContent: `Cheap Poly Card Count — Trivial to Polychrome (1,500 Gems each)`,
+                    })
+                  : null,
+                ...mcs.gildPolyCountAvailable.map((c) => renderMiscGildRow(c)),
+                mcs.obtainAvailable.length > 0
+                  ? el('div', {
+                      className: 'codes-section-label',
+                      textContent: `Misc Cards to Obtain (Free — Unlocked Now)`,
+                    })
+                  : null,
+                ...mcs.obtainAvailable.map((c) => renderMiscObtainRow(c, false)),
+                mcs.obtainUpcoming.length > 0
+                  ? el('div', { className: 'codes-section-label', textContent: 'Upcoming (Locked)' })
+                  : null,
+                ...mcs.obtainUpcoming.map((c) => renderMiscObtainRow(c, true)),
+              ]),
+            ])
+          : null;
+
       const buildGemActions = () =>
         r.manualToggleId
           ? el('div', { className: 'advisor-card-actions' }, [
@@ -2872,6 +2969,7 @@
         deferredEl,
         unifiedQueueEl,
         codesDrawerEl,
+        miscCardsDrawerEl,
         gemFooterEl,
       ]);
 
@@ -2898,6 +2996,7 @@
               deferredEl,
               unifiedQueueEl,
               codesDrawerEl,
+              miscCardsDrawerEl,
               gemFooterEl,
             ]
       );

@@ -1477,6 +1477,94 @@
       sourceUrl: (codesCatalog && codesCatalog.sourceUrl) || 'https://shminer.miraheze.org/wiki/Codes'
     };
 
+    var miscCatalog = catalog && catalog.miscCardsCatalog;
+    var ownedGems = (ctx.manualState && ctx.manualState.ownedGems) || {};
+    var miscList = (miscCatalog && Array.isArray(miscCatalog.cards)) ? miscCatalog.cards : [];
+    var miscGildCost = toNum(miscCatalog && miscCatalog.gildGemCost, 1500);
+    var miscObtainAvail = [];
+    var miscObtainUpcoming = [];
+    var miscGildHighAvail = [];
+    var miscGildPolyAvail = [];
+    var miscGildUpcoming = [];
+    var miscObtainedCount = 0;
+    var miscGildedHighCount = 0;
+    var miscGildedPolyCount = 0;
+    for (var mci = 0; mci < miscList.length; mci++) {
+      var mc = miscList[mci];
+      var mcMinOb = toNum(mc.minObelisk, 15);
+      var mcMinW = toNum(mc.minWorld, 1);
+      var mcUnlocked = (ctx.obeliskLevel >= mcMinOb) && (ctx.world >= mcMinW);
+      var obtainToggleId = 'misc-obtain-' + mc.id;
+      var gildToggleId = 'misc-gild-' + mc.id;
+      var mcObtained = Boolean(ownedGems[obtainToggleId] || (mc.id === 'code' && ownedGems['code-ob15-misc-card']));
+      var mcGilded = Boolean(ownedGems[gildToggleId]);
+      var mcRow = {
+        id: mc.id,
+        name: mc.name,
+        minObelisk: mcMinOb,
+        minWorld: mcMinW,
+        requiresLabel: mc.requiresLabel || ('OB ' + mcMinOb),
+        howToObtain: mc.howToObtain || '',
+        stdOdds: mc.stdOdds || '',
+        polyOdds: mc.polyOdds || '',
+        effectStandard: mc.effectStandard || '',
+        effectGilded: mc.effectGilded || '',
+        effectPoly: mc.effectPoly || '',
+        gildGemCost: toNum(mc.gildGemCost, miscGildCost),
+        gildTier: mc.gildTier || 'skip',
+        obtainToggleId: obtainToggleId,
+        gildToggleId: gildToggleId,
+        obtained: mcObtained,
+        gilded: mcGilded,
+        unlocked: mcUnlocked
+      };
+      if (mcUnlocked) {
+        miscObtainAvail.push(mcRow);
+        if (mcObtained) miscObtainedCount++;
+        if (mc.gildTier === 'high') {
+          miscGildHighAvail.push(mcRow);
+          if (mcGilded) miscGildedHighCount++;
+        } else if (mc.gildTier === 'poly_count') {
+          miscGildPolyAvail.push(mcRow);
+          if (mcGilded) miscGildedPolyCount++;
+        }
+      } else {
+        miscObtainUpcoming.push(mcRow);
+        if (mc.gildTier !== 'skip') miscGildUpcoming.push(mcRow);
+      }
+    }
+    var sortMisc = function (doneKey) {
+      return function (a, b) {
+        if (Boolean(a[doneKey]) !== Boolean(b[doneKey])) return a[doneKey] ? 1 : -1;
+        if (a.minWorld !== b.minWorld) return a.minWorld - b.minWorld;
+        return a.minObelisk - b.minObelisk;
+      };
+    };
+    miscObtainAvail.sort(sortMisc('obtained'));
+    miscGildHighAvail.sort(sortMisc('gilded'));
+    miscGildPolyAvail.sort(sortMisc('gilded'));
+    var ungildedHighCount = Math.max(0, miscGildHighAvail.length - miscGildedHighCount);
+    var ungildedPolyCount = Math.max(0, miscGildPolyAvail.length - miscGildedPolyCount);
+    var miscCardsSummary = {
+      obtainAvailable: miscObtainAvail,
+      obtainUpcoming: miscObtainUpcoming,
+      gildHighAvailable: miscGildHighAvail,
+      gildPolyCountAvailable: miscGildPolyAvail,
+      gildUpcoming: miscGildUpcoming,
+      obtainedCount: miscObtainedCount,
+      totalObtainAvailable: miscObtainAvail.length,
+      unobtainedCount: Math.max(0, miscObtainAvail.length - miscObtainedCount),
+      gildedHighCount: miscGildedHighCount,
+      ungildedHighCount: ungildedHighCount,
+      totalGildHighAvailable: miscGildHighAvail.length,
+      gildedPolyCount: miscGildedPolyCount,
+      ungildedPolyCount: ungildedPolyCount,
+      totalGildPolyAvailable: miscGildPolyAvail.length,
+      remainingHighGems: ungildedHighCount * miscGildCost,
+      polyUnlocked: ctx.obeliskLevel >= 26 || Boolean(ownedGems['t3-skill-poly-cards']),
+      sourceUrl: (miscCatalog && miscCatalog.sourceUrl) || 'https://shminer.miraheze.org/wiki/Cards'
+    };
+
     var nextStep = orderedEligible.length > 0 ? orderedEligible[0] : (future.length > 0 ? future[0] : null);
     var orderedQueue = orderedEligible.concat(future).slice(0, 20).map(function (st) {
       return {
@@ -1534,6 +1622,7 @@
         gemIncome: gemIncome,
         platStratBudget: platStratBudget,
         codesSummary: codesSummary,
+        miscCardsSummary: miscCardsSummary,
         w3QuickDipActive: false,
         priorityBanner: null,
         nextVeinResearch: null,
@@ -1564,6 +1653,7 @@
       gemIncome: gemIncome,
       platStratBudget: platStratBudget,
       codesSummary: codesSummary,
+      miscCardsSummary: miscCardsSummary,
       w3QuickDipActive: w3QuickDipActive,
       priorityBanner: priorityBanner,
       nextVeinResearch: nextStep.isVeinResearch
