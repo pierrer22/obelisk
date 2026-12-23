@@ -6569,10 +6569,10 @@
         "name": "Agility Setup (Early Stage Push)",
         "featured": true,
         "stats": [
-          "Strength -> 1-hit Dirt",
+          "Strength -> Next Dirt/Block Breakpoint (not 0 Str)",
           "Rest Agility"
         ],
-        "tip": "Push Highest Stage for Block Bonker & higher fragment tiers, then respec back to Luck Setup."
+        "tip": "Don't leave Strength at 0 even once T1 Dirt (90–100 HP) is 1-hit at base damage: put a few points into Strength to hit the next hits-to-kill breakpoint on T2 Dirt (270–300 HP for 1-hit / 135–150 for 2-hit) or T3 Dirt (810–900 HP: 405–450 for 2-hit / 270–300 for 3-hit) and Common blocks — saving 1 Stamina per block pushes further than putting those points in Agility. Respec back to Luck Setup after pushing."
       },
       {
         "id": "a0-start",
@@ -6586,7 +6586,7 @@
           "Strength -> 90 Dmg",
           "Rest Agility"
         ],
-        "tip": "Hit 90 Damage to 1-shot Tier 1 Dirt blocks, then put leftover points in Agility to push stages."
+        "tip": "Hit 90–100 Damage to 1-shot Tier 1 Dirt blocks, then move Strength to the next T2 Dirt breakpoint (135–150 for 2-hit / 270–300 for 1-hit) rather than dropping Strength to 0, putting leftover points in Agility to push stages."
       },
       {
         "id": "a0-early-mid",
