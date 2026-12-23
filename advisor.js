@@ -4053,11 +4053,13 @@
       : Math.round(100000 * Math.pow(2.8, 60) * Math.pow(30, targetOb - 60));
 
     var itemMode = (ctx.obeliskItemMode === 'none' || ctx.obeliskItemMode === 'basic') ? ctx.obeliskItemMode : 'all';
+    var targetFights = ctx.obeliskTargetFights === 3 ? 3 : 1;
     if (!ctx.statsLower) {
       return {
         hasExportStats: false,
         targetObelisk: targetOb,
         itemMode: itemMode,
+        targetFights: targetFights,
         baseArmor: baseArmor,
         effArmor: baseArmor,
         baseHp: baseHp,
@@ -4432,12 +4434,20 @@
       return { kind: 'regular', index: item.index, targetLevel: targetLv, label: item.name };
     }
 
+    function formatArmorCutNote(curMult, reductionTotal) {
+      var safeCur = Math.max(0.05, curMult);
+      var nextM = Math.max(0.05, safeCur - reductionTotal);
+      var cutPct = ((safeCur - nextM) / safeCur) * 100;
+      var easeMult = safeCur / nextM;
+      return '-' + cutPct.toFixed(1) + '% Eff. Armor (' + easeMult.toFixed(2) + 'x)';
+    }
+
     // Build allFeasibleRanked (every available upgrade with total estHours, sorted fastest-first)
     var allFeasibleRanked = available.map(function (au) {
       var fullHrs = 0;
       for (var lv = au.currentLevel; lv < au.maxLevel; lv++) fullHrs += stepHours(au, lv, ctx.skillPointsOwned);
       var note = au.type === 'armor_red'
-        ? ('-' + Math.round((au.maxLevel - au.currentLevel) * au.step * 100) + '% Armor')
+        ? formatArmorCutNote(armorMult, (au.maxLevel - au.currentLevel) * au.step)
         : (au.maxFactor.toFixed(2) + 'x Dmg');
       return {
         id: au.id, name: au.name, category: au.category,
@@ -4456,14 +4466,18 @@
     var acc = {};
     for (var si = 0; si < available.length; si++) simLv[available[si].id] = available[si].currentLevel;
 
-    function getProjReq1Fight() {
-      return baseArmor * projArmorMult + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
+    function getProjReq() {
+      var arm = baseArmor * projArmorMult;
+      if (targetFights === 3) {
+        return Math.max(arm * 1.001, arm + (baseHp / Math.max(1, avgCritMult * hitsPerFight * 3)));
+      }
+      return arm + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
     }
 
     var simSpRemaining = Math.max(0, Math.floor(toNum(ctx.skillPointsOwned, 0)));
     var safety = 0;
-    while (projDmg < getProjReq1Fight() && safety++ < 600) {
-      var reqNow = getProjReq1Fight();
+    while (projDmg < getProjReq() && safety++ < 600) {
+      var reqNow = getProjReq();
       var bestItem = null;
       var bestScore = -1;
       var bestStepHr = 0;
@@ -4478,7 +4492,10 @@
         if (au.type === 'armor_red') {
           var nextArmorM = Math.max(0.05, projArmorMult - au.step);
           if (nextArmorM >= projArmorMult) continue;
-          var nextReq = baseArmor * nextArmorM + (baseHp / Math.max(1, avgCritMult * hitsPerFight));
+          var nextArm = baseArmor * nextArmorM;
+          var nextReq = targetFights === 3
+            ? Math.max(nextArm * 1.001, nextArm + (baseHp / Math.max(1, avgCritMult * hitsPerFight * 3)))
+            : (nextArm + (baseHp / Math.max(1, avgCritMult * hitsPerFight)));
           effGain = reqNow / Math.max(1, nextReq);
         } else if (au.type === 'flat_mult') {
           effGain = au.mult;
@@ -4523,7 +4540,7 @@
     var requiredUpgrades = Object.keys(acc).map(function (k) {
       var it = acc[k];
       var note = it.type === 'armor_red'
-        ? ('-' + Math.round(it.levelsAdded * it.step * 100) + '% Armor')
+        ? formatArmorCutNote(armorMult, it.levelsAdded * it.step)
         : (it.gainMult.toFixed(2) + 'x Dmg');
       return {
         id: it.id, index: it.index, name: it.name, category: it.category,
@@ -4539,9 +4556,9 @@
     var totalPlanHours = requiredUpgrades.reduce(function (sum, u) { return sum + u.estHours; }, 0);
     var totalPlanTimeLabel = formatHours(totalPlanHours);
 
-    var finalReq1Fight = getProjReq1Fight();
-    var canDefeatWithUpgrades = projDmg >= finalReq1Fight;
-    var remainingShortfallMult = canDefeatWithUpgrades ? 1 : (finalReq1Fight / Math.max(1, projDmg));
+    var finalReq = getProjReq();
+    var canDefeatWithUpgrades = projDmg >= finalReq;
+    var remainingShortfallMult = canDefeatWithUpgrades ? 1 : (finalReq / Math.max(1, projDmg));
 
     var nextAction;
     var cost;
@@ -4560,7 +4577,7 @@
         ? (prefixAction(topUpg.levelLabel, topUpg.name) + ' (' + topUpg.note + ')')
         : (prefixAction('Level', topUpg.name) + ' (' + topUpg.levelLabel + ')');
       cost = 'Est. ' + totalPlanTimeLabel + ' total • ' + requiredUpgrades.length + ' step(s)';
-      reason = 'Fastest path to 1-shot OB ' + targetOb + ' (sorted by est. time; includes Skill Tree nodes & Pickaxe cap Lv ' + worldMaxPickaxeLv + ' in World ' + ctx.world + ').';
+      reason = 'Fastest path to ' + (targetFights === 3 ? '≤3-fight kill' : '1-shot') + ' OB ' + targetOb + ' (sorted by est. time; includes Skill Tree nodes & Pickaxe cap Lv ' + worldMaxPickaxeLv + ' in World ' + ctx.world + ').';
     } else {
       nextAction = 'Need ' + remainingShortfallMult.toFixed(2) + 'x more permanent damage for OB ' + targetOb;
       cost = (requiredUpgrades.length > 0 ? 'Est. ' + totalPlanTimeLabel + ' + permanent dmg' : 'Permanent damage sources');
@@ -4571,6 +4588,7 @@
       hasExportStats: true,
       targetObelisk: targetOb,
       itemMode: itemMode,
+      targetFights: targetFights,
       includeGemPurchases: includeGemPurchases,
       pickaxeWorldCap: worldMaxPickaxeLv,
       polyCards: polyCards,
@@ -6714,6 +6732,7 @@
       manualState: opts.manualState || {},
       starOptMode: opts.starOptMode || 'balanced',
       obeliskItemMode: opts.obeliskItemMode || 'all',
+      obeliskTargetFights: opts.obeliskTargetFights === 3 ? 3 : 1,
       obeliskIncludeGems: opts.obeliskIncludeGems !== false,
       obeliskPolyCards: opts.obeliskPolyCards,
       skillPointsOwned: skillPointsOwned,

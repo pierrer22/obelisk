@@ -83,6 +83,7 @@
     },
     starOptMode: 'balanced',
     obeliskItemMode: 'all',
+    obeliskTargetFights: 1,
     obeliskIncludeGems: true,
     obeliskPolyCards: null,
     skillPointsOwned: 0,
@@ -468,6 +469,9 @@
       ) {
         state.obeliskItemMode = parsed.obeliskItemMode;
       }
+      if (parsed.obeliskTargetFights === 1 || parsed.obeliskTargetFights === 3) {
+        state.obeliskTargetFights = parsed.obeliskTargetFights;
+      }
       if (typeof parsed.obeliskIncludeGems === 'boolean') {
         state.obeliskIncludeGems = parsed.obeliskIncludeGems;
       }
@@ -549,6 +553,7 @@
         manualState: state.manualState,
         starOptMode: state.starOptMode,
         obeliskItemMode: state.obeliskItemMode,
+        obeliskTargetFights: state.obeliskTargetFights,
         obeliskIncludeGems: state.obeliskIncludeGems,
         obeliskPolyCards: state.obeliskPolyCards,
         skillPointsOwned: state.skillPointsOwned,
@@ -669,6 +674,7 @@
         manualState: state.manualState,
         starOptMode: state.starOptMode,
         obeliskItemMode: state.obeliskItemMode,
+        obeliskTargetFights: state.obeliskTargetFights,
         obeliskIncludeGems: state.obeliskIncludeGems,
         obeliskPolyCards: state.obeliskPolyCards,
         skillPointsOwned: state.skillPointsOwned,
@@ -4097,18 +4103,40 @@
       const modePills = el(
         'div',
         { className: 'mode-pills' },
-        modeButtons.map((m) =>
+        [
+          ...modeButtons.map((m) =>
+            el('button', {
+              type: 'button',
+              className: `mode-pill ${state.obeliskItemMode === m.id ? 'is-active' : ''}`,
+              textContent: m.label,
+              onClick: () => {
+                state.obeliskItemMode = m.id;
+                saveState();
+                renderAll();
+              },
+            })
+          ),
           el('button', {
             type: 'button',
-            className: `mode-pill ${state.obeliskItemMode === m.id ? 'is-active' : ''}`,
-            textContent: m.label,
+            className: `mode-pill ${state.obeliskTargetFights === 1 ? 'is-active' : ''}`,
+            textContent: '1-Fight',
             onClick: () => {
-              state.obeliskItemMode = m.id;
+              state.obeliskTargetFights = 1;
               saveState();
               renderAll();
             },
-          })
-        )
+          }),
+          el('button', {
+            type: 'button',
+            className: `mode-pill ${state.obeliskTargetFights === 3 ? 'is-active' : ''}`,
+            textContent: '≤3-Fight',
+            onClick: () => {
+              state.obeliskTargetFights = 3;
+              saveState();
+              renderAll();
+            },
+          }),
+        ]
       );
 
       const fmtSci = (num) => {
@@ -5282,6 +5310,7 @@
       manualState: state.manualState,
       starOptMode: state.starOptMode,
       obeliskItemMode: state.obeliskItemMode,
+      obeliskTargetFights: state.obeliskTargetFights,
       skillPointsOwned: state.skillPointsOwned,
       advisorCardOrder: state.advisorCardOrder,
       floorFarm: state.floorFarm,
@@ -5407,6 +5436,9 @@
         p.obeliskItemMode === 'all'
       ) {
         state.obeliskItemMode = p.obeliskItemMode;
+      }
+      if (p.obeliskTargetFights === 1 || p.obeliskTargetFights === 3) {
+        state.obeliskTargetFights = p.obeliskTargetFights;
       }
       if (typeof p.obeliskIncludeGems === 'boolean') {
         state.obeliskIncludeGems = p.obeliskIncludeGems;
