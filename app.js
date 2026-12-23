@@ -951,7 +951,8 @@
     state.activeTab = 'advisor';
     saveState();
     renderTabs();
-    const target = $(`advisor-card-${domain || 'gem'}`);
+    const mapped = domain === 'bestStar' ? 'stargazing' : (domain || 'gem');
+    const target = $(`advisor-card-${mapped}`);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       target.classList.add('is-highlighted');
@@ -1822,9 +1823,12 @@
       colRight.appendChild(card);
     }
 
-    // 3. Best Star to Farm Card
+    // 3. Unified Stargazing Card (Best Star to Farm + Stargazing Upgrades)
     {
-      const r = recs.bestStar;
+      const bs = recs.bestStar;
+      const r = recs.stargazing;
+
+      // Subsection 1: Best Star to Farm
       const modes = [
         { id: 'balanced', label: 'Balanced' },
         { id: 'star_economy', label: 'Star Economy' },
@@ -1847,7 +1851,7 @@
         )
       );
 
-      const topFloors = r.starName ? getStarFloorEntries(r.starName, r.floors) : [];
+      const topFloors = bs.starName ? getStarFloorEntries(bs.starName, bs.floors) : [];
       const floorBadgesEl =
         topFloors.length > 0
           ? el('div', { className: 'floor-badges' }, [
@@ -1856,13 +1860,13 @@
             ])
           : null;
 
-      const costDisplay = r.unlocked && r.starName
-        ? `${formatCompactNumber(r.nextCost)} ${r.starName} (Est. ${r.estTimeLabel})`
-        : `OB ${r.unlockObelisk}`;
+      const costDisplay = bs.unlocked && bs.starName
+        ? `${formatCompactNumber(bs.nextCost)} ${bs.starName} (Est. ${bs.estTimeLabel})`
+        : `OB ${bs.unlockObelisk}`;
 
-      const rankedRows = Array.isArray(r.ranked) ? r.ranked : [];
+      const rankedRows = Array.isArray(bs.ranked) ? bs.ranked : [];
       const rankedTable =
-        r.unlocked && rankedRows.length > 0
+        bs.unlocked && rankedRows.length > 0
           ? el('div', { className: 'ranked-stars-table-wrap' }, [
               el('table', { className: 'ranked-stars-table' }, [
                 el('thead', {}, [
@@ -1910,15 +1914,15 @@
           : null;
 
       const starActionsRow =
-        r.unlocked && ((r.starName && typeof r.starIndex === 'number') || hasAnyLevelOverride(['stars']))
+        bs.unlocked && ((bs.starName && typeof bs.starIndex === 'number') || hasAnyLevelOverride(['stars']))
           ? el('div', { className: 'advisor-card-actions' }, [
-              r.starName && typeof r.starIndex === 'number'
+              bs.starName && typeof bs.starIndex === 'number'
                 ? el('button', {
                     type: 'button',
                     className: 'btn btn-secondary btn-sm',
-                    textContent: `✓ +1 Lv (${r.starName} → Lv ${r.currentLevel + 1})`,
+                    textContent: `✓ +1 Lv (${bs.starName} → Lv ${bs.currentLevel + 1})`,
                     onClick: () =>
-                      setLevelOverride('stars', r.starIndex, r.currentLevel + 1, `${r.starName} Lv ${r.currentLevel + 1}`),
+                      setLevelOverride('stars', bs.starIndex, bs.currentLevel + 1, `${bs.starName} Lv ${bs.currentLevel + 1}`),
                   })
                 : null,
               hasAnyLevelOverride(['stars'])
@@ -1933,10 +1937,10 @@
           : null;
 
       const scoreHowEl =
-        r.unlocked && r.scoreMethodSummary
+        bs.unlocked && bs.scoreMethodSummary
           ? el('details', { className: 'advisor-queue-details', id: 'star-score-breakdown' }, [
               el('summary', { textContent: 'How Star Scores Work' }),
-              el('p', { className: 'plat-budget-footnote', style: 'margin:0.35rem 0 0.4rem;', textContent: r.scoreMethodSummary }),
+              el('p', { className: 'plat-budget-footnote', style: 'margin:0.35rem 0 0.4rem;', textContent: bs.scoreMethodSummary }),
               el(
                 'ul',
                 { className: 'advisor-queue-list' },
@@ -1950,33 +1954,24 @@
             ])
           : null;
 
-      const card = el(
-        'article',
-        { id: 'advisor-card-bestStar', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
-        [
-          el('div', { className: 'advisor-card-header' }, [
-            el('h3', { className: 'advisor-card-title', textContent: '⭐ Best Star to Farm' }),
-            el('span', {
-              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
-              textContent: r.unlocked ? `Est. ${r.estTimeLabel}` : `Locked (OB ${r.unlockObelisk})`,
-            }),
-          ]),
-          modePills,
-          renderExplicitNextBox(r.nextAction, costDisplay, r.reason),
-          starActionsRow,
-          r.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: r.normalizedBuffNote }) : null,
-          floorBadgesEl,
-          rankedTable,
-          scoreHowEl,
-          ...renderAdvisorQueueAndFooter(r),
-        ]
-      );
-      colLeft.appendChild(card);
-    }
+      const bestStarSection = el('div', { className: 'advisor-subsection', id: 'stargazing-next-star' }, [
+        el('div', { className: 'advisor-subsection-header' }, [
+          el('span', { textContent: '⭐ Best Star to Farm' }),
+          el('span', {
+            className: `badge ${bs.unlocked ? 'badge-world' : 'badge-muted'}`,
+            textContent: bs.unlocked ? `Est. ${bs.estTimeLabel}` : `Locked (OB ${bs.unlockObelisk})`,
+          }),
+        ]),
+        modePills,
+        renderExplicitNextBox(bs.nextAction, costDisplay, bs.reason),
+        starActionsRow,
+        bs.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: bs.normalizedBuffNote }) : null,
+        floorBadgesEl,
+        rankedTable,
+        scoreHowEl,
+      ]);
 
-    // 4. Stargazing Upgrades Card
-    {
-      const r = recs.stargazing;
+      // Subsection 2: Stargazing Upgrades
       const holdBadge =
         r.unlocked && r.holdSuperStars
           ? el('div', {
@@ -2056,12 +2051,121 @@
           ])
         : null;
 
-      const vu = r.veinUpgrades;
+      const remainingVeins = Array.isArray(r.remainingVeinTotals) ? r.remainingVeinTotals : [];
+      const nextLvCosts = Array.isArray(r.nextLevelCosts) ? r.nextLevelCosts : [];
+      const veinsNeededDrawer =
+        r.unlocked && remainingVeins.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'stargazing-veins-needed' }, [
+              el('summary', {
+                textContent: `Remaining Veins Needed (W${r.currentWorld || 2} Cap — ${remainingVeins.length} resources)`,
+              }),
+              nextLvCosts.length > 0
+                ? el(
+                    'ul',
+                    { className: 'advisor-queue-list', style: 'margin-bottom:0.45rem;' },
+                    nextLvCosts.map((nc) =>
+                      el('li', {}, [
+                        el('strong', { textContent: `${nc.name} Lv ${nc.nextLevel}: ` }),
+                        nc.label,
+                      ])
+                    )
+                  )
+                : null,
+              el('div', { className: 'ranked-stars-table-wrap' }, [
+                el('table', { className: 'ranked-stars-table' }, [
+                  el('thead', {}, [
+                    el('tr', {}, [
+                      el('th', { textContent: 'Resource' }),
+                      el('th', { textContent: 'Total' }),
+                      el('th', { textContent: 'Lvs' }),
+                      el('th', { textContent: 'Used By' }),
+                    ]),
+                  ]),
+                  el(
+                    'tbody',
+                    {},
+                    remainingVeins.map((rv) =>
+                      el('tr', {}, [
+                        el('td', {}, el('strong', { textContent: rv.resource })),
+                        el('td', { textContent: rv.totalLabel }),
+                        el('td', { textContent: String(rv.levelsCount) }),
+                        el('td', { textContent: rv.upgradesLabel }),
+                      ])
+                    )
+                  ),
+                ]),
+              ]),
+            ])
+          : null;
+
+      const upgradesSection = el('div', { className: 'advisor-subsection', id: 'stargazing-upgrades' }, [
+        el('div', { className: 'advisor-subsection-header' }, [
+          el('span', { textContent: '🔭 Stargazing Upgrades' }),
+          r.holdSuperStars ? el('span', { className: 'badge badge-current', textContent: 'Hold SS' }) : null,
+        ]),
+        holdBadge,
+        renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+        r.nextVeinResearchAction || hasAnyLevelOverride(['starRegular', 'starSuper'])
+          ? el('div', { className: 'advisor-card-actions' }, [
+              r.nextVeinResearchAction
+                ? el('button', {
+                    type: 'button',
+                    className: 'btn btn-secondary btn-sm',
+                    textContent: '✓ Mark Researched',
+                    onClick: () =>
+                      setLevelOverride(
+                        'veinResearched',
+                        null,
+                        r.nextVeinResearchAction.targetResearchedCount,
+                        `Researched ${r.nextVeinResearchAction.name}`
+                      ),
+                  })
+                : null,
+              hasAnyLevelOverride(['starRegular', 'starSuper'])
+                ? el('button', {
+                    type: 'button',
+                    className: 'upgrade-reset-btn',
+                    textContent: '↺ Reset manual checks',
+                    onClick: () => clearLevelOverrides(['starRegular', 'starSuper'], 'Stargazing Upgrades'),
+                  })
+                : null,
+            ])
+          : null,
+        subGrid,
+        veinsNeededDrawer,
+      ]);
+
+      const mergedExtTools = [...(Array.isArray(bs.externalTools) ? bs.externalTools : []), ...(Array.isArray(r.externalTools) ? r.externalTools : [])];
+      const sgFooterSource = Object.assign({}, r, { externalTools: mergedExtTools.length > 0 ? mergedExtTools : undefined });
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-stargazing', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🔭 Stargazing' }),
+            el('span', {
+              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: r.unlocked ? 'Unlocked' : `Locked (OB ${r.unlockObelisk})`,
+            }),
+          ]),
+          bestStarSection,
+          upgradesSection,
+          ...renderAdvisorQueueAndFooter(sgFooterSource),
+        ]
+      );
+      colRight.appendChild(card);
+    }
+
+    // 4. Construct Card (Vein Research & 2x Spawn, Statues & Monuments)
+    if (recs.construct) {
+      const c = recs.construct;
+      const vu = c.veinUpgrades;
       const veinSectionEl =
         vu && vu.unlocked
-          ? el('div', { className: 'vein-upgrades-section', id: 'stargazing-vein-upgrades' }, [
+          ? el('div', { className: 'advisor-subsection', id: 'construct-vein-upgrades' }, [
               el('div', { className: 'vein-section-header' }, [
-                el('span', { textContent: '🪨 Vein Upgrades (Construct Research)' }),
+                el('span', { textContent: '🪨 Vein Research & 2x Spawn' }),
                 el('span', {
                   className: 'badge badge-muted',
                   textContent: `${vu.researchedCount}/${vu.totalVeins} unlocked • ${vu.spawn2xCount}/${vu.totalVeins} 2x`,
@@ -2148,69 +2252,90 @@
             ])
           : null;
 
-      const remainingVeins = Array.isArray(r.remainingVeinTotals) ? r.remainingVeinTotals : [];
-      const nextLvCosts = Array.isArray(r.nextLevelCosts) ? r.nextLevelCosts : [];
-      const veinsNeededDrawer =
-        r.unlocked && remainingVeins.length > 0
-          ? el('details', { className: 'advisor-queue-details', id: 'stargazing-veins-needed' }, [
-              el('summary', {
-                textContent: `Remaining Veins Needed (W${r.currentWorld || 2} Cap — ${remainingVeins.length} resources)`,
-              }),
-              nextLvCosts.length > 0
-                ? el(
-                    'ul',
-                    { className: 'advisor-queue-list', style: 'margin-bottom:0.45rem;' },
-                    nextLvCosts.map((nc) =>
-                      el('li', {}, [
-                        el('strong', { textContent: `${nc.name} Lv ${nc.nextLevel}: ` }),
-                        nc.label,
+      const statueSets = (c.statues && Array.isArray(c.statues.sets)) ? c.statues.sets : [];
+      const tierIcon = (tier) => (tier >= 3 ? '💎' : tier === 2 ? '✨' : tier === 1 ? '🗿' : '⬜');
+      const statuesSectionEl =
+        c.unlocked && statueSets.length > 0
+          ? el('div', { className: 'advisor-subsection', id: 'construct-statues' }, [
+              el('div', { className: 'advisor-subsection-header' }, [
+                el('span', { textContent: '🗿 Statues' }),
+                c.statues.nextStatueStep
+                  ? el('span', { className: 'badge badge-current', textContent: c.statues.nextStatueStep.cost })
+                  : el('span', { className: 'badge badge-repeatable', textContent: 'Up to date' }),
+              ]),
+              el(
+                'div',
+                { className: 'construct-statue-grid' },
+                statueSets.map((set) =>
+                  el('div', { className: 'construct-statue-card' }, [
+                    el('div', { className: 'advisor-subbox-label', textContent: set.label }),
+                    el('div', { className: 'advisor-subbox-title', textContent: set.statusSummary }),
+                  ])
+                )
+              ),
+              el('details', { className: 'arch-checklist-details' }, [
+                el('summary', { textContent: 'Statue Breakdown' }),
+                el(
+                  'div',
+                  { className: 'arch-checklist-list' },
+                  statueSets.flatMap((set) =>
+                    set.items.map((st) =>
+                      el('div', { className: `arch-check-row ${st.tier >= 3 ? 'is-owned' : ''}` }, [
+                        el('span', {
+                          textContent: `${tierIcon(st.tier)} [W${set.setNum === 1 ? 1 : set.setNum === 2 ? 3 : 4}] ${st.name} — ${st.tierLabel}`,
+                        }),
                       ])
                     )
                   )
-                : null,
-              el('div', { className: 'ranked-stars-table-wrap' }, [
-                el('table', { className: 'ranked-stars-table' }, [
-                  el('thead', {}, [
-                    el('tr', {}, [
-                      el('th', { textContent: 'Resource' }),
-                      el('th', { textContent: 'Total' }),
-                      el('th', { textContent: 'Lvs' }),
-                      el('th', { textContent: 'Used By' }),
-                    ]),
-                  ]),
-                  el(
-                    'tbody',
-                    {},
-                    remainingVeins.map((rv) =>
-                      el('tr', {}, [
-                        el('td', {}, el('strong', { textContent: rv.resource })),
-                        el('td', { textContent: rv.totalLabel }),
-                        el('td', { textContent: String(rv.levelsCount) }),
-                        el('td', { textContent: rv.upgradesLabel }),
-                      ])
-                    )
-                  ),
-                ]),
+                ),
               ]),
+            ])
+          : null;
+
+      const monumentsList = Array.isArray(c.monuments) ? c.monuments : [];
+      const monumentsSectionEl =
+        c.unlocked && monumentsList.length > 0
+          ? el('div', { className: 'advisor-subsection', id: 'construct-monuments' }, [
+              el('div', { className: 'advisor-subsection-header' }, [
+                el('span', { textContent: '🏛️ Monuments' }),
+                c.nextMonument
+                  ? el('span', { className: 'badge badge-ob', textContent: `Next: W${c.nextMonument.targetWorld}` })
+                  : el('span', { className: 'badge badge-repeatable', textContent: 'All Built ✓' }),
+              ]),
+              el(
+                'div',
+                { className: 'construct-monument-list' },
+                monumentsList.map((m) =>
+                  el('div', { className: `construct-monument-row ${m.built ? 'is-built' : ''}` }, [
+                    el('div', { className: 'construct-monument-main' }, [
+                      el('strong', { textContent: m.name }),
+                      el('span', {
+                        className: `badge ${m.built ? 'badge-repeatable' : m.missingVein ? 'badge-current' : m.obReady ? 'badge-world' : 'badge-muted'}`,
+                        textContent: m.statusLabel,
+                      }),
+                    ]),
+                    !m.built ? el('div', { className: 'advisor-subbox-note', textContent: m.cost }) : null,
+                  ])
+                )
+              ),
             ])
           : null;
 
       const card = el(
         'article',
-        { id: 'advisor-card-stargazing', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
+        { id: 'advisor-card-construct', className: `advisor-card ${c.unlocked ? '' : 'is-locked'}` },
         [
           el('div', { className: 'advisor-card-header' }, [
-            el('h3', { className: 'advisor-card-title', textContent: '🔭 Next Stargazing & Vein Upgrades' }),
+            el('h3', { className: 'advisor-card-title', textContent: '🏗️ Construct' }),
             el('span', {
-              className: `badge ${r.unlocked ? 'badge-world' : 'badge-muted'}`,
-              textContent: r.unlocked ? 'Unlocked' : `Locked (OB ${r.unlockObelisk})`,
+              className: `badge ${c.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: c.unlocked ? 'Unlocked' : `Locked (OB ${c.unlockObelisk})`,
             }),
           ]),
-          holdBadge,
-          renderExplicitNextBox(r.nextAction, r.cost, r.reason),
-          r.nextVeinResearchAction || hasAnyLevelOverride(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'])
+          renderExplicitNextBox(c.nextAction, c.cost, c.reason),
+          c.nextVeinResearchAction || hasAnyLevelOverride(['veinResearched', 'vein2xSpawn'])
             ? el('div', { className: 'advisor-card-actions' }, [
-                r.nextVeinResearchAction
+                c.nextVeinResearchAction
                   ? el('button', {
                       type: 'button',
                       className: 'btn btn-secondary btn-sm',
@@ -2219,28 +2344,28 @@
                         setLevelOverride(
                           'veinResearched',
                           null,
-                          r.nextVeinResearchAction.targetResearchedCount,
-                          `Researched ${r.nextVeinResearchAction.name}`
+                          c.nextVeinResearchAction.targetResearchedCount,
+                          `Researched ${c.nextVeinResearchAction.name}`
                         ),
                     })
                   : null,
-                hasAnyLevelOverride(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'])
+                hasAnyLevelOverride(['veinResearched', 'vein2xSpawn'])
                   ? el('button', {
                       type: 'button',
                       className: 'upgrade-reset-btn',
-                      textContent: '↺ Reset manual checks',
-                      onClick: () => clearLevelOverrides(['starRegular', 'starSuper', 'veinResearched', 'vein2xSpawn'], 'Stargazing & Veins'),
+                      textContent: '↺ Reset vein checks',
+                      onClick: () => clearLevelOverrides(['veinResearched', 'vein2xSpawn'], 'Construct Veins'),
                     })
                   : null,
               ])
             : null,
-          subGrid,
-          veinsNeededDrawer,
           veinSectionEl,
-          ...renderAdvisorQueueAndFooter(r),
+          statuesSectionEl,
+          monumentsSectionEl,
+          ...renderAdvisorQueueAndFooter(c),
         ]
       );
-      colRight.appendChild(card);
+      colLeft.appendChild(card);
     }
 
     // 4b. Next Obelisk Pickaxe Calculator Card

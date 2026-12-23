@@ -1952,6 +1952,330 @@
     };
   }
 
+  function buildVeinUpgradesSummary(ctx, catalog) {
+    var sgCatalog = (catalog && catalog.stargazing) ? catalog.stargazing : {};
+    var veins = Array.isArray(sgCatalog.veins) ? sgCatalog.veins : [];
+    var sgLo = (ctx.manualState && ctx.manualState.levelOverrides) || {};
+    var sStats = ctx.statsLower || {};
+    var veinUnlocked = ctx.obeliskLevel >= 19;
+    var researchedCount = veinUnlocked
+      ? getVeinResearchedCount(ctx, catalog)
+      : 0;
+    var spawn2xCount = veinUnlocked
+      ? Math.min(
+          veins.length,
+          Math.max(
+            ctx.statsLower ? Math.floor(toNum(sStats.vein_2x_spawn_array, -1)) + 1 : 0,
+            Math.floor(toNum(sgLo.vein2xSpawn, 0))
+          )
+        )
+      : 0;
+    var nextResearch = (veinUnlocked && researchedCount < veins.length)
+      ? Object.assign({}, veins[researchedCount], { worldLocked: veins[researchedCount].world > ctx.world })
+      : null;
+    var next2xSpawn = (veinUnlocked && spawn2xCount < veins.length)
+      ? Object.assign({}, veins[spawn2xCount], {
+          needsResearch: veins[spawn2xCount].index >= researchedCount,
+          worldLocked: veins[spawn2xCount].world > ctx.world
+        })
+      : null;
+    var veinsList = veins
+      .filter(function (v) { return v.world <= Math.min(4, ctx.world + 1); })
+      .map(function (v) {
+        return {
+          index: v.index,
+          name: v.name,
+          world: v.world,
+          unlockCost: v.unlockCost,
+          spawn2xCost: v.spawn2xCost,
+          researched: v.index < researchedCount,
+          has2xSpawn: v.index < spawn2xCount,
+          worldLocked: v.world > ctx.world
+        };
+      });
+    return {
+      unlocked: veinUnlocked,
+      researchedCount: researchedCount,
+      spawn2xCount: spawn2xCount,
+      totalVeins: veins.length,
+      nextResearch: nextResearch,
+      next2xSpawn: next2xSpawn,
+      statsSummary: {
+        spawnRateMulti: toNum(sStats.vein_spawn_rate_multi, 1),
+        incomeMulti: toNum(sStats.vein_income_multi, 1),
+        goldenChance: toNum(sStats.golden_vein_chance, 0),
+        rainbowChance: toNum(sStats.rainbow_vein_chance, 0)
+      },
+      veinBlocker: '',
+      outstandingNeededVeins: [],
+      veinsList: veinsList
+    };
+  }
+
+  function buildConstructRecommendation(ctx, catalog, stargazing) {
+    var sourceUrl = 'https://shminer.miraheze.org/wiki/Construct';
+    var unlockObelisk = 19;
+    var veinUpgrades = (stargazing && stargazing.veinUpgrades)
+      ? stargazing.veinUpgrades
+      : buildVeinUpgradesSummary(ctx, catalog);
+
+    if (ctx.obeliskLevel < unlockObelisk) {
+      return {
+        unlocked: false,
+        unlockObelisk: unlockObelisk,
+        nextAction: 'Reach Obelisk ' + unlockObelisk + ' to unlock Construct',
+        cost: 'OB ' + unlockObelisk,
+        reason: 'Construct (Vein Research, Statues & Monuments) unlocks at Obelisk ' + unlockObelisk + '.',
+        veinUpgrades: veinUpgrades,
+        monuments: [],
+        nextMonument: null,
+        statues: { sets: [], nextStatueStep: null },
+        nextVeinResearchAction: null,
+        queue: [],
+        sourceUrl: sourceUrl
+      };
+    }
+
+    var sgCatalog = (catalog && catalog.stargazing) ? catalog.stargazing : {};
+    var veins = Array.isArray(sgCatalog.veins) ? sgCatalog.veins : [];
+    var hasVeinData = hasVeinResearchData(ctx);
+    var researchedCount = veinUpgrades.researchedCount || 0;
+
+    // 1. Monuments
+    var monumentDefs = [
+      {
+        id: 'monument-w2',
+        name: 'World 2 Monument',
+        targetWorld: 2,
+        unlockObelisk: 19,
+        requiredVeinIndex: 2,
+        requiredVeinName: 'Virtual Vein',
+        cost: '2,000 Gems + 2k Stone/Magma/Virtual Veins',
+        readyLabel: 'Ready to Build',
+        reason: 'Unlocks World 2 (Floors 43–72), W2 Contracts & Workshop. Build after all 9 W1 Statues & 39 Challenges.'
+      },
+      {
+        id: 'monument-w3',
+        name: 'World 3 Monument',
+        targetWorld: 3,
+        unlockObelisk: 42,
+        requiredVeinIndex: 10,
+        requiredVeinName: 'Volcano Vein',
+        cost: '7,500 Gems + 750k Valley/Jungle/Volcano Veins',
+        readyLabel: 'Ready (OB 42+ W3 Quick Dip)',
+        reason: 'Unlocks World 3 (Floors 73–102) and Jurassic Veins → Telescope Lv 14 → Orion Star.'
+      },
+      {
+        id: 'monument-w4',
+        name: 'World 4 Monument',
+        targetWorld: 4,
+        unlockObelisk: 64,
+        requiredVeinIndex: 15,
+        requiredVeinName: 'Neon Vein',
+        cost: '1M Gems + 1q Industrial/Warfront/Neon Veins',
+        readyLabel: 'Ready to Build',
+        reason: 'Unlocks World 4 (Floors 103–132). Starts with -80% speed debuff.'
+      }
+    ];
+    var monuments = monumentDefs.map(function (md) {
+      var built = ctx.world >= md.targetWorld;
+      var obReady = ctx.obeliskLevel >= md.unlockObelisk;
+      var missingVein = Boolean(!built && hasVeinData && researchedCount <= md.requiredVeinIndex);
+      var statusLabel = built
+        ? 'Built ✓'
+        : (!obReady
+            ? ('Unlocks OB ' + md.unlockObelisk)
+            : (missingVein ? ('Needs ' + md.requiredVeinName) : md.readyLabel));
+      return {
+        id: md.id,
+        name: md.name,
+        targetWorld: md.targetWorld,
+        unlockObelisk: md.unlockObelisk,
+        requiredVeinIndex: md.requiredVeinIndex,
+        requiredVeinName: md.requiredVeinName,
+        cost: md.cost,
+        built: built,
+        obReady: obReady,
+        missingVein: missingVein,
+        statusLabel: statusLabel,
+        reason: md.reason
+      };
+    });
+    var nextMonument = monuments.find(function (m) { return !m.built; }) || null;
+
+    // 2. Statues
+    var statueCatalog = (catalog && catalog.exportMappings && Array.isArray(catalog.exportMappings.statues))
+      ? catalog.exportMappings.statues
+      : [];
+    var sStats = ctx.statsLower || {};
+    var tierLabels = ['Unbuilt', 'Built', 'Gilded', 'Platinized', 'Infernal'];
+
+    function buildStatueSet(setNum, label) {
+      var items = [];
+      var built = 0;
+      var gilded = 0;
+      var plat = 0;
+      for (var i = 0; i < 9; i++) {
+        var tier = ctx.statsLower ? Math.max(0, Math.floor(toNum(sStats['statue_' + i + '_set' + setNum], 0))) : 0;
+        if (tier >= 1) built++;
+        if (tier >= 2) gilded++;
+        if (tier >= 3) plat++;
+        var stDef = statueCatalog[i];
+        items.push({
+          index: i,
+          name: (stDef && stDef.name) ? stDef.name : ('Statue #' + (i + 1)),
+          tier: tier,
+          tierLabel: tierLabels[Math.min(tier, tierLabels.length - 1)]
+        });
+      }
+      var statusSummary = plat >= 9
+        ? '9/9 Plat ✓'
+        : (built + '/9 Built • ' + gilded + '/9 Gilded • ' + plat + '/9 Plat');
+      return {
+        setNum: setNum,
+        label: label,
+        built: built,
+        gilded: gilded,
+        plat: plat,
+        total: 9,
+        statusSummary: statusSummary,
+        items: items
+      };
+    }
+
+    var sets = [buildStatueSet(1, 'World 1 Statues (Set 1)')];
+    if (ctx.world >= 3 || ctx.obeliskLevel >= 42) {
+      sets.push(buildStatueSet(2, 'World 3 Statues (Set 2)'));
+    }
+    if (ctx.world >= 4 || ctx.obeliskLevel >= 64) {
+      sets.push(buildStatueSet(3, 'World 4 Statues (Set 3)'));
+    }
+
+    var w1 = sets[0];
+    var w3 = sets.find(function (st) { return st.setNum === 2; }) || null;
+    var nextStatueStep = null;
+    if (w1.built < 9) {
+      nextStatueStep = {
+        title: 'Build World 1 Statues (' + w1.built + '/9)',
+        cost: '900 Gems each',
+        reason: 'Alternate Statue → Vein → Statue. Best order: Middle, Bottom-Left, Bottom-Middle, Middle-Right, Top-Left.'
+      };
+    } else if (w1.gilded < 9 && ctx.obeliskLevel >= 23) {
+      nextStatueStep = {
+        title: 'Gild World 1 Statues (' + w1.gilded + '/9)',
+        cost: '1,600 Gems each',
+        reason: 'All 9 W1 Statues must be gilded before platinizing (and for Extreme Challenge 6).'
+      };
+    } else if (w1.plat < 9 && ctx.obeliskLevel >= 35) {
+      nextStatueStep = {
+        title: 'Platinize World 1 Statues (' + w1.plat + '/9)',
+        cost: '31,500 Gems total',
+        reason: 'Run Plat Strat loop (Void + Chain + Elixir on Floor 60 → Floor 1).'
+      };
+    } else if (w3 && w3.built < 9 && ctx.obeliskLevel >= 60) {
+      nextStatueStep = {
+        title: 'Build World 3 Statues (' + w3.built + '/9)',
+        cost: '54,000 Gems total',
+        reason: 'Build all 9 W3 Statues before pushing Fishing Tributes.'
+      };
+    } else if (w3 && w3.gilded < 9 && ctx.obeliskLevel >= 60) {
+      nextStatueStep = {
+        title: 'Gild World 3 Statues (' + w3.gilded + '/9)',
+        cost: 'W3 Statue Gilds',
+        reason: 'Push W3 Statue gilds and first 2–4 plats alongside Tributes Phase 1.'
+      };
+    } else if (w3 && w3.plat < 9 && ctx.obeliskLevel >= 62) {
+      nextStatueStep = {
+        title: 'Platinize World 3 Statues (' + w3.plat + '/9)',
+        cost: 'W3 Statue Plats',
+        reason: 'Finish W3 Statue plats 5–9 before World 4 Monument.'
+      };
+    }
+
+    // 3. Top Construct Recommendation
+    var nextAction = 'All Unlocked Construct Milestones Complete';
+    var cost = '—';
+    var reason = 'Keep buying 2x Vein Spawn upgrades as veins are needed.';
+    var nextVeinResearchAction = null;
+
+    var sgOutstanding = Array.isArray(veinUpgrades.outstandingNeededVeins) ? veinUpgrades.outstandingNeededVeins : [];
+    var urgentMonumentVein = (hasVeinData && nextMonument && nextMonument.obReady && nextMonument.missingVein);
+    var urgentJurassicVein = (hasVeinData && ctx.world >= 3 && ctx.obeliskLevel >= 42 && researchedCount < 12);
+
+    if (hasVeinData && (sgOutstanding.length > 0 || urgentMonumentVein || urgentJurassicVein)) {
+      var targetV = veins[researchedCount];
+      if (targetV && targetV.world <= ctx.world) {
+        nextAction = 'Research ' + targetV.name + ' (Construct)';
+        cost = targetV.unlockCost || 'Veins / Ore';
+        if (sgOutstanding.length > 0 && sgOutstanding[0].index === targetV.index) {
+          reason = 'Needed before ' + sgOutstanding[0].neededFor + ' in Stargazing.';
+        } else if (urgentMonumentVein) {
+          reason = 'Needed to build ' + nextMonument.name + ' (' + nextMonument.cost + ').';
+        } else {
+          reason = 'Needed for W3 Quick Dip (63,663 Jurassic Veins → Telescope Lv 14 → Orion Star).';
+        }
+        nextVeinResearchAction = {
+          index: targetV.index,
+          name: targetV.name,
+          targetResearchedCount: targetV.index + 1
+        };
+      }
+    } else if (nextMonument && nextMonument.obReady && !nextMonument.missingVein && (nextMonument.targetWorld !== 2 || w1.built >= 9)) {
+      nextAction = 'Build ' + nextMonument.name;
+      cost = nextMonument.cost;
+      reason = nextMonument.reason;
+    } else if (nextStatueStep) {
+      nextAction = nextStatueStep.title;
+      cost = nextStatueStep.cost;
+      reason = nextStatueStep.reason;
+    } else if (veinUpgrades.nextResearch && !veinUpgrades.nextResearch.worldLocked) {
+      nextAction = 'Research ' + veinUpgrades.nextResearch.name + ' (Construct)';
+      cost = veinUpgrades.nextResearch.unlockCost || 'Veins / Ore';
+      reason = 'Unlock the next vein tier in Construct Research.';
+      nextVeinResearchAction = {
+        index: veinUpgrades.nextResearch.index,
+        name: veinUpgrades.nextResearch.name,
+        targetResearchedCount: veinUpgrades.nextResearch.index + 1
+      };
+    }
+
+    var queue = [];
+    if (nextVeinResearchAction) {
+      queue.push({ title: '[Vein] ' + nextAction, cost: cost, reason: reason });
+    }
+    if (nextMonument && nextMonument.obReady && !nextMonument.built) {
+      queue.push({ title: '[Monument] ' + nextMonument.name, cost: nextMonument.cost, reason: nextMonument.statusLabel });
+    }
+    if (nextStatueStep && nextStatueStep.title !== nextAction) {
+      queue.push({ title: '[Statues] ' + nextStatueStep.title, cost: nextStatueStep.cost, reason: nextStatueStep.reason });
+    }
+    if (veinUpgrades.next2xSpawn && !veinUpgrades.next2xSpawn.worldLocked && !veinUpgrades.next2xSpawn.needsResearch) {
+      queue.push({
+        title: '[2x Spawn] ' + veinUpgrades.next2xSpawn.name,
+        cost: veinUpgrades.next2xSpawn.spawn2xCost,
+        reason: 'Doubles spawn rate for ' + veinUpgrades.next2xSpawn.name + '.'
+      });
+    }
+
+    return {
+      unlocked: true,
+      unlockObelisk: unlockObelisk,
+      nextAction: nextAction,
+      cost: cost,
+      reason: reason,
+      veinUpgrades: veinUpgrades,
+      monuments: monuments,
+      nextMonument: nextMonument,
+      statues: {
+        sets: sets,
+        nextStatueStep: nextStatueStep
+      },
+      nextVeinResearchAction: nextVeinResearchAction,
+      queue: queue,
+      sourceUrl: sourceUrl
+    };
+  }
+
   function buildStargazingRecommendation(ctx, catalog) {
     var sgCatalog = (catalog && catalog.stargazing) ? catalog.stargazing : {};
     var sourceUrl = sgCatalog.sourceUrl || 'https://shminer.miraheze.org/wiki/Stargazing';
@@ -2106,61 +2430,9 @@
       : '';
 
     // Vein Upgrades (Construct Research & 2x Spawn)
-    var sStats = ctx.statsLower || {};
-    var veinUnlocked = ctx.obeliskLevel >= 19;
     var hasVeinData = hasVeinResearchData(ctx);
-    var researchedCount = veinUnlocked
-      ? getVeinResearchedCount(ctx, catalog)
-      : 0;
-    var spawn2xCount = veinUnlocked
-      ? Math.min(
-          veins.length,
-          Math.max(
-            ctx.statsLower ? Math.floor(toNum(sStats.vein_2x_spawn_array, -1)) + 1 : 0,
-            Math.floor(toNum(sgLo.vein2xSpawn, 0))
-          )
-        )
-      : 0;
-    var nextResearch = (veinUnlocked && researchedCount < veins.length)
-      ? Object.assign({}, veins[researchedCount], { worldLocked: veins[researchedCount].world > ctx.world })
-      : null;
-    var next2xSpawn = (veinUnlocked && spawn2xCount < veins.length)
-      ? Object.assign({}, veins[spawn2xCount], {
-          needsResearch: veins[spawn2xCount].index >= researchedCount,
-          worldLocked: veins[spawn2xCount].world > ctx.world
-        })
-      : null;
-    var veinsList = veins
-      .filter(function (v) { return v.world <= Math.min(4, ctx.world + 1); })
-      .map(function (v) {
-        return {
-          index: v.index,
-          name: v.name,
-          world: v.world,
-          unlockCost: v.unlockCost,
-          spawn2xCost: v.spawn2xCost,
-          researched: v.index < researchedCount,
-          has2xSpawn: v.index < spawn2xCount,
-          worldLocked: v.world > ctx.world
-        };
-      });
-    var veinUpgrades = {
-      unlocked: veinUnlocked,
-      researchedCount: researchedCount,
-      spawn2xCount: spawn2xCount,
-      totalVeins: veins.length,
-      nextResearch: nextResearch,
-      next2xSpawn: next2xSpawn,
-      statsSummary: {
-        spawnRateMulti: toNum(sStats.vein_spawn_rate_multi, 1),
-        incomeMulti: toNum(sStats.vein_income_multi, 1),
-        goldenChance: toNum(sStats.golden_vein_chance, 0),
-        rainbowChance: toNum(sStats.rainbow_vein_chance, 0)
-      },
-      veinBlocker: '',
-      outstandingNeededVeins: [],
-      veinsList: veinsList
-    };
+    var veinUpgrades = buildVeinUpgradesSummary(ctx, catalog);
+    var researchedCount = veinUpgrades.researchedCount;
 
     // Defer avoidEarly ("Super Star Supergiant Chance", "All Star Multiplier") when non-deferred upgrades remain
     var nonDeferredReg = unmaxedRegular.filter(function (u) { return !u.avoidEarly; });
@@ -4639,7 +4911,7 @@
 
     if (gemId === 't4-world-3') {
       return {
-        domain: 'gem',
+        domain: 'construct',
         badge: 'W3 Quick Dip • OB 42+',
         parentStep: 'Quick W3 Dip (OB 42+)',
         subStepLabel: 'Sub-step 1 of 4',
@@ -4813,12 +5085,15 @@
   }
 
   function buildDomainSummaries(domains) {
+    var sgAction = (domains.stargazing && domains.stargazing.unlocked && domains.stargazing.nextRegular)
+      ? domains.stargazing.nextAction
+      : (domains.bestStar ? domains.bestStar.nextAction : '—');
     var items = [
       { domain: 'gem', icon: '💎', label: 'Gems', action: domains.gem.nextAction },
       { domain: 'obelisk', icon: '⛏️', label: 'OB ' + domains.obelisk.targetObelisk, action: domains.obelisk.canBeatWithItems ? ('Beat OB ' + domains.obelisk.targetObelisk + ' (' + (domains.obelisk.minItemsMode === 'none' ? 'No Items' : (domains.obelisk.minItemsMode === 'basic' ? 'Rock+Primal' : 'All Items')) + ')') : domains.obelisk.nextAction },
+      { domain: 'construct', icon: '🏗️', label: 'Construct', action: domains.construct ? domains.construct.nextAction : '—' },
       { domain: 'skillTree', icon: '🌳', label: 'Skill', action: domains.skillTree.nextAction },
-      { domain: 'bestStar', icon: '⭐', label: 'Star', action: domains.bestStar.nextAction },
-      { domain: 'stargazing', icon: '🔭', label: 'SG/Vein', action: domains.stargazing.nextAction },
+      { domain: 'stargazing', icon: '🔭', label: 'Stargazing', action: sgAction },
       { domain: 'archaeology', icon: '🏺', label: 'Arch', action: domains.archaeology.nextAction },
       { domain: 'fishing', icon: '🎣', label: 'Fish', action: domains.fishing.nextAction }
     ];
@@ -4906,7 +5181,7 @@
     // 4. Composite Gem guide step decomposition
     if (domains.gem && domains.gem.nextVeinResearch) {
       return finish({
-        domain: 'stargazing',
+        domain: 'construct',
         badge: domains.gem.w3QuickDipActive ? 'W3 Quick Dip • Vein' : 'Vein Research',
         title: domains.gem.nextAction,
         cost: domains.gem.cost,
@@ -5039,6 +5314,7 @@
     };
 
     var stargazing = buildStargazingRecommendation(ctx, catalog);
+    var construct = buildConstructRecommendation(ctx, catalog, stargazing);
     var gem = buildGemRecommendation(ctx, catalog, stargazing);
     var skillTree = buildSkillTreeRecommendation(ctx, catalog);
     var bestStar = buildBestStarRecommendation(ctx, catalog);
@@ -5049,6 +5325,7 @@
     var headlineNextStep = selectHeadlineNextStep(ctx, {
       gem: gem,
       obelisk: obelisk,
+      construct: construct,
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,
@@ -5093,6 +5370,7 @@
       saveMeta: saveMeta,
       headlineNextStep: headlineNextStep,
       gem: gem,
+      construct: construct,
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,

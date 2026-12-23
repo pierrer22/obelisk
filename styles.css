@@ -2716,6 +2716,70 @@ body,
 }
 
 /* Vein Upgrades Section inside Stargazing */
+.advisor-subsection {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.advisor-subsection-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.construct-statue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.45rem;
+}
+
+.construct-statue-card {
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.construct-monument-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.construct-monument-row {
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.construct-monument-row.is-built {
+  opacity: 0.85;
+}
+
+.construct-monument-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+}
+
 .vein-upgrades-section {
   border-top: 1px solid var(--border-subtle);
   padding-top: 0.65rem;
