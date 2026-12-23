@@ -3,6 +3,17 @@
 
   const STORAGE_KEY = 'iom_checklist_v1';
   const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'bestFloor', 'contracts', 'stargazing', 'archaeology', 'fishing'];
+  const ADVISOR_CARD_META = {
+    gem: { icon: '💎', label: 'Gem Spending' },
+    construct: { icon: '🏗️', label: 'Construct' },
+    skillTree: { icon: '🌳', label: 'Skill Tree' },
+    obelisk: { icon: '⛏️', label: 'Obelisk Pickaxe Plan' },
+    bestFloor: { icon: '🗺️', label: 'Best Floor to Farm' },
+    contracts: { icon: '📜', label: 'Contract Loadout' },
+    stargazing: { icon: '🔭', label: 'Stargazing' },
+    archaeology: { icon: '🏺', label: 'Archaeology' },
+    fishing: { icon: '🎣', label: 'Fishing' },
+  };
   const DEFAULT_LOOTBUG_BUYS = {
     ore2x: true,
     bomb10x: true,
@@ -5243,6 +5254,60 @@
     if (drawer && !state.phaseDrawerUserToggled) {
       drawer.open = isChecklist && !state.exportStats;
     }
+
+    document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.mobileTab === state.activeTab);
+    });
+  }
+
+  function setMobileSidebarOpen(open) {
+    const sidebar = $('mobile-sidebar');
+    const backdrop = $('mobile-sidebar-backdrop');
+    const menuBtn = $('btn-mobile-menu');
+    const fabBtn = $('btn-mobile-fab');
+    if (!sidebar || !backdrop) return;
+    const isOpen = Boolean(open);
+    sidebar.classList.toggle('is-open', isOpen);
+    sidebar.setAttribute('aria-hidden', String(!isOpen));
+    backdrop.hidden = !isOpen;
+    document.body.classList.toggle('mobile-menu-open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', String(isOpen));
+    if (fabBtn) fabBtn.setAttribute('aria-expanded', String(isOpen));
+  }
+
+  function renderMobileSidebarCards() {
+    const wrap = $('mobile-sidebar-cards');
+    if (!wrap) return;
+    wrap.textContent = '';
+    const order = normalizeAdvisorCardOrder(state.advisorCardOrder);
+    order.forEach((id) => {
+      const meta = ADVISOR_CARD_META[id];
+      if (!meta) return;
+      wrap.appendChild(
+        el('button', {
+          type: 'button',
+          className: 'mobile-sidebar-item',
+          textContent: `${meta.icon} ${meta.label}`,
+          onClick: () => {
+            setMobileSidebarOpen(false);
+            if (state.activeTab !== 'advisor') {
+              state.activeTab = 'advisor';
+              saveState();
+              renderTabs();
+            }
+            const cardEl = $(`advisor-card-${id}`);
+            if (cardEl) {
+              cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              cardEl.classList.remove('is-nav-highlight');
+              void cardEl.offsetWidth;
+              cardEl.classList.add('is-nav-highlight');
+              setTimeout(() => cardEl.classList.remove('is-nav-highlight'), 1200);
+            }
+          },
+        })
+      );
+    });
   }
 
   function renderAll() {
@@ -5252,6 +5317,7 @@
     renderHero();
     renderTabs();
     renderAdvisorTab(recs);
+    renderMobileSidebarCards();
     renderChecklistTab();
     renderGuidesTab();
   }
@@ -5568,6 +5634,35 @@
       state.activeTab = 'guides';
       saveState();
       renderTabs();
+    });
+
+    // Mobile slide-out sidebar & floating jump button
+    const openMenu = () => setMobileSidebarOpen(true);
+    const closeMenu = () => setMobileSidebarOpen(false);
+    $('btn-mobile-menu')?.addEventListener('click', openMenu);
+    $('btn-mobile-fab')?.addEventListener('click', openMenu);
+    $('btn-mobile-menu-close')?.addEventListener('click', closeMenu);
+    $('mobile-sidebar-backdrop')?.addEventListener('click', closeMenu);
+    document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.mobileTab;
+        if (next === 'advisor' || next === 'checklist' || next === 'guides') {
+          state.activeTab = next;
+          saveState();
+          renderTabs();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        closeMenu();
+      });
+    });
+    $('btn-mobile-import')?.addEventListener('click', () => { closeMenu(); $('btn-import')?.click(); });
+    $('btn-mobile-export')?.addEventListener('click', () => { closeMenu(); $('btn-export')?.click(); });
+    $('btn-mobile-theme')?.addEventListener('click', () => { $('btn-theme')?.click(); });
+    $('btn-mobile-reset')?.addEventListener('click', () => { closeMenu(); $('btn-reset')?.click(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('mobile-menu-open')) {
+        closeMenu();
+      }
     });
 
     $('btn-do-next-jump').addEventListener('click', (e) => {

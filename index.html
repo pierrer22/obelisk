@@ -17,6 +17,9 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="top-bar-inner">
+        <button type="button" id="btn-mobile-menu" class="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-sidebar">
+          ☰
+        </button>
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">◆</div>
           <div class="brand-text">
@@ -341,6 +344,50 @@
       </div>
     </div>
   </div>
+
+  <div id="mobile-sidebar-backdrop" class="mobile-sidebar-backdrop" hidden></div>
+  <aside id="mobile-sidebar" class="mobile-sidebar" aria-label="Mobile navigation" aria-hidden="true">
+    <div class="mobile-sidebar-header">
+      <div class="mobile-sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">◆</span>
+        <span>Navigation</span>
+      </div>
+      <button type="button" id="btn-mobile-menu-close" class="mobile-sidebar-close" aria-label="Close navigation menu">×</button>
+    </div>
+    <div class="mobile-sidebar-scroll">
+      <div class="mobile-sidebar-section">
+        <div class="mobile-sidebar-label">Views</div>
+        <div class="mobile-sidebar-list">
+          <button type="button" class="mobile-sidebar-item" data-mobile-tab="advisor">
+            <span>Next Steps Advisor</span>
+          </button>
+          <button type="button" class="mobile-sidebar-item" data-mobile-tab="checklist">
+            <span>Progression Checklist</span>
+          </button>
+          <button type="button" class="mobile-sidebar-item" data-mobile-tab="guides">
+            <span>Strategy Guides</span>
+          </button>
+        </div>
+      </div>
+      <div class="mobile-sidebar-section">
+        <div class="mobile-sidebar-label">Advisor Cards</div>
+        <div id="mobile-sidebar-cards" class="mobile-sidebar-list"></div>
+      </div>
+      <div class="mobile-sidebar-section">
+        <div class="mobile-sidebar-label">Actions</div>
+        <div class="mobile-sidebar-list">
+          <button type="button" id="btn-mobile-import" class="mobile-sidebar-item"><span>📥 Import Save</span></button>
+          <button type="button" id="btn-mobile-export" class="mobile-sidebar-item"><span>📤 Export Backup</span></button>
+          <button type="button" id="btn-mobile-theme" class="mobile-sidebar-item"><span>☀ Toggle Theme</span></button>
+          <a class="mobile-sidebar-item" href="https://shminer.miraheze.org/wiki/Guides" target="_blank" rel="noopener noreferrer"><span>🌐 Wiki Guides ↗</span></a>
+          <button type="button" id="btn-mobile-reset" class="mobile-sidebar-item is-danger"><span>↺ Reset Progress</span></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <button type="button" id="btn-mobile-fab" class="mobile-fab" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-sidebar">
+    ☰
+  </button>
 
   <script src="data/progression.js"></script>
   <script src="data/advisor_catalog.js"></script>
