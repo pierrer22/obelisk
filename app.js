@@ -3945,11 +3945,11 @@
       const ct = recs.contracts;
       const buildPills = el(
         'div',
-        { className: 'filter-chips' },
+        { className: 'mode-pills' },
         (ct.builds || []).map((b) =>
           el('button', {
             type: 'button',
-            className: `chip ${ct.build === b.id ? 'is-active' : ''}`,
+            className: `mode-pill ${ct.build === b.id ? 'is-active' : ''}`,
             textContent: b.label,
             onClick: () => updateContractOptField('build', b.id),
           })
@@ -3975,7 +3975,7 @@
         ...[5000, 15000, 30000, 75000].map((val) =>
           el('button', {
             type: 'button',
-            className: `chip ${ct.budgetCP === val ? 'is-active' : ''}`,
+            className: `mode-pill ${ct.budgetCP === val ? 'is-active' : ''}`,
             textContent: `${val / 1000}k`,
             onClick: () => updateContractOptField('points', val),
           })
@@ -3983,7 +3983,7 @@
         ct.currentSpentCP > 0
           ? el('button', {
               type: 'button',
-              className: 'chip',
+              className: 'mode-pill',
               textContent: `↺ Save (${ct.currentSpentCP.toLocaleString('en-US')})`,
               onClick: () => updateContractOptField('points', null),
             })
