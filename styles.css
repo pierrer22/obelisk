@@ -4063,3 +4063,63 @@ body,
     grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
   }
 }
+
+/* Contract Loadout Optimizer Card */
+.contract-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0.65rem;
+}
+
+.contract-pts-input {
+  width: 6.5rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input, var(--bg-elevated));
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-world-row td {
+  background: var(--bg-elevated);
+  color: var(--accent-cyan);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.45rem;
+}
+
+.contract-tax-tag {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.06rem 0.34rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--accent-gold, #f59e0b);
+  font-size: 0.65rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.contract-delta-pos {
+  color: var(--accent-green, #22c55e);
+  font-weight: 600;
+}
+
+.contract-delta-neg {
+  color: var(--accent-red, #ef4444);
+  font-weight: 600;
+}
+
+.contract-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.45rem 0;
+}

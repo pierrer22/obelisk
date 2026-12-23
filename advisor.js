@@ -2817,6 +2817,464 @@
     return result;
   }
 
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
+  }
+
+  var CONTRACT_BUILDS = [
+    { id: 'vein_star', label: 'Veins & Stars', weights: { gameSpeed: 1.3, bombRecharge: 0.9, vein: 1.25, star: 1.25, floor: 0.75, ore: 0.15, craft: 0.0, barCost: 0.0, damage: 0.12, bombDmg: 0.25, portal: 0.6, lootfrog: 0.5, rune: 0.2 } },
+    { id: 'ore_bar', label: 'Ore & Bars', weights: { gameSpeed: 1.3, bombRecharge: 0.95, vein: 0.05, star: 0.0, floor: 1.15, ore: 1.0, craft: 1.25, barCost: 0.25, damage: 0.05, bombDmg: 0.15, portal: 0.9, lootfrog: 0.2, rune: 0.4 } },
+    { id: 'obelisk', label: 'Obelisk Push', weights: { gameSpeed: 1.1, bombRecharge: 0.7, vein: 0.0, star: 0.0, floor: 0.0, ore: 0.0, craft: 0.0, barCost: 0.0, damage: 1.6, bombDmg: 1.0, portal: 0.0, lootfrog: 0.0, rune: 0.0 } },
+    { id: 'gem_bomb', label: 'Gem / Bomb', weights: { gameSpeed: 1.4, bombRecharge: 1.4, vein: 0.25, star: 0.25, floor: 0.6, ore: 0.1, craft: 0.0, barCost: 0.0, damage: 0.0, bombDmg: 0.2, portal: 0.7, lootfrog: 1.1, rune: 0.1 } },
+    { id: 'balanced', label: 'Balanced', weights: { gameSpeed: 1.3, bombRecharge: 1.0, vein: 0.85, star: 0.85, floor: 0.75, ore: 0.45, craft: 0.55, barCost: 0.0, damage: 0.5, bombDmg: 0.35, portal: 0.6, lootfrog: 0.5, rune: 0.3 } }
+  ];
+
+  function contractLevelCost(upg, level1Based, costMult) {
+    if (level1Based <= 0) return 0;
+    var raw = upg.baseCost;
+    var ovL = upg.overrideLevel || null;
+    var ovS = upg.overrideScaling || null;
+    if (upg.costType === 'linear') {
+      var step = upg.scale;
+      for (var k = 2; k <= level1Based; k++) {
+        var ks = String(k);
+        if (ovL && ovL[ks] !== undefined) {
+          raw = ovL[ks];
+        } else {
+          raw += step;
+        }
+        if (ovS && ovS[ks] !== undefined) {
+          step = ovS[ks];
+        }
+      }
+    } else {
+      var curScale = upg.scale;
+      for (var e = 2; e <= level1Based; e++) {
+        var es = String(e);
+        if (ovS && ovS[es] !== undefined) {
+          curScale = ovS[es];
+        }
+        raw = Math.round(raw * curScale);
+      }
+    }
+    return Math.max(1, Math.round(raw * costMult));
+  }
+
+  function contractMarginalGain(upg, nextLv, allocMap, baseStats, w, estContracts) {
+    var prevLv = nextLv - 1;
+    var id = upg.id;
+    var dLn = function (before, after) {
+      var b = Math.max(1e-6, before);
+      var a = Math.max(1e-6, after);
+      return a > b ? Math.log(a / b) : 0;
+    };
+    switch (id) {
+      case 'w2_base_game_speed': {
+        var spdB = baseStats.gameSpeed + prevLv * 0.01;
+        return dLn(spdB, spdB + 0.01) * w.gameSpeed;
+      }
+      case 'w1_bomb_recharge': {
+        var rB = baseStats.bombRecharge + prevLv * 0.03;
+        return dLn(rB, rB + 0.03) * w.bombRecharge;
+      }
+      case 'w2_vein_income': {
+        var vB = baseStats.veinIncome + prevLv * 0.04;
+        return dLn(vB, vB + 0.04) * w.vein;
+      }
+      case 'w2_golden_vein_chance': {
+        var gc0 = clamp01(baseStats.gVeinC + prevLv * 0.01);
+        var gc1 = clamp01(baseStats.gVeinC + nextLv * 0.01);
+        var gm = Math.max(1.5, baseStats.gVeinM);
+        return dLn(1 + gc0 * (gm - 1), 1 + gc1 * (gm - 1)) * w.vein;
+      }
+      case 'w4_rainbow_vein_multi': {
+        var rvc = Math.max(0.01, baseStats.rbVeinC);
+        var rvm0 = Math.max(1, baseStats.rbVeinM) + prevLv * 0.01;
+        return dLn(1 + rvc * (rvm0 - 1), 1 + rvc * (rvm0 + 0.01 - 1)) * w.vein;
+      }
+      case 'w2_super_star_spawn': {
+        var ssB = baseStats.ssSpawn + prevLv * 0.03;
+        return dLn(ssB, ssB + 0.03) * w.star;
+      }
+      case 'w2_super_star_supernova': {
+        var sn0 = clamp01(baseStats.snChance + prevLv * 0.0015);
+        var sn1 = clamp01(baseStats.snChance + nextLv * 0.0015);
+        var snM = Math.max(2, baseStats.snMulti);
+        return dLn(1 + sn0 * (snM - 1), 1 + sn1 * (snM - 1)) * w.star;
+      }
+      case 'w3_star_supergiant': {
+        var sg0 = clamp01(baseStats.starSgC + prevLv * 0.002);
+        var sg1 = clamp01(baseStats.starSgC + nextLv * 0.002);
+        return dLn(1 + sg0 * 4, 1 + sg1 * 4) * w.star;
+      }
+      case 'w3_super_star_supergiant': {
+        var ssg0 = clamp01(baseStats.ssSgC + prevLv * 0.001);
+        var ssg1 = clamp01(baseStats.ssSgC + nextLv * 0.001);
+        return dLn(1 + ssg0 * 4, 1 + ssg1 * 4) * w.star;
+      }
+      case 'w4_all_star_multi': {
+        var as0 = baseStats.allStarM + prevLv * 0.0065;
+        return dLn(as0, as0 + 0.0065) * w.star;
+      }
+      case 'w4_all_radiant_multi': {
+        var ar0 = baseStats.radiantM + prevLv * 0.01;
+        return dLn(ar0, ar0 + 0.01) * w.star;
+      }
+      case 'w2_golden_floor_multi': {
+        var gfC = baseStats.gFloorC;
+        var gfM0 = baseStats.gFloorM + prevLv * 0.03;
+        var rbF = baseStats.rbFloorC + (allocMap.w3_rainbow_floor_chance || 0) * 0.003;
+        var rbM = baseStats.rbFloorM + (allocMap.w2_rainbow_floor_multi || 0) * 0.02;
+        var fMult = function (gm) { return (1 + gfC * (gm - 1)) * (1 + clamp01(rbF) * (rbM - 1)); };
+        return dLn(fMult(gfM0), fMult(gfM0 + 0.03)) * w.floor;
+      }
+      case 'w2_rainbow_floor_multi': {
+        var rbC0 = clamp01(baseStats.rbFloorC + (allocMap.w3_rainbow_floor_chance || 0) * 0.003);
+        var rbM0 = baseStats.rbFloorM + prevLv * 0.02;
+        return dLn(1 + rbC0 * (rbM0 - 1), 1 + rbC0 * (rbM0 + 0.02 - 1)) * w.floor;
+      }
+      case 'w3_rainbow_floor_chance': {
+        var rc0 = clamp01(baseStats.rbFloorC + prevLv * 0.003);
+        var rc1 = clamp01(baseStats.rbFloorC + nextLv * 0.003);
+        var rMult = baseStats.rbFloorM + (allocMap.w2_rainbow_floor_multi || 0) * 0.02;
+        return dLn(1 + rc0 * (rMult - 1), 1 + rc1 * (rMult - 1)) * w.floor;
+      }
+      case 'w4_prismatic_floor_multi': {
+        var pC = Math.max(0.01, baseStats.prismFloorC);
+        var pM0 = baseStats.prismFloorM + prevLv * 0.005;
+        return dLn(1 + pC * (pM0 - 1), 1 + pC * (pM0 + 0.005 - 1)) * w.floor;
+      }
+      case 'w3_golden_ore_chance': {
+        var go0 = clamp01(baseStats.gOreC + prevLv * 0.002);
+        var go1 = clamp01(baseStats.gOreC + nextLv * 0.002);
+        return dLn(1 + go0 * (baseStats.gOreM - 1), 1 + go1 * (baseStats.gOreM - 1)) * w.ore;
+      }
+      case 'w1_triple_craft': {
+        var tc0 = clamp01(baseStats.tripleCraft + prevLv * 0.01);
+        var tc1 = clamp01(baseStats.tripleCraft + nextLv * 0.01);
+        return dLn(1 + 2 * tc0, 1 + 2 * tc1) * w.craft;
+      }
+      case 'w1_10x_craft': {
+        var c10_0 = clamp01(baseStats.craft10x + prevLv * 0.01);
+        var c10_1 = clamp01(baseStats.craft10x + nextLv * 0.01);
+        return dLn(1 + 9 * c10_0, 1 + 9 * c10_1) * w.craft;
+      }
+      case 'w1_upgrade_bar_cost': {
+        var bc0 = Math.max(0.15, baseStats.barCostMult - prevLv * 0.05);
+        var bc1 = Math.max(0.15, baseStats.barCostMult - nextLv * 0.05);
+        return dLn(bc0, bc1) * -1 > 0 ? 0 : (bc0 > bc1 ? Math.log(bc0 / bc1) * w.barCost : 0);
+      }
+      case 'w3_pickaxe_bomb_dmg': {
+        return Math.log(1.08) * (w.damage + 0.5 * w.bombDmg);
+      }
+      case 'w1_pickaxe_dmg': {
+        var pd0 = 1 + baseStats.pickDmgBonus + prevLv * 0.15 + (allocMap.w1_pickaxe_dmg_per_contract || 0) * (estContracts * 0.01);
+        return dLn(pd0, pd0 + 0.15) * w.damage;
+      }
+      case 'w1_pickaxe_dmg_per_contract': {
+        var pdc0 = 1 + baseStats.pickDmgBonus + (allocMap.w1_pickaxe_dmg || 0) * 0.15 + prevLv * (estContracts * 0.01);
+        return dLn(pdc0, pdc0 + estContracts * 0.01) * w.damage;
+      }
+      case 'w2_bomb_dmg_per_contract': {
+        var bdc0 = 1 + baseStats.bombDmgBonus + prevLv * (estContracts * 0.01);
+        return dLn(bdc0, bdc0 + estContracts * 0.01) * w.bombDmg;
+      }
+      case 'w1_pickaxe_crit_dmg': {
+        var cd0 = Math.max(1.5, baseStats.critDmg) + prevLv * 0.08;
+        return dLn(cd0, cd0 + 0.08) * 0.7 * w.damage;
+      }
+      case 'w1_pickaxe_super_crit': {
+        var sc0 = clamp01(baseStats.superCrit + prevLv * 0.02);
+        var sc1 = clamp01(baseStats.superCrit + nextLv * 0.02);
+        return dLn(1 + sc0 * (baseStats.superCritDmg - 1), 1 + sc1 * (baseStats.superCritDmg - 1)) * w.damage;
+      }
+      case 'w2_ultra_crit': {
+        var uc0 = clamp01(baseStats.ultraCrit + prevLv * 0.01);
+        var uc1 = clamp01(baseStats.ultraCrit + nextLv * 0.01);
+        return dLn(1 + uc0 * (baseStats.ultraCritDmg - 1), 1 + uc1 * (baseStats.ultraCritDmg - 1)) * (w.damage + 0.4 * w.bombDmg);
+      }
+      case 'w3_omega_crit': {
+        var oc0 = clamp01(baseStats.omegaCrit + prevLv * 0.02);
+        var oc1 = clamp01(baseStats.omegaCrit + nextLv * 0.02);
+        return dLn(1 + oc0 * (baseStats.omegaCritDmg - 1), 1 + oc1 * (baseStats.omegaCritDmg - 1)) * (w.damage + 0.4 * w.bombDmg);
+      }
+      case 'w4_lootfrog_triple': {
+        var lf0 = clamp01(baseStats.lootfrogTriple + prevLv * 0.001);
+        var lf1 = clamp01(baseStats.lootfrogTriple + nextLv * 0.001);
+        return dLn(1 + 2 * lf0, 1 + 2 * lf1) * w.lootfrog;
+      }
+      case 'w4_golden_void_portal': {
+        var vp0 = clamp01(baseStats.gVoidPortalC + prevLv * 0.001);
+        var vp1 = clamp01(baseStats.gVoidPortalC + nextLv * 0.001);
+        return dLn(1 + vp0 * (baseStats.gVoidPortalM - 1), 1 + vp1 * (baseStats.gVoidPortalM - 1)) * w.portal;
+      }
+      case 'w4_all_portal_multi': {
+        var ap0 = baseStats.allPortalM + prevLv * 0.004;
+        return dLn(ap0, ap0 + 0.004) * w.portal;
+      }
+      case 'w4_rune_craft_multi': {
+        var rn0 = baseStats.runeCraftM + prevLv * 0.005;
+        return dLn(rn0, rn0 + 0.005) * w.rune;
+      }
+      default:
+        // w1_exp_gain, w1_prestige_point_gain, w2_ore_sell_price -> unlock tax only
+        return 0;
+    }
+  }
+
+  function buildContractLoadoutRecommendation(ctx, catalog) {
+    var cd = (catalog && catalog.contractsData) || { sourceUrl: 'https://shminer.miraheze.org/wiki/Contracts', upgrades: [] };
+    var upgrades = cd.upgrades || [];
+    var s = ctx.statsLower || {};
+    var world = Math.max(1, Math.min(4, toNum(ctx.world, 1)));
+    var obeliskLevel = Math.max(0, Math.floor(toNum(ctx.obeliskLevel, 0)));
+    var unlocked = obeliskLevel >= 12 || world >= 2;
+    var opts = ctx.contractOpt || {};
+    var buildObj = CONTRACT_BUILDS.find(function (b) { return b.id === opts.build; }) || CONTRACT_BUILDS[0];
+    var w = buildObj.weights;
+
+    var capIncrease = Math.max(0, Math.floor(toNum(s.contract_cap_increase, 0)));
+    var rawCostRed = toNum(s.contract_upgrade_cost_reduction, 0);
+    var costMult = (rawCostRed > 0 && rawCostRed <= 1) ? rawCostRed : 1;
+
+    var arr = toArray(s.contracts_array);
+    var hasSaveContracts = arr.length >= 10 && arr.some(function (v) { return toNum(v, 0) > 0; });
+    var currentLevels = {};
+    var currentSpentCP = 0;
+    for (var i = 0; i < upgrades.length; i++) {
+      var u0 = upgrades[i];
+      var cLv = hasSaveContracts ? Math.max(0, Math.floor(toNum(arr[u0.index], 0))) : 0;
+      currentLevels[u0.id] = cLv;
+      for (var lv = 1; lv <= cLv; lv++) {
+        currentSpentCP += contractLevelCost(u0, lv, costMult);
+      }
+    }
+
+    var rawPts = opts.points;
+    var budgetCP = (rawPts !== null && rawPts !== undefined && rawPts !== '' && Number.isFinite(Number(rawPts)) && Number(rawPts) >= 0)
+      ? Math.floor(Number(rawPts))
+      : (currentSpentCP > 0 ? currentSpentCP : 10000);
+
+    var estContracts = Math.max(200, Math.round(budgetCP / 15));
+
+    // Subtract currently equipped contract bonuses so baseline reflects unallocated stats.
+    var curLv = function (id) { return currentLevels[id] || 0; };
+    var rawSpd = toNum(s.game_speed_multi, 1);
+    var rawRech = toNum(s.bomb_recharge_speed_multi, toNum(s.bomb_recharge_rate, 1));
+    var rawVein = toNum(s.vein_income_multi, 1);
+    var rawSS = toNum(s.super_star_spawn_rate_multi, 1);
+    var rawGVC = toNum(s.golden_vein_chance, 0) / 100;
+    var rawGVM = toNum(s.golden_vein_multi, 3);
+    var rawGFC = toNum(s.golden_floor_chance, 10) / 100;
+    var rawGFM = toNum(s.golden_floor_multi, 3);
+    var rawRBC = toNum(s.rainbow_floor_chance, 0) / 100;
+    var rawRBM = toNum(s.rainbow_floor_multi, 5);
+    var rawGOC = toNum(s.golden_ore_chance, 0) / 100;
+    var rawGOM = toNum(s.golden_ore_multi, 3);
+    var rawTC = toNum(s.triple_craft_chance, 0) / 100;
+    var raw10C = toNum(s.craft_10x_chance, 0) / 100;
+    var rawSnC = toNum(s.super_star_supernova_chance, 0) / 100;
+    var rawSnM = Math.max(2, toNum(s.super_star_supernova_multi, 10));
+
+    var baseStats = {
+      gameSpeed: Math.max(1, rawSpd - curLv('w2_base_game_speed') * 0.01),
+      bombRecharge: Math.max(1, rawRech - curLv('w1_bomb_recharge') * 0.03),
+      veinIncome: Math.max(1, rawVein - curLv('w2_vein_income') * 0.04),
+      gVeinC: Math.max(0, rawGVC - curLv('w2_golden_vein_chance') * 0.01),
+      gVeinM: Math.max(1.5, rawGVM),
+      rbVeinC: Math.max(0.01, toNum(s.rainbow_vein_chance, 1) / 100),
+      rbVeinM: Math.max(1.5, toNum(s.rainbow_vein_multi, 3) - curLv('w4_rainbow_vein_multi') * 0.01),
+      ssSpawn: Math.max(1, rawSS - curLv('w2_super_star_spawn') * 0.03),
+      snChance: Math.max(0, rawSnC - curLv('w2_super_star_supernova') * 0.0015),
+      snMulti: rawSnM,
+      starSgC: Math.max(0, toNum(s.star_supergiant_chance, 0) / 100 - curLv('w3_star_supergiant') * 0.002),
+      ssSgC: Math.max(0, toNum(s.super_star_supergiant_chance, 0) / 100 - curLv('w3_super_star_supergiant') * 0.001),
+      allStarM: Math.max(1, toNum(s.all_star_multi, 1) - curLv('w4_all_star_multi') * 0.0065),
+      radiantM: Math.max(1, toNum(s.star_radiant_multi, 1) - curLv('w4_all_radiant_multi') * 0.01),
+      gFloorC: clamp01(rawGFC),
+      gFloorM: Math.max(1.5, rawGFM - curLv('w2_golden_floor_multi') * 0.03),
+      rbFloorC: Math.max(0, rawRBC - curLv('w3_rainbow_floor_chance') * 0.003),
+      rbFloorM: Math.max(2, rawRBM - curLv('w2_rainbow_floor_multi') * 0.02),
+      prismFloorC: Math.max(0, toNum(s.prismatic_floor_chance, 0.5) / 100),
+      prismFloorM: Math.max(1.5, toNum(s.prismatic_floor_multi, 5) - curLv('w4_prismatic_floor_multi') * 0.005),
+      gOreC: Math.max(0, rawGOC - curLv('w3_golden_ore_chance') * 0.002),
+      gOreM: Math.max(1.5, rawGOM),
+      tripleCraft: Math.max(0, rawTC - curLv('w1_triple_craft') * 0.01),
+      craft10x: Math.max(0, raw10C - curLv('w1_10x_craft') * 0.01),
+      barCostMult: Math.max(0.2, toNum(s.bar_craft_cost_multi, 1) + curLv('w1_upgrade_bar_cost') * 0.05),
+      pickDmgBonus: Math.max(0, toNum(s.pickaxe_damage_contract_bonus, 0)),
+      bombDmgBonus: Math.max(0, toNum(s.bomb_damage_contract_bonus, 0)),
+      critDmg: Math.max(2, toNum(s.pickaxe_crit_damage, 2) - curLv('w1_pickaxe_crit_dmg') * 0.08),
+      superCrit: Math.max(0, toNum(s.pickaxe_super_crit_chance, 0) / 100 - curLv('w1_pickaxe_super_crit') * 0.02),
+      superCritDmg: Math.max(2, toNum(s.pickaxe_super_crit_damage, 3)),
+      ultraCrit: Math.max(0, toNum(s.pickaxe_ultra_crit_chance, 0) / 100 - curLv('w2_ultra_crit') * 0.01),
+      ultraCritDmg: Math.max(3, toNum(s.pickaxe_ultra_crit_damage, 5)),
+      omegaCrit: Math.max(0, toNum(s.pickaxe_omega_crit_chance, 0) / 100 - curLv('w3_omega_crit') * 0.02),
+      omegaCritDmg: Math.max(5, toNum(s.pickaxe_omega_crit_damage, 8)),
+      lootfrogTriple: Math.max(0, toNum(s.lootfrog_triple_spawn_chance, 0) / 100 - curLv('w4_lootfrog_triple') * 0.001),
+      gVoidPortalC: Math.max(0, toNum(s.golden_void_portal_chance, 0) / 100 - curLv('w4_golden_void_portal') * 0.001),
+      gVoidPortalM: Math.max(1.5, toNum(s.golden_void_portal_multi, 3)),
+      allPortalM: Math.max(1, toNum(s.all_portal_multi, 1) - curLv('w4_all_portal_multi') * 0.004),
+      runeCraftM: Math.max(1, toNum(s.rune_craft_multi, 1) - curLv('w4_rune_craft_multi') * 0.005)
+    };
+
+    var byWorldUpgrades = { 1: [], 2: [], 3: [], 4: [] };
+    var alloc = {};
+    var maxLevels = {};
+    for (var ui = 0; ui < upgrades.length; ui++) {
+      var up = upgrades[ui];
+      alloc[up.id] = 0;
+      maxLevels[up.id] = up.baseMax + capIncrease;
+      if (byWorldUpgrades[up.world]) byWorldUpgrades[up.world].push(up);
+    }
+
+    var isEligible = function (up) {
+      return up.world <= world && up.obMin <= obeliskLevel;
+    };
+
+    var remaining = budgetCP;
+    var spent = 0;
+    var totalLogGain = 0;
+    var perUpgLogGain = {};
+
+    var safety = 0;
+    while (remaining > 0 && safety < 1500) {
+      safety++;
+      var bestBundle = null;
+      var bestRatio = 0;
+      for (var ei = 0; ei < upgrades.length; ei++) {
+        var cand = upgrades[ei];
+        if (!isEligible(cand)) continue;
+        var curA = alloc[cand.id];
+        if (curA >= maxLevels[cand.id]) continue;
+
+        var bundle = [];
+        var bCost = 0;
+        var bGain = 0;
+        if (curA === 0) {
+          var wList = byWorldUpgrades[cand.world] || [];
+          var blocked = false;
+          for (var wi = 0; wi < wList.length; wi++) {
+            var pre = wList[wi];
+            if (pre.order < cand.order && alloc[pre.id] === 0) {
+              if (!isEligible(pre)) { blocked = true; break; }
+              var pCost = contractLevelCost(pre, 1, costMult);
+              bCost += pCost;
+              bGain += contractMarginalGain(pre, 1, alloc, baseStats, w, estContracts);
+              bundle.push({ upg: pre, nextLv: 1, cost: pCost });
+            }
+          }
+          if (blocked) continue;
+          var c1Cost = contractLevelCost(cand, 1, costMult);
+          bCost += c1Cost;
+          bGain += contractMarginalGain(cand, 1, alloc, baseStats, w, estContracts);
+          bundle.push({ upg: cand, nextLv: 1, cost: c1Cost });
+        } else {
+          var nextLv = curA + 1;
+          var nCost = contractLevelCost(cand, nextLv, costMult);
+          bCost = nCost;
+          bGain = contractMarginalGain(cand, nextLv, alloc, baseStats, w, estContracts);
+          bundle.push({ upg: cand, nextLv: nextLv, cost: nCost });
+        }
+
+        if (bCost <= remaining && bCost > 0 && bGain > 0) {
+          var ratio = bGain / bCost;
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestBundle = { steps: bundle, cost: bCost, gain: bGain };
+          }
+        }
+      }
+      if (!bestBundle) break;
+      for (var bi = 0; bi < bestBundle.steps.length; bi++) {
+        var st = bestBundle.steps[bi];
+        var sg = contractMarginalGain(st.upg, st.nextLv, alloc, baseStats, w, estContracts);
+        alloc[st.upg.id] = st.nextLv;
+        perUpgLogGain[st.upg.id] = (perUpgLogGain[st.upg.id] || 0) + sg;
+      }
+      spent += bestBundle.cost;
+      remaining -= bestBundle.cost;
+      totalLogGain += bestBundle.gain;
+    }
+
+    // Score current save allocation on the same build metric for comparison.
+    var currentLogGain = 0;
+    if (hasSaveContracts) {
+      var tmpAlloc = {};
+      for (var ci = 0; ci < upgrades.length; ci++) tmpAlloc[upgrades[ci].id] = 0;
+      for (var cj = 0; cj < upgrades.length; cj++) {
+        var cu = upgrades[cj];
+        var cl = currentLevels[cu.id] || 0;
+        for (var k = 1; k <= cl; k++) {
+          currentLogGain += contractMarginalGain(cu, k, tmpAlloc, baseStats, w, estContracts);
+          tmpAlloc[cu.id] = k;
+        }
+      }
+    }
+
+    var items = [];
+    var byWorld = { 1: [], 2: [], 3: [], 4: [] };
+    for (var ii = 0; ii < upgrades.length; ii++) {
+      var u = upgrades[ii];
+      var elig = isEligible(u);
+      var tLv = alloc[u.id] || 0;
+      var cLv2 = currentLevels[u.id] || 0;
+      var mLv = maxLevels[u.id];
+      var uSpent = 0;
+      for (var sl = 1; sl <= tLv; sl++) uSpent += contractLevelCost(u, sl, costMult);
+      var nextCost = (elig && tLv < mLv) ? contractLevelCost(u, tLv + 1, costMult) : null;
+      var firstGain = contractMarginalGain(u, 1, alloc, baseStats, w, estContracts);
+      var row = {
+        index: u.index,
+        id: u.id,
+        world: u.world,
+        order: u.order,
+        name: u.name,
+        shortName: u.shortName,
+        obMin: u.obMin,
+        eligible: elig,
+        targetLv: tLv,
+        maxLv: mLv,
+        currentLv: cLv2,
+        delta: tLv - cLv2,
+        totalCost: uSpent,
+        nextLvCost: nextCost,
+        isTaxOnly: tLv === 1 && firstGain <= 0,
+        estGainPct: Math.round((Math.exp(perUpgLogGain[u.id] || 0) - 1) * 1000) / 10
+      };
+      items.push(row);
+      if (byWorld[u.world]) byWorld[u.world].push(row);
+    }
+
+    var totalGainPct = Math.round((Math.exp(totalLogGain) - 1) * 1000) / 10;
+    var currentGainPct = hasSaveContracts ? Math.round((Math.exp(currentLogGain) - 1) * 1000) / 10 : 0;
+    var upgradeGainVsCurrentPct = hasSaveContracts
+      ? Math.round((Math.exp(totalLogGain - currentLogGain) - 1) * 1000) / 10
+      : null;
+
+    return {
+      unlocked: unlocked,
+      world: world,
+      obeliskLevel: obeliskLevel,
+      build: buildObj.id,
+      buildLabel: buildObj.label,
+      builds: CONTRACT_BUILDS.map(function (b) { return { id: b.id, label: b.label }; }),
+      budgetCP: budgetCP,
+      spentCP: spent,
+      remainingCP: remaining,
+      currentSpentCP: currentSpentCP,
+      hasSaveContracts: hasSaveContracts,
+      capIncrease: capIncrease,
+      costMult: Math.round(costMult * 1000) / 1000,
+      totalGainPct: totalGainPct,
+      currentGainPct: currentGainPct,
+      upgradeGainVsCurrentPct: upgradeGainVsCurrentPct,
+      items: items,
+      byWorld: byWorld,
+      sourceUrl: cd.sourceUrl
+    };
+  }
+
   function buildConstructRecommendation(ctx, catalog, stargazing) {
     var sourceUrl = 'https://shminer.miraheze.org/wiki/Construct';
     var unlockObelisk = 19;
@@ -6182,12 +6640,14 @@
       archBuildAscension: opts.archBuildAscension !== undefined ? opts.archBuildAscension : 'auto',
       archBuildGoal: opts.archBuildGoal || 'all',
       platStrat: opts.platStrat || {},
-      floorFarm: opts.floorFarm || {}
+      floorFarm: opts.floorFarm || {},
+      contractOpt: opts.contractOpt || {}
     };
 
     var stargazing = buildStargazingRecommendation(ctx, catalog);
     var construct = buildConstructRecommendation(ctx, catalog, stargazing);
     var bestFloor = buildBestFloorRecommendation(ctx, catalog);
+    var contracts = buildContractLoadoutRecommendation(ctx, catalog);
     var gem = buildGemRecommendation(ctx, catalog, stargazing);
     var skillTree = buildSkillTreeRecommendation(ctx, catalog);
     var bestStar = buildBestStarRecommendation(ctx, catalog);
@@ -6200,6 +6660,7 @@
       obelisk: obelisk,
       construct: construct,
       bestFloor: bestFloor,
+      contracts: contracts,
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,
@@ -6246,6 +6707,7 @@
       gem: gem,
       construct: construct,
       bestFloor: bestFloor,
+      contracts: contracts,
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,

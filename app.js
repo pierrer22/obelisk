@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'iom_checklist_v1';
-  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'bestFloor', 'stargazing', 'archaeology', 'fishing'];
+  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'bestFloor', 'contracts', 'stargazing', 'archaeology', 'fishing'];
   const DEFAULT_LOOTBUG_BUYS = {
     ore2x: true,
     bomb10x: true,
@@ -105,6 +105,11 @@
       showW4Floors: false,
       vmMorphAll: 10,
       vmMakeGold: 10,
+    },
+    contractOpt: {
+      points: null,
+      build: 'vein_star',
+      showAll: false,
     },
 
     // Ephemeral UI state
@@ -485,6 +490,15 @@
           vmMakeGold: Number.isFinite(Number(parsed.floorFarm.vmMakeGold)) ? Math.max(0, Math.min(100, Number(parsed.floorFarm.vmMakeGold))) : 10,
         };
       }
+      if (parsed.contractOpt && typeof parsed.contractOpt === 'object') {
+        const validBuilds = ['vein_star', 'ore_bar', 'obelisk', 'gem_bomb', 'balanced'];
+        const rawPts = parsed.contractOpt.points;
+        state.contractOpt = {
+          points: (rawPts !== null && rawPts !== undefined && rawPts !== '' && Number.isFinite(Number(rawPts)) && Number(rawPts) >= 0) ? Math.floor(Number(rawPts)) : null,
+          build: validBuilds.includes(parsed.contractOpt.build) ? parsed.contractOpt.build : 'vein_star',
+          showAll: Boolean(parsed.contractOpt.showAll),
+        };
+      }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
           tinOwnedQ:
@@ -542,6 +556,7 @@
         archBuildGoal: state.archBuildGoal,
         advisorCardOrder: state.advisorCardOrder,
         floorFarm: state.floorFarm,
+        contractOpt: state.contractOpt,
         platStrat: state.platStrat,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -666,6 +681,7 @@
           vmMorphAll: (Number(state.floorFarm.vmMorphAll) || 0) / 100,
           vmMakeGold: (Number(state.floorFarm.vmMakeGold) || 0) / 100,
         },
+        contractOpt: state.contractOpt,
       },
       state.data,
       state.catalog
@@ -1576,6 +1592,12 @@
 
   function updateFloorFarmField(key, value) {
     state.floorFarm = { ...state.floorFarm, [key]: value };
+    saveState();
+    renderAll();
+  }
+
+  function updateContractOptField(key, value) {
+    state.contractOpt = { ...state.contractOpt, [key]: value };
     saveState();
     renderAll();
   }
@@ -3819,6 +3841,152 @@
       cardMap.bestFloor = { el: bfCard, isWide: false };
     }
 
+    // Card: Contract Loadout Optimizer
+    if (recs.contracts) {
+      const ct = recs.contracts;
+      const buildPills = el(
+        'div',
+        { className: 'filter-chips' },
+        (ct.builds || []).map((b) =>
+          el('button', {
+            type: 'button',
+            className: `chip ${ct.build === b.id ? 'is-active' : ''}`,
+            textContent: b.label,
+            onClick: () => updateContractOptField('build', b.id),
+          })
+        )
+      );
+
+      const ptsInput = el('input', {
+        type: 'number',
+        className: 'contract-pts-input',
+        min: '0',
+        step: '500',
+        value: String(state.contractOpt.points !== null && state.contractOpt.points !== undefined ? state.contractOpt.points : ct.budgetCP),
+        'aria-label': 'Contract Points budget',
+        onChange: (e) => {
+          const v = e.target.value.trim();
+          updateContractOptField('points', v === '' ? null : Math.max(0, Math.floor(Number(v) || 0)));
+        },
+      });
+
+      const presetRow = el('div', { className: 'contract-preset-row' }, [
+        el('label', { className: 'advisor-subbox-note', textContent: 'CP:' }),
+        ptsInput,
+        ...[5000, 15000, 30000, 75000].map((val) =>
+          el('button', {
+            type: 'button',
+            className: `chip ${ct.budgetCP === val ? 'is-active' : ''}`,
+            textContent: `${val / 1000}k`,
+            onClick: () => updateContractOptField('points', val),
+          })
+        ),
+        ct.currentSpentCP > 0
+          ? el('button', {
+              type: 'button',
+              className: 'chip',
+              textContent: `↺ Save (${ct.currentSpentCP.toLocaleString('en-US')})`,
+              onClick: () => updateContractOptField('points', null),
+            })
+          : null,
+      ]);
+
+      const metaStrip = el('div', { className: 'contract-meta-strip' }, [
+        el('span', { className: 'badge badge-ob', textContent: `Spent ${ct.spentCP.toLocaleString('en-US')} / ${ct.budgetCP.toLocaleString('en-US')} CP` }),
+        el('span', { className: 'badge', textContent: `Left: ${ct.remainingCP.toLocaleString('en-US')} CP` }),
+        ct.capIncrease > 0 ? el('span', { className: 'badge badge-world', textContent: `Cap +${ct.capIncrease}` }) : null,
+        ct.costMult < 1 ? el('span', { className: 'badge badge-world', textContent: `Cost ×${ct.costMult.toFixed(2)}` }) : null,
+        ct.hasSaveContracts && ct.upgradeGainVsCurrentPct !== null
+          ? el('span', {
+              className: `badge ${ct.upgradeGainVsCurrentPct >= 0 ? 'badge-priority-low' : 'badge-priority-high'}`,
+              textContent: `vs Save: ${ct.upgradeGainVsCurrentPct >= 0 ? '+' : ''}${ct.upgradeGainVsCurrentPct.toFixed(1)}%`,
+            })
+          : null,
+      ]);
+
+      const showAll = Boolean(state.contractOpt.showAll);
+      const tableBodyRows = [];
+      for (const wNum of [1, 2, 3, 4]) {
+        const wRows = (ct.byWorld && ct.byWorld[wNum]) || [];
+        const visible = showAll ? wRows : wRows.filter((r) => r.targetLv > 0 || (ct.hasSaveContracts && r.currentLv > 0));
+        if (visible.length === 0) continue;
+        tableBodyRows.push(
+          el('tr', { className: 'contract-world-row' }, [
+            el('td', { colSpan: ct.hasSaveContracts ? 5 : 4, textContent: `World ${wNum}` }),
+          ])
+        );
+        for (const r of visible) {
+          const deltaStr = r.delta === 0 ? '—' : `${r.delta > 0 ? '+' : ''}${r.delta}`;
+          const deltaCls = r.delta > 0 ? 'contract-delta-pos' : (r.delta < 0 ? 'contract-delta-neg' : '');
+          tableBodyRows.push(
+            el('tr', {}, [
+              el('td', {}, [
+                el('span', { textContent: r.shortName }),
+                r.isTaxOnly ? el('span', { className: 'contract-tax-tag', textContent: 'Tax' }) : null,
+                !r.eligible ? el('span', { className: 'advisor-subbox-note', textContent: ` (OB ${r.obMin})` }) : null,
+              ]),
+              el('td', {}, el('strong', { textContent: `${r.targetLv}/${r.maxLv}` })),
+              ct.hasSaveContracts ? el('td', { className: deltaCls, textContent: deltaStr }) : null,
+              el('td', { textContent: r.totalCost > 0 ? r.totalCost.toLocaleString('en-US') : '—' }),
+              el('td', { textContent: r.nextLvCost !== null ? r.nextLvCost.toLocaleString('en-US') : (r.eligible ? 'MAX' : '—') }),
+            ])
+          );
+        }
+      }
+
+      const tableWrap =
+        tableBodyRows.length > 0
+          ? el('div', { className: 'ranked-stars-table-wrap' }, [
+              el('table', { className: 'ranked-stars-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Upgrade' }),
+                    el('th', { textContent: 'Lv' }),
+                    ct.hasSaveContracts ? el('th', { textContent: 'Δ Save' }) : null,
+                    el('th', { textContent: 'Spent' }),
+                    el('th', { textContent: 'Next' }),
+                  ]),
+                ]),
+                el('tbody', {}, tableBodyRows),
+              ]),
+            ])
+          : el('p', { className: 'empty-inline', textContent: 'Increase CP budget to allocate upgrades.' });
+
+      const toggleShowAll = el('label', { className: 'advisor-subbox-note', style: 'display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.4rem;cursor:pointer;' }, [
+        el('input', {
+          type: 'checkbox',
+          checked: showAll,
+          onChange: (e) => updateContractOptField('showAll', e.target.checked),
+        }),
+        el('span', { textContent: 'Show 0-lv / locked upgrades' }),
+      ]);
+
+      const cCard = el('article', { id: 'advisor-card-contracts', className: `advisor-card ${ct.unlocked ? '' : 'is-locked'}` }, [
+        el('div', { className: 'advisor-card-header' }, [
+          el('h3', { className: 'advisor-card-title', textContent: '📜 Contract Loadout' }),
+          el('span', { className: 'badge badge-world', textContent: `${ct.buildLabel} • W${ct.world}` }),
+        ]),
+        buildPills,
+        presetRow,
+        metaStrip,
+        tableWrap,
+        toggleShowAll,
+        el('div', { className: 'advisor-card-footer' }, [
+          el('span', { className: 'badge badge-ob', textContent: ct.unlocked ? `OB ${ct.obeliskLevel} • W1–W${ct.world}` : 'Unlocks OB 12' }),
+          el('div', { className: 'advisor-footer-links' }, [
+            el('a', {
+              href: ct.sourceUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'item-source-link',
+              textContent: 'Wiki Contracts ↗',
+            }),
+          ]),
+        ]),
+      ]);
+      cardMap.contracts = { el: cCard, isWide: false };
+    }
+
     // 4b. Next Obelisk Pickaxe Calculator Card
     if (recs.obelisk) {
       const r = recs.obelisk;
@@ -5018,6 +5186,7 @@
       skillPointsOwned: state.skillPointsOwned,
       advisorCardOrder: state.advisorCardOrder,
       floorFarm: state.floorFarm,
+      contractOpt: state.contractOpt,
       platStrat: state.platStrat,
       ...(state.exportStats ? { exportStats: state.exportStats } : {}),
     };
@@ -5160,6 +5329,15 @@
           showW4Floors: Boolean(p.floorFarm.showW4Floors),
           vmMorphAll: Number.isFinite(Number(p.floorFarm.vmMorphAll)) ? Math.max(0, Math.min(100, Number(p.floorFarm.vmMorphAll))) : 10,
           vmMakeGold: Number.isFinite(Number(p.floorFarm.vmMakeGold)) ? Math.max(0, Math.min(100, Number(p.floorFarm.vmMakeGold))) : 10,
+        };
+      }
+      if (p.contractOpt && typeof p.contractOpt === 'object') {
+        const validBuilds = ['vein_star', 'ore_bar', 'obelisk', 'gem_bomb', 'balanced'];
+        const rawPts = p.contractOpt.points;
+        state.contractOpt = {
+          points: (rawPts !== null && rawPts !== undefined && rawPts !== '' && Number.isFinite(Number(rawPts)) && Number(rawPts) >= 0) ? Math.floor(Number(rawPts)) : null,
+          build: validBuilds.includes(p.contractOpt.build) ? p.contractOpt.build : 'vein_star',
+          showAll: Boolean(p.contractOpt.showAll),
         };
       }
       if (p.platStrat && typeof p.platStrat === 'object') {
@@ -5379,6 +5557,7 @@
         state.checkedSet.clear();
         state.advisorCardOrder = DEFAULT_ADVISOR_CARD_ORDER.slice();
         state.floorFarm = { mode: 'ore', targetOre: 'Tin', targetVein: 'Volcano Vein', showW4Floors: false, vmMorphAll: 10, vmMakeGold: 10 };
+        state.contractOpt = { points: null, build: 'vein_star', showAll: false };
         state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
         state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, lootbugBuys: { ...DEFAULT_LOOTBUG_BUYS }, droneConfig: null, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
         state.exportStats = null;
