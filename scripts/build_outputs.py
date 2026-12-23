@@ -491,6 +491,32 @@ def validate_advisor_catalog(catalog: dict, valid_item_ids: set[str]) -> list[st
                 if fs.get("skillId") not in node_ids:
                     errors.append(f"fishing.obefish.fishingSkills[{idx}] unknown skillId: {fs.get('skillId')}")
 
+    codes = catalog.get("codes")
+    if codes is not None:
+        if not isinstance(codes, dict):
+            errors.append("codes must be an object")
+        else:
+            if not isinstance(codes.get("sourceUrl"), str) or not codes["sourceUrl"].startswith("https://"):
+                errors.append("codes.sourceUrl must start with https://")
+            entries = codes.get("entries")
+            if not isinstance(entries, list) or not entries:
+                errors.append("codes.entries must be a non-empty list")
+            else:
+                seen_code_ids: set[str] = set()
+                for idx, entry in enumerate(entries):
+                    if not isinstance(entry, dict):
+                        errors.append(f"codes.entries[{idx}] must be an object")
+                        continue
+                    cid = entry.get("id")
+                    if not isinstance(cid, str) or not cid or cid in seen_code_ids:
+                        errors.append(f"codes.entries[{idx}] invalid or duplicate id: {cid}")
+                    else:
+                        seen_code_ids.add(cid)
+                    if not isinstance(entry.get("code"), str) or not entry.get("code"):
+                        errors.append(f"codes.entries[{idx}] missing non-empty code")
+                    if not isinstance(entry.get("reward"), str) or not entry.get("reward"):
+                        errors.append(f"codes.entries[{idx}] missing non-empty reward")
+
     return errors
 
 

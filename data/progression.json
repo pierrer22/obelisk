@@ -96,7 +96,7 @@
             0,
             9
           ],
-          "details": "Tap 4-dots → Cloud icon and sign into Checkbox Account. Enter all Codes (gifts scale with OB level; Stickers unlock at OB3, Star buffs at OB30). Join Official Discord for OB-channel pins.",
+          "details": "Tap 4-dots → Cloud icon and sign into Checkbox Account. Redeem active starter codes: KOSH, KOSHROUNDTWO, OSRS (early Challenge), TWENTYGIFTSPLS, TELLACONCODE, STICKERPACK (V2.2.64+) plus Cloud Save codes (see Redeemable Codes drawer in Advisor). Gifts scale with OB level (OB 30: 5x Arch Frags; OB 37: Sushi + 5x Fishing Ticks + T2 Items).",
           "repeatable": false,
           "sourceTitle": "Progression Guide",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide"
@@ -291,6 +291,20 @@
           "repeatable": true,
           "sourceTitle": "Events Guide",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Events_Guide"
+        },
+        {
+          "id": "redeem-code-ob15",
+          "title": "Redeem code CODE for Code Misc Card",
+          "category": "Cards",
+          "priority": "high",
+          "obeliskRange": [
+            15,
+            18
+          ],
+          "details": "Menu → Options → Enter Code → CODE. Unlocks the secret Code Misc Card once OB 15 (Cards) is reached.",
+          "repeatable": false,
+          "sourceTitle": "Wiki Codes",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Codes"
         }
       ]
     },
@@ -382,6 +396,20 @@
           "repeatable": false,
           "sourceTitle": "Construct Monuments",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Construct#Monuments"
+        },
+        {
+          "id": "redeem-code-worldtwobaby",
+          "title": "Redeem code WORLDTWOBABY (20x Gifts) after World 2 Monument",
+          "category": "Gems",
+          "priority": "high",
+          "obeliskRange": [
+            19,
+            22
+          ],
+          "details": "Menu → Options → Enter Code → WORLDTWOBABY. Grants 20x Gifts once World 2 Monument is built.",
+          "repeatable": false,
+          "sourceTitle": "Wiki Codes",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Codes"
         }
       ]
     },
@@ -679,6 +707,20 @@
           "sourceUrl": "https://shminer.miraheze.org/wiki/Construct#Monuments"
         },
         {
+          "id": "redeem-code-wthreeptwo",
+          "title": "Redeem code WTHREEPTWO (30x Gifts) after World 3 Monument",
+          "category": "Gems",
+          "priority": "high",
+          "obeliskRange": [
+            42,
+            59
+          ],
+          "details": "Menu → Options → Enter Code → WTHREEPTWO. Grants 30x Gifts once World 3 Monument is built.",
+          "repeatable": false,
+          "sourceTitle": "Wiki Codes",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Codes"
+        },
+        {
           "id": "w3-quick-dip-jurassic-telescope-orion",
           "title": "OB 42+ Quick W3 Dip: 63,663 Jurassic Veins → Telescope 14 → Orion Star",
           "category": "Stargazing",
@@ -867,6 +909,20 @@
           "repeatable": false,
           "sourceTitle": "Construct Monuments",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Construct#Monuments"
+        },
+        {
+          "id": "redeem-code-anotherworld",
+          "title": "Redeem code ANOTHERWORLDMAKEITSTOP (40x Gifts) after World 4 Monument",
+          "category": "Gems",
+          "priority": "high",
+          "obeliskRange": [
+            64,
+            65
+          ],
+          "details": "Menu → Options → Enter Code → ANOTHERWORLDMAKEITSTOP. Grants 40x Gifts once World 4 Monument is built.",
+          "repeatable": false,
+          "sourceTitle": "Wiki Codes",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Codes"
         }
       ]
     },

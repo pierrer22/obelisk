@@ -114,6 +114,32 @@
     }, 2600);
   }
 
+  async function copyCodeToClipboard(code) {
+    if (!code) return;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(code);
+        showToast(`Copied code: ${code}`);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`Copied code: ${code}`);
+    } catch {
+      showToast(`Code: ${code}`);
+    }
+  }
+
   // ---------- Persistence ----------
   function loadState() {
     try {
@@ -1607,6 +1633,8 @@
                       el('div', { className: 'gem-queue-head' }, [
                         q.w3QuickDip
                           ? el('span', { className: 'badge badge-current', textContent: 'W3 Quick Dip' })
+                          : q.isCodeUnlock
+                          ? el('span', { className: 'badge badge-current', textContent: 'Code' })
                           : q.focusW3
                           ? el('span', { className: 'badge badge-world', textContent: 'W3 Path' })
                           : q.optional
@@ -1618,6 +1646,19 @@
                           ? el('span', { className: 'badge badge-repeatable', textContent: 'Card Gild' })
                           : null,
                         el('strong', { textContent: q.title }),
+                        q.code
+                          ? el('button', {
+                              type: 'button',
+                              className: 'code-copy-btn',
+                              textContent: 'Copy',
+                              title: `Copy ${q.code}`,
+                              onClick: (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                copyCodeToClipboard(q.code);
+                              },
+                            })
+                          : null,
                         q.cost ? el('span', { className: 'badge badge-muted', textContent: q.cost }) : null,
                       ]),
                     ]),
@@ -1653,16 +1694,70 @@
         ]),
       ]);
 
-      const platBudgetEl = renderPlatStratBudgetBox(r.platStratBudget);
-      const isWideGem = Boolean(platBudgetEl);
-      const gemLeftCol = el('div', { className: 'gem-wide-left' }, [
-        renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+      const cs = r.codesSummary;
+      const renderCodeRow = (c, isLocked) =>
+        el('label', { className: `code-row ${c.redeemed ? 'is-redeemed' : ''} ${isLocked ? 'is-locked' : ''}` }, [
+          !isLocked
+            ? el('input', {
+                type: 'checkbox',
+                checked: Boolean(c.redeemed),
+                onChange: () => toggleManualOwned('ownedGems', c.toggleId, `Code: ${c.code}`),
+              })
+            : null,
+          el('div', { className: 'code-row-body' }, [
+            el('div', { className: 'code-row-head' }, [
+              el('span', { className: 'code-pill', textContent: c.code }),
+              c.cloudSave ? el('span', { className: 'badge badge-ob', textContent: 'Cloud' }) : null,
+              isLocked
+                ? el('span', { className: 'badge badge-muted', textContent: c.requiresLabel })
+                : c.founder
+                ? el('span', { className: 'badge badge-priority-optional', textContent: c.requiresLabel })
+                : el('button', {
+                    type: 'button',
+                    className: 'code-copy-btn',
+                    textContent: 'Copy',
+                    onClick: (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      copyCodeToClipboard(c.code);
+                    },
+                  }),
+            ]),
+            el('div', { className: 'advisor-subbox-note', textContent: c.reward }),
+          ]),
+        ]);
+
+      const codesDrawerEl =
+        cs && (cs.available.length > 0 || cs.upcoming.length > 0)
+          ? el('details', { className: 'advisor-queue-details', id: 'gem-codes-drawer' }, [
+              el('summary', {
+                textContent: `🎁 Redeemable Codes (${cs.unredeemedCount} available • ${cs.redeemedCount}/${cs.totalAvailable} redeemed)`,
+              }),
+              el('div', { className: 'codes-drawer-list' }, [
+                ...cs.available.map((c) => renderCodeRow(c, false)),
+                cs.upcoming.length > 0
+                  ? el('div', { className: 'codes-section-label', textContent: 'Upcoming (Locked)' })
+                  : null,
+                ...cs.upcoming.map((c) => renderCodeRow(c, true)),
+                cs.founder && cs.founder.length > 0
+                  ? el('div', { className: 'codes-section-label', textContent: 'Founder Only (Optional)' })
+                  : null,
+                ...(cs.founder || []).map((c) => renderCodeRow(c, false)),
+              ]),
+            ])
+          : null;
+
+      const buildGemActions = () =>
         r.manualToggleId
           ? el('div', { className: 'advisor-card-actions' }, [
               el('button', {
                 type: 'button',
                 className: 'btn btn-secondary btn-sm',
-                textContent: r.nextVeinResearch ? '✓ Mark Researched' : '✓ Mark Owned',
+                textContent: r.nextVeinResearch
+                  ? '✓ Mark Researched'
+                  : r.nextIsCode
+                  ? '✓ Mark Redeemed'
+                  : '✓ Mark Owned',
                 onClick: () => {
                   if (r.nextVeinResearch && r.nextVeinResearch.targetResearchedCount) {
                     setLevelOverride('veinResearched', null, r.nextVeinResearch.targetResearchedCount, `Researched ${r.nextVeinResearch.name || r.nextVeinResearch.veinName}`);
@@ -1671,11 +1766,26 @@
                   }
                 },
               }),
+              r.nextIsCode && r.nextCode
+                ? el('button', {
+                    type: 'button',
+                    className: 'btn btn-secondary btn-sm',
+                    textContent: `📋 Copy ${r.nextCode}`,
+                    onClick: () => copyCodeToClipboard(r.nextCode),
+                  })
+                : null,
             ])
-          : null,
+          : null;
+
+      const platBudgetEl = renderPlatStratBudgetBox(r.platStratBudget);
+      const isWideGem = Boolean(platBudgetEl);
+      const gemLeftCol = el('div', { className: 'gem-wide-left' }, [
+        renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+        buildGemActions(),
         priorityBannerEl,
         deferredEl,
         unifiedQueueEl,
+        codesDrawerEl,
         gemFooterEl,
       ]);
 
@@ -1696,25 +1806,11 @@
                 el('span', { className: 'badge badge-world', textContent: r.currentStatus || 'Active' }),
               ]),
               renderExplicitNextBox(r.nextAction, r.cost, r.reason),
-              r.manualToggleId
-                ? el('div', { className: 'advisor-card-actions' }, [
-                    el('button', {
-                      type: 'button',
-                      className: 'btn btn-secondary btn-sm',
-                      textContent: r.nextVeinResearch ? '✓ Mark Researched' : '✓ Mark Owned',
-                      onClick: () => {
-                        if (r.nextVeinResearch && r.nextVeinResearch.targetResearchedCount) {
-                          setLevelOverride('veinResearched', null, r.nextVeinResearch.targetResearchedCount, `Researched ${r.nextVeinResearch.name || r.nextVeinResearch.veinName}`);
-                        } else {
-                          toggleManualOwned('ownedGems', r.manualToggleId, r.nextAction);
-                        }
-                      },
-                    }),
-                  ])
-                : null,
+              buildGemActions(),
               priorityBannerEl,
               deferredEl,
               unifiedQueueEl,
+              codesDrawerEl,
               gemFooterEl,
             ]
       );
@@ -2315,6 +2411,23 @@
                       }),
                     ]),
                     !m.built ? el('div', { className: 'advisor-subbox-note', textContent: m.cost }) : null,
+                    m.built && m.unlockCode && !m.unlockCodeRedeemed
+                      ? el('div', { className: 'construct-monument-code' }, [
+                          el('span', { textContent: `🎁 ${m.unlockCode} (${m.unlockCodeReward})` }),
+                          el('button', {
+                            type: 'button',
+                            className: 'code-copy-btn',
+                            textContent: 'Copy',
+                            onClick: () => copyCodeToClipboard(m.unlockCode),
+                          }),
+                          el('button', {
+                            type: 'button',
+                            className: 'upgrade-check-btn',
+                            textContent: '✓ Redeemed',
+                            onClick: () => toggleManualOwned('ownedGems', m.unlockCodeStepId, `Code: ${m.unlockCode}`),
+                          }),
+                        ])
+                      : null,
                   ])
                 )
               ),

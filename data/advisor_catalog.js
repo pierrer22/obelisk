@@ -429,8 +429,28 @@ window.IOM_ADVISOR_CATALOG = {
   },
   "gemPriority": [
     {
+      "id": "code-starter-pack",
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 0,
+      "maxObelisk": 17,
+      "minWorld": 1,
+      "category": "Codes",
+      "isCodeUnlock": true,
+      "title": "Redeem Active Starter Codes (Gems, SP, Relic Chests & Gifts)",
+      "costGems": 0,
+      "costDisplay": "Free (Starter Codes)",
+      "reason": "Menu → Options → Enter Code. Redeem KOSH, KOSHROUNDTWO, OSRS, TWENTYGIFTSPLS, TELLACONCODE, STICKERPACK (+ Cloud Save codes in the Redeemable Codes drawer below). Gifts scale with OB level (OB 30: 5x Arch Frags; OB 37: Sushi + 5x Fishing Ticks).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Codes",
+      "order": 1
+    },
+    {
       "id": "t1-perm-drone",
-      "order": 1,
+      "order": 2,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 0,
       "maxObelisk": 17,
@@ -448,7 +468,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-pickaxe-dmg-10",
-      "order": 2,
+      "order": 3,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 0,
       "maxObelisk": 17,
@@ -466,7 +486,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-battery-bomb",
-      "order": 3,
+      "order": 4,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 0,
       "maxObelisk": 17,
@@ -484,7 +504,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-transmuter-bomb",
-      "order": 4,
+      "order": 5,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 0,
       "maxObelisk": 17,
@@ -502,7 +522,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-megabomb",
-      "order": 5,
+      "order": 6,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 0,
       "maxObelisk": 17,
@@ -520,7 +540,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-gems-chests",
-      "order": 6,
+      "order": 7,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -538,7 +558,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-easy-progressor",
-      "order": 7,
+      "order": 8,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -556,7 +576,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-just-wait-faster",
-      "order": 8,
+      "order": 9,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -574,7 +594,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-chronokeeper",
-      "order": 9,
+      "order": 10,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -592,7 +612,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-auto-bomber",
-      "order": 10,
+      "order": 11,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -610,7 +630,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-free-great-price",
-      "order": 11,
+      "order": 12,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -628,7 +648,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-gem-bomb",
-      "order": 12,
+      "order": 13,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -645,8 +665,29 @@ window.IOM_ADVISOR_CATALOG = {
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
     },
     {
+      "id": "code-ob15-misc-card",
+      "tier": "Tier 1 (OB 0-17)",
+      "minObelisk": 15,
+      "maxObelisk": 17,
+      "minWorld": 1,
+      "category": "Codes",
+      "isCodeUnlock": true,
+      "code": "CODE",
+      "title": "Redeem Code: CODE (Code Misc Card)",
+      "costGems": 0,
+      "costDisplay": "Free (Code: CODE)",
+      "reason": "Unlocks the secret Code Misc Card once Obelisk 15 (Cards) is reached.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Codes",
+      "order": 14
+    },
+    {
       "id": "t1-skill-stonks",
-      "order": 13,
+      "order": 15,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 17,
       "maxObelisk": 17,
@@ -664,7 +705,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t1-skill-treasure-hunter",
-      "order": 14,
+      "order": 16,
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 4,
       "maxObelisk": 17,
@@ -682,7 +723,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t2-buy-pets",
-      "order": 15,
+      "order": 17,
       "tier": "Tier 2 (OB 17-29)",
       "minObelisk": 17,
       "maxObelisk": 29,
@@ -700,7 +741,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t2-gild-bomb-cards",
-      "order": 16,
+      "order": 18,
       "tier": "Tier 2 (OB 17-29)",
       "minObelisk": 17,
       "maxObelisk": 29,
@@ -718,7 +759,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t2-generators-16",
-      "order": 17,
+      "order": 19,
       "tier": "Tier 2 (OB 17-29)",
       "minObelisk": 18,
       "maxObelisk": 29,
@@ -736,7 +777,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t2-stone-veins",
-      "order": 18,
+      "order": 20,
       "tier": "Tier 2 (OB 17-29)",
       "minObelisk": 19,
       "maxObelisk": 29,
@@ -754,7 +795,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t2-start-statues",
-      "order": 19,
+      "order": 21,
       "tier": "Tier 2 (OB 17-29)",
       "minObelisk": 19,
       "maxObelisk": 29,
@@ -772,7 +813,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t2-world-2",
-      "order": 20,
+      "order": 22,
       "tier": "Tier 2 (OB 17-29)",
       "minObelisk": 19,
       "maxObelisk": 29,
@@ -789,8 +830,29 @@ window.IOM_ADVISOR_CATALOG = {
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
     },
     {
+      "id": "code-w2-worldtwobaby",
+      "tier": "Tier 2 (OB 17-29)",
+      "minObelisk": 19,
+      "maxObelisk": 29,
+      "minWorld": 2,
+      "category": "Codes",
+      "isCodeUnlock": true,
+      "code": "WORLDTWOBABY",
+      "title": "Redeem Code: WORLDTWOBABY (20x Gifts)",
+      "costGems": 0,
+      "costDisplay": "Free (20x Gifts)",
+      "reason": "Unlocks after building the World 2 Monument. Open Gifts after OB 30/37 for better pool scaling if patient.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Codes",
+      "order": 23
+    },
+    {
       "id": "t3-gild-bar-ore-cards",
-      "order": 21,
+      "order": 24,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -808,7 +870,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-gild-9-statues",
-      "order": 22,
+      "order": 25,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -826,7 +888,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-gen-16",
-      "order": 23,
+      "order": 26,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -844,7 +906,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-unlock-taurus-gemini",
-      "order": 24,
+      "order": 27,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 23,
       "maxObelisk": 36,
@@ -862,7 +924,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-skill-veinmorpher",
-      "order": 25,
+      "order": 28,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -880,7 +942,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-skill-ctrlf",
-      "order": 26,
+      "order": 29,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -898,7 +960,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-buy-all-pets",
-      "order": 27,
+      "order": 30,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -916,7 +978,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-unlock-stars-4-12",
-      "order": 28,
+      "order": 31,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -934,7 +996,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-gild-elixir-drone",
-      "order": 29,
+      "order": 32,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -952,7 +1014,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-crab-quest-skin",
-      "order": 30,
+      "order": 33,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -971,7 +1033,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-items-in-chests-13",
-      "order": 31,
+      "order": 34,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -989,7 +1051,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-skill-tons-of-damage",
-      "order": 32,
+      "order": 35,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -1007,7 +1069,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-skill-poly-cards",
-      "order": 33,
+      "order": 36,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -1025,7 +1087,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-gild-ore-f60",
-      "order": 34,
+      "order": 37,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -1043,7 +1105,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-gild-bar-f60",
-      "order": 35,
+      "order": 38,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -1061,7 +1123,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-skill-threes-a-crowd",
-      "order": 36,
+      "order": 39,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 30,
       "maxObelisk": 36,
@@ -1079,7 +1141,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-plat-strat",
-      "order": 37,
+      "order": 40,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 35,
       "maxObelisk": 36,
@@ -1098,7 +1160,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t3-skill-poly-power",
-      "order": 38,
+      "order": 41,
       "tier": "Tier 3 (OB 30-36)",
       "minObelisk": 35,
       "maxObelisk": 36,
@@ -1131,7 +1193,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 39
+      "order": 42
     },
     {
       "id": "gild-world1-misc-card",
@@ -1149,7 +1211,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 40
+      "order": 43
     },
     {
       "id": "gild-world2-misc-card",
@@ -1167,7 +1229,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 41
+      "order": 44
     },
     {
       "id": "gild-penguin-pet-card",
@@ -1185,7 +1247,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 42
+      "order": 45
     },
     {
       "id": "gild-axolotl-pet-card",
@@ -1203,7 +1265,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 43
+      "order": 46
     },
     {
       "id": "gild-leprechaun-pet-card",
@@ -1225,7 +1287,7 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 44
+      "order": 47
     },
     {
       "id": "buy-leprechaun-skin",
@@ -1247,7 +1309,7 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 45
+      "order": 48
     },
     {
       "id": "buy-penguin-quest",
@@ -1269,12 +1331,12 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 10
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 46,
+      "order": 49,
       "optional": true
     },
     {
       "id": "t4-lootbug-buffs",
-      "order": 47,
+      "order": 50,
       "tier": "Post-Plat Beginnings (OB 37-42)",
       "minObelisk": 37,
       "maxObelisk": 42,
@@ -1308,7 +1370,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide",
-      "order": 48
+      "order": 51
     },
     {
       "id": "buy-whale-quest",
@@ -1330,7 +1392,7 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 10
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 49,
+      "order": 52,
       "focusW3": true
     },
     {
@@ -1353,7 +1415,7 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 50,
+      "order": 53,
       "focusW3": true
     },
     {
@@ -1372,7 +1434,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 51,
+      "order": 54,
       "focusW3": true
     },
     {
@@ -1391,7 +1453,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 52,
+      "order": 55,
       "focusW3": true
     },
     {
@@ -1410,7 +1472,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 53,
+      "order": 56,
       "focusW3": true
     },
     {
@@ -1431,7 +1493,7 @@ window.IOM_ADVISOR_CATALOG = {
         "skillId": "leprechauns-legacy"
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Skill-Tree",
-      "order": 54
+      "order": 57
     },
     {
       "id": "gild-freebie-misc-card",
@@ -1449,7 +1511,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 55,
+      "order": 58,
       "focusW3": true
     },
     {
@@ -1468,7 +1530,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 56,
+      "order": 59,
       "focusW3": true
     },
     {
@@ -1487,7 +1549,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 57,
+      "order": 60,
       "focusW3": true
     },
     {
@@ -1506,7 +1568,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 58
+      "order": 61
     },
     {
       "id": "t4-defeat-ob42",
@@ -1525,7 +1587,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 42
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
-      "order": 59
+      "order": 62
     },
     {
       "id": "t4-world-3",
@@ -1544,11 +1606,33 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 3
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Construct#Monuments",
-      "order": 60
+      "order": 63
+    },
+    {
+      "id": "code-w3-wthreeptwo",
+      "tier": "Quick W3 Dip (OB 42+)",
+      "minObelisk": 42,
+      "maxObelisk": 59,
+      "minWorld": 3,
+      "w3QuickDip": true,
+      "category": "Codes",
+      "isCodeUnlock": true,
+      "code": "WTHREEPTWO",
+      "title": "Redeem Code: WTHREEPTWO (30x Gifts)",
+      "costGems": 0,
+      "costDisplay": "Free (30x Gifts)",
+      "reason": "Unlocks after building the World 3 Monument. Gives 30x Gifts (includes Sushi & 5x Fishing Ticks at OB 37+).",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Codes",
+      "order": 64
     },
     {
       "id": "t4-orion-star",
-      "order": 61,
+      "order": 65,
       "tier": "Quick W3 Dip (OB 42+)",
       "minObelisk": 42,
       "maxObelisk": 59,
@@ -1581,7 +1665,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards",
-      "order": 62
+      "order": 66
     },
     {
       "id": "buy-axolotl-skin",
@@ -1603,7 +1687,7 @@ window.IOM_ADVISOR_CATALOG = {
         "minLevel": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 63
+      "order": 67
     },
     {
       "id": "buy-remaining-pet-skins",
@@ -1621,7 +1705,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 64
+      "order": 68
     },
     {
       "id": "buy-remaining-pet-quests",
@@ -1639,7 +1723,7 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Pets",
-      "order": 65
+      "order": 69
     },
     {
       "id": "t4-dionysus-idol",
@@ -1657,11 +1741,11 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 5
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide",
-      "order": 66
+      "order": 70
     },
     {
       "id": "t4-arch-gem-upgrades",
-      "order": 67,
+      "order": 71,
       "tier": "OB 42+ Archaeology Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
@@ -1679,7 +1763,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t4-gen-20",
-      "order": 68,
+      "order": 72,
       "tier": "OB 42+ Archaeology Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
@@ -1697,7 +1781,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t4-fishing-30k-50k",
-      "order": 69,
+      "order": 73,
       "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
@@ -1715,7 +1799,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t4-fishing-enhance",
-      "order": 70,
+      "order": 74,
       "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
@@ -1747,11 +1831,11 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 1
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Fishing",
-      "order": 71
+      "order": 75
     },
     {
       "id": "t5-w3-statues",
-      "order": 72,
+      "order": 76,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1769,7 +1853,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-tributes-p1",
-      "order": 73,
+      "order": 77,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1787,7 +1871,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-w3-gild-plat-2-4",
-      "order": 74,
+      "order": 78,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1805,7 +1889,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-tributes-p2",
-      "order": 75,
+      "order": 79,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1823,7 +1907,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-fishing-enhance-2m",
-      "order": 76,
+      "order": 80,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1841,7 +1925,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-cthulhu-t1-t2",
-      "order": 77,
+      "order": 81,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1859,7 +1943,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-gild-rest-leg-fish",
-      "order": 78,
+      "order": 82,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 60,
       "maxObelisk": 65,
@@ -1877,7 +1961,7 @@ window.IOM_ADVISOR_CATALOG = {
     },
     {
       "id": "t5-w3-plat-5-9",
-      "order": 79,
+      "order": 83,
       "tier": "Tier 5 (OB 60-65)",
       "minObelisk": 62,
       "maxObelisk": 65,
@@ -1892,6 +1976,27 @@ window.IOM_ADVISOR_CATALOG = {
         "value": 9
       },
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
+    },
+    {
+      "id": "code-w4-anotherworld",
+      "tier": "Tier 5 (OB 60-65)",
+      "minObelisk": 64,
+      "maxObelisk": 70,
+      "minWorld": 4,
+      "category": "Codes",
+      "isCodeUnlock": true,
+      "code": "ANOTHERWORLDMAKEITSTOP",
+      "title": "Redeem Code: ANOTHERWORLDMAKEITSTOP (40x Gifts)",
+      "costGems": 0,
+      "costDisplay": "Free (40x Gifts)",
+      "reason": "Unlocks after building the World 4 Monument.",
+      "check": {
+        "type": "manual",
+        "index": null,
+        "value": 1
+      },
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Codes",
+      "order": 84
     }
   ],
   "skillTree": {
@@ -10770,6 +10875,345 @@ window.IOM_ADVISOR_CATALOG = {
         "spCost": 2000,
         "minObelisk": 64,
         "costLabel": "2,000 SP"
+      }
+    ]
+  },
+  "codes": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Codes",
+    "entries": [
+      {
+        "id": "code",
+        "code": "CODE",
+        "stepId": "code-ob15-misc-card",
+        "reward": "Code Misc Card",
+        "minObelisk": 15,
+        "minWorld": 1,
+        "requiresLabel": "OB 15",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "worldtwobaby",
+        "code": "WORLDTWOBABY",
+        "stepId": "code-w2-worldtwobaby",
+        "reward": "20x Gifts",
+        "minObelisk": 19,
+        "minWorld": 2,
+        "requiresLabel": "W2 Monument",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "wthreeptwo",
+        "code": "WTHREEPTWO",
+        "stepId": "code-w3-wthreeptwo",
+        "reward": "30x Gifts",
+        "minObelisk": 42,
+        "minWorld": 3,
+        "requiresLabel": "W3 Monument",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "anotherworldmakeitstop",
+        "code": "ANOTHERWORLDMAKEITSTOP",
+        "stepId": "code-w4-anotherworld",
+        "reward": "40x Gifts",
+        "minObelisk": 64,
+        "minWorld": 4,
+        "requiresLabel": "W4 Monument",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "kosh",
+        "code": "KOSH",
+        "reward": "50x Relic Chests; 10x Blue Cows",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "koshroundtwo",
+        "code": "KOSHROUNDTWO",
+        "reward": "250 Gems; 2x Skill Points",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "osrs",
+        "code": "OSRS",
+        "reward": "25x Relic Chests; 10x Gifts (required for early Challenge)",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "twentygiftspls",
+        "code": "TWENTYGIFTSPLS",
+        "reward": "20x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "tellaconcode",
+        "code": "TELLACONCODE",
+        "reward": "10x Gifts; 10x Blue Cows",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "stickerpack",
+        "code": "STICKERPACK",
+        "reward": "1x Sticker Pack (V2.2.64+)",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": false,
+        "founder": false
+      },
+      {
+        "id": "enrqpgcjsmlvsz",
+        "code": "ENRQPGCJSMLVSZ",
+        "reward": "10x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "obeliskreddit",
+        "code": "OBELISKREDDIT",
+        "reward": "5x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "discordtwofivek",
+        "code": "DISCORDTWOFIVEK",
+        "reward": "25x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "hellothetowerplayers",
+        "code": "HELLOTHETOWERPLAYERS",
+        "reward": "10x Gifts; 250 Gems",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "maikeru",
+        "code": "MAIKERU",
+        "reward": "10x Gifts; 100 Gems",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "fray",
+        "code": "FRAY",
+        "reward": "1x Mythic Chest",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "tellacon",
+        "code": "TELLACON",
+        "reward": "50x Relic Chests",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "bigdumb",
+        "code": "BIGDUMB",
+        "reward": "100 Gems; 10x Blue Cows",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "magoodog",
+        "code": "MAGOODOG",
+        "reward": "50x Relic Chests",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "verf",
+        "code": "VERF",
+        "reward": "10x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "alien",
+        "code": "ALIEN",
+        "reward": "5x Gifts; 20x Relic Chests",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "pohx",
+        "code": "POHX",
+        "reward": "5x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "drswell",
+        "code": "DRSWELL",
+        "reward": "5x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "fraygotagem",
+        "code": "FRAYGOTAGEM",
+        "reward": "5x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "gimmetengiftsara",
+        "code": "GIMMETENGIFTSARA",
+        "reward": "10x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "youdidntseeanything",
+        "code": "YOUDIDNTSEEANYTHING",
+        "reward": "10x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "anothertengiftsquestionmark",
+        "code": "ANOTHERTENGIFTSQUESTIONMARK",
+        "reward": "10x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "tellaconpresentationincoming",
+        "code": "TELLACONPRESENTATIONINCOMING",
+        "reward": "10x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "hegothisobeliskoutonstream",
+        "code": "HEGOTHISOBELISKOUTONSTREAM",
+        "reward": "10x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "gildedonstreamholy",
+        "code": "GILDEDONSTREAMHOLY",
+        "reward": "15x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "foundersninetyk",
+        "code": "FOUNDERSNINETYK",
+        "reward": "90x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "OB 0+",
+        "cloudSave": true,
+        "founder": false
+      },
+      {
+        "id": "foundercode",
+        "code": "FOUNDERCODE",
+        "reward": "50x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "Founder",
+        "cloudSave": true,
+        "founder": true
+      },
+      {
+        "id": "foundertierten",
+        "code": "FOUNDERTIERTEN",
+        "reward": "100x Gifts",
+        "minObelisk": 0,
+        "minWorld": 1,
+        "requiresLabel": "Founder Tier 10",
+        "cloudSave": false,
+        "founder": true
       }
     ]
   }

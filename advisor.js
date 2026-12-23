@@ -975,7 +975,9 @@
     for (var j = 0; j < uncompleted.length; j++) {
       var st = uncompleted[j];
       var isQuickDip = Boolean(st.w3QuickDip);
-      if (ctx.obeliskLevel >= toNum(st.minObelisk, 0) || (isQuickDip && isW3Unlocked)) {
+      var minObOk = ctx.obeliskLevel >= toNum(st.minObelisk, 0);
+      var minWorldOk = ctx.world >= toNum(st.minWorld, 1);
+      if (minWorldOk && (minObOk || (isQuickDip && isW3Unlocked))) {
         var reqNote = getGemStepRequirementNote(st, ctx, catalog);
         if (reqNote) {
           deferredSteps.push({
@@ -1100,6 +1102,52 @@
       priorityBanner = "Focusing on W3 Unlock Path (OB 42) — prioritizing Polychrome Power, Gem-Gain Sprint & OB 42 push ahead of optional quests and the 'Gild All Remaining' grind.";
     }
 
+    var codesCatalog = (catalog && catalog.codes) ? catalog.codes : null;
+    var codesEntries = (codesCatalog && Array.isArray(codesCatalog.entries)) ? codesCatalog.entries : [];
+    var codesAvailable = [];
+    var codesUpcoming = [];
+    var codesFounder = [];
+    var codesRedeemedCount = 0;
+    for (var ci = 0; ci < codesEntries.length; ci++) {
+      var ceObj = codesEntries[ci];
+      var toggleId = ceObj.stepId || ('redeem-code-' + ceObj.id);
+      var redeemed = Boolean(ctx.checkedSet.has(toggleId) || hasManualFlag(ctx.manualState, 'ownedGems', toggleId));
+      var cItem = {
+        id: ceObj.id,
+        code: ceObj.code,
+        toggleId: toggleId,
+        reward: ceObj.reward,
+        minObelisk: toNum(ceObj.minObelisk, 0),
+        minWorld: toNum(ceObj.minWorld, 1),
+        requiresLabel: ceObj.requiresLabel || 'OB 0+',
+        cloudSave: Boolean(ceObj.cloudSave),
+        founder: Boolean(ceObj.founder),
+        redeemed: redeemed
+      };
+      if (cItem.founder) {
+        codesFounder.push(cItem);
+      } else if (ctx.obeliskLevel >= cItem.minObelisk && ctx.world >= cItem.minWorld) {
+        if (redeemed) codesRedeemedCount++;
+        codesAvailable.push(cItem);
+      } else {
+        codesUpcoming.push(cItem);
+      }
+    }
+    codesAvailable.sort(function (a, b) {
+      if (a.redeemed !== b.redeemed) return a.redeemed ? 1 : -1;
+      if (b.minObelisk !== a.minObelisk) return b.minObelisk - a.minObelisk;
+      return 0;
+    });
+    var codesSummary = {
+      available: codesAvailable,
+      upcoming: codesUpcoming,
+      founder: codesFounder,
+      redeemedCount: codesRedeemedCount,
+      totalAvailable: codesAvailable.length,
+      unredeemedCount: Math.max(0, codesAvailable.length - codesRedeemedCount),
+      sourceUrl: (codesCatalog && codesCatalog.sourceUrl) || 'https://shminer.miraheze.org/wiki/Codes'
+    };
+
     var nextStep = orderedEligible.length > 0 ? orderedEligible[0] : (future.length > 0 ? future[0] : null);
     var orderedQueue = orderedEligible.concat(future).slice(0, 20).map(function (st) {
       return {
@@ -1109,6 +1157,8 @@
         tier: st.tier,
         category: st.category || '',
         isCardGild: st.category === 'Cards',
+        isCodeUnlock: Boolean(st.isCodeUnlock || st.category === 'Codes'),
+        code: st.code || null,
         isVeinResearch: Boolean(st.isVeinResearch),
         veinIndex: st.isVeinResearch ? st.veinIndex : null,
         veinName: st.isVeinResearch ? st.veinName : null,
@@ -1136,17 +1186,23 @@
         deferredSteps: deferredSteps.slice(0, 3),
         cardGildChecklist: cardGildChecklist,
         platStratBudget: platStratBudget,
+        codesSummary: codesSummary,
         w3QuickDipActive: false,
         priorityBanner: null,
         nextVeinResearch: null,
+        nextIsCode: false,
+        nextCode: null,
         manualToggleId: null,
         sourceUrl: 'https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide'
       };
     }
 
-    var obNote = toNum(nextStep.minObelisk, 0) > ctx.obeliskLevel && !(nextStep.w3QuickDip && isW3Unlocked)
-      ? ' (Unlocks at OB ' + nextStep.minObelisk + ')'
-      : '';
+    var obNote = '';
+    if (toNum(nextStep.minWorld, 1) > ctx.world) {
+      obNote = ' (Requires World ' + nextStep.minWorld + ' Monument)';
+    } else if (toNum(nextStep.minObelisk, 0) > ctx.obeliskLevel && !(nextStep.w3QuickDip && isW3Unlocked)) {
+      obNote = ' (Unlocks at OB ' + nextStep.minObelisk + ')';
+    }
 
     return {
       unlocked: true,
@@ -1159,6 +1215,7 @@
       deferredSteps: deferredSteps.slice(0, 3),
       cardGildChecklist: cardGildChecklist,
       platStratBudget: platStratBudget,
+      codesSummary: codesSummary,
       w3QuickDipActive: w3QuickDipActive,
       priorityBanner: priorityBanner,
       nextVeinResearch: nextStep.isVeinResearch
@@ -1169,6 +1226,8 @@
             targetResearchedCount: nextStep.targetResearchedCount
           }
         : null,
+      nextIsCode: Boolean(nextStep.isCodeUnlock || nextStep.category === 'Codes'),
+      nextCode: nextStep.code || null,
       manualToggleId: nextStep.id,
       externalTools: [
         { label: 'Transmuter vs BoP ↗', url: 'https://tabatkins.com/obelisk/transmuter/' },
@@ -2052,6 +2111,9 @@
         requiredVeinName: 'Virtual Vein',
         cost: '2,000 Gems + 2k Stone/Magma/Virtual Veins',
         readyLabel: 'Ready to Build',
+        unlockCode: 'WORLDTWOBABY',
+        unlockCodeReward: '20x Gifts',
+        unlockCodeStepId: 'code-w2-worldtwobaby',
         reason: 'Unlocks World 2 (Floors 43–72), W2 Contracts & Workshop. Build after all 9 W1 Statues & 39 Challenges.'
       },
       {
@@ -2063,6 +2125,9 @@
         requiredVeinName: 'Volcano Vein',
         cost: '7,500 Gems + 750k Valley/Jungle/Volcano Veins',
         readyLabel: 'Ready (OB 42+ W3 Quick Dip)',
+        unlockCode: 'WTHREEPTWO',
+        unlockCodeReward: '30x Gifts',
+        unlockCodeStepId: 'code-w3-wthreeptwo',
         reason: 'Unlocks World 3 (Floors 73–102) and Jurassic Veins → Telescope Lv 14 → Orion Star.'
       },
       {
@@ -2074,6 +2139,9 @@
         requiredVeinName: 'Neon Vein',
         cost: '1M Gems + 1q Industrial/Warfront/Neon Veins',
         readyLabel: 'Ready to Build',
+        unlockCode: 'ANOTHERWORLDMAKEITSTOP',
+        unlockCodeReward: '40x Gifts',
+        unlockCodeStepId: 'code-w4-anotherworld',
         reason: 'Unlocks World 4 (Floors 103–132). Starts with -80% speed debuff.'
       }
     ];
@@ -2081,6 +2149,7 @@
       var built = ctx.world >= md.targetWorld;
       var obReady = ctx.obeliskLevel >= md.unlockObelisk;
       var missingVein = Boolean(!built && hasVeinData && researchedCount <= md.requiredVeinIndex);
+      var unlockCodeRedeemed = Boolean(ctx.checkedSet.has(md.unlockCodeStepId) || hasManualFlag(ctx.manualState, 'ownedGems', md.unlockCodeStepId));
       var statusLabel = built
         ? 'Built ✓'
         : (!obReady
@@ -2098,6 +2167,10 @@
         obReady: obReady,
         missingVein: missingVein,
         statusLabel: statusLabel,
+        unlockCode: md.unlockCode,
+        unlockCodeReward: md.unlockCodeReward,
+        unlockCodeStepId: md.unlockCodeStepId,
+        unlockCodeRedeemed: unlockCodeRedeemed,
         reason: md.reason
       };
     });
@@ -5196,9 +5269,12 @@
     }
 
     if (domains.gem.manualToggleId) {
+      var gemBadge = domains.gem.nextIsCode
+        ? (domains.gem.w3QuickDipActive ? 'W3 Quick Dip • Code' : 'Free Code')
+        : (domains.gem.w3QuickDipActive ? 'W3 Quick Dip' : 'Gems');
       return finish({
         domain: 'gem',
-        badge: domains.gem.w3QuickDipActive ? 'W3 Quick Dip' : 'Gems',
+        badge: gemBadge,
         title: domains.gem.nextAction,
         cost: domains.gem.cost,
         reason: domains.gem.reason,
