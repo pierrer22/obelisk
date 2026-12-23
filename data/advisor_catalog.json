@@ -439,7 +439,7 @@
       "title": "Redeem Active Starter Codes (Gems, SP, Relic Chests & Gifts)",
       "costGems": 0,
       "costDisplay": "Free (Starter Codes)",
-      "reason": "Menu → Options → Enter Code. Redeem KOSH, KOSHROUNDTWO, OSRS, TWENTYGIFTSPLS, TELLACONCODE, STICKERPACK (+ Cloud Save codes in the Redeemable Codes drawer below). Gifts scale with OB level (OB 30: 5x Arch Frags; OB 37: Sushi + 5x Fishing Ticks).",
+      "reason": "Menu \u2192 Options \u2192 Enter Code. Redeem KOSH, KOSHROUNDTWO, OSRS, TWENTYGIFTSPLS, TELLACONCODE, STICKERPACK (+ Cloud Save codes in the Redeemable Codes drawer below). Gifts scale with OB level (OB 30: 5x Arch Frags; OB 37: Sushi + 5x Fishing Ticks).",
       "check": {
         "type": "manual",
         "index": null,
@@ -472,7 +472,7 @@
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 0,
       "maxObelisk": 17,
-      "title": "Pickaxe Damage → Level 10",
+      "title": "Pickaxe Damage \u2192 Level 10",
       "costGems": 2000,
       "costDisplay": "2,000 Gems",
       "category": "Gem Upgrade",
@@ -783,9 +783,9 @@
       "maxObelisk": 29,
       "title": "Unlock Stone Veins ASAP",
       "costGems": 0,
-      "costDisplay": "—",
+      "costDisplay": "\u2014",
       "category": "Construct",
-      "reason": "Alternate Statue → Vein → Statue; buy 2x Vein Spawn Rate if vein-bottlenecked.",
+      "reason": "Alternate Statue \u2192 Vein \u2192 Statue; buy 2x Vein Spawn Rate if vein-bottlenecked.",
       "check": {
         "type": "vein_researched_gte",
         "index": null,
@@ -858,7 +858,7 @@
       "maxObelisk": 36,
       "title": "Gild Bar & Ore cards for Statue/Challenge goals",
       "costGems": 0,
-      "costDisplay": "—",
+      "costDisplay": "\u2014",
       "category": "Cards",
       "reason": "15 bar & ore cards required later (Extreme Challenge 5).",
       "check": {
@@ -1041,7 +1041,7 @@
       "costGems": 7800,
       "costDisplay": "7,800 Gems",
       "category": "Gem Upgrade",
-      "reason": "Save Chests until x13 — requires Minos Lv 5 from Archaeology.",
+      "reason": "Save Chests until x13 \u2014 requires Minos Lv 5 from Archaeology.",
       "check": {
         "type": "gem_upgrade_gte",
         "index": 4,
@@ -1077,7 +1077,7 @@
       "costGems": 5000,
       "costDisplay": "5,000 Gems",
       "category": "Skill",
-      "reason": "Unlocks Polychrome Cards (2x → 4x multipliers).",
+      "reason": "Unlocks Polychrome Cards (2x \u2192 4x multipliers).",
       "check": {
         "type": "skill_owned",
         "index": 39,
@@ -1147,7 +1147,7 @@
       "maxObelisk": 36,
       "title": "Execute Plat Strat (All 9 W1 Statues)",
       "costGems": 32500,
-      "costDisplay": "31,500–32,500 Gems",
+      "costDisplay": "31,500\u201332,500 Gems",
       "category": "Construct",
       "reason": "Platinize all 9 W1 Statues per Platinize Statues Guide.",
       "check": {
@@ -1186,7 +1186,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Void Portal Multiplier 1.05x → 1.10x Gilded → 1.20x Polychrome.",
+      "reason": "Void Portal Multiplier 1.05x \u2192 1.10x Gilded \u2192 1.20x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1204,7 +1204,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Golden Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "reason": "Golden Floor Multiplier 1.06x \u2192 1.12x Gilded \u2192 1.24x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1222,7 +1222,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Rainbow Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
+      "reason": "Rainbow Floor Multiplier 1.06x \u2192 1.12x Gilded \u2192 1.24x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1240,7 +1240,7 @@
       "costGems": 1350,
       "costDisplay": "1,350 Gems",
       "category": "Cards",
-      "reason": "Golden Floor Multi +1x → +2x Gilded → +4x Polychrome.",
+      "reason": "Golden Floor Multi +1x \u2192 +2x Gilded \u2192 +4x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1258,7 +1258,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Bar Craft Cost -3% → -6% Gilded → -10% Polychrome.",
+      "reason": "Bar Craft Cost -3% \u2192 -6% Gilded \u2192 -10% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1276,7 +1276,7 @@
       "costGems": 2100,
       "costDisplay": "2,100 Gems",
       "category": "Cards",
-      "reason": "Rainbow Floor Multiplier +10% → +20% Gilded → +30% Polychrome.",
+      "reason": "Rainbow Floor Multiplier +10% \u2192 +20% Gilded \u2192 +30% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1316,7 +1316,7 @@
       "tier": "Pre/Post Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
-      "title": "Buy Penguin Quest (Count Waddle — Optional)",
+      "title": "Buy Penguin Quest (Count Waddle \u2014 Optional)",
       "costGems": 3500,
       "costDisplay": "3,500 Gems",
       "category": "Pets",
@@ -1344,7 +1344,7 @@
       "costGems": 115,
       "costDisplay": "115+ Gems (ongoing)",
       "category": "Lootbugs",
-      "reason": "At OB 37: follow Let's Go Fishing sheet (fish upgrades only — no gems or notices yet), enable Arch Seconds from Lootbugs, and run/fuel Bear + Frogger + Elixir (Starburst when idle).",
+      "reason": "At OB 37: follow Let's Go Fishing sheet (fish upgrades only \u2014 no gems or notices yet), enable Arch Seconds from Lootbugs, and run/fuel Bear + Frogger + Elixir (Starburst when idle).",
       "check": {
         "type": "manual",
         "index": null,
@@ -1427,7 +1427,7 @@
       "costGems": 1650,
       "costDisplay": "1,650 Gems",
       "category": "Cards",
-      "reason": "Triple Lootbug Chance +5% → +10% Gilded → +15% Polychrome.",
+      "reason": "Triple Lootbug Chance +5% \u2192 +10% Gilded \u2192 +15% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1446,7 +1446,7 @@
       "costGems": 1050,
       "costDisplay": "1,050 Gems",
       "category": "Cards",
-      "reason": "Lootbug Spawn Rate +5% → +10% Gilded → +15% Polychrome.",
+      "reason": "Lootbug Spawn Rate +5% \u2192 +10% Gilded \u2192 +15% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1465,7 +1465,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Lootbug Loot Multiplier +10% → +20% Gilded → +30% Polychrome.",
+      "reason": "Lootbug Loot Multiplier +10% \u2192 +20% Gilded \u2192 +30% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1504,7 +1504,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Freebie Gems +1 → +2 Gilded → +4 Polychrome.",
+      "reason": "Freebie Gems +1 \u2192 +2 Gilded \u2192 +4 Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1523,7 +1523,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Freebie Bonus Relic Chance +1% → +2% Gilded → +4% Polychrome (very easy Polychrome).",
+      "reason": "Freebie Bonus Relic Chance +1% \u2192 +2% Gilded \u2192 +4% Polychrome (very easy Polychrome).",
       "check": {
         "type": "manual",
         "index": null,
@@ -1542,7 +1542,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Freebie Timer -2s → -4s Gilded → -6s Polychrome (very easy Polychrome).",
+      "reason": "Freebie Timer -2s \u2192 -4s Gilded \u2192 -6s Polychrome (very easy Polychrome).",
       "check": {
         "type": "manual",
         "index": null,
@@ -1599,7 +1599,7 @@
       "costGems": 7500,
       "costDisplay": "7,500 Gems + Veins",
       "category": "Construct",
-      "reason": "OB 42+ Quick W3 Dip: build W3 Monument (7,500 Gems + 750k Valley/Jungle/Volcano Veins), grab Orion Star, then resume remaining OB 37–42 steps.",
+      "reason": "OB 42+ Quick W3 Dip: build W3 Monument (7,500 Gems + 750k Valley/Jungle/Volcano Veins), grab Orion Star, then resume remaining OB 37\u201342 steps.",
       "check": {
         "type": "world_gte",
         "index": null,
@@ -1636,7 +1636,7 @@
       "tier": "Quick W3 Dip (OB 42+)",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "Quick W3 Dip: Veins to Jurassic (63,663) → Telescope Lv 14 → Orion Star",
+      "title": "Quick W3 Dip: Veins to Jurassic (63,663) \u2192 Telescope Lv 14 \u2192 Orion Star",
       "costGems": 3500,
       "costDisplay": "3,500 Gems",
       "category": "Stargazing",
@@ -1749,11 +1749,11 @@
       "tier": "OB 42+ Archaeology Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "Arch Gem Upgrades: Fragment → Stamina → XP (Save Arch Seconds)",
+      "title": "Arch Gem Upgrades: Fragment \u2192 Stamina \u2192 XP (Save Arch Seconds)",
       "costGems": 78327,
       "costDisplay": "~78,327 Gems",
       "category": "Archaeology",
-      "reason": "Switch build to Max Luck + 50/50 Str/Agi until Lv 60 (skip Avada to save SP for Fishing). Exact gem order: Fragment (20,790) → Stamina (39,320) → XP (18,217). Save Arch seconds until all 3 are maxed.",
+      "reason": "Switch build to Max Luck + 50/50 Str/Agi until Lv 60 (skip Avada to save SP for Fishing). Exact gem order: Fragment (20,790) \u2192 Stamina (39,320) \u2192 XP (18,217). Save Arch seconds until all 3 are maxed.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1785,11 +1785,11 @@
       "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "Spend 30–50k Gems on Fishing → Enable Lootbug Fishing Ticks",
+      "title": "Spend 30\u201350k Gems on Fishing \u2192 Enable Lootbug Fishing Ticks",
       "costGems": 40000,
-      "costDisplay": "30,000–50,000 Gems",
+      "costDisplay": "30,000\u201350,000 Gems",
       "category": "Fishing",
-      "reason": "At Arch Lv 60 (switch to Max Luck / Max Strength), dump gems into Fishing via Let's Go Fishing sheet; enable Fishing Ticks from Lootbugs at 30–50k spent and follow the 7-step Phase 1 Fishing skill order.",
+      "reason": "At Arch Lv 60 (switch to Max Luck / Max Strength), dump gems into Fishing via Let's Go Fishing sheet; enable Fishing Ticks from Lootbugs at 30\u201350k spent and follow the 7-step Phase 1 Fishing skill order.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1803,11 +1803,11 @@
       "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "~200k Fishing Gems → Turn In Notices FIRST → Token Multiplier Stimulus → Remove W3 Debuff",
+      "title": "~200k Fishing Gems \u2192 Turn In Notices FIRST \u2192 Token Multiplier Stimulus \u2192 Remove W3 Debuff",
       "costGems": 200000,
       "costDisplay": "~200,000+ Gems",
       "category": "Fishing",
-      "reason": "At Motley School Lv 1–2 (~200k gems, Minnie DLC on), turn in Notices FIRST then buy Token Multiplier (+5%/lvl stimulus) to remove W3 -30% speed debuff.",
+      "reason": "At Motley School Lv 1\u20132 (~200k gems, Minnie DLC on), turn in Notices FIRST then buy Token Multiplier (+5%/lvl stimulus) to remove W3 -30% speed debuff.",
       "check": {
         "type": "fishing_notice_gte",
         "index": 14,
@@ -1820,11 +1820,11 @@
       "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "Finish T1 Docks 1–5, Phase 2 Fishing Skills & Pre-Debuff Notices",
+      "title": "Finish T1 Docks 1\u20135, Phase 2 Fishing Skills & Pre-Debuff Notices",
       "costGems": 0,
       "costDisplay": "Fishing + SP",
       "category": "Fishing",
-      "reason": "Get all Fishing upgrades from Docks 1–5 (T1), finish Friendship Ended Lv 2–3 → Motley School Lv 3 → Completionist Gatekeeper Lv 1–3, and max all Notice upgrades prior to W3 Debuff.",
+      "reason": "Get all Fishing upgrades from Docks 1\u20135 (T1), finish Friendship Ended Lv 2\u20133 \u2192 Motley School Lv 3 \u2192 Completionist Gatekeeper Lv 1\u20133, and max all Notice upgrades prior to W3 Debuff.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1861,7 +1861,7 @@
       "costGems": 290000,
       "costDisplay": "290,000 Gems",
       "category": "Fishing",
-      "reason": "Order: D1T1 → D2T1 → Gild D2 Leg Card → Gild D1 Leg Card → D1T2.",
+      "reason": "Order: D1T1 \u2192 D2T1 \u2192 Gild D2 Leg Card \u2192 Gild D1 Leg Card \u2192 D1T2.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1877,7 +1877,7 @@
       "maxObelisk": 65,
       "title": "W3 Statue Gilds & 2-4 Statue Plats",
       "costGems": 382500,
-      "costDisplay": "295,000–470,000 Gems",
+      "costDisplay": "295,000\u2013470,000 Gems",
       "category": "Construct",
       "reason": "Should have Dino Lv 10 by now (Plats 3-4 harder for F2P).",
       "check": {
@@ -1895,7 +1895,7 @@
       "maxObelisk": 65,
       "title": "Tributes Phase 2 (D2T2 & D5T1)",
       "costGems": 225000,
-      "costDisplay": "150,000–300,000 Gems",
+      "costDisplay": "150,000\u2013300,000 Gems",
       "category": "Fishing",
       "reason": "D2T2 (Elixir crits), then D5T1 if caught. Should have Mr. Nibbles unlocked.",
       "check": {
@@ -1913,7 +1913,7 @@
       "maxObelisk": 65,
       "title": "Fishing Enhance Upgrades (~2M total)",
       "costGems": 1050000,
-      "costDisplay": "900,000–1,200,000 Gems",
+      "costDisplay": "900,000\u20131,200,000 Gems",
       "category": "Fishing",
       "reason": "Aim for ~2M total gems invested in fishing before Cthulhu.",
       "check": {
@@ -1949,7 +1949,7 @@
       "maxObelisk": 65,
       "title": "Gild remaining Legendary Fish Cards",
       "costGems": 0,
-      "costDisplay": "—",
+      "costDisplay": "\u2014",
       "category": "Cards",
       "reason": "Gild all before entering Tier 2 Fishing (~OB 62).",
       "check": {
@@ -3155,7 +3155,7 @@
       {
         "id": "leprechauns-legacy",
         "targetLevel": 1,
-        "note": "OB37–42 Gem Sprint: 1.10x All Star, Vein Income, Golden Floor & Bomb Recharge."
+        "note": "OB37\u201342 Gem Sprint: 1.10x All Star, Vein Income, Golden Floor & Bomb Recharge."
       },
       {
         "id": "block-bonker",
@@ -3170,12 +3170,12 @@
       {
         "id": "with-this-fish-i-summon-two-more-fish",
         "targetLevel": 3,
-        "note": "Fishing Step 2: Max Lv 1–3."
+        "note": "Fishing Step 2: Max Lv 1\u20133."
       },
       {
         "id": "lets-pick-up-the-pace",
         "targetLevel": 3,
-        "note": "Fishing Step 3: Finish Lv 2–3."
+        "note": "Fishing Step 3: Finish Lv 2\u20133."
       },
       {
         "id": "fishing-with-friends",
@@ -3190,17 +3190,17 @@
       {
         "id": "fishing-with-friends",
         "targetLevel": 3,
-        "note": "Fishing Step 6: Finish Lv 2–3."
+        "note": "Fishing Step 6: Finish Lv 2\u20133."
       },
       {
         "id": "motley-school",
         "targetLevel": 2,
-        "note": "Fishing Step 7: Unlock Lv 1–2 (~200k gems → Notice Stimulus → Remove W3 Debuff → T1 Docks)."
+        "note": "Fishing Step 7: Unlock Lv 1\u20132 (~200k gems \u2192 Notice Stimulus \u2192 Remove W3 Debuff \u2192 T1 Docks)."
       },
       {
         "id": "friendship-ended-with-tier-1-items",
         "targetLevel": 3,
-        "note": "Fishing Step 8: Finish Lv 2–3 after T1 Docks."
+        "note": "Fishing Step 8: Finish Lv 2\u20133 after T1 Docks."
       },
       {
         "id": "motley-school",
@@ -3210,7 +3210,7 @@
       {
         "id": "completionist-gatekeeper",
         "targetLevel": 3,
-        "note": "Fishing Step 10: Max Lv 1–3."
+        "note": "Fishing Step 10: Max Lv 1\u20133."
       },
       {
         "id": "flaming-veins",
@@ -3235,7 +3235,7 @@
       {
         "id": "avada-keda",
         "targetLevel": 1,
-        "note": "Optional later: skip during Lv55–60 Arch push to save SP for Fishing."
+        "note": "Optional later: skip during Lv55\u201360 Arch push to save SP for Fishing."
       }
     ]
   },
@@ -6547,7 +6547,7 @@
           "xp"
         ],
         "goalLabel": "Frag & XP Farm",
-        "stageRange": "Arch Lv 35–99",
+        "stageRange": "Arch Lv 35\u201399",
         "name": "Luck Setup (Frag & XP Farm)",
         "defaultForPhase": [
           "early_fragments",
@@ -6558,56 +6558,56 @@
           "Max Luck (25)",
           "Rest Strength"
         ],
-        "tip": "Highest fragments & XP/sec. Skip Agility when farming — longer runs reduce frags/sec."
+        "tip": "Highest fragments & XP/sec. Skip Agility when farming \u2014 longer runs reduce frags/sec."
       },
       {
         "id": "a0-agility-push",
         "ascension": 0,
         "goal": "push",
         "goalLabel": "Stage Push",
-        "stageRange": "Arch Lv 35–49",
+        "stageRange": "Arch Lv 35\u201349",
         "name": "Agility Setup (Early Stage Push)",
         "featured": true,
         "stats": [
           "Strength -> Next Dirt/Block Breakpoint (not 0 Str)",
           "Rest Agility"
         ],
-        "tip": "Don't leave Strength at 0 even once T1 Dirt (90–100 HP) is 1-hit at base damage: put a few points into Strength to hit the next hits-to-kill breakpoint on T2 Dirt (270–300 HP for 1-hit / 135–150 for 2-hit) or T3 Dirt (810–900 HP: 405–450 for 2-hit / 270–300 for 3-hit) and Common blocks — saving 1 Stamina per block pushes further than putting those points in Agility. Respec back to Luck Setup after pushing."
+        "tip": "Don't leave Strength at 0 even once T1 Dirt (90\u2013100 HP) is 1-hit at base damage: put a few points into Strength to hit the next hits-to-kill breakpoint on T2 Dirt (270\u2013300 HP for 1-hit / 135\u2013150 for 2-hit) or T3 Dirt (810\u2013900 HP: 405\u2013450 for 2-hit / 270\u2013300 for 3-hit) and Common blocks \u2014 saving 1 Stamina per block pushes further than putting those points in Agility. Respec back to Luck Setup after pushing."
       },
       {
         "id": "a0-start",
         "ascension": 0,
         "goal": "start",
         "goalLabel": "Early Start",
-        "stageRange": "Arch Lv 1–25",
+        "stageRange": "Arch Lv 1\u201325",
         "name": "Early Start (1-Hit Dirt)",
         "featured": false,
         "stats": [
           "Strength -> 90 Dmg",
           "Rest Agility"
         ],
-        "tip": "Hit 90–100 Damage to 1-shot Tier 1 Dirt blocks, then move Strength to the next T2 Dirt breakpoint (135–150 for 2-hit / 270–300 for 1-hit) rather than dropping Strength to 0, putting leftover points in Agility to push stages."
+        "tip": "Hit 90\u2013100 Damage to 1-shot Tier 1 Dirt blocks, then move Strength to the next T2 Dirt breakpoint (135\u2013150 for 2-hit / 270\u2013300 for 1-hit) rather than dropping Strength to 0, putting leftover points in Agility to push stages."
       },
       {
         "id": "a0-early-mid",
         "ascension": 0,
         "goal": "start",
         "goalLabel": "Early-Mid",
-        "stageRange": "Arch Lv 25–35",
+        "stageRange": "Arch Lv 25\u201335",
         "name": "Early-Mid Luck Transition",
         "featured": false,
         "stats": [
           "Max Luck (25)",
           "50/50 Strength & Agility"
         ],
-        "tip": "Once you reach Lv 25+, max Luck first while keeping 90–100 damage to 1-hit dirt."
+        "tip": "Once you reach Lv 25+, max Luck first while keeping 90\u2013100 damage to 1-hit dirt."
       },
       {
         "id": "a0-mod-luck-push",
         "ascension": 0,
         "goal": "push",
         "goalLabel": "Stage Push",
-        "stageRange": "Arch Lv 50–59",
+        "stageRange": "Arch Lv 50\u201359",
         "name": "Modified Luck (Mid Stage Push)",
         "featured": false,
         "stats": [
@@ -6621,7 +6621,7 @@
         "ascension": 0,
         "goal": "push",
         "goalLabel": "Stage Push",
-        "stageRange": "Arch Lv 60–99",
+        "stageRange": "Arch Lv 60\u201399",
         "name": "Pure Luck/Str (High Stage Push)",
         "featured": false,
         "stats": [
@@ -6662,7 +6662,7 @@
           "Max Perception",
           "Rest Str or Divinity"
         ],
-        "tip": "Maximizes frags/sec (avoid Agility — shorter runs farm faster; hits Stage 100+ for Divine frags). Put leftovers in Intellect for extra XP."
+        "tip": "Maximizes frags/sec (avoid Agility \u2014 shorter runs farm faster; hits Stage 100+ for Divine frags). Put leftovers in Intellect for extra XP."
       },
       {
         "id": "a1-max-stage",
@@ -6701,7 +6701,7 @@
         "ascension": 1,
         "goal": "start",
         "goalLabel": "Early Start",
-        "stageRange": "A1 Lv 1–65+",
+        "stageRange": "A1 Lv 1\u201365+",
         "name": "A1 Starting Out -> Lv 65+",
         "featured": false,
         "stats": [
@@ -6720,7 +6720,7 @@
           "xp"
         ],
         "goalLabel": "Frag Farm",
-        "stageRange": "A2 Stage 100–150",
+        "stageRange": "A2 Stage 100\u2013150",
         "name": "A2 Corruption Frag Farm",
         "defaultForPhase": [
           "ascension_2"
@@ -6732,7 +6732,7 @@
           "Max Perception",
           "Str 30 / Divinity"
         ],
-        "tip": "Corruption trades -2% Max Stamina/lv for +6% Damage & +1% All Mod Multis — shorter, higher-mult runs boost frags/sec."
+        "tip": "Corruption trades -2% Max Stamina/lv for +6% Damage & +1% All Mod Multis \u2014 shorter, higher-mult runs boost frags/sec."
       },
       {
         "id": "a2-stage-push",
@@ -6748,7 +6748,7 @@
           "Max Corruption",
           "Rest Strength"
         ],
-        "tip": "Push toward Tier 4 blocks (Stages 81–150+) for Divine & Mythic fragments; trim Corruption if stamina ends runs too early."
+        "tip": "Push toward Tier 4 blocks (Stages 81\u2013150+) for Divine & Mythic fragments; trim Corruption if stamina ends runs too early."
       }
     ]
   },
@@ -7218,7 +7218,7 @@
         "dock": 5,
         "maxRank": 3,
         "priorityRank": 3,
-        "effect": "T1: All Dock Ticks Reqs -10%, Super Shiny Multi +3x. T2: Unlock +1 Mining Drone (4th Drone — top priority!)."
+        "effect": "T1: All Dock Ticks Reqs -10%, Super Shiny Multi +3x. T2: Unlock +1 Mining Drone (4th Drone \u2014 top priority!)."
       },
       {
         "index": 6,
@@ -10443,7 +10443,7 @@
         "costGrowth": 1.25,
         "milestone": true,
         "valueWeight": 5.0,
-        "reason": "Top Tier 1 Notice goal — permanently removes the World 3 -30% game speed penalty."
+        "reason": "Top Tier 1 Notice goal \u2014 permanently removes the World 3 -30% game speed penalty."
       },
       {
         "index": 15,
@@ -10513,7 +10513,7 @@
         "costGrowth": 1.25,
         "milestone": true,
         "valueWeight": 5.0,
-        "reason": "Top Tier 2 Notice milestone — unlocks Midas Drone Enhancement (+0.5% All Star Multi/grade)."
+        "reason": "Top Tier 2 Notice milestone \u2014 unlocks Midas Drone Enhancement (+0.5% All Star Multi/grade)."
       },
       {
         "index": 20,
@@ -10759,7 +10759,7 @@
       {
         "id": "duck-pet-skin",
         "name": "Duck Pet Skin (Not A Duck)",
-        "category": "Armor • Gem",
+        "category": "Armor \u2022 Gem",
         "type": "armor_red",
         "step": 0.1,
         "costGems": 1200,
@@ -10770,7 +10770,7 @@
       {
         "id": "challenge-obelisk-armor",
         "name": "Challenge: Obelisk Armor",
-        "category": "Armor • Challenge",
+        "category": "Armor \u2022 Challenge",
         "type": "armor_red",
         "step": 0.12,
         "estHours": 4,
@@ -11215,6 +11215,2676 @@
         "cloudSave": false,
         "founder": true
       }
+    ]
+  },
+  "floorFarming": {
+    "sourceVersion": "3.4.5",
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Floors",
+    "ores": [
+      {
+        "id": 1,
+        "name": "Tin",
+        "world": 1,
+        "baseCost": 5,
+        "hp": 10
+      },
+      {
+        "id": 2,
+        "name": "Copper",
+        "world": 1,
+        "baseCost": 6,
+        "hp": 25
+      },
+      {
+        "id": 3,
+        "name": "Mithril",
+        "world": 1,
+        "baseCost": 7,
+        "hp": 60
+      },
+      {
+        "id": 4,
+        "name": "Adamant",
+        "world": 1,
+        "baseCost": 8,
+        "hp": 150
+      },
+      {
+        "id": 5,
+        "name": "Runite",
+        "world": 1,
+        "baseCost": 9,
+        "hp": 375
+      },
+      {
+        "id": 6,
+        "name": "Citrine",
+        "world": 1,
+        "baseCost": 10,
+        "hp": 935
+      },
+      {
+        "id": 7,
+        "name": "Amethyst",
+        "world": 1,
+        "baseCost": 11,
+        "hp": 2335
+      },
+      {
+        "id": 8,
+        "name": "Topaz",
+        "world": 1,
+        "baseCost": 12,
+        "hp": 5835
+      },
+      {
+        "id": 9,
+        "name": "Obsidian",
+        "world": 1,
+        "baseCost": 13,
+        "hp": 14590
+      },
+      {
+        "id": 10,
+        "name": "Demonite",
+        "world": 1,
+        "baseCost": 14,
+        "hp": 36600
+      },
+      {
+        "id": 11,
+        "name": "VR-Tin",
+        "world": 1,
+        "baseCost": 16,
+        "hp": 91150
+      },
+      {
+        "id": 12,
+        "name": "VR-Amethyst",
+        "world": 1,
+        "baseCost": 18,
+        "hp": 227880
+      },
+      {
+        "id": 13,
+        "name": "VR-Demonite",
+        "world": 1,
+        "baseCost": 20,
+        "hp": 569680
+      },
+      {
+        "id": 14,
+        "name": "VR-ERROR",
+        "world": 1,
+        "baseCost": 22,
+        "hp": 1420000
+      },
+      {
+        "id": 15,
+        "name": "Lunarium",
+        "world": 1,
+        "baseCost": 25,
+        "hp": 3560000
+      },
+      {
+        "id": 16,
+        "name": "Earth-C-137",
+        "world": 1,
+        "baseCost": 28,
+        "hp": 8900000
+      },
+      {
+        "id": 17,
+        "name": "Meteorite",
+        "world": 1,
+        "baseCost": 31,
+        "hp": 22300000
+      },
+      {
+        "id": 18,
+        "name": "Singularity",
+        "world": 1,
+        "baseCost": 34,
+        "hp": 55630000
+      },
+      {
+        "id": 19,
+        "name": "Halium",
+        "world": 1,
+        "baseCost": 38,
+        "hp": 139080000
+      },
+      {
+        "id": 20,
+        "name": "Blasphemite",
+        "world": 1,
+        "baseCost": 42,
+        "hp": 347710000
+      },
+      {
+        "id": 21,
+        "name": "Angelite",
+        "world": 1,
+        "baseCost": 46,
+        "hp": 869270000
+      },
+      {
+        "id": 22,
+        "name": "Elysium",
+        "world": 1,
+        "baseCost": 50,
+        "hp": 2170000000
+      },
+      {
+        "id": 23,
+        "name": "Enemite",
+        "world": 1,
+        "baseCost": 60,
+        "hp": 5430000000
+      },
+      {
+        "id": 24,
+        "name": "Beepboopium",
+        "world": 1,
+        "baseCost": 70,
+        "hp": 13580000000
+      },
+      {
+        "id": 25,
+        "name": "Radion-73",
+        "world": 1,
+        "baseCost": 80,
+        "hp": 33960000000
+      },
+      {
+        "id": 26,
+        "name": "Cranium",
+        "world": 1,
+        "baseCost": 90,
+        "hp": 84890000000
+      },
+      {
+        "id": 27,
+        "name": "Lapis",
+        "world": 2,
+        "baseCost": 100,
+        "hp": 424450000000
+      },
+      {
+        "id": 28,
+        "name": "Quartz",
+        "world": 2,
+        "baseCost": 110,
+        "hp": 1060000000000
+      },
+      {
+        "id": 29,
+        "name": "Glacialite",
+        "world": 2,
+        "baseCost": 120,
+        "hp": 2650000000000
+      },
+      {
+        "id": 30,
+        "name": "Twinklestone",
+        "world": 2,
+        "baseCost": 130,
+        "hp": 19900000000000
+      },
+      {
+        "id": 31,
+        "name": "Sandcasium",
+        "world": 2,
+        "baseCost": 140,
+        "hp": 16580000000000
+      },
+      {
+        "id": 32,
+        "name": "Clamite",
+        "world": 2,
+        "baseCost": 150,
+        "hp": 41450000000000
+      },
+      {
+        "id": 33,
+        "name": "Thunderstone",
+        "world": 2,
+        "baseCost": 160,
+        "hp": 103620000000000
+      },
+      {
+        "id": 34,
+        "name": "Crabrock",
+        "world": 2,
+        "baseCost": 170,
+        "hp": 1040000000000000
+      },
+      {
+        "id": 35,
+        "name": "Hailstone",
+        "world": 2,
+        "baseCost": 180,
+        "hp": 647660000000000
+      },
+      {
+        "id": 36,
+        "name": "Frostbite",
+        "world": 2,
+        "baseCost": 190,
+        "hp": 1620000000000000
+      },
+      {
+        "id": 37,
+        "name": "Icebloom",
+        "world": 2,
+        "baseCost": 200,
+        "hp": 16190000000000000
+      },
+      {
+        "id": 38,
+        "name": "Pinguinus",
+        "world": 2,
+        "baseCost": 210,
+        "hp": 50600000000000000
+      },
+      {
+        "id": 39,
+        "name": "Macawrock",
+        "world": 2,
+        "baseCost": 238,
+        "hp": 50600000000000000
+      },
+      {
+        "id": 40,
+        "name": "Cocore",
+        "world": 2,
+        "baseCost": 266,
+        "hp": 126500000000000000
+      },
+      {
+        "id": 41,
+        "name": "Rafflenium",
+        "world": 2,
+        "baseCost": 294,
+        "hp": 1900000000000000000
+      },
+      {
+        "id": 42,
+        "name": "Carnivorian",
+        "world": 2,
+        "baseCost": 322,
+        "hp": 790600000000000000
+      },
+      {
+        "id": 43,
+        "name": "Infernite",
+        "world": 2,
+        "baseCost": 350,
+        "hp": 1980000000000000000
+      },
+      {
+        "id": 44,
+        "name": "Blood-Onyx",
+        "world": 2,
+        "baseCost": 378,
+        "hp": 4940000000000000000
+      },
+      {
+        "id": 45,
+        "name": "Cyrogem",
+        "world": 2,
+        "baseCost": 406,
+        "hp": 12350000000000000000
+      },
+      {
+        "id": 46,
+        "name": "Pinnaclite",
+        "world": 2,
+        "baseCost": 434,
+        "hp": 30880000000000000000
+      },
+      {
+        "id": 47,
+        "name": "Omeletite",
+        "world": 3,
+        "baseCost": 502,
+        "hp": 1080000000000000000000
+      },
+      {
+        "id": 48,
+        "name": "Resinite",
+        "world": 3,
+        "baseCost": 570,
+        "hp": 386030000000000000000
+      },
+      {
+        "id": 49,
+        "name": "Impactium",
+        "world": 3,
+        "baseCost": 638,
+        "hp": 965080000000000000000
+      },
+      {
+        "id": 50,
+        "name": "Tricerastone",
+        "world": 3,
+        "baseCost": 706,
+        "hp": 21710000000000000524288
+      },
+      {
+        "id": 51,
+        "name": "Duelysium",
+        "world": 3,
+        "baseCost": 774,
+        "hp": 6030000000000000524288
+      },
+      {
+        "id": 52,
+        "name": "Arcusite",
+        "world": 3,
+        "baseCost": 842,
+        "hp": 15080000000000000000000
+      },
+      {
+        "id": 53,
+        "name": "Phalanxite",
+        "world": 3,
+        "baseCost": 910,
+        "hp": 37699999999999998951424
+      },
+      {
+        "id": 54,
+        "name": "Guardium",
+        "world": 3,
+        "baseCost": 978,
+        "hp": 94249999999999993184256
+      },
+      {
+        "id": 55,
+        "name": "Cognite",
+        "world": 3,
+        "baseCost": 1046,
+        "hp": 235620000000000015728640
+      },
+      {
+        "id": 56,
+        "name": "Telophite",
+        "world": 3,
+        "baseCost": 1114,
+        "hp": 589039999999999970639872
+      },
+      {
+        "id": 57,
+        "name": "Steamstone",
+        "world": 3,
+        "baseCost": 1182,
+        "hp": 1470000000000000088080384
+      },
+      {
+        "id": 58,
+        "name": "Equinine",
+        "world": 3,
+        "baseCost": 1250,
+        "hp": 3680000000000000067108864
+      },
+      {
+        "id": 59,
+        "name": "Dynamite",
+        "world": 3,
+        "baseCost": 1458,
+        "hp": 27609999999999998049648640
+      },
+      {
+        "id": 60,
+        "name": "Genevium",
+        "world": 3,
+        "baseCost": 1666,
+        "hp": 69029999999999997923819520
+      },
+      {
+        "id": 61,
+        "name": "Manhattite",
+        "world": 3,
+        "baseCost": 1874,
+        "hp": 172569999999999992009850880
+      },
+      {
+        "id": 62,
+        "name": "Rationium",
+        "world": 3,
+        "baseCost": 2082,
+        "hp": 3879999999999999930609434624
+      },
+      {
+        "id": 63,
+        "name": "Vaporium",
+        "world": 3,
+        "baseCost": 2290,
+        "hp": 1080000000000000003355443200
+      },
+      {
+        "id": 64,
+        "name": "Palmite",
+        "world": 3,
+        "baseCost": 2498,
+        "hp": 24269999999999999632545415168
+      },
+      {
+        "id": 65,
+        "name": "Ransomite",
+        "world": 3,
+        "baseCost": 2706,
+        "hp": 6739999999999999644255911936
+      },
+      {
+        "id": 66,
+        "name": "MVPD-1988",
+        "world": 3,
+        "baseCost": 2914,
+        "hp": 16849999999999999110639779840
+      },
+      {
+        "id": 67,
+        "name": "Chronite",
+        "world": 4,
+        "baseCost": 4122,
+        "hp": 1050000000000000029323105381908480
+      },
+      {
+        "id": 68,
+        "name": "Hattium",
+        "world": 4,
+        "baseCost": 5330,
+        "hp": 2630000000000000196974701354942464
+      },
+      {
+        "id": 69,
+        "name": "Pishalvite",
+        "world": 4,
+        "baseCost": 6538,
+        "hp": 6579999999999999607297374756536320
+      },
+      {
+        "id": 70,
+        "name": "Teatimium",
+        "world": 4,
+        "baseCost": 7746,
+        "hp": 16499999999999999390221687437918208
+      },
+      {
+        "id": 71,
+        "name": "Rumium",
+        "world": 4,
+        "baseCost": 8954,
+        "hp": 41099999999999997936080219258486784
+      },
+      {
+        "id": 72,
+        "name": "Anchorium",
+        "world": 4,
+        "baseCost": 10162,
+        "hp": 103000000000000003041160076216762368
+      },
+      {
+        "id": 73,
+        "name": "Mateyum",
+        "world": 4,
+        "baseCost": 11370,
+        "hp": 257000000000000000424353171255590912
+      },
+      {
+        "id": 74,
+        "name": "Hookite",
+        "world": 4,
+        "baseCost": 12578,
+        "hp": 643000000000000008239429947425292288
+      },
+      {
+        "id": 75,
+        "name": "Carpetite",
+        "world": 4,
+        "baseCost": 13786,
+        "hp": 1609999999999999945810845522737496064
+      },
+      {
+        "id": 76,
+        "name": "Djinnium",
+        "world": 4,
+        "baseCost": 14994,
+        "hp": 4020000000000000161676525088171622400
+      },
+      {
+        "id": 77,
+        "name": "Sinbadium",
+        "world": 4,
+        "baseCost": 16202,
+        "hp": 9999999999999999538762658202121142272
+      },
+      {
+        "id": 78,
+        "name": "Turbanite",
+        "world": 4,
+        "baseCost": 17410,
+        "hp": 25100000000000001758355575259329986560
+      },
+      {
+        "id": 79,
+        "name": "Carriagum",
+        "world": 4,
+        "baseCost": 18618,
+        "hp": 5639999999999999895700233160694616293376
+      },
+      {
+        "id": 80,
+        "name": "Crystal-Rose",
+        "world": 4,
+        "baseCost": 19826,
+        "hp": 1560000000000000093329801579968480673792
+      },
+      {
+        "id": 81,
+        "name": "Frogstone",
+        "world": 4,
+        "baseCost": 21034,
+        "hp": 3920000000000000017534354295756586745856
+      },
+      {
+        "id": 82,
+        "name": "Slipperite",
+        "world": 4,
+        "baseCost": 22242,
+        "hp": 9799999999999999741604430835734173188096
+      },
+      {
+        "id": 83,
+        "name": "Jellystone",
+        "world": 4,
+        "baseCost": 23450,
+        "hp": 219999999999999989758331150789272225710080
+      },
+      {
+        "id": 84,
+        "name": "Lollipopite",
+        "world": 4,
+        "baseCost": 24658,
+        "hp": 61300000000000004267970735290644535705600
+      },
+      {
+        "id": 85,
+        "name": "Mintium",
+        "world": 4,
+        "baseCost": 25866,
+        "hp": 152999999999999997273478735283918137720832
+      },
+      {
+        "id": 86,
+        "name": "Neopolium",
+        "world": 4,
+        "baseCost": 27074,
+        "hp": 383000000000000000633779930261114952089600
+      }
+    ],
+    "veins": [
+      {
+        "index": 0,
+        "name": "Stone Vein",
+        "world": 1,
+        "firstFloor": 1,
+        "lastFloor": 8,
+        "rarity": 15,
+        "firstOre": 1,
+        "lastOre": 5
+      },
+      {
+        "index": 1,
+        "name": "Magma Vein",
+        "world": 1,
+        "firstFloor": 9,
+        "lastFloor": 18,
+        "rarity": 20,
+        "firstOre": 6,
+        "lastOre": 10
+      },
+      {
+        "index": 2,
+        "name": "Virtual Vein",
+        "world": 1,
+        "firstFloor": 19,
+        "lastFloor": 24,
+        "rarity": 25,
+        "firstOre": 11,
+        "lastOre": 14
+      },
+      {
+        "index": 3,
+        "name": "Space Vein",
+        "world": 1,
+        "firstFloor": 25,
+        "lastFloor": 30,
+        "rarity": 30,
+        "firstOre": 15,
+        "lastOre": 18
+      },
+      {
+        "index": 4,
+        "name": "Cloud Vein",
+        "world": 1,
+        "firstFloor": 31,
+        "lastFloor": 36,
+        "rarity": 35,
+        "firstOre": 19,
+        "lastOre": 22
+      },
+      {
+        "index": 5,
+        "name": "Atomic Vein",
+        "world": 1,
+        "firstFloor": 37,
+        "lastFloor": 42,
+        "rarity": 40,
+        "firstOre": 23,
+        "lastOre": 26
+      },
+      {
+        "index": 6,
+        "name": "Deep Sea Vein",
+        "world": 2,
+        "firstFloor": 43,
+        "lastFloor": 48,
+        "rarity": 50,
+        "firstOre": 27,
+        "lastOre": 30
+      },
+      {
+        "index": 7,
+        "name": "Beach Vein",
+        "world": 2,
+        "firstFloor": 49,
+        "lastFloor": 54,
+        "rarity": 50,
+        "firstOre": 31,
+        "lastOre": 34
+      },
+      {
+        "index": 8,
+        "name": "Valley Vein",
+        "world": 2,
+        "firstFloor": 55,
+        "lastFloor": 60,
+        "rarity": 50,
+        "firstOre": 35,
+        "lastOre": 38
+      },
+      {
+        "index": 9,
+        "name": "Jungle Vein",
+        "world": 2,
+        "firstFloor": 61,
+        "lastFloor": 66,
+        "rarity": 50,
+        "firstOre": 39,
+        "lastOre": 42
+      },
+      {
+        "index": 10,
+        "name": "Volcano Vein",
+        "world": 2,
+        "firstFloor": 67,
+        "lastFloor": 72,
+        "rarity": 50,
+        "firstOre": 43,
+        "lastOre": 46
+      },
+      {
+        "index": 11,
+        "name": "Jurassic Vein",
+        "world": 3,
+        "firstFloor": 73,
+        "lastFloor": 78,
+        "rarity": 70,
+        "firstOre": 47,
+        "lastOre": 50
+      },
+      {
+        "index": 12,
+        "name": "Roman Vein",
+        "world": 3,
+        "firstFloor": 79,
+        "lastFloor": 84,
+        "rarity": 70,
+        "firstOre": 51,
+        "lastOre": 54
+      },
+      {
+        "index": 13,
+        "name": "Industrial Vein",
+        "world": 3,
+        "firstFloor": 85,
+        "lastFloor": 90,
+        "rarity": 70,
+        "firstOre": 55,
+        "lastOre": 58
+      },
+      {
+        "index": 14,
+        "name": "Warfront Vein",
+        "world": 3,
+        "firstFloor": 91,
+        "lastFloor": 96,
+        "rarity": 70,
+        "firstOre": 59,
+        "lastOre": 62
+      },
+      {
+        "index": 15,
+        "name": "Neon Vein",
+        "world": 3,
+        "firstFloor": 97,
+        "lastFloor": 102,
+        "rarity": 70,
+        "firstOre": 63,
+        "lastOre": 66
+      },
+      {
+        "index": 16,
+        "name": "Wonderland Vein",
+        "world": 4,
+        "firstFloor": 103,
+        "lastFloor": 108,
+        "rarity": 100,
+        "firstOre": 67,
+        "lastOre": 70
+      },
+      {
+        "index": 17,
+        "name": "Pirate Vein",
+        "world": 4,
+        "firstFloor": 109,
+        "lastFloor": 114,
+        "rarity": 100,
+        "firstOre": 71,
+        "lastOre": 74
+      },
+      {
+        "index": 18,
+        "name": "Arabian Vein",
+        "world": 4,
+        "firstFloor": 115,
+        "lastFloor": 120,
+        "rarity": 100,
+        "firstOre": 75,
+        "lastOre": 78
+      },
+      {
+        "index": 19,
+        "name": "Enchanted Vein",
+        "world": 4,
+        "firstFloor": 121,
+        "lastFloor": 126,
+        "rarity": 100,
+        "firstOre": 79,
+        "lastOre": 82
+      },
+      {
+        "index": 20,
+        "name": "Candyland Vein",
+        "world": 4,
+        "firstFloor": 127,
+        "lastFloor": 132,
+        "rarity": 100,
+        "firstOre": 83,
+        "lastOre": 86
+      }
+    ],
+    "floors": [
+      [
+        1,
+        1,
+        1,
+        2,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        2,
+        1,
+        1,
+        2,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        3,
+        1,
+        2,
+        3,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        4,
+        1,
+        2,
+        3,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        5,
+        1,
+        3,
+        4,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        6,
+        1,
+        3,
+        4,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        7,
+        1,
+        4,
+        5,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        8,
+        1,
+        4,
+        5,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        9,
+        1,
+        5,
+        6,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        10,
+        1,
+        5,
+        6,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        11,
+        1,
+        6,
+        7,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        12,
+        1,
+        6,
+        7,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        13,
+        1,
+        7,
+        8,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        14,
+        1,
+        7,
+        8,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        15,
+        1,
+        8,
+        9,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        16,
+        1,
+        8,
+        9,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        17,
+        1,
+        9,
+        10,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        18,
+        1,
+        9,
+        10,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        19,
+        1,
+        11,
+        12,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        20,
+        1,
+        11,
+        12,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        21,
+        1,
+        12,
+        13,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        22,
+        1,
+        12,
+        13,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        23,
+        1,
+        13,
+        14,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        24,
+        1,
+        13,
+        14,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        25,
+        1,
+        15,
+        16,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        26,
+        1,
+        15,
+        16,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        27,
+        1,
+        16,
+        17,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        28,
+        1,
+        16,
+        17,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        29,
+        1,
+        17,
+        18,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        30,
+        1,
+        17,
+        18,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        31,
+        1,
+        19,
+        20,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        32,
+        1,
+        19,
+        20,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        33,
+        1,
+        20,
+        21,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        34,
+        1,
+        20,
+        21,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        35,
+        1,
+        21,
+        22,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        36,
+        1,
+        21,
+        22,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        37,
+        1,
+        23,
+        24,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        38,
+        1,
+        23,
+        24,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        39,
+        1,
+        24,
+        25,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        40,
+        1,
+        24,
+        25,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        41,
+        1,
+        25,
+        26,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        42,
+        1,
+        25,
+        26,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        43,
+        2,
+        27,
+        28,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        44,
+        2,
+        27,
+        28,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        45,
+        2,
+        28,
+        29,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        46,
+        2,
+        28,
+        29,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        47,
+        2,
+        29,
+        30,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        48,
+        2,
+        29,
+        30,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        49,
+        2,
+        31,
+        32,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        50,
+        2,
+        31,
+        32,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        51,
+        2,
+        32,
+        33,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        52,
+        2,
+        32,
+        33,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        53,
+        2,
+        33,
+        34,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        54,
+        2,
+        33,
+        34,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        55,
+        2,
+        35,
+        36,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        56,
+        2,
+        35,
+        36,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        57,
+        2,
+        36,
+        37,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        58,
+        2,
+        36,
+        37,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        59,
+        2,
+        37,
+        38,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        60,
+        2,
+        37,
+        38,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        61,
+        2,
+        39,
+        40,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        62,
+        2,
+        39,
+        40,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        63,
+        2,
+        40,
+        41,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        64,
+        2,
+        40,
+        41,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        65,
+        2,
+        41,
+        42,
+        0.8,
+        0.2,
+        null,
+        0.5,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        66,
+        2,
+        41,
+        42,
+        0.5,
+        0.5,
+        null,
+        0.5,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        67,
+        2,
+        43,
+        44,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        68,
+        2,
+        43,
+        44,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        69,
+        2,
+        44,
+        45,
+        0.8,
+        0.2,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        70,
+        2,
+        44,
+        45,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        71,
+        2,
+        45,
+        46,
+        0.8,
+        0.2,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        72,
+        2,
+        45,
+        46,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        73,
+        3,
+        47,
+        48,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        74,
+        3,
+        47,
+        48,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        75,
+        3,
+        48,
+        49,
+        0.8,
+        0.2,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        76,
+        3,
+        48,
+        49,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        77,
+        3,
+        49,
+        50,
+        0.8,
+        0.2,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        78,
+        3,
+        49,
+        50,
+        0.5,
+        0.5,
+        0.5,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        79,
+        3,
+        51,
+        52,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        80,
+        3,
+        51,
+        52,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        81,
+        3,
+        52,
+        53,
+        0.8,
+        0.2,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        82,
+        3,
+        52,
+        53,
+        0.5,
+        0.5,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        83,
+        3,
+        53,
+        54,
+        0.8,
+        0.2,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        84,
+        3,
+        53,
+        54,
+        0.5,
+        0.5,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        85,
+        3,
+        55,
+        56,
+        0.8,
+        0.2,
+        null,
+        0.5,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        86,
+        3,
+        55,
+        56,
+        0.5,
+        0.5,
+        null,
+        0.5,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        87,
+        3,
+        56,
+        57,
+        0.8,
+        0.2,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        88,
+        3,
+        56,
+        57,
+        0.5,
+        0.5,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        89,
+        3,
+        57,
+        58,
+        0.8,
+        0.2,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        90,
+        3,
+        57,
+        58,
+        0.5,
+        0.5,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        91,
+        3,
+        59,
+        60,
+        0.8,
+        0.2,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        92,
+        3,
+        59,
+        60,
+        0.5,
+        0.5,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        93,
+        3,
+        60,
+        61,
+        0.8,
+        0.2,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        94,
+        3,
+        60,
+        61,
+        0.5,
+        0.5,
+        0.45,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        95,
+        3,
+        61,
+        62,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        96,
+        3,
+        61,
+        62,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        97,
+        3,
+        63,
+        64,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        98,
+        3,
+        63,
+        64,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.75
+      ],
+      [
+        99,
+        3,
+        64,
+        65,
+        0.8,
+        0.2,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        100,
+        3,
+        64,
+        65,
+        0.5,
+        0.5,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        101,
+        3,
+        65,
+        66,
+        0.8,
+        0.2,
+        0.4,
+        0.4,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        102,
+        3,
+        65,
+        66,
+        0.5,
+        0.5,
+        0.4,
+        0.4,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        103,
+        4,
+        67,
+        68,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ],
+      [
+        104,
+        4,
+        67,
+        68,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ],
+      [
+        105,
+        4,
+        68,
+        69,
+        0.8,
+        0.2,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ],
+      [
+        106,
+        4,
+        68,
+        69,
+        0.5,
+        0.5,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ],
+      [
+        107,
+        4,
+        69,
+        70,
+        0.8,
+        0.2,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        108,
+        4,
+        69,
+        70,
+        0.5,
+        0.5,
+        0.4,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        109,
+        4,
+        71,
+        72,
+        0.8,
+        0.2,
+        null,
+        0.4,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        110,
+        4,
+        71,
+        72,
+        0.5,
+        0.5,
+        null,
+        0.4,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        111,
+        4,
+        72,
+        73,
+        0.8,
+        0.2,
+        0.35,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        112,
+        4,
+        72,
+        73,
+        0.5,
+        0.5,
+        0.35,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        113,
+        4,
+        73,
+        74,
+        0.8,
+        0.2,
+        0.35,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        114,
+        4,
+        73,
+        74,
+        0.5,
+        0.5,
+        0.35,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        115,
+        4,
+        75,
+        76,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        0.5,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        116,
+        4,
+        75,
+        76,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        0.5,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        117,
+        4,
+        76,
+        77,
+        0.8,
+        0.2,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        118,
+        4,
+        76,
+        77,
+        0.5,
+        0.5,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        119,
+        4,
+        77,
+        78,
+        0.8,
+        0.2,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.7
+      ],
+      [
+        120,
+        4,
+        77,
+        78,
+        0.5,
+        0.5,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.7
+      ],
+      [
+        121,
+        4,
+        79,
+        80,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.6
+      ],
+      [
+        122,
+        4,
+        79,
+        80,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.6
+      ],
+      [
+        123,
+        4,
+        80,
+        81,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        -0.15,
+        1.0,
+        0.6
+      ],
+      [
+        124,
+        4,
+        80,
+        81,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        -0.15,
+        1.0,
+        0.6
+      ],
+      [
+        125,
+        4,
+        81,
+        82,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        -0.15,
+        1.0,
+        1.0
+      ],
+      [
+        126,
+        4,
+        81,
+        82,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        -0.15,
+        1.0,
+        1.0
+      ],
+      [
+        127,
+        4,
+        83,
+        84,
+        0.8,
+        0.2,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        128,
+        4,
+        83,
+        84,
+        0.5,
+        0.5,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        129,
+        4,
+        84,
+        85,
+        0.8,
+        0.2,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ],
+      [
+        130,
+        4,
+        84,
+        85,
+        0.5,
+        0.5,
+        0.3,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ],
+      [
+        131,
+        4,
+        85,
+        86,
+        0.8,
+        0.2,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ],
+      [
+        132,
+        4,
+        85,
+        86,
+        0.5,
+        0.5,
+        null,
+        1.0,
+        1.0,
+        0.0,
+        0.4,
+        1.0
+      ]
     ]
   }
 }

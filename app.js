@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'iom_checklist_v1';
-  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'stargazing', 'archaeology', 'fishing'];
+  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'bestFloor', 'stargazing', 'archaeology', 'fishing'];
   const DEFAULT_LOOTBUG_BUYS = {
     ore2x: true,
     bomb10x: true,
@@ -97,6 +97,14 @@
       droneConfig: null,
       cherryTarget: 'auto',
       polyBombCards: { gem: false, cherry: false, battery: false, d20: false },
+    },
+    floorFarm: {
+      mode: 'ore',
+      targetOre: 'Tin',
+      targetVein: 'Volcano Vein',
+      showW4Floors: false,
+      vmMorphAll: 10,
+      vmMakeGold: 10,
     },
 
     // Ephemeral UI state
@@ -460,6 +468,16 @@
       if (Array.isArray(parsed.advisorCardOrder)) {
         state.advisorCardOrder = normalizeAdvisorCardOrder(parsed.advisorCardOrder);
       }
+      if (parsed.floorFarm && typeof parsed.floorFarm === 'object') {
+        state.floorFarm = {
+          mode: parsed.floorFarm.mode === 'vein' ? 'vein' : 'ore',
+          targetOre: typeof parsed.floorFarm.targetOre === 'string' ? parsed.floorFarm.targetOre : 'Tin',
+          targetVein: typeof parsed.floorFarm.targetVein === 'string' ? parsed.floorFarm.targetVein : 'Volcano Vein',
+          showW4Floors: Boolean(parsed.floorFarm.showW4Floors),
+          vmMorphAll: Number.isFinite(Number(parsed.floorFarm.vmMorphAll)) ? Math.max(0, Math.min(100, Number(parsed.floorFarm.vmMorphAll))) : 10,
+          vmMakeGold: Number.isFinite(Number(parsed.floorFarm.vmMakeGold)) ? Math.max(0, Math.min(100, Number(parsed.floorFarm.vmMakeGold))) : 10,
+        };
+      }
       if (parsed.platStrat && typeof parsed.platStrat === 'object') {
         state.platStrat = {
           tinOwnedQ:
@@ -516,6 +534,7 @@
         archBuildAscension: state.archBuildAscension,
         archBuildGoal: state.archBuildGoal,
         advisorCardOrder: state.advisorCardOrder,
+        floorFarm: state.floorFarm,
         platStrat: state.platStrat,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -635,6 +654,11 @@
         archBuildGoal: state.archBuildGoal,
         advisorCardOrder: state.advisorCardOrder,
         platStrat: state.platStrat,
+        floorFarm: {
+          ...state.floorFarm,
+          vmMorphAll: (Number(state.floorFarm.vmMorphAll) || 0) / 100,
+          vmMakeGold: (Number(state.floorFarm.vmMakeGold) || 0) / 100,
+        },
       },
       state.data,
       state.catalog
@@ -1543,6 +1567,26 @@
     renderAll();
   }
 
+  function updateFloorFarmField(key, value) {
+    state.floorFarm = { ...state.floorFarm, [key]: value };
+    saveState();
+    renderAll();
+  }
+
+  function applyRecommendedFloorDrones(drones, droneOptions) {
+    const base = buildCurrentDroneConfigSnapshot(droneOptions);
+    for (const k of Object.keys(base.fueled)) base.fueled[k] = false;
+    if (Array.isArray(drones)) {
+      for (const d of drones) {
+        if (d && d.key) base.fueled[d.key] = true;
+      }
+    }
+    state.platStrat = { ...state.platStrat, droneConfig: base };
+    saveState();
+    renderAll();
+    showToast('Applied recommended drone loadout.');
+  }
+
   function togglePlatPolyBomb(key, checked) {
     const cur = state.platStrat.polyBombCards || {};
     state.platStrat = {
@@ -2117,7 +2161,7 @@
       ctaBar.hidden = Boolean(recs && recs.hasExportStats);
     }
     if ($('tab-advisor-count')) {
-      $('tab-advisor-count').textContent = '7';
+      $('tab-advisor-count').textContent = '8';
     }
     if (recs && recs.hasExportStats) {
       ctaTitle.textContent = `Personalized Advisor Active (OB ${recs.saveMeta.obeliskLevel}, World ${recs.saveMeta.world})`;
@@ -3514,6 +3558,260 @@
       cardMap.construct = { el: card, isWide: false };
     }
 
+    // 4c. Best Floor to Farm Card (V3.4.5 Ore & Vein Optimizer)
+    if (recs.bestFloor && recs.bestFloor.unlocked) {
+      const bf = recs.bestFloor;
+      const isVein = bf.mode === 'vein';
+      const giOpts = (recs.gem && recs.gem.gemIncome && Array.isArray(recs.gem.gemIncome.droneOptions))
+        ? recs.gem.gemIncome.droneOptions
+        : [];
+
+      const modePills = el('div', { className: 'mode-pills' }, [
+        el('button', {
+          type: 'button',
+          className: `mode-pill ${!isVein ? 'is-active' : ''}`,
+          textContent: '🪨 Ore',
+          onClick: () => updateFloorFarmField('mode', 'ore'),
+        }),
+        el('button', {
+          type: 'button',
+          className: `mode-pill ${isVein ? 'is-active' : ''}`,
+          textContent: '💎 Vein',
+          onClick: () => updateFloorFarmField('mode', 'vein'),
+        }),
+      ]);
+
+      const buildGroupedOptions = (items, selectedName) => {
+        const groups = {};
+        for (const it of items) {
+          if (!groups[it.world]) groups[it.world] = [];
+          groups[it.world].push(it);
+        }
+        return Object.keys(groups)
+          .sort((a, b) => Number(a) - Number(b))
+          .map((w) =>
+            el(
+              'optgroup',
+              { label: `World ${w}` },
+              groups[w].map((it) =>
+                el('option', {
+                  value: it.name,
+                  textContent: it.name,
+                  selected: it.name === selectedName,
+                })
+              )
+            )
+          );
+      };
+
+      const targetSelect = el(
+        'select',
+        {
+          id: 'floor-farm-target',
+          className: 'floor-farm-select',
+          'aria-label': isVein ? 'Select vein to farm' : 'Select ore to farm',
+          onChange: (e) => updateFloorFarmField(isVein ? 'targetVein' : 'targetOre', e.target.value),
+        },
+        isVein
+          ? buildGroupedOptions(bf.availableVeins || [], bf.targetVein)
+          : buildGroupedOptions(bf.availableOres || [], bf.targetOre)
+      );
+
+      const controlsChildren = [
+        el('label', { className: 'plat-ctrl-field', style: 'flex: 1 1 160px;' }, [
+          el('span', { textContent: isVein ? 'Target Vein' : 'Target Ore' }),
+          targetSelect,
+        ]),
+      ];
+      if (isVein) {
+        controlsChildren.push(
+          el('label', { className: 'plat-ctrl-field', style: 'width: 92px;' }, [
+            el('span', { textContent: 'VM Morph %' }),
+            el('input', {
+              type: 'number',
+              id: 'floor-farm-vm-morph',
+              min: '0',
+              max: '100',
+              step: '1',
+              value: String(state.floorFarm.vmMorphAll ?? 10),
+              onChange: (e) => updateFloorFarmField('vmMorphAll', Math.max(0, Math.min(100, Number(e.target.value) || 0))),
+            }),
+          ]),
+          el('label', { className: 'plat-ctrl-field', style: 'width: 92px;' }, [
+            el('span', { textContent: 'VM Gold %' }),
+            el('input', {
+              type: 'number',
+              id: 'floor-farm-vm-gold',
+              min: '0',
+              max: '100',
+              step: '1',
+              value: String(state.floorFarm.vmMakeGold ?? 10),
+              onChange: (e) => updateFloorFarmField('vmMakeGold', Math.max(0, Math.min(100, Number(e.target.value) || 0))),
+            }),
+          ])
+        );
+      }
+      if (bf.world >= 4 && (bf.targetWorld || 1) < 4) {
+        controlsChildren.push(
+          el('label', { className: 'arch-check-row', style: 'margin: 0; align-self: flex-end;' }, [
+            el('input', {
+              type: 'checkbox',
+              id: 'floor-farm-show-w4',
+              checked: Boolean(bf.showW4Floors),
+              onChange: (e) => updateFloorFarmField('showW4Floors', e.target.checked),
+            }),
+            el('span', { textContent: 'Show W4 floors' }),
+          ])
+        );
+      }
+
+      const controlsRow = el('div', { className: 'floor-farm-controls' }, controlsChildren);
+
+      const badgeRow = el('div', { className: 'floor-farm-badges' }, [
+        el('span', {
+          className: `badge ${bf.useVoidDrone ? 'badge-repeatable' : 'badge-muted'}`,
+          textContent: bf.useVoidDrone
+            ? `Void Drone: Yes${bf.voidGainPct > 0 ? ` (+${bf.voidGainPct}%)` : ''}`
+            : 'Void Drone: No',
+        }),
+        !isVein && bf.bombAdvice
+          ? el('span', {
+              className: 'badge badge-world',
+              textContent: `Use ${bf.bombAdvice}${bf.bombEdgePct > 0 ? ` (+${bf.bombEdgePct}%)` : ''}`,
+            })
+          : null,
+        isVein && bf.estVeinsPerHr !== null
+          ? el('span', {
+              className: 'badge badge-ob',
+              textContent: `Est. ${Number(bf.estVeinsPerHr).toLocaleString('en-US')}/hr`,
+            })
+          : null,
+      ]);
+
+      const warnings = [];
+      if (bf.veinNotResearched) {
+        warnings.push(
+          el('div', { className: 'hold-warning-badge', textContent: `⚠ ${bf.targetVein} is not yet researched in Construct.` })
+        );
+      }
+      if (bf.voidEstimated) {
+        warnings.push(
+          el('p', {
+            className: 'advisor-subbox-note',
+            textContent: `Void Drone wasn't equipped in your export — portal rate estimated (${bf.voidPortalChancePct}%).`,
+          })
+        );
+      }
+      if (bf.exportedNegFloor) {
+        warnings.push(
+          el('p', {
+            className: 'advisor-subbox-note',
+            textContent: `Exported on Floor ${bf.exportFloor} (negative modifier floor) — re-export on a neutral floor for exact stats.`,
+          })
+        );
+      }
+
+      const droneRec = bf.recommendedDrones || { slots: 1, drones: [] };
+      const droneBox =
+        droneRec.drones && droneRec.drones.length > 0
+          ? el('div', { className: 'floor-drone-box' }, [
+              el('div', { className: 'floor-drone-head' }, [
+                el('span', { className: 'plat-poly-label', textContent: `Recommended Drones (${droneRec.drones.length}/${droneRec.slots} slots):` }),
+                el('button', {
+                  type: 'button',
+                  className: 'lb-preset-btn',
+                  textContent: '⚡ Apply Loadout',
+                  title: 'Apply these fueled drones to Manual Inputs',
+                  onClick: () => applyRecommendedFloorDrones(droneRec.drones, giOpts),
+                }),
+              ]),
+              el(
+                'div',
+                { className: 'floor-drone-chips' },
+                droneRec.drones.map((d) =>
+                  el('span', { className: 'plat-poly-chip is-active', title: d.role }, [
+                    el('strong', { textContent: d.label }),
+                    el('span', { className: 'lb-chip-cost', textContent: d.role }),
+                  ])
+                )
+              ),
+            ])
+          : null;
+
+      const medals = ['🥇', '🥈', '🥉', '4', '5', '6'];
+      const rankedRows = Array.isArray(bf.rankedFloors) ? bf.rankedFloors : [];
+      const tableEl =
+        rankedRows.length > 0
+          ? el('div', { className: 'ranked-stars-table-wrap' }, [
+              el('table', { className: 'ranked-stars-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Rank' }),
+                    el('th', { textContent: 'Floor' }),
+                    el('th', { textContent: isVein ? 'Veins/hr' : '% Perfect' }),
+                    el('th', { textContent: 'vs Next' }),
+                    el('th', { textContent: 'Notes' }),
+                  ]),
+                ]),
+                el(
+                  'tbody',
+                  {},
+                  rankedRows.map((row, idx) =>
+                    el('tr', {}, [
+                      el('td', { textContent: medals[idx] || String(row.rank) }),
+                      el('td', {}, el('strong', { textContent: row.floorLabel })),
+                      el('td', {
+                        textContent: isVein
+                          ? `${Number(row.veinsPerHr || 0).toLocaleString('en-US')} (${row.valuePct.toFixed(0)}%)`
+                          : `${row.valuePct.toFixed(1)}%`,
+                      }),
+                      el('td', { textContent: row.pctOverNext !== null ? `+${row.pctOverNext.toFixed(1)}%` : '—' }),
+                      el('td', {}, [
+                        row.isNegative ? el('span', { className: 'floor-neg-tag', textContent: 'Neg' }) : null,
+                        !row.canOneShot ? el('span', { className: 'floor-neg-tag', textContent: 'No 1-shot' }) : null,
+                        !row.isNegative && row.canOneShot ? el('span', { className: 'advisor-subbox-note', textContent: row.orePair || `W${row.world}` }) : null,
+                      ]),
+                    ])
+                  )
+                ),
+              ]),
+            ])
+          : el('p', { className: 'empty-inline', textContent: 'No eligible floors found in unlocked worlds.' });
+
+      const bfCard = el('article', { id: 'advisor-card-bestFloor', className: 'advisor-card' }, [
+        el('div', { className: 'advisor-card-header' }, [
+          el('h3', { className: 'advisor-card-title', textContent: '🗺️ Best Floor to Farm' }),
+          el('span', { className: 'badge badge-world', textContent: `V${bf.sourceVersion} • W${bf.world}` }),
+        ]),
+        modePills,
+        controlsRow,
+        renderExplicitNextBox(
+          bf.bestFloorLabel,
+          bf.bestScoreLabel,
+          isVein
+            ? `Farming ${bf.targetVein}${bf.has2xSpawn ? ' (2x spawn owned)' : ''}.`
+            : `Farming ${bf.targetOre} (World ${bf.targetWorld}).`
+        ),
+        badgeRow,
+        ...warnings,
+        droneBox,
+        tableEl,
+        el('div', { className: 'advisor-card-footer' }, [
+          el('span', { className: 'badge badge-ob', textContent: `Up to Floor ${[42, 72, 102, 132][bf.world - 1]}` }),
+          el('div', { className: 'advisor-footer-links' }, [
+            el('a', {
+              href: bf.sourceUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              className: 'item-source-link',
+              textContent: 'Wiki Floors ↗',
+            }),
+          ]),
+        ]),
+      ]);
+      cardMap.bestFloor = { el: bfCard, isWide: false };
+    }
+
     // 4b. Next Obelisk Pickaxe Calculator Card
     if (recs.obelisk) {
       const r = recs.obelisk;
@@ -4711,6 +5009,7 @@
       obeliskItemMode: state.obeliskItemMode,
       skillPointsOwned: state.skillPointsOwned,
       advisorCardOrder: state.advisorCardOrder,
+      floorFarm: state.floorFarm,
       platStrat: state.platStrat,
       ...(state.exportStats ? { exportStats: state.exportStats } : {}),
     };
@@ -4844,6 +5143,16 @@
       }
       if (Array.isArray(p.advisorCardOrder)) {
         state.advisorCardOrder = normalizeAdvisorCardOrder(p.advisorCardOrder);
+      }
+      if (p.floorFarm && typeof p.floorFarm === 'object') {
+        state.floorFarm = {
+          mode: p.floorFarm.mode === 'vein' ? 'vein' : 'ore',
+          targetOre: typeof p.floorFarm.targetOre === 'string' ? p.floorFarm.targetOre : 'Tin',
+          targetVein: typeof p.floorFarm.targetVein === 'string' ? p.floorFarm.targetVein : 'Volcano Vein',
+          showW4Floors: Boolean(p.floorFarm.showW4Floors),
+          vmMorphAll: Number.isFinite(Number(p.floorFarm.vmMorphAll)) ? Math.max(0, Math.min(100, Number(p.floorFarm.vmMorphAll))) : 10,
+          vmMakeGold: Number.isFinite(Number(p.floorFarm.vmMakeGold)) ? Math.max(0, Math.min(100, Number(p.floorFarm.vmMakeGold))) : 10,
+        };
       }
       if (p.platStrat && typeof p.platStrat === 'object') {
         state.platStrat = {
@@ -5061,6 +5370,7 @@
       ) {
         state.checkedSet.clear();
         state.advisorCardOrder = DEFAULT_ADVISOR_CARD_ORDER.slice();
+        state.floorFarm = { mode: 'ore', targetOre: 'Tin', targetVein: 'Volcano Vein', showW4Floors: false, vmMorphAll: 10, vmMakeGold: 10 };
         state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
         state.platStrat = { tinOwnedQ: 0, currentGems: 0, claimingMode: 'typical', tinCardTier: 'poly', bopCardTier: 'gilded', spendLootbugs: true, lootbugBuys: { ...DEFAULT_LOOTBUG_BUYS }, droneConfig: null, cherryTarget: 'auto', polyBombCards: { gem: false, cherry: false, battery: false, d20: false } };
         state.exportStats = null;

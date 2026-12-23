@@ -2221,6 +2221,67 @@ select {
   color: var(--accent-amber, #fbbf24);
 }
 
+.floor-farm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: flex-end;
+}
+
+.floor-farm-select {
+  width: 100%;
+  min-width: 130px;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+}
+
+.floor-farm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.floor-drone-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.floor-drone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.floor-drone-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.floor-neg-tag {
+  display: inline-block;
+  margin-right: 0.2rem;
+  padding: 0.06rem 0.32rem;
+  border-radius: 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--accent-amber, #fbbf24);
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
 /* Gem Income Summary Box (always shown inside Next Gem Purchase card) */
 .gem-income-box {
   border: 1px solid rgba(52, 211, 153, 0.28);

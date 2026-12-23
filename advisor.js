@@ -2419,6 +2419,404 @@
     };
   }
 
+  function buildBestFloorRecommendation(ctx, catalog) {
+    var ff = (catalog && catalog.floorFarming) ? catalog.floorFarming : null;
+    if (!ff || !Array.isArray(ff.floors) || !Array.isArray(ff.ores) || !Array.isArray(ff.veins)) {
+      return { unlocked: false, reason: 'Floor farming dataset not loaded.' };
+    }
+
+    var opts = ctx.floorFarm || {};
+    var mode = opts.mode === 'vein' ? 'vein' : 'ore';
+    var showW4Floors = Boolean(opts.showW4Floors);
+    var vmMorphAll = Math.max(0, Math.min(1, toNum(opts.vmMorphAll, 0.10)));
+    var vmMakeGold = Math.max(0, Math.min(1, toNum(opts.vmMakeGold, 0.10)));
+
+    var s = ctx.statsLower || {};
+    var world = Math.max(1, Math.min(4, toNum(ctx.world, 1)));
+    var maxWorldFloor = world === 1 ? 42 : (world === 2 ? 72 : (world === 3 ? 102 : 132));
+    var currentFloor = Math.max(1, Math.min(132, Math.floor(toNum(s.current_floor, 1))));
+    var w3DebuffRemoved = toNum(toArray(s.fishing_notices_array)[14], 0) > 0;
+    var w4Quests = toNum(s.world_4_quest_progress, 0);
+    var w4Debuff = w4Quests >= 23 ? 0.2
+      : (w4Quests >= 15 ? 0.3
+        : (w4Quests >= 12 ? 0.4
+          : (w4Quests >= 7 ? 0.5
+            : (w4Quests >= 4 ? 0.6
+              : (w4Quests >= 1 ? 0.7 : 0.8)))));
+
+    var floors = ff.floors;
+    var ores = ff.ores;
+    var veins = ff.veins;
+    var oreById = {};
+    for (var oi = 0; oi < ores.length; oi++) oreById[ores[oi].id] = ores[oi];
+
+    // Normalize base game speed (undo active floor/world speed debuffs at export floor, per V3.4.5 Best Ore!V28)
+    var baseGameSpeed = Math.max(0.1, toNum(s.game_speed_multi, 2.0));
+    if (ctx.statsLower) {
+      if (currentFloor >= 73 && currentFloor <= 102 && !w3DebuffRemoved) baseGameSpeed /= 0.7;
+      if (currentFloor >= 103 && currentFloor <= 132) baseGameSpeed /= Math.max(0.1, 1 - w4Debuff);
+      var expFloorTuple = floors[currentFloor - 1];
+      if (expFloorTuple && toNum(expFloorTuple[11], 1) > 0) {
+        baseGameSpeed /= toNum(expFloorTuple[11], 1);
+      }
+    }
+
+    var oresPerScreen = Math.max(1, toNum(s.ores_per_screen, 12));
+    var oreIncomeMulti = Math.max(0.01, toNum(s.ore_income_multi, 1));
+    var pickaxeDamage = ctx.statsLower ? toNum(s.pickaxe_damage, 0) : 0;
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    // Floor modifiers
+    var gFloorC = clamp01(toNum(s.golden_floor_chance, 0) / 100);
+    var gFloorM = Math.max(1, toNum(s.golden_floor_multi, 1));
+    var rbFloorC = clamp01(toNum(s.rainbow_floor_chance, 0) / 100);
+    var rbFloorM = Math.max(1, toNum(s.rainbow_floor_multi, 1));
+    var galFloorC = clamp01(toNum(s.galactic_floor_chance, 0) / 100);
+    var galFloorM = Math.max(1, toNum(s.galactic_floor_multi, 1));
+    var rawPrisC = toNum(s.prismatic_floor_chance, 0) / 100;
+    var prisC = clamp01(rawPrisC);
+    var prisFloorM = Math.max(1, toNum(s.prismatic_floor_multi, 1));
+
+    // Ore modifiers
+    var gOreC = clamp01(toNum(s.golden_ore_chance, 0) / 100);
+    var gOreM = Math.max(1, toNum(s.golden_ore_multi, 1));
+    var rbOreC = clamp01(toNum(s.rainbow_ore_chance, 0) / 100);
+    var rbOreM = Math.max(1, toNum(s.rainbow_ore_multi, 1));
+
+    // Vein modifiers
+    var veinIncomeMulti = Math.max(0.01, toNum(s.vein_income_multi, 1));
+    var veinSpawnRate = Math.max(0, toNum(s.vein_spawn_rate_multi, 1));
+    var gVeinC = clamp01(toNum(s.golden_vein_chance, 0) / 100);
+    var gVeinM = Math.max(1, toNum(s.golden_vein_multi, 1));
+    var rbVeinC = clamp01(toNum(s.rainbow_vein_chance, 0) / 100);
+    var rbVeinM = Math.max(1, toNum(s.rainbow_vein_multi, 1));
+    var gleamVeinC = clamp01(toNum(s.gleaming_vein_chance, 0) / 100);
+    var gleamVeinM = Math.max(1, toNum(s.gleaming_vein_multi, 1));
+
+    // Void Portal stats (with ownership fallback if Void Drone wasn't equipped at export)
+    var ownedDronesArr = ctx.statsLower ? toArray(s.drones_suit_owned_array) : [];
+    var droneLvsArr = ctx.statsLower ? toArray(s.drones_suit_level_array) : [];
+    var voidOwned = ctx.statsLower
+      ? (toNum(ownedDronesArr[7], 0) > 0 || Boolean(s.is_drone_void_equipped))
+      : (ctx.obeliskLevel >= 29);
+    var rawVoidC = toNum(s.void_portal_chance, 0) / 100;
+    var voidBaseM = Math.max(1, toNum(s.void_portal_base_multi, 1));
+    var voidM = Math.max(1, toNum(s.void_portal_multi, 1));
+    var voidEstimated = false;
+    if (voidOwned && rawVoidC <= 0 && world >= 2) {
+      rawVoidC = (10 + 2 * toNum(droneLvsArr[7], 10)) / 100;
+      voidM = Math.max(voidM, 3 + toNum(s.void_fuel_grade, 10));
+      voidEstimated = true;
+    }
+    var voidC = clamp01(rawVoidC);
+    var gVoidC = clamp01(toNum(s.golden_void_portal_chance, 0) / 100);
+    var gVoidM = Math.max(1, toNum(s.golden_void_portal_multi, 1));
+    var rbVoidC = clamp01(toNum(s.rainbow_void_portal_chance, 0) / 100);
+    var rbVoidM = Math.max(1, toNum(s.rainbow_void_portal_multi, 1));
+    var galVoidC = clamp01(toNum(s.galactic_void_portal_chance, 0) / 100);
+    var galVoidM = Math.max(1, toNum(s.galactic_void_portal_multi, 1));
+
+    var pNormal = voidC - (voidC * gVoidC);
+    var pGolden = voidC * gVoidC - (voidC * gVoidC * rbVoidC);
+    var pRainbow = voidC * gVoidC * rbVoidC - (voidC * gVoidC * rbVoidC * galVoidC);
+    var pGalactic = voidC * gVoidC * rbVoidC * galVoidC;
+    var mNormal = voidM * voidBaseM;
+    var mGolden = mNormal * gVoidM;
+    var mRainbow = mGolden * rbVoidM;
+    var mGalactic = mRainbow * galVoidM;
+    var portalValuePerRock = pNormal * mNormal + pGolden * mGolden + pRainbow * mRainbow + pGalactic * mGalactic;
+    var avgVoidWhenPortal = voidC > 0 ? (portalValuePerRock / voidC) : 0;
+
+    function floorsPerHrFor(ft) {
+      var w = ft[1];
+      var speedMult = ft[11];
+      var wMult = w === 3 ? (w3DebuffRemoved ? 1 : 0.7) : (w === 4 ? (1 - w4Debuff) : 1);
+      return 2880 * baseGameSpeed * speedMult * wMult;
+    }
+
+    function isNegativeFloor(ft) {
+      return ft[6] !== null || ft[7] !== 1 || ft[8] !== 1 || ft[9] !== 0 || ft[10] !== 1 || ft[11] !== 1;
+    }
+
+    // Exported on a negative floor warning
+    var exportedNegFloor = Boolean(ctx.statsLower && floors[currentFloor - 1] && isNegativeFloor(floors[currentFloor - 1]));
+
+    // Normal floor modifier average (used for Perfect Floor benchmark)
+    var pNormF = (1 - gFloorC) * (1 - rbFloorC);
+    var pGoldF = gFloorC * (1 - rbFloorC);
+    var pGoldRbF = gFloorC * rbFloorC * (1 - galFloorC);
+    var pGoldRbGalF = gFloorC * rbFloorC * galFloorC * (1 - prisC);
+    var pGoldRbGalPrisF = gFloorC * rbFloorC * galFloorC * prisC;
+    var pRbF = (1 - gFloorC) * rbFloorC * (1 - galFloorC);
+    var pRbGalF = (1 - gFloorC) * rbFloorC * galFloorC * (1 - prisC);
+    var pRbGalPrisF = (1 - gFloorC) * rbFloorC * galFloorC * prisC;
+
+    var avgFloorTierMult = oreIncomeMulti * (
+      pNormF * 1 +
+      pGoldF * gFloorM +
+      pGoldRbF * gFloorM * rbFloorM +
+      pGoldRbGalF * gFloorM * rbFloorM * galFloorM +
+      pGoldRbGalPrisF * gFloorM * rbFloorM * galFloorM * prisFloorM +
+      pRbF * rbFloorM +
+      pRbGalF * rbFloorM * galFloorM +
+      pRbGalPrisF * rbFloorM * galFloorM * prisFloorM
+    );
+
+    var availableOres = ores.filter(function (o) { return o.world <= world; });
+    var availableVeins = veins.filter(function (v) { return v.world <= world; });
+    var researchedCount = hasVeinResearchData(ctx) ? parseVeinResearchedRaw(s.vein_researched_array) : availableVeins.length;
+    var spawn2xCount = ctx.statsLower ? parseVeinResearchedRaw(s.vein_2x_spawn_array) : researchedCount;
+
+    var droneSlots = ctx.statsLower
+      ? Math.max(1, toNum(s.drone_count, 1))
+      : (ctx.obeliskLevel >= 26 ? 3 : (ctx.obeliskLevel >= 8 ? 2 : 1));
+    function isDroneOwned(idx) {
+      if (ctx.statsLower && ownedDronesArr.length > 0) return toNum(ownedDronesArr[idx], 0) > 0;
+      var dp = DRONE_FUEL_PARAMS[idx];
+      return dp ? ctx.obeliskLevel >= dp.minOb : false;
+    }
+
+    var result = {
+      unlocked: true,
+      sourceVersion: ff.sourceVersion || '3.4.5',
+      sourceUrl: ff.sourceUrl || 'https://shminer.miraheze.org/wiki/Floors',
+      mode: mode,
+      world: world,
+      showW4Floors: showW4Floors,
+      vmMorphAll: vmMorphAll,
+      vmMakeGold: vmMakeGold,
+      availableOres: availableOres,
+      availableVeins: availableVeins,
+      voidEstimated: voidEstimated,
+      voidPortalChancePct: Math.round(voidC * 1000) / 10,
+      exportedNegFloor: exportedNegFloor,
+      exportFloor: currentFloor,
+      useVoidDrone: false,
+      voidGainPct: 0,
+      bestFloorLabel: '—',
+      bestScoreLabel: '—',
+      bombAdvice: null,
+      bombEdgePct: 0,
+      estVeinsPerHr: null,
+      veinNotResearched: false,
+      has2xSpawn: false,
+      rankedFloors: [],
+      recommendedDrones: { slots: droneSlots, drones: [] }
+    };
+
+    if (mode === 'ore') {
+      var selectedOre = availableOres.find(function (o) { return o.name === opts.targetOre; }) || availableOres[0];
+      if (!selectedOre) return result;
+      result.targetOre = selectedOre.name;
+      result.targetWorld = selectedOre.world;
+      var oreId = selectedOre.id;
+      var floorCap = Math.min(maxWorldFloor, (showW4Floors || oreId > 66) ? 132 : 102);
+
+      var y67Base = (1 - gOreC) + gOreC * gOreM;
+      var y67Rb = (1 - gOreC) + gOreC * gOreM * ((1 - rbOreC) + rbOreC * rbOreM);
+      var perfectBase = oresPerScreen * avgFloorTierMult * Math.max(y67Base, y67Rb) * (2880 * baseGameSpeed);
+      var perfectVoid = oresPerScreen * ((1 - voidC) + portalValuePerRock) * avgFloorTierMult * Math.max(y67Base, y67Rb) * (2880 * baseGameSpeed);
+
+      var baseRows = [];
+      var voidRows = [];
+      for (var fi = 0; fi < floors.length; fi++) {
+        var ft = floors[fi];
+        if (ft[0] > floorCap) break;
+        var gF = ft[6] === null ? gFloorC : ft[6];
+        var pz = ft[9] === 0 ? prisC : clamp01(rawPrisC + ft[9]);
+        var kMult = ft[8];
+        var jMult = ft[7];
+        var oBase = (1 - gOreC) + gOreC * gOreM * kMult;
+        var oRb = (1 - gOreC) + gOreC * gOreM * kMult * ((1 - rbOreC) + rbOreC * rbOreM);
+        var fMulti = Math.max(oBase, oRb) * oreIncomeMulti * ((1 - gF) + gF * gFloorM) *
+          ((1 - rbFloorC) + rbFloorC * jMult * rbFloorM *
+            ((1 - galFloorC) + galFloorC * galFloorM * ((1 - pz) + pz * prisFloorM)));
+        var fph = floorsPerHrFor(ft);
+        var voidRatio = voidC <= 0 ? 1 : (Math.min(ft[10] * rawVoidC, 1) / voidC);
+        var selOreShare = (ft[2] === oreId ? ft[4] : 0) + (ft[3] === oreId ? ft[5] : 0);
+        var selPortalShare = (ft[2] >= oreId ? ft[4] / ft[2] : 0) + (ft[3] >= oreId ? ft[5] / ft[3] : 0);
+        var baseVal = oresPerScreen * selOreShare * fMulti * fph;
+        var voidVal = oresPerScreen * ((1 - voidRatio * voidC) * selOreShare + voidRatio * portalValuePerRock * selPortalShare) * fMulti * fph;
+        var maxOreHp = Math.max(oreById[ft[2]] ? oreById[ft[2]].hp : 0, oreById[ft[3]] ? oreById[ft[3]].hp : 0);
+        var canOneShot = pickaxeDamage > 0 ? pickaxeDamage >= maxOreHp : true;
+        var meta = {
+          floor: ft[0],
+          world: ft[1],
+          oreAName: oreById[ft[2]] ? oreById[ft[2]].name : '',
+          oreBName: oreById[ft[3]] ? oreById[ft[3]].name : '',
+          isNegative: isNegativeFloor(ft),
+          canOneShot: canOneShot
+        };
+        if (baseVal > 0) baseRows.push(Object.assign({ val: baseVal, pct: perfectBase > 0 ? (baseVal / perfectBase) * 100 : 0 }, meta));
+        if (voidVal > 0) voidRows.push(Object.assign({ val: voidVal, pct: perfectVoid > 0 ? (voidVal / perfectVoid) * 100 : 0 }, meta));
+      }
+
+      baseRows.sort(function (a, b) { return b.val - a.val || a.floor - b.floor; });
+      voidRows.sort(function (a, b) { return b.val - a.val || a.floor - b.floor; });
+      var bestBase = baseRows[0] || null;
+      var bestVoid = voidRows[0] || null;
+      var useVoid = voidC > 0 && bestVoid && (!bestBase || bestVoid.val > bestBase.val);
+      result.useVoidDrone = Boolean(useVoid);
+      if (bestBase && bestVoid && bestBase.val > 0) {
+        result.voidGainPct = Math.round((bestVoid.val / bestBase.val - 1) * 1000) / 10;
+      }
+
+      var chosen = useVoid ? voidRows : baseRows;
+      result.rankedFloors = chosen.slice(0, 6).map(function (row, idx, arr) {
+        var next = arr[idx + 1];
+        return {
+          rank: idx + 1,
+          floorLabel: String(row.floor),
+          world: row.world,
+          orePair: row.oreAName + ' / ' + row.oreBName,
+          valuePct: Math.round(row.pct * 10) / 10,
+          pctOverNext: next && next.val > 0 ? Math.round((row.val / next.val - 1) * 1000) / 10 : null,
+          isNegative: row.isNegative,
+          canOneShot: row.canOneShot
+        };
+      });
+      if (result.rankedFloors.length > 0) {
+        result.bestFloorLabel = 'Floor ' + result.rankedFloors[0].floorLabel;
+        result.bestScoreLabel = result.rankedFloors[0].valuePct.toFixed(1) + '% of perfect';
+      }
+
+      // BoP vs Transmuter Bomb (exact V3.4.5 Best Ore!Y70 vs Y71)
+      var bopMulti = Math.max(1, toNum(s.bomb_of_plenty_multi, 1));
+      var transMulti = Math.max(1, toNum(s.bomb_transmuter_multi, 1));
+      var transBopC = clamp01(toNum(s.bomb_trans_apply_bop_chance, 0) / 100);
+      var bopGoldC = clamp01(toNum(s.bomb_of_plenty_make_gold_chance, 0) / 100);
+      var freeCraft = clamp01(toNum(s.free_craft_chance, 0) / 100);
+      var craftMult =
+        (1 / Math.max(0.1, 1 - freeCraft)) *
+        (1 + clamp01(toNum(s.double_craft_chance, 0) / 100)) *
+        (1 + 2 * clamp01(toNum(s.triple_craft_chance, 0) / 100)) *
+        (1 + 4 * clamp01(toNum(s.craft_5x_chance, 0) / 100)) *
+        (1 + 9 * clamp01(toNum(s.craft_10x_chance, 0) / 100)) *
+        (1 + 19 * clamp01(toNum(s.craft_20x_chance, 0) / 100)) *
+        (1 + 99 * clamp01(toNum(s.craft_100x_chance, 0) / 100));
+      var barCost = Math.max(0.1, selectedOre.baseCost * toNum(s.bar_craft_cost_multi, 1));
+      var z67 = ((gOreC + (1 - gOreC) * bopGoldC) * (1 - rbOreC)) * gOreM +
+        ((gOreC + (1 - gOreC) * bopGoldC) * rbOreC) * gOreM * rbOreM +
+        (1 - (gOreC + (1 - gOreC) * bopGoldC));
+      var bopScore = (bopMulti * craftMult / barCost) * z67;
+      var transScore = (bopMulti * craftMult / barCost) * (1 - transBopC) +
+        y67Rb * transMulti * (1 - transBopC) +
+        bopMulti * z67 * craftMult / barCost * transBopC +
+        z67 * bopMulti * transMulti * transBopC;
+      result.bombAdvice = transScore > bopScore ? 'Transmuter Bomb' : 'Bomb of Plenty';
+      result.bombEdgePct = Math.round(Math.abs(transScore - bopScore) / Math.max(Math.min(transScore, bopScore), 1e-6) * 1000) / 10;
+    } else {
+      var selectedVein = availableVeins.find(function (v) { return v.name === opts.targetVein; }) ||
+        availableVeins[Math.min(Math.max(0, researchedCount - 1), availableVeins.length - 1)] ||
+        availableVeins[0];
+      if (!selectedVein) return result;
+      result.targetVein = selectedVein.name;
+      result.targetWorld = selectedVein.world;
+      result.veinNotResearched = hasVeinResearchData(ctx) && selectedVein.index >= researchedCount;
+      result.has2xSpawn = selectedVein.index < spawn2xCount;
+      var floorCapV = Math.min(maxWorldFloor, (showW4Floors || selectedVein.world === 4) ? 132 : 102);
+
+      var vmBaseRate = oresPerScreen * vmMorphAll + (1 - vmMorphAll) * Math.min(oresPerScreen, veinSpawnRate * (result.has2xSpawn ? 2 : 1) / selectedVein.rarity);
+      var veinMultPerSpawn = (
+        vmMakeGold * gVeinM * (1 + rbVeinC * gVeinC * (rbVeinM - 1)) +
+        (1 - vmMakeGold) * ((1 - rbVeinC) + rbVeinC * (1 - gVeinC) * gVeinM + rbVeinC * gVeinC * gVeinM * rbVeinM)
+      ) * ((1 - gleamVeinC) + gleamVeinC * gleamVeinM);
+
+      function portalWeight(oid) {
+        if (oid < selectedVein.firstOre) return 0;
+        if (oid >= selectedVein.lastOre) return (selectedVein.lastOre - selectedVein.firstOre + 1) / oid;
+        return (oid - selectedVein.firstOre + 1) / oid;
+      }
+
+      var noVoidList = [];
+      var withVoidList = [];
+      for (var vfi = 0; vfi < floors.length; vfi++) {
+        var vf = floors[vfi];
+        if (vf[0] > floorCapV) break;
+        var inZone = vf[0] >= selectedVein.firstFloor && vf[0] <= selectedVein.lastFloor ? 1 : 0;
+        var pShare = voidC > 0 ? (portalWeight(vf[2]) * vf[4] + portalWeight(vf[3]) * vf[5]) : 0;
+        var ae = voidC <= 0 ? vf[10] : (Math.min(vf[10] * rawVoidC, 1) / voidC);
+        var fphV = floorsPerHrFor(vf);
+        var rNoVoid = vmBaseRate * inZone * fphV * veinIncomeMulti * veinMultPerSpawn;
+        var rWithVoid = vmBaseRate * ((1 - voidC * ae) * inZone + voidC * ae * pShare * avgVoidWhenPortal) * fphV * veinIncomeMulti * veinMultPerSpawn;
+        noVoidList.push({ floor: vf[0], world: vf[1], rate: rNoVoid, isNegative: isNegativeFloor(vf) });
+        withVoidList.push({ floor: vf[0], world: vf[1], rate: rWithVoid, isNegative: isNegativeFloor(vf) });
+      }
+      var maxNoVoid = Math.max.apply(null, noVoidList.map(function (x) { return x.rate; }));
+      var maxWithVoid = Math.max.apply(null, withVoidList.map(function (x) { return x.rate; }));
+      var useVoidV = voidC > 0 && maxWithVoid > maxNoVoid;
+      result.useVoidDrone = Boolean(useVoidV);
+      if (maxNoVoid > 0 && maxWithVoid > 0) {
+        result.voidGainPct = Math.round((maxWithVoid / maxNoVoid - 1) * 1000) / 10;
+      }
+
+      var activeList = (useVoidV ? withVoidList : noVoidList).filter(function (x) { return x.rate > 0; });
+      // Group consecutive floors with matching rounded rate into ranges like "67–70"
+      activeList.sort(function (a, b) { return b.rate - a.rate || a.floor - b.floor; });
+      var grouped = [];
+      for (var gi = 0; gi < activeList.length; gi++) {
+        var cur = activeList[gi];
+        var sig = Math.round(cur.rate);
+        var prev = grouped.length > 0 ? grouped[grouped.length - 1] : null;
+        if (prev && prev.sig === sig && cur.floor === prev.endFloor + 1) {
+          prev.endFloor = cur.floor;
+          prev.isNegative = prev.isNegative || cur.isNegative;
+        } else {
+          grouped.push({ startFloor: cur.floor, endFloor: cur.floor, world: cur.world, rate: cur.rate, sig: sig, isNegative: cur.isNegative });
+        }
+      }
+      var topRate = grouped.length > 0 ? grouped[0].rate : 0;
+      result.estVeinsPerHr = Math.round(topRate);
+      result.rankedFloors = grouped.slice(0, 6).map(function (g, idx, arr) {
+        var next = arr[idx + 1];
+        var label = g.startFloor === g.endFloor ? String(g.startFloor) : (g.startFloor + '–' + g.endFloor);
+        return {
+          rank: idx + 1,
+          floorLabel: label,
+          world: g.world,
+          orePair: '',
+          valuePct: topRate > 0 ? Math.round((g.rate / topRate) * 1000) / 10 : 0,
+          veinsPerHr: Math.round(g.rate),
+          pctOverNext: next && next.rate > 0 ? Math.round((g.rate / next.rate - 1) * 1000) / 10 : null,
+          isNegative: g.isNegative,
+          canOneShot: true
+        };
+      });
+      if (result.rankedFloors.length > 0) {
+        var lbl = result.rankedFloors[0].floorLabel;
+        result.bestFloorLabel = lbl.indexOf('–') !== -1 ? ('Floors ' + lbl) : ('Floor ' + lbl);
+        result.bestScoreLabel = formatCompactNumber(result.estVeinsPerHr) + ' veins/hr';
+      }
+    }
+
+    // Build recommended drone loadout respecting droneSlots and owned suits
+    var droneRecs = [];
+    function pushDrone(key, label, idx, role) {
+      if (droneRecs.length >= droneSlots) return;
+      if (!isDroneOwned(idx)) return;
+      if (droneRecs.some(function (d) { return d.key === key; })) return;
+      droneRecs.push({ key: key, label: label, role: role });
+    }
+    if (mode === 'ore') {
+      if (result.useVoidDrone) pushDrone('void', 'Void', 7, 'Void Portal multi');
+      pushDrone('chain', 'Chain', 1, 'Golden Floor Multi');
+      pushDrone('elixir', 'Elixir', 6, '10x Bomb & 2x Ore');
+      if (world >= 4) pushDrone('prism', 'Prism', 9, 'Prismatic Floor');
+      if (world >= 4 && result.useVoidDrone) pushDrone('minotaur', 'Minotaur', 10, 'All Portal Multi');
+      pushDrone('frogger', 'Frogger', 3, 'Free BoP/Transmuter');
+    } else {
+      pushDrone('veinseeker', 'Veinseeker', 4, 'Vein Spawn & Gold');
+      if (result.useVoidDrone) pushDrone('void', 'Void', 7, 'Void Portal veins');
+      pushDrone('chain', 'Chain', 1, 'Fast floor clears');
+      pushDrone('elixir', 'Elixir', 6, '3x Vein & 2x Speed');
+      if (world >= 4 && result.useVoidDrone) pushDrone('minotaur', 'Minotaur', 10, 'All Portal Multi');
+      pushDrone('frogger', 'Frogger', 3, 'Free bombs');
+    }
+    result.recommendedDrones = { slots: droneSlots, drones: droneRecs };
+    return result;
+  }
+
   function buildConstructRecommendation(ctx, catalog, stargazing) {
     var sourceUrl = 'https://shminer.miraheze.org/wiki/Construct';
     var unlockObelisk = 19;
@@ -5783,11 +6181,13 @@
       skillPointsOwned: skillPointsOwned,
       archBuildAscension: opts.archBuildAscension !== undefined ? opts.archBuildAscension : 'auto',
       archBuildGoal: opts.archBuildGoal || 'all',
-      platStrat: opts.platStrat || {}
+      platStrat: opts.platStrat || {},
+      floorFarm: opts.floorFarm || {}
     };
 
     var stargazing = buildStargazingRecommendation(ctx, catalog);
     var construct = buildConstructRecommendation(ctx, catalog, stargazing);
+    var bestFloor = buildBestFloorRecommendation(ctx, catalog);
     var gem = buildGemRecommendation(ctx, catalog, stargazing);
     var skillTree = buildSkillTreeRecommendation(ctx, catalog);
     var bestStar = buildBestStarRecommendation(ctx, catalog);
@@ -5799,6 +6199,7 @@
       gem: gem,
       obelisk: obelisk,
       construct: construct,
+      bestFloor: bestFloor,
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,
@@ -5844,6 +6245,7 @@
       headlineNextStep: headlineNextStep,
       gem: gem,
       construct: construct,
+      bestFloor: bestFloor,
       skillTree: skillTree,
       bestStar: bestStar,
       stargazing: stargazing,
