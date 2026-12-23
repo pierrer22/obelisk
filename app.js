@@ -44,6 +44,8 @@
     // Ephemeral UI state
     phaseDrawerUserToggled: false,
     manualInputsOpen: true,
+    advisorDetailsOpen: {},
+    advisorDetailsScroll: {},
     archBuildAscension: 'auto',
     archBuildGoal: 'all',
     archUpgradeFilter: 'All Frags',
@@ -1576,6 +1578,11 @@
     }
 
     const grid = $('advisor-grid');
+    grid.querySelectorAll('details[id]').forEach((d) => {
+      state.advisorDetailsOpen[d.id] = Boolean(d.open);
+      const scroller = d.querySelector('.codes-drawer-list, .gem-queue-list, .arch-checklist-list');
+      if (scroller) state.advisorDetailsScroll[d.id] = scroller.scrollTop;
+    });
     grid.replaceChildren();
     if (!recs) {
       const manualHostEmpty = $('advisor-manual-inputs');
@@ -1790,6 +1797,7 @@
         : null;
 
       const openCardAndDrawer = (cardId, drawerId) => {
+        state.advisorDetailsOpen[drawerId] = true;
         const drawer = $(drawerId);
         if (drawer) drawer.open = true;
         const cardEl = $(cardId);
@@ -3827,6 +3835,16 @@
     }
 
     grid.appendChild(masonry);
+    grid.querySelectorAll('details[id]').forEach((d) => {
+      if (Object.prototype.hasOwnProperty.call(state.advisorDetailsOpen, d.id)) {
+        d.open = Boolean(state.advisorDetailsOpen[d.id]);
+      }
+      const savedScroll = state.advisorDetailsScroll[d.id];
+      if (typeof savedScroll === 'number' && savedScroll > 0) {
+        const scroller = d.querySelector('.codes-drawer-list, .gem-queue-list, .arch-checklist-list');
+        if (scroller) scroller.scrollTop = savedScroll;
+      }
+    });
   }
 
   function renderTabs() {
