@@ -2992,12 +2992,48 @@
             ])
           : null;
 
+      const ownedGemsMap = (state.manualState && state.manualState.ownedGems) || {};
+      const ownedAtImportMap = (state.manualState && state.manualState.ownedGemsAtImport) || {};
+      const gemStepTitleById = {};
+      const gemCatSteps = (window.IOM_ADVISOR_CATALOG && Array.isArray(window.IOM_ADVISOR_CATALOG.gemPriority))
+        ? window.IOM_ADVISOR_CATALOG.gemPriority
+        : [];
+      for (const gs of gemCatSteps) {
+        if (gs && gs.id) gemStepTitleById[gs.id] = gs.title || gs.id;
+      }
+      const manualGemMarks = Object.keys(ownedGemsMap)
+        .filter((id) => ownedGemsMap[id] && !ownedAtImportMap[id] && !id.startsWith('misc-obtain-') && !id.startsWith('misc-gild-'))
+        .map((id) => ({ id, title: gemStepTitleById[id] || id }));
+
+      const manualGemUndoDrawerEl =
+        manualGemMarks.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'gem-manual-undo-drawer' }, [
+              el('summary', { textContent: `↩ Marked Owned Manually (${manualGemMarks.length}) — Undo` }),
+              el(
+                'div',
+                { className: 'arch-checklist-list' },
+                manualGemMarks.map((item) =>
+                  el('div', { className: 'arch-check-row', style: 'justify-content: space-between; gap: 0.4rem;' }, [
+                    el('span', { textContent: item.title }),
+                    el('button', {
+                      type: 'button',
+                      className: 'upgrade-reset-btn',
+                      textContent: 'Undo',
+                      onClick: () => toggleManualOwned('ownedGems', item.id, item.title),
+                    }),
+                  ])
+                )
+              ),
+            ])
+          : null;
+
       const gemIncomeEl = renderGemIncomeBox(r.gemIncome);
       const platBudgetEl = renderPlatStratBudgetBox(r.platStratBudget);
       const isWideGem = Boolean(platBudgetEl);
       const gemLeftCol = el('div', { className: 'gem-wide-left' }, [
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),
         buildGemActions(),
+        manualGemUndoDrawerEl,
         gemIncomeEl,
         priorityBannerEl,
         deferredEl,
