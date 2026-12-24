@@ -4450,6 +4450,14 @@
             ])
           : null;
 
+      const lockedBarsNote =
+        r.hasExportStats && Array.isArray(r.lockedBarUpgrades) && r.lockedBarUpgrades.length > 0
+          ? el('p', {
+              className: 'plat-budget-footnote',
+              textContent: `Excluded (deeper floor not reached yet): ${r.lockedBarUpgrades.map((u) => `${u.name} (F${u.minFloor})`).join(', ')}.`,
+            })
+          : null;
+
       const capNote =
         r.hasExportStats && r.pickaxeWorldCap
           ? el('p', {
@@ -4516,6 +4524,7 @@
         reqBody,
         feasibleDrawer,
         shortfallNote,
+        lockedBarsNote,
         capNote,
         el('div', { className: 'advisor-card-footer' }, [
           el('span', { className: 'badge badge-ob', textContent: `Crit avg ${Number(r.avgCritMult || 1).toFixed(1)}x • ${r.hitsPerFight || 0} hits` }),

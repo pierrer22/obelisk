@@ -4506,6 +4506,36 @@
     var includeGemPurchases = ctx.obeliskIncludeGems !== false;
     var worldMaxPickaxeLv = 171;
     var available = [];
+    var lockedBarUpgrades = [];
+
+    // Map each ore bar name -> first floor it appears on (from catalog.floorFarming)
+    var barFirstFloorByName = {};
+    var ffCat = (catalog && catalog.floorFarming) || {};
+    var ffOres = Array.isArray(ffCat.ores) ? ffCat.ores : [];
+    var ffFloors = Array.isArray(ffCat.floors) ? ffCat.floors : [];
+    if (ffOres.length > 0 && ffFloors.length > 0) {
+      var oreIdToName = {};
+      for (var foi = 0; foi < ffOres.length; foi++) {
+        oreIdToName[ffOres[foi].id] = String(ffOres[foi].name || '').toLowerCase();
+      }
+      for (var ffi = 0; ffi < ffFloors.length; ffi++) {
+        var fRow = ffFloors[ffi];
+        var fNum = toNum(fRow && fRow[0], 0);
+        if (fNum <= 0) continue;
+        var fOres = [fRow[2], fRow[3]];
+        for (var fx = 0; fx < fOres.length; fx++) {
+          var oName = oreIdToName[fOres[fx]];
+          if (oName && barFirstFloorByName[oName] === undefined) {
+            barFirstFloorByName[oName] = fNum;
+          }
+        }
+      }
+    }
+    var maxKnownFloor = Math.max(
+      toNum(s.highest_floor, 0),
+      toNum(s.max_floor, 0),
+      toNum(s.current_floor, 0)
+    );
 
     for (var ui = 0; ui < catalogUpgs.length; ui++) {
       var u = catalogUpgs[ui];
@@ -4518,12 +4548,30 @@
         ? resolvedCurLvById[u.id]
         : Math.min(effectiveMax, Math.max(0, Math.floor(toNum(regArr[u.index], 0))));
       if (curLv >= effectiveMax) continue;
+
+      var barKey = String(u.costBar || '').split(' Bar')[0].toLowerCase();
+      if (barKey === 'earth-c137') barKey = 'earth-c-137';
+      var barFirstFloor = barFirstFloorByName[barKey] || 0;
+      var worldEntryFloor = u.world >= 4 ? 103 : (u.world === 3 ? 73 : (u.world === 2 ? 43 : 1));
+      if (u.world >= 3 && curLv === 0 && barFirstFloor > worldEntryFloor && maxKnownFloor > 0 && maxKnownFloor < barFirstFloor) {
+        lockedBarUpgrades.push({
+          id: u.id,
+          name: u.name,
+          world: u.world,
+          minFloor: barFirstFloor,
+          xpReq: u.xpReq,
+          costBar: u.costBar
+        });
+        continue;
+      }
+
       available.push({
         id: u.id, index: u.index, name: u.name,
         category: u.type === 'armor_red' ? 'Armor • Bar' : 'Bar',
         type: u.type, step: toNum(u.step, 0),
         currentLevel: curLv, maxLevel: effectiveMax,
         world: u.world, xpReq: u.xpReq, costBar: u.costBar,
+        minFloor: barFirstFloor,
         maxFactor: u.type === 'armor_red' ? 1.25 : calcUpgradeFactor(u, curLv, effectiveMax)
       });
     }
@@ -4806,6 +4854,7 @@
       requiredUpgrades: requiredUpgrades,
       allFeasibleRanked: allFeasibleRanked,
       allAvailableUpgrades: allFeasibleRanked,
+      lockedBarUpgrades: lockedBarUpgrades,
       remainingShortfallMult: remainingShortfallMult,
       canDefeatWithUpgrades: canDefeatWithUpgrades,
       nextAction: nextAction,
