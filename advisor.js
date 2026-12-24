@@ -2140,6 +2140,24 @@
           starEconPts: fStats.radiantChance > 0 ? 9.0 : 2.0,
           impactNote: 'Star Radiant Multi & Infernal Card Bonus'
         };
+      case 20:
+        return {
+          balancedPts: 9.0,
+          starEconPts: 2.0,
+          impactNote: 'Galactic Portal Chance +0.25% & Multi +1%'
+        };
+      case 21:
+        return {
+          balancedPts: 10.5,
+          starEconPts: 2.0,
+          impactNote: 'Golden Portal Chance +0.75% & Mana Capacity +2'
+        };
+      case 22:
+        return {
+          balancedPts: 11.5,
+          starEconPts: 2.0,
+          impactNote: 'All Portal Multi +0.75% & Arcanist Spell Power +0.25%'
+        };
       default:
         return { balancedPts: 7.5, starEconPts: 2.0, impactNote: (star && star.effectPerLevel) || 'Late-game progression' };
     }
@@ -2287,6 +2305,8 @@
         valuePerHour: 0,
         reason: 'Stargazing unlocks at Obelisk ' + unlockObelisk + '.',
         ranked: [],
+        upcoming: [],
+        telescopeLevel: 0,
         statsSummary: null,
         sourceUrl: sourceUrl
       };
@@ -2298,37 +2318,89 @@
     var telescopeLv = ctx.statsLower ? toNum(regUpgrades[0], 1) : Math.min(23, Math.max(1, ctx.obeliskLevel - 22));
     var fStats = extractStarFarmingStats(ctx.statsLower, ctx.obeliskLevel);
 
+    function scoreStarEntry(impactPts, estHours, impactNote, basisLabel) {
+      var refHours = estHours > 0 ? estHours : 1;
+      var suffix = basisLabel ? ' [' + basisLabel + ']' : '';
+      var score;
+      var scoreBreakdown;
+      if (mode === 'fastest_level') {
+        score = estHours > 0 ? Math.round(100 / Math.max(0.05, estHours)) : 0;
+        scoreBreakdown = estHours > 0
+          ? '100 ÷ ' + estHours.toFixed(2) + 'h = ' + score + suffix
+          : 'Floors not yet reachable';
+      } else {
+        score = Math.round((impactPts * 10) / Math.pow(Math.max(0.25, refHours), 0.55));
+        scoreBreakdown = 'Impact ' + impactPts + '/16 (' + impactNote + ') ÷ ' + refHours.toFixed(2) + 'h^0.55 = ' + score + suffix;
+      }
+      return { score: score, scoreBreakdown: scoreBreakdown };
+    }
+
     var starOv = (ctx.manualState && ctx.manualState.levelOverrides && ctx.manualState.levelOverrides.stars) || {};
     var candidates = [];
+    var upcoming = [];
     for (var i = 0; i < stars.length; i++) {
       var star = stars[i];
       var curLv = ctx.statsLower
         ? toNum(starLevels[star.index], 0)
         : Math.max(star.index < telescopeLv ? 1 : 0, toNum(starOv[star.index], 0));
-      if (ctx.statsLower && curLv === 0) {
-        // Not discovered yet — only consider if within telescope discovery range
+      var capLv = estimateStarCap(star, curLv, ctx.statsLower, ctx.obeliskLevel);
+      var rateInfo = computeStarRatePerHour(star, fStats);
+      var impact = evaluateStarImpact(star, curLv, fStats);
+      var impactPts = mode === 'star_economy' ? impact.starEconPts : impact.balancedPts;
+      var floorNums = extractStarFloorList(star).map(function (f) { return f.floor; });
+      var starReason = (star.effectPerLevel || '') + (star.milestoneNote ? ' • ' + star.milestoneNote : '');
+
+      if (curLv === 0) {
+        var telescopeReq = star.index + 1;
+        var canDiscover = telescopeLv >= telescopeReq;
+        var isGemUnlock = star.index >= 19;
+        var unlockCost = computeStarNextCost(star, 0);
+        var unlockCostDisplay = isGemUnlock
+          ? (formatCompactNumber(unlockCost) + ' Gems')
+          : (formatCompactNumber(unlockCost) + ' ' + star.name);
+        var unlockHours = (!isGemUnlock && rateInfo.starsPerHour > 0) ? (unlockCost / rateInfo.starsPerHour) : 0;
+        var lv1To2Cost = computeStarNextCost(star, 1);
+        var lv1To2Hours = rateInfo.starsPerHour > 0 ? (lv1To2Cost / rateInfo.starsPerHour) : 0;
+        var upBasis = rateInfo.starsPerHour > 0 ? 'projected Lv 1→2' : 'base 1h ref, floors locked';
+        var upScored = scoreStarEntry(impactPts, lv1To2Hours, impact.impactNote, upBasis);
+
+        upcoming.push({
+          index: star.index,
+          id: star.id,
+          starName: star.name,
+          currentLevel: 0,
+          capLevel: capLv,
+          isUpcoming: true,
+          telescopeReq: telescopeReq,
+          canDiscover: canDiscover,
+          isGemUnlock: isGemUnlock,
+          floors: floorNums,
+          reachableCount: rateInfo.reachableCount,
+          totalFloors: rateInfo.totalFloors,
+          unlockCost: unlockCost,
+          unlockCostDisplay: unlockCostDisplay,
+          unlockHours: unlockHours,
+          unlockTimeLabel: isGemUnlock ? 'Gem unlock' : (unlockHours > 0 ? formatHours(unlockHours) : 'Floors locked'),
+          nextCost: lv1To2Cost,
+          starsPerHour: rateInfo.starsPerHour,
+          clearRate: rateInfo.clearRate,
+          estHours: lv1To2Hours,
+          estTimeLabel: lv1To2Hours > 0 ? formatHours(lv1To2Hours) : 'Locked',
+          valuePerHour: upScored.score,
+          impactPts: impactPts,
+          impactNote: impact.impactNote,
+          scoreBreakdown: upScored.scoreBreakdown,
+          reason: starReason
+        });
         continue;
       }
-      var capLv = estimateStarCap(star, curLv, ctx.statsLower, ctx.obeliskLevel);
-      if (curLv >= capLv) continue;
 
-      var rateInfo = computeStarRatePerHour(star, fStats);
+      if (curLv >= capLv) continue;
       if (rateInfo.starsPerHour <= 0) continue;
 
       var nextCost = computeStarNextCost(star, curLv);
       var estHours = nextCost / rateInfo.starsPerHour;
-
-      var impact = evaluateStarImpact(star, curLv, fStats);
-      var impactPts = mode === 'star_economy' ? impact.starEconPts : impact.balancedPts;
-      var score;
-      var scoreBreakdown;
-      if (mode === 'fastest_level') {
-        score = Math.round(100 / Math.max(0.05, estHours));
-        scoreBreakdown = '100 ÷ ' + estHours.toFixed(2) + 'h = ' + score;
-      } else {
-        score = Math.round((impactPts * 10) / Math.pow(Math.max(0.25, estHours), 0.55));
-        scoreBreakdown = 'Impact ' + impactPts + '/16 (' + impact.impactNote + ') ÷ ' + estHours.toFixed(2) + 'h^0.55 = ' + score;
-      }
+      var scored = scoreStarEntry(impactPts, estHours, impact.impactNote, '');
 
       candidates.push({
         index: star.index,
@@ -2336,7 +2408,7 @@
         starName: star.name,
         currentLevel: curLv,
         capLevel: capLv,
-        floors: extractStarFloorList(star).map(function (f) { return f.floor; }),
+        floors: floorNums,
         reachableCount: rateInfo.reachableCount,
         totalFloors: rateInfo.totalFloors,
         nextCost: nextCost,
@@ -2345,15 +2417,19 @@
         clearRate: rateInfo.clearRate,
         estHours: estHours,
         estTimeLabel: formatHours(estHours),
-        valuePerHour: score,
+        valuePerHour: scored.score,
         impactPts: impactPts,
         impactNote: impact.impactNote,
-        scoreBreakdown: scoreBreakdown,
-        reason: (star.effectPerLevel || '') + (star.milestoneNote ? ' • ' + star.milestoneNote : '')
+        scoreBreakdown: scored.scoreBreakdown,
+        reason: starReason
       });
     }
 
     candidates.sort(function (a, b) { return b.valuePerHour - a.valuePerHour; });
+    upcoming.sort(function (a, b) {
+      if (a.canDiscover !== b.canDiscover) return a.canDiscover ? -1 : 1;
+      return a.telescopeReq - b.telescopeReq;
+    });
 
     var statsSummary = {
       spawnRate: fStats.starSpawnRate,
@@ -2364,11 +2440,18 @@
     };
 
     if (candidates.length === 0) {
+      var nextUp = upcoming.length > 0 ? upcoming[0] : null;
+      var emptyReason = nextUp
+        ? ('All discovered & reachable Stars are at cap. Next upcoming: ' + nextUp.starName +
+            ' (Tel Lv ' + nextUp.telescopeReq + ', ' + nextUp.unlockCostDisplay + ').')
+        : 'All currently discovered & reachable Stars are at their level cap.';
       return {
         unlocked: true,
         unlockObelisk: unlockObelisk,
         mode: mode,
-        nextAction: 'Unlock more Stars via Telescope or raise Star Level Caps',
+        nextAction: nextUp
+          ? ('Unlock ' + nextUp.starName + ' (Tel Lv ' + nextUp.telescopeReq + ')')
+          : 'Unlock more Stars via Telescope or raise Star Level Caps',
         starName: null,
         starIndex: null,
         currentLevel: 0,
@@ -2378,8 +2461,10 @@
         estHours: 0,
         estTimeLabel: 'N/A',
         valuePerHour: 0,
-        reason: 'All currently discovered & reachable Stars are at their level cap.',
+        reason: emptyReason,
         ranked: [],
+        upcoming: upcoming,
+        telescopeLevel: telescopeLv,
         statsSummary: statsSummary,
         sourceUrl: sourceUrl
       };
@@ -2412,6 +2497,8 @@
       valuePerHour: top.valuePerHour,
       reason: top.reason,
       ranked: candidates.slice(0, 5),
+      upcoming: upcoming,
+      telescopeLevel: telescopeLv,
       statsSummary: statsSummary,
       normalizedBuffNote: fStats.stripped2xStarBuff
         ? 'Temporary 2x Star Spawn buff active at export — normalized to base rate for sustained ETAs.'

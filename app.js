@@ -3231,6 +3231,68 @@
             ])
           : null;
 
+      const upcomingRows = Array.isArray(bs.upcoming) ? bs.upcoming : [];
+      const readyUpcomingCount = upcomingRows.filter((row) => row.canDiscover && row.reachableCount > 0).length;
+      const upcomingTableEl =
+        bs.unlocked && upcomingRows.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'upcoming-stars-panel' }, [
+              el('summary', {
+                textContent: `Upcoming Stars (${upcomingRows.length})${readyUpcomingCount > 0 ? ` • ${readyUpcomingCount} ready to unlock` : ''}`,
+              }),
+              el('div', { className: 'ranked-stars-table-wrap', style: 'margin-top:0.4rem;' }, [
+                el('table', { className: 'ranked-stars-table' }, [
+                  el('thead', {}, [
+                    el('tr', {}, [
+                      el('th', { textContent: 'Star' }),
+                      el('th', { textContent: 'Req' }),
+                      el('th', { textContent: 'Floors' }),
+                      el('th', { textContent: 'Unlock' }),
+                      el('th', { textContent: 'Proj. Score' }),
+                      el('th', { textContent: '' }),
+                    ]),
+                  ]),
+                  el(
+                    'tbody',
+                    {},
+                    upcomingRows.map((row) => {
+                      const fls = getStarFloorEntries(row.id || row.starName, row.floors);
+                      const flStr = fls.length > 0 ? fls.map((f) => f.floor).join(', ') : '—';
+                      const reqLabel = row.canDiscover
+                        ? (row.reachableCount > 0 ? 'Ready' : 'Floors')
+                        : `Tel ${row.telescopeReq}`;
+                      const reqClass = row.canDiscover && row.reachableCount > 0
+                        ? 'badge badge-world'
+                        : 'badge badge-muted';
+                      return el('tr', {}, [
+                        el('td', {}, el('strong', { textContent: row.starName })),
+                        el('td', {}, el('span', { className: reqClass, textContent: reqLabel })),
+                        el('td', { textContent: flStr }),
+                        el('td', {
+                          textContent: row.unlockCostDisplay || formatCompactNumber(row.unlockCost),
+                          title: row.unlockTimeLabel || '',
+                        }),
+                        el('td', {
+                          textContent: String(Math.round(row.valuePerHour || 0)),
+                          title: row.scoreBreakdown || '',
+                        }),
+                        el('td', {}, [
+                          el('button', {
+                            type: 'button',
+                            className: 'upgrade-check-btn',
+                            title: `Mark ${row.starName} unlocked (Lv 1) — adds it to the active ranking`,
+                            textContent: 'Unlock',
+                            onClick: () =>
+                              setLevelOverride('stars', row.index, 1, `${row.starName} unlocked (Lv 1)`),
+                          }),
+                        ]),
+                      ]);
+                    })
+                  ),
+                ]),
+              ]),
+            ])
+          : null;
+
       const scoreHowEl =
         bs.unlocked && bs.scoreMethodSummary
           ? el('details', { className: 'advisor-queue-details', id: 'star-score-breakdown' }, [
@@ -3263,6 +3325,7 @@
         bs.normalizedBuffNote ? el('p', { className: 'arch-respec-note', textContent: bs.normalizedBuffNote }) : null,
         floorBadgesEl,
         rankedTable,
+        upcomingTableEl,
         scoreHowEl,
       ]);
 
