@@ -468,6 +468,7 @@
       }
       if (
         parsed.starOptMode === 'balanced' ||
+        parsed.starOptMode === 'gem_income' ||
         parsed.starOptMode === 'star_economy' ||
         parsed.starOptMode === 'fastest_level'
       ) {
@@ -3194,6 +3195,7 @@
       // Subsection 1: Best Star to Farm
       const modes = [
         { id: 'balanced', label: 'Balanced' },
+        { id: 'gem_income', label: 'Gem Income' },
         { id: 'star_economy', label: 'Star Economy' },
         { id: 'fastest_level', label: 'Fastest Level' },
       ];
@@ -5640,6 +5642,7 @@
       }
       if (
         p.starOptMode === 'balanced' ||
+        p.starOptMode === 'gem_income' ||
         p.starOptMode === 'star_economy' ||
         p.starOptMode === 'fastest_level'
       ) {

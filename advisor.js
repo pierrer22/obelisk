@@ -2132,66 +2132,106 @@
 
   function evaluateStarImpact(star, curLv, fStats) {
     var idx = toNum(star && star.index, -1);
+    var gemMap = {
+      0:  { pts: 1.5,  note: 'Indirect via veins' },
+      1:  { pts: 1.0,  note: 'No direct gem income' },
+      2:  { pts: 1.5,  note: 'Indirect via star/floor clears' },
+      3:  { pts: 2.0,  note: 'Indirect via contracts' },
+      4:  { pts: 3.0,  note: 'Indirect via Workshop cap' },
+      5:  { pts: 14.5, note: 'Direct Bomb Recharge +1% → more Gem/Cherry/Bat/D20 bombs/hr' },
+      6:  { pts: 15.0, note: 'Direct Triple Lootbug +1% → multiplies Lootbug Gems' },
+      7:  { pts: 1.5,  note: 'No direct gem income' },
+      8:  { pts: 15.5, note: 'Direct Lootbug Spawn +2% → more Lootbug Gems/hr' },
+      9:  { pts: 8.5,  note: 'Item Duration +1% stretches gem-bought buffs' },
+      10: { pts: 13.5, note: 'Direct Golden Lootbug +1% → higher gem drops' },
+      11: { pts: 10.0, note: 'Pet Level Cap +1 raises Duck/Whale/Penguin caps' },
+      12: { pts: 16.0, note: 'Direct Banked Freebie & Lootbug Cap +1' },
+      13: { pts: 1.0,  note: 'No direct gem income' },
+      14: { pts: 1.0,  note: 'No direct gem income' },
+      15: { pts: 1.0,  note: 'No direct gem income' },
+      16: { pts: 1.5,  note: 'Indirect via fishing' },
+      17: { pts: 7.0,  note: 'Higher Chain/Midas/Starburst drone grade caps' },
+      18: { pts: 2.0,  note: 'Indirect via floor/stonks multi' },
+      19: { pts: 1.0,  note: 'No direct gem income' },
+      20: { pts: 1.0,  note: 'No direct gem income' },
+      21: { pts: 1.0,  note: 'No direct gem income' },
+      22: { pts: 1.0,  note: 'No direct gem income' }
+    };
+    var g = gemMap[idx] || { pts: 1.0, note: 'No direct gem income' };
+    var res;
     switch (idx) {
-      case 0: return { balancedPts: 7.0, starEconPts: 6.5, impactNote: 'Veins feed Stargazing upgrades' };
+      case 0: res = { balancedPts: 7.0, starEconPts: 6.5, impactNote: 'Veins feed Stargazing upgrades' }; break;
       case 1:
         if (fStats.autoCatchChance >= 100) {
-          return { balancedPts: 4.5, starEconPts: 0.5, impactNote: 'Auto-Catch already 100% (only +12% Pickaxe Dmg left)' };
+          res = { balancedPts: 4.5, starEconPts: 0.5, impactNote: 'Auto-Catch already 100% (only +12% Pickaxe Dmg left)' };
+        } else {
+          res = { balancedPts: 16, starEconPts: 16, impactNote: 'Direct Auto-Catch (+2%) + Pickaxe Dmg' };
         }
-        return { balancedPts: 16, starEconPts: 16, impactNote: 'Direct Auto-Catch (+2%) + Pickaxe Dmg' };
-      case 2: return { balancedPts: 15, starEconPts: 15, impactNote: 'Direct Star & Super Star Spawn (+2%) + Golden Floor Multi' };
-      case 3: return { balancedPts: 3.5, starEconPts: 1.5, impactNote: 'Contract points & cost (indirect utility)' };
-      case 4: return { balancedPts: 15, starEconPts: 14, impactNote: 'Workshop Cap +1 & +4% Triple Super Star' };
-      case 5: return { balancedPts: 13, starEconPts: 13, impactNote: 'Bomb Recharge +1% & Super Star Spawn +1%' };
-      case 6: return { balancedPts: 7.5, starEconPts: 2.5, impactNote: 'Triple Lootbug +1% (Gems) & Prestige +5%' };
-      case 7: return { balancedPts: 13, starEconPts: 12, impactNote: 'All Star Multi +0.5% & Pickaxe Dmg +15%' };
+        break;
+      case 2: res = { balancedPts: 15, starEconPts: 15, impactNote: 'Direct Star & Super Star Spawn (+2%) + Golden Floor Multi' }; break;
+      case 3: res = { balancedPts: 3.5, starEconPts: 1.5, impactNote: 'Contract points & cost (indirect utility)' }; break;
+      case 4: res = { balancedPts: 15, starEconPts: 14, impactNote: 'Workshop Cap +1 & +4% Triple Super Star' }; break;
+      case 5: res = { balancedPts: 13, starEconPts: 13, impactNote: 'Bomb Recharge +1% & Super Star Spawn +1%' }; break;
+      case 6: res = { balancedPts: 7.5, starEconPts: 2.5, impactNote: 'Triple Lootbug +1% (Gems) & Prestige +5%' }; break;
+      case 7: res = { balancedPts: 13, starEconPts: 12, impactNote: 'All Star Multi +0.5% & Pickaxe Dmg +15%' }; break;
       case 8:
         if (fStats.tripleChance < 100) {
-          return { balancedPts: 13, starEconPts: 13, impactNote: 'Triple Star +1% & Lootbug Spawn +2%' };
+          res = { balancedPts: 13, starEconPts: 13, impactNote: 'Triple Star +1% & Lootbug Spawn +2%' };
+        } else {
+          res = { balancedPts: 6.5, starEconPts: 3.0, impactNote: 'Lootbug Spawn +2% (Triple Star capped)' };
         }
-        return { balancedPts: 6.5, starEconPts: 3.0, impactNote: 'Lootbug Spawn +2% (Triple Star capped)' };
-      case 9: return { balancedPts: 5.0, starEconPts: 2.0, impactNote: 'Exp +15% & Item Duration +1%' };
+        break;
+      case 9: res = { balancedPts: 5.0, starEconPts: 2.0, impactNote: 'Exp +15% & Item Duration +1%' }; break;
       case 10:
-        return {
+        res = {
           balancedPts: curLv < 10 ? 9.5 : 6.5,
           starEconPts: 2.5,
           impactNote: curLv < 10 ? 'Bar Craft -1%, Golden Lootbug +1% & Eros Idol (Lv 10)' : 'Bar Craft -1% & Golden Lootbug +1%'
         };
-      case 11: return { balancedPts: 16, starEconPts: 1.5, impactNote: 'Pet Level Cap +1 & Rainbow Floor Multi +10x' };
-      case 12: return { balancedPts: 12, starEconPts: 2.5, impactNote: 'Banked Freebie & Lootbug Cap +1' };
-      case 13: return { balancedPts: 7.5, starEconPts: 2.0, impactNote: '100x Craft & Golden Ore Chance' };
-      case 14: return { balancedPts: 11, starEconPts: 10, impactNote: 'Direct Star Supernova Chance +0.15% & Golden Ore Multi' };
-      case 15: return { balancedPts: 7.5, starEconPts: 2.0, impactNote: 'Galactic Rainbow Chance & Multi' };
-      case 16: return { balancedPts: 10, starEconPts: 2.0, impactNote: 'Poly Ore Card Multi & Fish Income' };
-      case 17: return { balancedPts: 14, starEconPts: 9.5, impactNote: 'Starburst/Chain/Midas/Veinseeker Drone grade caps +1' };
-      case 18: return { balancedPts: 11, starEconPts: 2.5, impactNote: 'All Floor Multi +2% & Stonks' };
+        break;
+      case 11: res = { balancedPts: 16, starEconPts: 1.5, impactNote: 'Pet Level Cap +1 & Rainbow Floor Multi +10x' }; break;
+      case 12: res = { balancedPts: 12, starEconPts: 2.5, impactNote: 'Banked Freebie & Lootbug Cap +1' }; break;
+      case 13: res = { balancedPts: 7.5, starEconPts: 2.0, impactNote: '100x Craft & Golden Ore Chance' }; break;
+      case 14: res = { balancedPts: 11, starEconPts: 10, impactNote: 'Direct Star Supernova Chance +0.15% & Golden Ore Multi' }; break;
+      case 15: res = { balancedPts: 7.5, starEconPts: 2.0, impactNote: 'Galactic Rainbow Chance & Multi' }; break;
+      case 16: res = { balancedPts: 10, starEconPts: 2.0, impactNote: 'Poly Ore Card Multi & Fish Income' }; break;
+      case 17: res = { balancedPts: 14, starEconPts: 9.5, impactNote: 'Starburst/Chain/Midas/Veinseeker Drone grade caps +1' }; break;
+      case 18: res = { balancedPts: 11, starEconPts: 2.5, impactNote: 'All Floor Multi +2% & Stonks' }; break;
       case 19:
-        return {
+        res = {
           balancedPts: 7.5,
           starEconPts: fStats.radiantChance > 0 ? 9.0 : 2.0,
           impactNote: 'Star Radiant Multi & Infernal Card Bonus'
         };
+        break;
       case 20:
-        return {
+        res = {
           balancedPts: 9.0,
           starEconPts: 2.0,
           impactNote: 'Galactic Portal Chance +0.25% & Multi +1%'
         };
+        break;
       case 21:
-        return {
+        res = {
           balancedPts: 10.5,
           starEconPts: 2.0,
           impactNote: 'Golden Portal Chance +0.75% & Mana Capacity +2'
         };
+        break;
       case 22:
-        return {
+        res = {
           balancedPts: 11.5,
           starEconPts: 2.0,
           impactNote: 'All Portal Multi +0.75% & Arcanist Spell Power +0.25%'
         };
+        break;
       default:
-        return { balancedPts: 7.5, starEconPts: 2.0, impactNote: (star && star.effectPerLevel) || 'Late-game progression' };
+        res = { balancedPts: 7.5, starEconPts: 2.0, impactNote: (star && star.effectPerLevel) || 'Late-game progression' };
+        break;
     }
+    res.gemPts = g.pts;
+    res.gemNote = g.note;
+    return res;
   }
 
   function extractStarFarmingStats(statsLower, obeliskLevel) {
@@ -2377,7 +2417,10 @@
       var capLv = estimateStarCap(star, curLv, ctx.statsLower, ctx.obeliskLevel);
       var rateInfo = computeStarRatePerHour(star, fStats);
       var impact = evaluateStarImpact(star, curLv, fStats);
-      var impactPts = mode === 'star_economy' ? impact.starEconPts : impact.balancedPts;
+      var impactPts = mode === 'gem_income'
+        ? impact.gemPts
+        : (mode === 'star_economy' ? impact.starEconPts : impact.balancedPts);
+      var activeImpactNote = mode === 'gem_income' ? impact.gemNote : impact.impactNote;
       var floorNums = extractStarFloorList(star).map(function (f) { return f.floor; });
       var starReason = (star.effectPerLevel || '') + (star.milestoneNote ? ' • ' + star.milestoneNote : '');
 
@@ -2393,7 +2436,7 @@
         var lv1To2Cost = computeStarNextCost(star, 1);
         var lv1To2Hours = rateInfo.starsPerHour > 0 ? (lv1To2Cost / rateInfo.starsPerHour) : 0;
         var upBasis = rateInfo.starsPerHour > 0 ? 'projected Lv 1→2' : 'base 1h ref, floors locked';
-        var upScored = scoreStarEntry(impactPts, lv1To2Hours, impact.impactNote, upBasis);
+        var upScored = scoreStarEntry(impactPts, lv1To2Hours, activeImpactNote, upBasis);
 
         upcoming.push({
           index: star.index,
@@ -2419,7 +2462,7 @@
           estTimeLabel: lv1To2Hours > 0 ? formatHours(lv1To2Hours) : 'Locked',
           valuePerHour: upScored.score,
           impactPts: impactPts,
-          impactNote: impact.impactNote,
+          impactNote: activeImpactNote,
           scoreBreakdown: upScored.scoreBreakdown,
           reason: starReason
         });
@@ -2431,7 +2474,7 @@
 
       var nextCost = computeStarNextCost(star, curLv);
       var estHours = nextCost / rateInfo.starsPerHour;
-      var scored = scoreStarEntry(impactPts, estHours, impact.impactNote, '');
+      var scored = scoreStarEntry(impactPts, estHours, activeImpactNote, '');
 
       candidates.push({
         index: star.index,
@@ -2450,7 +2493,7 @@
         estTimeLabel: formatHours(estHours),
         valuePerHour: scored.score,
         impactPts: impactPts,
-        impactNote: impact.impactNote,
+        impactNote: activeImpactNote,
         scoreBreakdown: scored.scoreBreakdown,
         reason: starReason
       });
@@ -2504,9 +2547,11 @@
     var top = candidates[0];
     var formulaLabel = mode === 'fastest_level'
       ? 'Fastest Level: 100 ÷ Hours'
-      : (mode === 'star_economy'
-          ? 'Star Economy: (Direct Star Impact × 10) ÷ Hours^0.55'
-          : 'Balanced: (Impact × 10) ÷ Hours^0.55');
+      : (mode === 'gem_income'
+          ? 'Gem Income: (Gem Impact × 10) ÷ Hours^0.55'
+          : (mode === 'star_economy'
+              ? 'Star Economy: (Direct Star Impact × 10) ÷ Hours^0.55'
+              : 'Balanced: (Impact × 10) ÷ Hours^0.55'));
     var scoreMethodSummary = formulaLabel + ' • ~' + Math.round(top.starsPerHour).toLocaleString('en-US') + ' ★/hr at ~' + Math.round(top.clearRate).toLocaleString('en-US') + ' clears/hr (live ExportStats rate)';
 
     return {
