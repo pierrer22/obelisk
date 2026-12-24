@@ -18,6 +18,8 @@ You can use the checklist offline in any modern browser:
 
 Progress, current Obelisk level, imported ExportStats snapshots, and theme preferences are saved automatically in browser `localStorage`.
 
+**Undo:** every manual check-off (Mark Owned, `✓ Done`, `+1 Lv`, card `↺ Reset`) shows an **Undo** button in the toast for 8 seconds. The header **Reset** button is permanent, so use **Export** first.
+
 ## ExportStats JSON Import & Next Steps Advisor
 
 You can import your in-game **ExportStats** JSON (from the in-game Settings -> Export Stats button) directly into the web app to power the **Next Steps Advisor** and automatic checklist completion:
