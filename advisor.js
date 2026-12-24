@@ -4236,6 +4236,7 @@
     var skillArr = toArray(s.skill_tree_nodes_array);
     var relicsArr = toArray(s.relics_array);
     var ownedGemsMap = (ctx.manualState && ctx.manualState.ownedGems) || {};
+    var ownedGemsAtImportMap = (ctx.manualState && ctx.manualState.ownedGemsAtImport) || {};
     var ownedSkillsMap = (ctx.manualState && ctx.manualState.ownedSkills) || {};
 
     var statueScore = 0;
@@ -4359,11 +4360,13 @@
         appliedManualBoosts.push(sn.name + ' (' + sn.mult.toFixed(2) + 'x)');
       }
     }
-    if (toNum(petSkinA[2], 0) < 1 && ownedGemsMap['buy-duck-skin']) {
+    var duckSkinManualBoost = toNum(petSkinA[2], 0) < 1 && Boolean(ownedGemsMap['buy-duck-skin']) && !ownedGemsAtImportMap['buy-duck-skin'];
+    var dwarfSkinManualBoost = toNum(petSkinA[1], 0) < 1 && Boolean(ownedGemsMap['buy-dwarf-skin']) && !ownedGemsAtImportMap['buy-dwarf-skin'];
+    if (duckSkinManualBoost) {
       armorMult = Math.max(0.05, armorMult - 0.10);
       appliedManualBoosts.push('Duck Skin (-10% Armor)');
     }
-    if (toNum(petSkinA[1], 0) < 1 && ownedGemsMap['buy-dwarf-skin']) {
+    if (dwarfSkinManualBoost) {
       unbuffedDmg *= 1.50;
       appliedManualBoosts.push('Dwarf Skin (1.50x)');
     }
@@ -4714,6 +4717,8 @@
       totalPlanHours: totalPlanHours,
       totalPlanTimeLabel: totalPlanTimeLabel,
       appliedManualBoosts: appliedManualBoosts,
+      duckSkinManualBoost: duckSkinManualBoost,
+      dwarfSkinManualBoost: dwarfSkinManualBoost,
       hasLevelOverrides: hasLevelOverrides,
       baseArmor: baseArmor,
       effArmor: effArmor,

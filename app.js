@@ -1533,7 +1533,17 @@
     } else if (action.kind === 'challenge') {
       setLevelOverride('challenges', action.index, 1, action.label);
     } else if (action.kind === 'owned_gem') {
-      toggleManualOwned('ownedGems', action.id, action.label);
+      if (action.markAlreadyOwned) {
+        if (!state.manualState.ownedGems) state.manualState.ownedGems = {};
+        if (!state.manualState.ownedGemsAtImport) state.manualState.ownedGemsAtImport = {};
+        state.manualState.ownedGems[action.id] = true;
+        state.manualState.ownedGemsAtImport[action.id] = true;
+        saveState();
+        renderAll();
+        showToast(`${action.label} marked already owned (no double-count)`);
+      } else {
+        toggleManualOwned('ownedGems', action.id, action.label);
+      }
     } else if (action.kind === 'skill') {
       markSkillOwned(action.id, 1, action.label, action.spCost || 0);
     }
@@ -4288,6 +4298,24 @@
           ? el('div', { className: 'vein-stats-row' }, [
               appliedBoosts.length > 0
                 ? el('span', { className: 'badge badge-repeatable', textContent: `Manual boosts applied: ${appliedBoosts.join(', ')}` })
+                : null,
+              r.duckSkinManualBoost
+                ? el('button', {
+                    type: 'button',
+                    className: 'upgrade-reset-btn',
+                    title: 'If Duck Skin was already in your ExportStats, stop subtracting an extra -10% armor',
+                    textContent: 'Already had Duck Skin',
+                    onClick: () => applyObeliskCheckAction({ kind: 'owned_gem', id: 'buy-duck-skin', markAlreadyOwned: true, label: 'Duck Pet Skin (Not A Duck)' }),
+                  })
+                : null,
+              r.dwarfSkinManualBoost
+                ? el('button', {
+                    type: 'button',
+                    className: 'upgrade-reset-btn',
+                    title: 'If Dwarf Skin was already in your ExportStats, stop applying an extra 1.50x damage',
+                    textContent: 'Already had Dwarf Skin',
+                    onClick: () => applyObeliskCheckAction({ kind: 'owned_gem', id: 'buy-dwarf-skin', markAlreadyOwned: true, label: 'Dwarf Pet Skin (Torvald the Tiny)' }),
+                  })
                 : null,
               r.hasLevelOverrides
                 ? el('button', {
