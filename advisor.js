@@ -1486,6 +1486,27 @@
     var miscGildHighAvail = [];
     var miscGildPolyAvail = [];
     var miscGildUpcoming = [];
+    var miscGildGemIncomeMeta = {
+      'store':          { rank: 1,  tag: 'Direct Gems',   note: 'Shortens Freebie cooldown (-2s/tier) → more Freebie Gems & chests/hr' },
+      'relic':          { rank: 2,  tag: 'Relic / Gems',  note: 'Extra Relic Chest chance (+1%/tier) from Freebies' },
+      'code':           { rank: 3,  tag: 'Item Uptime',   note: 'Longer Gem-bought & Freebie item buffs (Ice Cream, Totem, Starfruit)' },
+      'buns':           { rank: 4,  tag: 'Pet Quests',    note: 'Speeds up Pet Quests (incl. Whale Gem Bomb & LB Bank)' },
+      'pet-pet':        { rank: 5,  tag: 'Pet Levels',    note: 'Faster pet levels (Duck/Whale LB & gem bonuses)' },
+      'tellacon':       { rank: 6,  tag: 'Indirect',      note: 'Vein income → faster Stargazing/Statue milestones' },
+      'bone':           { rank: 7,  tag: 'Indirect',      note: 'Bomb damage → slightly faster clears' },
+      'floor-73':       { rank: 8,  tag: 'No Direct Gem', note: 'Golden Floor Multi only' },
+      'lute':           { rank: 9,  tag: 'No Direct Gem', note: 'Rainbow Floor Multi only' },
+      'alex':           { rank: 10, tag: 'No Direct Gem', note: 'Pickaxe Damage only' },
+      'tap-tap':        { rank: 11, tag: 'No Direct Gem', note: 'Fishing income only' },
+      'fishing-rod':    { rank: 12, tag: 'No Direct Gem', note: 'Fishing rod power only' },
+      'cookie-clicker': { rank: 13, tag: 'No Direct Gem', note: 'Wizard loot only' },
+      'frozenara':      { rank: 21, tag: 'No Direct Gem', note: 'Contracts only (cheap Poly count)' },
+      'yummy-pizza':    { rank: 22, tag: 'No Direct Gem', note: 'All Floor Multi only (cheap Poly count)' },
+      'miner-name':     { rank: 23, tag: 'No Direct Gem', note: 'EXP gain only (cheap Poly count)' },
+      'celios-hat':     { rank: 24, tag: 'No Direct Gem', note: 'Prestige gain only (cheap Poly count)' },
+      'julk':           { rank: 25, tag: 'No Direct Gem', note: 'Ore sell price only (cheap Poly count)' },
+      'vydn':           { rank: 99, tag: 'No Direct Gem', note: 'Coal capacity only (skip gilding)' }
+    };
     var miscObtainedCount = 0;
     var miscGildedHighCount = 0;
     var miscGildedPolyCount = 0;
@@ -1498,6 +1519,7 @@
       var gildToggleId = 'misc-gild-' + mc.id;
       var mcObtained = Boolean(ownedGems[obtainToggleId] || (mc.id === 'code' && ownedGems['code-ob15-misc-card']));
       var mcGilded = Boolean(ownedGems[gildToggleId]);
+      var mcGemMeta = miscGildGemIncomeMeta[mc.id] || { rank: 50, tag: '', note: '' };
       var mcRow = {
         id: mc.id,
         name: mc.name,
@@ -1512,6 +1534,9 @@
         effectPoly: mc.effectPoly || '',
         gildGemCost: toNum(mc.gildGemCost, miscGildCost),
         gildTier: mc.gildTier || 'skip',
+        gemIncomeRank: mcGemMeta.rank,
+        gemIncomeTag: mcGemMeta.tag,
+        gemIncomeNote: mcGemMeta.note,
         obtainToggleId: obtainToggleId,
         gildToggleId: gildToggleId,
         obtained: mcObtained,
@@ -1540,9 +1565,15 @@
         return a.minObelisk - b.minObelisk;
       };
     };
+    var sortMiscByGemIncome = function (a, b) {
+      if (Boolean(a.gilded) !== Boolean(b.gilded)) return a.gilded ? 1 : -1;
+      if (a.gemIncomeRank !== b.gemIncomeRank) return a.gemIncomeRank - b.gemIncomeRank;
+      if (a.minWorld !== b.minWorld) return a.minWorld - b.minWorld;
+      return a.minObelisk - b.minObelisk;
+    };
     miscObtainAvail.sort(sortMisc('obtained'));
-    miscGildHighAvail.sort(sortMisc('gilded'));
-    miscGildPolyAvail.sort(sortMisc('gilded'));
+    miscGildHighAvail.sort(sortMiscByGemIncome);
+    miscGildPolyAvail.sort(sortMiscByGemIncome);
     var ungildedHighCount = Math.max(0, miscGildHighAvail.length - miscGildedHighCount);
     var ungildedPolyCount = Math.max(0, miscGildPolyAvail.length - miscGildedPolyCount);
     var miscCardsSummary = {

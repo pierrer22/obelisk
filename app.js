@@ -2870,6 +2870,13 @@
           el('div', { className: 'code-row-body' }, [
             el('div', { className: 'code-row-head' }, [
               el('span', { className: 'code-pill', textContent: c.name }),
+              c.gemIncomeTag && c.gemIncomeTag !== 'No Direct Gem'
+                ? el('span', {
+                    className: `badge ${c.gemIncomeRank <= 2 ? 'badge-world' : 'badge-ob'}`,
+                    textContent: c.gemIncomeTag,
+                    title: c.gemIncomeNote || '',
+                  })
+                : null,
               el('span', { className: 'badge badge-ob', textContent: `Poly ${c.polyOdds}` }),
               el('span', { className: 'badge badge-muted', textContent: `${c.gildGemCost.toLocaleString('en-US')} Gems` }),
               !c.obtained && !c.gilded
@@ -2919,7 +2926,7 @@
                 mcs.gildHighAvailable.length > 0
                   ? el('div', {
                       className: 'codes-section-label',
-                      textContent: `Worth Gilding — Trivial to Polychrome (${mcs.remainingHighGems.toLocaleString('en-US')} Gems left)`,
+                      textContent: `Worth Gilding — Sorted by Gem Income (${mcs.remainingHighGems.toLocaleString('en-US')} Gems left)`,
                     })
                   : null,
                 ...mcs.gildHighAvailable.map((c) => renderMiscGildRow(c)),
