@@ -3003,7 +3003,15 @@
       }
       const manualGemMarks = Object.keys(ownedGemsMap)
         .filter((id) => ownedGemsMap[id] && !ownedAtImportMap[id] && !id.startsWith('misc-obtain-') && !id.startsWith('misc-gild-'))
-        .map((id) => ({ id, title: gemStepTitleById[id] || id }));
+        .map((id) => ({ kind: 'ownedGems', id, title: gemStepTitleById[id] || id }));
+      const loVeinResearched = (state.manualState && state.manualState.levelOverrides && state.manualState.levelOverrides.veinResearched) || 0;
+      if (loVeinResearched > 0) {
+        manualGemMarks.push({
+          kind: 'veinResearched',
+          id: 'veinResearched',
+          title: `Vein Research manual override (${loVeinResearched} researched)`,
+        });
+      }
 
       const manualGemUndoDrawerEl =
         manualGemMarks.length > 0
@@ -3019,7 +3027,13 @@
                       type: 'button',
                       className: 'upgrade-reset-btn',
                       textContent: 'Undo',
-                      onClick: () => toggleManualOwned('ownedGems', item.id, item.title),
+                      onClick: () => {
+                        if (item.kind === 'veinResearched') {
+                          clearLevelOverrides(['veinResearched'], 'Vein Research');
+                        } else {
+                          toggleManualOwned('ownedGems', item.id, item.title);
+                        }
+                      },
                     }),
                   ])
                 )
