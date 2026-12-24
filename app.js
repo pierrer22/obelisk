@@ -397,15 +397,59 @@
     return node;
   }
 
-  function showToast(message) {
+  let undoSnapshot = null;
+
+  function captureUndoSnapshot() {
+    try {
+      undoSnapshot = JSON.stringify({
+        manualState: state.manualState,
+        skillPointsOwned: state.skillPointsOwned,
+        checkedIds: Array.from(state.checkedSet),
+      });
+    } catch (e) {
+      undoSnapshot = null;
+    }
+  }
+
+  function performUndo() {
+    if (!undoSnapshot) return;
+    try {
+      const snap = JSON.parse(undoSnapshot);
+      state.manualState = snap.manualState;
+      state.skillPointsOwned = snap.skillPointsOwned;
+      state.checkedSet = new Set(snap.checkedIds || []);
+    } catch (e) {
+      return;
+    }
+    undoSnapshot = null;
+    saveState();
+    renderAll();
+    showToast('Undone');
+  }
+
+  function showToast(message, canUndo) {
     const toast = $('toast');
     if (!toast) return;
-    toast.textContent = message;
+    toast.textContent = '';
+    const msg = document.createElement('span');
+    msg.textContent = message;
+    toast.appendChild(msg);
+    const withUndo = Boolean(canUndo && undoSnapshot);
+    if (withUndo) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo-btn';
+      btn.textContent = 'Undo';
+      btn.addEventListener('click', () => {
+        performUndo();
+      });
+      toast.appendChild(btn);
+    }
     toast.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.hidden = true;
-    }, 2600);
+    }, withUndo ? 8000 : 2600);
   }
 
   async function copyCodeToClipboard(code) {
@@ -1424,6 +1468,7 @@
 
   function toggleManualOwned(bucket, id, label) {
     if (!id) return;
+    captureUndoSnapshot();
     if (!state.manualState[bucket]) state.manualState[bucket] = {};
     const nextVal = !state.manualState[bucket][id];
     if (nextVal) {
@@ -1433,11 +1478,12 @@
     }
     saveState();
     renderAll();
-    showToast(`${nextVal ? 'Marked owned' : 'Unmarked'}: ${label || id}`);
+    showToast(`${nextVal ? 'Marked owned' : 'Unmarked'}: ${label || id}`, true);
   }
 
   function markSkillOwned(id, targetLevel, label, spCostToDeduct) {
     if (!id) return;
+    captureUndoSnapshot();
     const bucket = state.manualState.ownedSkills || (state.manualState.ownedSkills = {});
     const desired = typeof targetLevel === 'number' && targetLevel > 1 ? targetLevel : 1;
     const prev = bucket[id] === true ? 1 : Number(bucket[id]) || 0;
@@ -1451,10 +1497,11 @@
     saveState();
     renderAll();
     const lvSuffix = desired > 1 ? ` (Lv ${bucket[id]})` : '';
-    showToast(`Marked owned: ${label || id}${lvSuffix}${spNote}`);
+    showToast(`Marked owned: ${label || id}${lvSuffix}${spNote}`, true);
   }
 
   function setLevelOverride(bucket, key, value, label) {
+    captureUndoSnapshot();
     if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') {
       state.manualState.levelOverrides = {};
     }
@@ -1467,20 +1514,22 @@
     }
     saveState();
     renderAll();
-    showToast(`Checked off: ${label || bucket}`);
+    showToast(`Checked off: ${label || bucket}`, true);
   }
 
   function clearLevelOverrides(buckets, label) {
+    captureUndoSnapshot();
     const lo = state.manualState.levelOverrides;
     if (lo && typeof lo === 'object') {
       for (const b of buckets) delete lo[b];
     }
     saveState();
     renderAll();
-    showToast(`Reset manual checks: ${label || 'selected card'}`);
+    showToast(`Reset manual checks: ${label || 'selected card'}`, true);
   }
 
   function setArchUpgradeLevel(id, level, maxLevel, label) {
+    captureUndoSnapshot();
     const maxLv = Math.max(1, Math.floor(Number(maxLevel) || 1));
     const clamped = Math.max(0, Math.min(maxLv, Math.floor(Number(level) || 0)));
     if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') {
@@ -1500,17 +1549,18 @@
     }
     saveState();
     renderAll();
-    showToast(`${label || id} → Lv ${clamped}/${maxLv}`);
+    showToast(`${label || id} → Lv ${clamped}/${maxLv}`, true);
   }
 
   function clearArchManualChecks() {
+    captureUndoSnapshot();
     if (state.manualState.levelOverrides && typeof state.manualState.levelOverrides === 'object') {
       delete state.manualState.levelOverrides.archUpgrades;
     }
     state.manualState.ownedArchUpgrades = {};
     saveState();
     renderAll();
-    showToast('Reset manual checks: Archaeology');
+    showToast('Reset manual checks: Archaeology', true);
   }
 
   function hasAnyLevelOverride(buckets) {
@@ -1537,11 +1587,12 @@
       if (action.markAlreadyOwned) {
         if (!state.manualState.ownedGems) state.manualState.ownedGems = {};
         if (!state.manualState.ownedGemsAtImport) state.manualState.ownedGemsAtImport = {};
+        captureUndoSnapshot();
         state.manualState.ownedGems[action.id] = true;
         state.manualState.ownedGemsAtImport[action.id] = true;
         saveState();
         renderAll();
-        showToast(`${action.label} marked already owned (no double-count)`);
+        showToast(`${action.label} marked already owned (no double-count)`, true);
       } else {
         toggleManualOwned('ownedGems', action.id, action.label);
       }
@@ -5938,7 +5989,7 @@
     $('btn-reset').addEventListener('click', () => {
       if (
         window.confirm(
-          'Reset all checked checklist items, manual advisor progress, and imported save? Your theme will be kept.'
+          'This permanently deletes ALL checked items, manual advisor progress, and your imported save (cannot be undone). Tip: click Export first to keep a backup. Your theme will be kept. Continue?'
         )
       ) {
         state.checkedSet.clear();
