@@ -4600,7 +4600,7 @@
         return 1 / worldSpeed;
       }
       var oreHp = Math.max(1, toNum(ore.hp, 1));
-      var hitsPerRock = Math.max(1, Math.ceil(oreHp / Math.max(1, unbuffedDmg)));
+      var hitsPerRock = Math.min(20, Math.max(1, Math.ceil(oreHp / Math.max(1, unbuffedDmg))));
       var bestRate = 0;
       for (var fi = 0; fi < ffFloorsForEta.length; fi++) {
         var ft = ffFloorsForEta[fi];
@@ -4612,10 +4612,10 @@
         if (weight <= 0) continue;
         var fSpeedMult = Math.max(0.1, toNum(ft[11], 1));
         var wMult = fWorld === 3 ? (w3DebuffRemoved ? 1.0 : 0.70) : (fWorld >= 4 ? 0.50 : 1.0);
-        var effRate = weight * fSpeedMult * wMult / hitsPerRock;
+        var effRate = weight * fSpeedMult * wMult;
         if (effRate > bestRate) bestRate = effRate;
       }
-      var factor = bestRate > 0 ? Math.min(50, Math.max(0.5, 0.80 / bestRate)) : (1 / worldSpeed);
+      var factor = bestRate > 0 ? (Math.max(0.5, 0.80 / bestRate) * hitsPerRock) : (1 / worldSpeed);
       bestOreTimeFactorByName[barKey] = factor;
       return factor;
     }
