@@ -1576,6 +1576,21 @@ select {
   border-radius: var(--radius-sm);
 }
 
+.ranked-fishing-table-wrap {
+  overflow-x: hidden;
+}
+
+.ranked-fishing-table th,
+.ranked-fishing-table td {
+  padding: 0.34rem 0.36rem;
+  font-size: 0.74rem;
+}
+
+.ranked-fishing-table .fish-upg-cell {
+  white-space: normal;
+  line-height: 1.25;
+}
+
 .ranked-stars-table {
   width: 100%;
   border-collapse: collapse;

@@ -5327,17 +5327,14 @@
 
       const rankedUpgradesTable =
         r.unlocked && rankedUpgrades.length > 0
-          ? el('div', { className: 'ranked-stars-table-wrap' }, [
-              el('table', { className: 'ranked-stars-table' }, [
+          ? el('div', { className: 'ranked-stars-table-wrap ranked-fishing-table-wrap' }, [
+              el('table', { className: 'ranked-stars-table ranked-fishing-table' }, [
                 el('thead', {}, [
                   el('tr', {}, [
                     el('th', { textContent: 'Upgrade' }),
-                    el('th', { textContent: 'Lv' }),
-                    el('th', { textContent: 'Fish Cost' }),
+                    el('th', { textContent: 'Cost / Dock' }),
                     el('th', { textContent: 'Owned' }),
-                    el('th', { textContent: 'Dock' }),
-                    el('th', { textContent: 'Growth' }),
-                    el('th', { textContent: 'Est. Time' }),
+                    el('th', { textContent: 'Gain / ETA' }),
                     el('th', { textContent: '' }),
                   ]),
                 ]),
@@ -5346,9 +5343,14 @@
                   {},
                   rankedUpgrades.map((row) =>
                     el('tr', {}, [
-                      el('td', {}, el('strong', { textContent: row.name })),
-                      el('td', { textContent: `${row.currentLevel}/${row.maxLevel}` }),
-                      el('td', { textContent: `${formatCompactNumber(row.fishCost)} ${row.fishName}` }),
+                      el('td', { className: 'fish-upg-cell' }, [
+                        el('strong', { textContent: row.name }),
+                        el('div', { className: 'advisor-subbox-note', textContent: `Lv ${row.currentLevel}/${row.maxLevel}` }),
+                      ]),
+                      el('td', { className: 'fish-upg-cell' }, [
+                        el('span', { textContent: `${formatCompactNumber(row.fishCost)} ${row.fishName}` }),
+                        el('div', { className: 'advisor-subbox-note', textContent: `Dock ${row.dock}` }),
+                      ]),
                       el('td', {}, [
                         el('input', {
                           type: 'number',
@@ -5356,16 +5358,17 @@
                           value: row.fishOwned > 0 ? String(row.fishOwned) : '',
                           placeholder: '0',
                           ariaLabel: `Owned ${row.fishName}`,
-                          style: 'width:4.4rem;padding:0.12rem 0.28rem;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-primary);font-family:var(--font-mono);font-size:0.74rem;',
+                          style: 'width:3.6rem;padding:0.12rem 0.25rem;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-primary);font-family:var(--font-mono);font-size:0.72rem;',
                           onChange: (ev) => {
                             const raw = Math.max(0, Math.floor(Number(ev.target.value) || 0));
                             setLevelOverride('fishOwned', row.fishIndex, raw, `${row.fishName} owned`);
                           },
                         }),
                       ]),
-                      el('td', { textContent: `Dock ${row.dock}` }),
-                      el('td', { textContent: `+${Number(row.growthPct || 0).toFixed(1)}%` }),
-                      el('td', { textContent: row.estTimeLabel || '—' }),
+                      el('td', {}, [
+                        el('div', { textContent: `+${Number(row.growthPct || 0).toFixed(1)}%` }),
+                        el('div', { className: 'advisor-subbox-note', textContent: row.estTimeLabel || '—' }),
+                      ]),
                       el('td', {}, [
                         el('button', {
                           type: 'button',
