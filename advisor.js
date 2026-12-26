@@ -5078,10 +5078,15 @@
       };
     }
 
+    var idolsLo = (ctx.manualState && ctx.manualState.levelOverrides && ctx.manualState.levelOverrides.archIdols) || {};
     var idols = ctx.statsLower ? toArray(ctx.statsLower.idols_array) : [];
+    function getIdolCount(idx) {
+      if (ctx.statsLower) return toNum(idols[idx], 0);
+      return Math.max(0, Math.floor(toNum(idolsLo[idx], 0)));
+    }
     var voidFuelGrade = ctx.statsLower ? toNum(ctx.statsLower.void_fuel_grade, 0) : 0;
-    var isA2 = toNum(idols[35], 0) > 0 || toNum(idols[36], 0) > 0;
-    var isA1 = !isA2 && (ctx.obeliskLevel >= 66 && (toNum(idols[24], 0) > 0 || toNum(idols[26], 0) > 0));
+    var isA2 = getIdolCount(35) > 0 || getIdolCount(36) > 0;
+    var isA1 = !isA2 && (ctx.obeliskLevel >= 66 && (getIdolCount(24) > 0 || getIdolCount(26) > 0));
     var currentPhase = isA2 ? 'ascension_2' : (isA1 ? 'ascension_1' : (ctx.obeliskLevel >= 35 ? 'post_plat_gems' : 'early_fragments'));
 
     var detectedAscension = isA2 ? 2 : (isA1 ? 1 : 0);
@@ -5424,17 +5429,28 @@
     catalogIdols.sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
 
     var nextIdol = null;
+    var idolChecklist = [];
     for (var j = 0; j < catalogIdols.length; j++) {
       var idl = catalogIdols[j];
       if (ctx.obeliskLevel < toNum(idl.minObelisk, 30)) continue;
-      var curCount = ctx.statsLower ? toNum(idols[idl.index], 0) : 0;
+      var curCount = getIdolCount(idl.index);
       var target = toNum(idl.targetLevel, toNum(idl.maxLevel, 1));
-      if (curCount < target) {
-        var note = idl.reason || '';
-        // Dionysus (index 12) requires Grade 15 Void Drone
-        if (idl.index === 12 && ctx.statsLower && voidFuelGrade < 15) {
-          note = 'Requires Grade 15 Void Drone (currently Grade ' + voidFuelGrade + '; level Nyx [14] / gild Void card). ' + note;
-        }
+      var idlReason = idl.reason || '';
+      if (idl.index === 12 && ctx.statsLower && voidFuelGrade < 15) {
+        idlReason = 'Requires Grade 15 Void Drone (currently Grade ' + voidFuelGrade + '; level Nyx [14] / gild Void card). ' + idlReason;
+      }
+      idolChecklist.push({
+        index: idl.index,
+        id: idl.id,
+        name: idl.name,
+        rarity: idl.rarity,
+        currentLevel: curCount,
+        targetLevel: target,
+        maxLevel: toNum(idl.maxLevel, target),
+        done: curCount >= target,
+        reason: idlReason
+      });
+      if (!nextIdol && curCount < target) {
         nextIdol = {
           index: idl.index,
           id: idl.id,
@@ -5443,9 +5459,8 @@
           currentLevel: curCount,
           targetLevel: target,
           maxLevel: idl.maxLevel,
-          reason: note
+          reason: idlReason
         };
-        break;
       }
     }
 
@@ -5588,7 +5603,7 @@
         var idl2 = catalogIdols[ri2];
         if (idl2.rarity !== rar) continue;
         if (ctx.obeliskLevel < toNum(idl2.minObelisk, 30)) continue;
-        var curLv2 = ctx.statsLower ? toNum(idols[idl2.index], 0) : 0;
+        var curLv2 = getIdolCount(idl2.index);
         var targetLv2 = toNum(idl2.targetLevel, toNum(idl2.maxLevel, 1));
         if (curLv2 < targetLv2) {
           var idlNote = idl2.reason || '';
@@ -5626,6 +5641,7 @@
       reason: reason,
       queue: queue,
       upgradeChecklist: upgradeChecklist,
+      idolChecklist: idolChecklist,
       nextByRarity: nextByRarity,
       visibleRarities: visibleRarities,
       levelOrder: {
@@ -6985,6 +7001,7 @@
     mergeArray('fishing_upgrades_array', lo.fishingUpgrades);
     mergeArray('fishing_enhance_array', lo.fishingEnhances);
     mergeArray('fishing_notices_array', lo.fishingNotices);
+    mergeArray('idols_array', lo.archIdols);
 
     if (Number.isFinite(Number(lo.veinResearched)) && Number(lo.veinResearched) > 0) {
       s.vein_researched_array = Math.max(toNum(s.vein_researched_array, 0), Math.floor(Number(lo.veinResearched)));

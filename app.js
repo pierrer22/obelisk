@@ -4704,6 +4704,22 @@
               r.nextIdol
                 ? el('div', { className: 'advisor-subbox-note', textContent: `${r.nextIdol.rarity || 'Idol'} • ${r.nextIdol.reason}` })
                 : null,
+              r.nextIdol
+                ? el('div', { className: 'advisor-card-actions', style: 'margin-top:0.35rem;' }, [
+                    el('button', {
+                      type: 'button',
+                      className: 'arch-rarity-check-btn',
+                      textContent: `✓ +1 ${r.nextIdol.name}`,
+                      onClick: () =>
+                        setLevelOverride(
+                          'archIdols',
+                          r.nextIdol.index,
+                          Math.min(r.nextIdol.maxLevel || r.nextIdol.targetLevel, r.nextIdol.currentLevel + 1),
+                          `${r.nextIdol.name} Idol`
+                        ),
+                    }),
+                  ])
+                : null,
             ]),
           ])
         : null;
@@ -5071,12 +5087,74 @@
                       el('strong', { textContent: 'Idol: ' }),
                       row.nextIdol
                         ? el('span', {
-                            textContent: `${row.nextIdol.name} (${row.nextIdol.currentLevel}/${row.nextIdol.targetLevel})`,
+                            textContent: `${row.nextIdol.name} (${row.nextIdol.currentLevel}/${row.nextIdol.targetLevel}) `,
                           })
                         : el('span', { className: 'muted-inline', textContent: 'Tier idols maxed' }),
+                      row.nextIdol
+                        ? el('button', {
+                            type: 'button',
+                            className: 'arch-rarity-check-btn',
+                            textContent: '+1',
+                            title: `Increment ${row.nextIdol.name} count`,
+                            onClick: () =>
+                              setLevelOverride(
+                                'archIdols',
+                                row.nextIdol.index,
+                                Math.min(row.nextIdol.maxLevel || row.nextIdol.targetLevel, row.nextIdol.currentLevel + 1),
+                                `${row.nextIdol.name} Idol`
+                              ),
+                          })
+                        : null,
                     ]),
                   ]);
                 })
+              ),
+            ])
+          : null;
+
+      const idolChecklist = Array.isArray(r.idolChecklist) ? r.idolChecklist : [];
+      const idolsDoneCount = idolChecklist.filter((x) => x.done).length;
+      const idolsDrawerEl =
+        r.unlocked && idolChecklist.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'arch-idols-drawer' }, [
+              el('summary', {
+                textContent: `🗿 Idol Counts (${idolsDoneCount}/${idolChecklist.length} at target)`,
+              }),
+              el(
+                'div',
+                { className: 'codes-drawer-list' },
+                idolChecklist.map((idl) =>
+                  el('div', { className: `code-row ${idl.done ? 'is-redeemed' : ''}` }, [
+                    el('div', { className: 'code-row-body' }, [
+                      el('div', { className: 'code-row-head' }, [
+                        el('span', { className: 'code-pill', textContent: idl.name }),
+                        el('span', { className: `arch-rarity-badge is-${String(idl.rarity || '').toLowerCase()}`, textContent: idl.rarity }),
+                        el('input', {
+                          type: 'number',
+                          min: '0',
+                          max: String(idl.maxLevel || 9999),
+                          value: String(idl.currentLevel),
+                          ariaLabel: `${idl.name} count`,
+                          style: 'width:4.2rem;padding:0.12rem 0.3rem;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-primary);font-family:var(--font-mono);font-size:0.75rem;',
+                          onChange: (ev) => {
+                            const raw = Math.max(0, Math.min(idl.maxLevel || 9999, Math.floor(Number(ev.target.value) || 0)));
+                            setLevelOverride('archIdols', idl.index, raw, `${idl.name} Idol`);
+                          },
+                        }),
+                        el('span', { className: 'badge badge-muted', textContent: `/ ${idl.targetLevel}` }),
+                        !idl.done
+                          ? el('button', {
+                              type: 'button',
+                              className: 'arch-rarity-check-btn',
+                              textContent: '✓ Target',
+                              onClick: () => setLevelOverride('archIdols', idl.index, idl.targetLevel, `${idl.name} Idol`),
+                            })
+                          : null,
+                      ]),
+                      el('div', { className: 'advisor-subbox-note', textContent: idl.reason }),
+                    ]),
+                  ])
+                )
               ),
             ])
           : null;
@@ -5093,6 +5171,7 @@
             }),
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          idolsDrawerEl,
           hasArchOverrides
             ? el('div', { className: 'advisor-card-actions' }, [
                 el('button', {
