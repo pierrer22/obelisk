@@ -2340,7 +2340,7 @@
     var novagiantPart = 1 + pSn * (mSn - 1) + pSg * (mSg - 1) +
       pSn * pSg * (mSn * mSg * mNg - mSn - mSg + 1);
     var expectedValue = Math.max(1, fStats.allStarMulti) * novagiantPart * (1 + pRad * (mRad - 1));
-    var catchRate = Math.max(0.25, Math.min(1, fStats.autoCatchChance / 100));
+    var catchRate = Math.max(0.01, Math.min(1, fStats.autoCatchChance / 100));
 
     var starsPerHour = clearRate * pSpawn * expectedCount * expectedValue * catchRate * reachableFraction;
     return {
@@ -4055,7 +4055,8 @@
 
     // If Base Game Speed (index 4) is still locked, prioritize the highest unlocked prereq in 0..3 with cur < 5
     var nextSuperStar = unmaxedSS.length > 0 ? unmaxedSS[0] : null;
-    if (toNum(ssArr[3], 0) < 5) {
+    var ss3Cur = ctx.statsLower ? toNum(ssArr[3], 0) : toNum(sgSsOv[3], 0);
+    if (ss3Cur < 5) {
       var prereqChain = unmaxedSS.filter(function (u) { return u.index <= 3 && u.currentLevel < 5; });
       if (prereqChain.length > 0) {
         prereqChain.sort(function (a, b) { return b.index - a.index; });
@@ -5574,7 +5575,7 @@
     return false;
   }
 
-  function computeObefishMetrics(upg, enh, skills, cardArr, legCount, dockTicks, selectedDock, liveCal) {
+  function computeObefishMetrics(upg, enh, skills, cardArr, legCount, dockTicks, selectedDock, liveCal, targetPowerRating) {
     var ST_FWF = toNum(skills[42], 0);
     var ST_LPU = toNum(skills[44], 0);
     var ST_WTF = toNum(skills[45], 0);
@@ -5642,7 +5643,10 @@
       return Math.max(1, baseT);
     }
 
-    var AJ34 = (AI3 + AI5 * AI7 * AI9) * (selectedDock >= 7 ? AI11 : 1);
+    var rawAJ34 = (AI3 + AI5 * AI7 * AI9) * (selectedDock >= 7 ? AI11 : 1);
+    var AJ34 = (typeof targetPowerRating === 'number' && targetPowerRating > 0)
+      ? Math.min(rawAJ34, 9.99 * targetPowerRating)
+      : rawAJ34;
     var AK34 = AI14 * ((1 - AI16) + AI16 * (1 - AI20) * AI18 + AI16 * AI20 * AI18 * AI22);
     var AL34 = (AI25 / tickMulti) * getDockTicks(selectedDock);
     var AI34 = (AJ34 * AK34) / Math.max(1e-6, AL34);
@@ -5889,7 +5893,13 @@
       var liveCal = buildLiveFishingCalibration(upgArr, enhArr, skillArr, cardArr, legCount, ctx.statsLower);
       if (liveCal.stripped3xFishBuff) activeExportBuffs.push('3x Fish Tick (normalized)');
       if (liveCal.stripped5xFishBuff) activeExportBuffs.push('5x Fish Ticks (normalized)');
-      var baseMetrics = computeObefishMetrics(upgArr, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
+      var maxDockPowerRating = 0;
+      for (var mdf = 0; mdf < obefish.fish.length; mdf++) {
+        if (obefish.fish[mdf].dock === maxDock) {
+          maxDockPowerRating = Math.max(maxDockPowerRating, toNum(obefish.fish[mdf].powerRating, 0));
+        }
+      }
+      var baseMetrics = computeObefishMetrics(upgArr, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal, maxDockPowerRating);
 
       // Fish / Hour for every unlocked fish
       var polyMulti = 4 + 0.08 * upgArr[16] + 0.1 * enhArr[14];
@@ -5938,7 +5948,7 @@
 
         var candUpg = upgArr.slice();
         candUpg[uIdx] = nextLv;
-        var candMetrics = computeObefishMetrics(candUpg, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
+        var candMetrics = computeObefishMetrics(candUpg, enhArr, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal, maxDockPowerRating);
         var growth = baseMetrics.AI34 > 0 ? (candMetrics.AI34 - baseMetrics.AI34) / baseMetrics.AI34 : 0;
 
         if (uIdx === 2 || uIdx === 12) {
@@ -6003,7 +6013,7 @@
 
         var candEnh = enhArr.slice();
         candEnh[eIdx] = eCur + 1;
-        var eMetrics = computeObefishMetrics(upgArr, candEnh, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal);
+        var eMetrics = computeObefishMetrics(upgArr, candEnh, skillArr, cardArr, legCount, dockTicks, maxDock, liveCal, maxDockPowerRating);
         var eGrowth = baseMetrics.AI34 > 0 ? (eMetrics.AI34 - baseMetrics.AI34) / baseMetrics.AI34 : 0;
         if (eGrowth <= 0) continue;
 
@@ -6057,7 +6067,7 @@
 
         var candSkills = skillArr.slice();
         candSkills[sk.index] = sCur + 1;
-        var sMetrics = computeObefishMetrics(upgArr, enhArr, candSkills, cardArr, legCount, dockTicks, maxDock, liveCal);
+        var sMetrics = computeObefishMetrics(upgArr, enhArr, candSkills, cardArr, legCount, dockTicks, maxDock, liveCal, maxDockPowerRating);
         var sGrowth = baseMetrics.AI34 > 0 ? (sMetrics.AI34 - baseMetrics.AI34) / baseMetrics.AI34 : 0;
         if (sGrowth <= 0) continue;
 
@@ -6218,7 +6228,7 @@
     }
     if (nextTribute) {
       queue.push({
-        title: '[Tribute] ' + nextTribute.name + ' (Dock ' + nextTribute.dock + ', ' + nextTribute.currentRank + '/' + nextTribute.maxRank + ')',
+        title: '[Tribute] ' + nextTribute.name + ' (Dock ' + (nextTribute.dock + 1) + ', ' + nextTribute.currentRank + '/' + nextTribute.maxRank + ')',
         cost: 'Gems + Fish + Stars',
         reason: nextTribute.effect
       });
@@ -6400,7 +6410,7 @@
         nextBoatNote: null
       };
     } else {
-      var targetTribDock = nextTribute ? nextTribute.dock : maxDock;
+      var targetTribDock = nextTribute ? (toNum(nextTribute.dock, 0) + 1) : maxDock;
       bestDock = {
         dock: targetTribDock,
         name: (docks[targetTribDock - 1] && docks[targetTribDock - 1].name) || ('Dock ' + targetTribDock),
