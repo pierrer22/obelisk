@@ -3040,8 +3040,8 @@
 
       var vmBaseRate = oresPerScreen * vmMorphAll + (1 - vmMorphAll) * Math.min(oresPerScreen, veinSpawnRate * (result.has2xSpawn ? 2 : 1) / selectedVein.rarity);
       var veinMultPerSpawn = (
-        vmMakeGold * gVeinM * (1 + rbVeinC * gVeinC * (rbVeinM - 1)) +
-        (1 - vmMakeGold) * ((1 - rbVeinC) + rbVeinC * (1 - gVeinC) * gVeinM + rbVeinC * gVeinC * gVeinM * rbVeinM)
+        vmMakeGold * gVeinM * (1 + rbVeinC * (rbVeinM - 1)) +
+        (1 - vmMakeGold) * ((1 - gVeinC) + gVeinC * (1 - rbVeinC) * gVeinM + gVeinC * rbVeinC * gVeinM * rbVeinM)
       ) * ((1 - gleamVeinC) + gleamVeinC * gleamVeinM);
 
       function portalWeight(oid) {
