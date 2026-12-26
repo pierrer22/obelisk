@@ -1619,22 +1619,22 @@
       }
     }
     var remainingCatDefs = [
-      { id: 'ore-bar', name: 'Ore & Bar Cards (W1 → W2 → W3)', costLabel: 'Varies', minWorld: 1, reason: 'Feeds crafting, bars, and contract requirements across worlds.' },
-      { id: 'bomb', name: 'Bomb Cards (Remaining)', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Speeds up bomb cycles & clears (after Cherry/Battery/D20/Gem).' },
-      { id: 'drone', name: 'Drone Cards (Remaining)', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Boosts Void, Chain, Elixir, Veinseeker & Frogger uptime/yield.' },
-      { id: 'vein', name: 'Vein Cards', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Directly accelerates Stargazing & Construct Statue/Monument goals.' },
-      { id: 'star', name: 'Star Cards', costLabel: '1,000 Gems ea', minWorld: 1, reason: 'Improves star clear speed, SS income, and passive star bonuses.' },
-      { id: 'pet', name: 'Pet Cards (Remaining)', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Boosts pet levels & quest rewards (after Whale/Duck/Penguin).' },
+      { id: 'ore-bar', name: 'Ore & Bar Cards (W1 → W2 → W3)', costLabel: '50–1.25M ea', minWorld: 1, reason: 'Feeds crafting, bars, and contract requirements across worlds.' },
+      { id: 'bomb', name: 'Bomb Cards (Remaining)', costLabel: '100–400 ea', minWorld: 1, reason: 'Speeds up bomb cycles & clears (after Cherry/Battery/D20/Gem).' },
+      { id: 'drone', name: 'Drone Cards (Remaining)', costLabel: '1k–250k ea', minWorld: 1, reason: 'Boosts Void, Chain, Elixir, Veinseeker & Frogger uptime/yield.' },
+      { id: 'vein', name: 'Vein Cards', costLabel: '500–2.5M ea', minWorld: 1, reason: 'Directly accelerates Stargazing & Construct Statue/Monument goals.' },
+      { id: 'star', name: 'Star Cards', costLabel: '1k–2.5M ea', minWorld: 1, reason: 'Improves star clear speed, SS income, and passive star bonuses (1k base, late stars scale up).' },
+      { id: 'pet', name: 'Pet Cards (Remaining)', costLabel: '750–125k ea', minWorld: 1, reason: 'Boosts pet levels & quest rewards (after Whale/Duck/Penguin).' },
       {
         id: 'fishing',
         name: 'Fishing Cards (W3 / Active Dock First)',
-        costLabel: '1,500 Gems ea',
+        costLabel: '1k–11.75k ea',
         minWorld: 1,
         progressLabel: fishCardsTotal > 0 ? (fishCardsGilded + '/' + fishCardsTotal + ' gilded') : null,
-        reason: '2x Fish/hr per gilded card (4x+ poly); do active farming dock first.'
+        reason: '2x Fish/hr per gilded card (4x+ poly); Legendary Fish cost 30k–330k ea.'
       },
-      { id: 'arch', name: 'Archaeology Cards (Remaining)', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Boosts fragment income & stage push speed for A0–A2.' },
-      { id: 'w4', name: 'World 4 Category Cards', costLabel: '1,500 Gems ea', minWorld: 4, reason: 'Defer until World 4 Monument is built (OB 64).' }
+      { id: 'arch', name: 'Archaeology Cards (Remaining)', costLabel: '1k–4.375k ea', minWorld: 1, reason: 'Skip Dirt cards; gild non-Dirt tiers for fragment & XP gains.' },
+      { id: 'w4', name: 'World 4 Category Cards', costLabel: 'Varies (high)', minWorld: 4, reason: 'Defer until World 4 Monument is built (OB 64).' }
     ];
     var remainingCatRows = [];
     var remainingCatDone = 0;
