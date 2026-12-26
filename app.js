@@ -5143,6 +5143,54 @@
           levelOrderSection,
           buildsSection,
           checklistEl,
+          r.unlocked
+            ? el('details', { className: 'advisor-queue-details', id: 'arch-simulator-drawer' }, [
+                el('summary', { textContent: '🧪 Archaeology Simulator (iom-arch-optimizer)' }),
+                el('div', { className: 'advisor-card-actions', style: 'margin:0.45rem 0;flex-wrap:wrap;gap:0.4rem;' }, [
+                  el('button', {
+                    type: 'button',
+                    className: 'btn btn-secondary btn-sm',
+                    textContent: '📋 Copy Save JSON',
+                    onClick: () => {
+                      const raw = state.exportStats && state.exportStats.snapshot;
+                      if (!raw) {
+                        showToast('Import an ExportStats save first.');
+                        return;
+                      }
+                      const txt = JSON.stringify(raw);
+                      if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(txt).then(
+                          () => showToast('Copied ExportStats JSON — paste into Arch Simulator.'),
+                          () => showToast('Clipboard copy blocked — copy from your export file.')
+                        );
+                      } else {
+                        showToast('Clipboard API unavailable in this browser.');
+                      }
+                    },
+                  }),
+                  el('a', {
+                    className: 'btn btn-ghost btn-sm',
+                    href: 'https://iom-arch-optimizer-web.pages.dev/#/welcome',
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    textContent: 'Open Fullscreen ↗',
+                  }),
+                ]),
+                el('div', {
+                  className: 'advisor-subbox-note',
+                  textContent: 'Simulator loads only when this drawer is opened. Click Copy Save JSON to paste your imported save directly.',
+                  style: 'margin-bottom:0.4rem;',
+                }),
+                el('div', { className: 'arch-sim-frame-wrap' }, [
+                  el('iframe', {
+                    title: 'Idle Obelisk Miner Archaeology Simulator',
+                    src: 'https://iom-arch-optimizer-web.pages.dev/#/welcome',
+                    loading: 'lazy',
+                    style: 'width:100%;height:560px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-elevated);',
+                  }),
+                ]),
+              ])
+            : null,
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
