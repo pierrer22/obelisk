@@ -1409,7 +1409,8 @@
       : [];
     for (var ov = 0; ov < sgOutstanding.length; ov++) {
       var oEntry = sgOutstanding[ov];
-      if (!oEntry || emittedVeinSet.has(oEntry.index)) continue;
+      // Only promote veins up through Jurassic (index 11, W3 Quick Dip) as top-priority Gem blockers.
+      if (!oEntry || oEntry.index > 11 || emittedVeinSet.has(oEntry.index)) continue;
       buildVeinStepsUpTo(oEntry.index, {
         tier: 'Stargazing Blocker',
         reason: 'Needed before ' + oEntry.neededFor + ' in Stargazing.'
@@ -3721,15 +3722,16 @@
     var nextMonumentAction = null;
 
     var sgOutstanding = Array.isArray(veinUpgrades.outstandingNeededVeins) ? veinUpgrades.outstandingNeededVeins : [];
+    var sgUrgentVein = sgOutstanding.length > 0 && sgOutstanding[0].index <= 11;
     var urgentMonumentVein = (hasVeinData && nextMonument && nextMonument.obReady && nextMonument.missingVein);
     var urgentJurassicVein = (hasVeinData && ctx.world >= 3 && ctx.obeliskLevel >= 42 && researchedCount < 12);
 
-    if (hasVeinData && (sgOutstanding.length > 0 || urgentMonumentVein || urgentJurassicVein)) {
+    if (hasVeinData && (sgUrgentVein || urgentMonumentVein || urgentJurassicVein)) {
       var targetV = veins[researchedCount];
       if (targetV && targetV.world <= ctx.world) {
         nextAction = 'Research ' + targetV.name + ' (Construct)';
         cost = targetV.unlockCost || 'Veins / Ore';
-        if (sgOutstanding.length > 0 && sgOutstanding[0].index === targetV.index) {
+        if (sgUrgentVein && sgOutstanding[0].index === targetV.index) {
           reason = 'Needed before ' + sgOutstanding[0].neededFor + ' in Stargazing.';
         } else if (urgentMonumentVein) {
           reason = 'Needed to build ' + nextMonument.name + ' (' + nextMonument.cost + ').';
@@ -3985,7 +3987,9 @@
       ru.reqVeinUnresearched = Boolean(hasVeinData && rVein && rVein.world <= ctx.world && rVein.index >= researchedCount);
     }
 
-    var nextRegular = regPool.find(function (u) { return !u.reqVeinWorldLocked; }) || (regPool.length > 0 ? regPool[0] : null);
+    var nextRegular = regPool.find(function (u) { return !u.reqVeinWorldLocked && !u.reqVeinUnresearched; })
+      || regPool.find(function (u) { return !u.reqVeinWorldLocked; })
+      || (regPool.length > 0 ? regPool[0] : null);
     if (regPool.length > 0 && regPool[0].reqVeinWorldLocked && regPool[0].reqVein) {
       var topV = regPool[0].reqVein;
       veinUpgrades.veinBlocker = regPool[0].name + ' Lv ' + (regPool[0].currentLevel + 1) + ' needs ' +
