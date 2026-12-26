@@ -5672,6 +5672,8 @@
   }
 
   function renderAll() {
+    const prevScrollX = window.scrollX;
+    const prevScrollY = window.scrollY;
     const recs = computeAdvisorRecs();
     renderSaveStatusBar(recs);
     renderDoThisNext(recs);
@@ -5681,6 +5683,12 @@
     renderMobileSidebarCards();
     renderChecklistTab();
     renderGuidesTab();
+    if (prevScrollY > 0 || prevScrollX > 0) {
+      window.scrollTo({ left: prevScrollX, top: prevScrollY, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        window.scrollTo({ left: prevScrollX, top: prevScrollY, behavior: 'instant' });
+      });
+    }
   }
 
   // ---------- Actions ----------
