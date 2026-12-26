@@ -3053,8 +3053,49 @@
       for (const gs of gemCatSteps) {
         if (gs && gs.id) gemStepTitleById[gs.id] = gs.title || gs.id;
       }
+      const rcgs = r.remainingCardGildsSummary;
+      const remainingCardGildsEl =
+        rcgs && Array.isArray(rcgs.rows) && rcgs.rows.length > 0 && (rcgs.isActiveStep || rcgs.doneCount > 0)
+          ? el(
+              'details',
+              {
+                className: 'advisor-queue-details',
+                id: 'gem-remaining-card-gilds-drawer',
+                open: rcgs.isActiveStep ? true : undefined,
+              },
+              [
+                el('summary', {
+                  textContent: `🗂 Ideal Category Gild Order (${rcgs.doneCount}/${rcgs.totalCount} done)`,
+                }),
+                el(
+                  'div',
+                  { className: 'codes-drawer-list' },
+                  rcgs.rows.map((row) =>
+                    el('label', { className: `code-row ${row.done ? 'is-redeemed' : ''}${row.unlocked ? '' : ' is-locked'}` }, [
+                      el('input', {
+                        type: 'checkbox',
+                        checked: row.done,
+                        onChange: () => toggleManualOwned('ownedGems', row.toggleId, row.name),
+                      }),
+                      el('div', { className: 'code-row-main' }, [
+                        el('div', { className: 'code-row-top' }, [
+                          el('strong', { textContent: `${row.order}. ${row.name}` }),
+                          el('span', { className: 'meta-pill', textContent: row.progressLabel || row.costLabel }),
+                        ]),
+                        el('div', {
+                          className: 'code-row-reward',
+                          textContent: row.unlocked ? row.reason : `Locked (World 4) • ${row.reason}`,
+                        }),
+                      ]),
+                    ])
+                  )
+                ),
+              ]
+            )
+          : null;
+
       const manualGemMarks = Object.keys(ownedGemsMap)
-        .filter((id) => ownedGemsMap[id] && !ownedAtImportMap[id] && !id.startsWith('misc-obtain-') && !id.startsWith('misc-gild-'))
+        .filter((id) => ownedGemsMap[id] && !ownedAtImportMap[id] && !id.startsWith('misc-obtain-') && !id.startsWith('misc-gild-') && !id.startsWith('cat-gild-'))
         .map((id) => ({ kind: 'ownedGems', id, title: gemStepTitleById[id] || id }));
       const loVeinResearched = (state.manualState && state.manualState.levelOverrides && state.manualState.levelOverrides.veinResearched) || 0;
       if (loVeinResearched > 0) {
@@ -3099,6 +3140,7 @@
       const gemLeftCol = el('div', { className: 'gem-wide-left' }, [
         renderExplicitNextBox(r.nextAction, r.cost, r.reason),
         buildGemActions(),
+        remainingCardGildsEl,
         manualGemUndoDrawerEl,
         gemIncomeEl,
         priorityBannerEl,
