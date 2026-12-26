@@ -6082,6 +6082,7 @@
       }
 
       // Rank unlocked non-maxed Fishing Upgrades (0..17)
+      var fishOwnedMap = (ctx.manualState && ctx.manualState.levelOverrides && ctx.manualState.levelOverrides.fishOwned) || {};
       for (var uIdx = 0; uIdx < 18; uIdx++) {
         if (!isFishingUpgradeUnlocked(uIdx, t1Boat, t2Boat)) continue;
         var costRows = obefish.upgradeLevelCosts[String(uIdx)];
@@ -6106,7 +6107,12 @@
         if (!reqFish || reqFish.dock > maxDock) continue;
 
         var fph = toNum(fishPerHourByIndex[reqFish.index], 0);
-        var estHours = fph > 0 ? costEntry.cost / fph : Infinity;
+        var fishOwned = Math.max(0, Math.floor(toNum(fishOwnedMap[reqFish.index], 0)));
+        var remainingFishCost = Math.max(0, costEntry.cost - fishOwned);
+        var estHours = remainingFishCost === 0
+          ? 0.001
+          : (fph > 0 ? remainingFishCost / fph : Infinity);
+        var estTimeStr = remainingFishCost === 0 ? 'Ready!' : formatHours(estHours);
 
         var candUpg = upgArr.slice();
         candUpg[uIdx] = nextLv;
@@ -6145,12 +6151,15 @@
           name: uMeta.name || ('Upgrade #' + uIdx),
           currentLevel: curLv,
           maxLevel: maxLv,
+          fishIndex: reqFish.index,
           fishName: reqFish.name,
           fishCost: costEntry.cost,
+          fishOwned: fishOwned,
+          remainingFishCost: remainingFishCost,
           dock: reqFish.dock,
           growthPct: growth * 100,
           estHours: estHours,
-          estTimeLabel: formatHours(estHours),
+          estTimeLabel: estTimeStr,
           roiScore: roiScore
         });
       }

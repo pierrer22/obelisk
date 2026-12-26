@@ -5334,6 +5334,7 @@
                     el('th', { textContent: 'Upgrade' }),
                     el('th', { textContent: 'Lv' }),
                     el('th', { textContent: 'Fish Cost' }),
+                    el('th', { textContent: 'Owned' }),
                     el('th', { textContent: 'Dock' }),
                     el('th', { textContent: 'Growth' }),
                     el('th', { textContent: 'Est. Time' }),
@@ -5348,6 +5349,20 @@
                       el('td', {}, el('strong', { textContent: row.name })),
                       el('td', { textContent: `${row.currentLevel}/${row.maxLevel}` }),
                       el('td', { textContent: `${formatCompactNumber(row.fishCost)} ${row.fishName}` }),
+                      el('td', {}, [
+                        el('input', {
+                          type: 'number',
+                          min: '0',
+                          value: row.fishOwned > 0 ? String(row.fishOwned) : '',
+                          placeholder: '0',
+                          ariaLabel: `Owned ${row.fishName}`,
+                          style: 'width:4.4rem;padding:0.12rem 0.28rem;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-elevated);color:var(--text-primary);font-family:var(--font-mono);font-size:0.74rem;',
+                          onChange: (ev) => {
+                            const raw = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                            setLevelOverride('fishOwned', row.fishIndex, raw, `${row.fishName} owned`);
+                          },
+                        }),
+                      ]),
                       el('td', { textContent: `Dock ${row.dock}` }),
                       el('td', { textContent: `+${Number(row.growthPct || 0).toFixed(1)}%` }),
                       el('td', { textContent: row.estTimeLabel || '—' }),
