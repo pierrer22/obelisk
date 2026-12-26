@@ -2123,9 +2123,10 @@
 
   function estimateStarCap(star, currentLevel, statsLower, obeliskLevel) {
     var baseCap = toNum(star.baseCap, 20);
-    var maxCap = toNum(star.maxCap, baseCap);
+    var hasMaxCap = typeof star.maxCap === 'number' && Number.isFinite(star.maxCap);
+    var maxCap = hasMaxCap ? star.maxCap : Infinity;
     if (!statsLower) {
-      return obeliskLevel >= 60 ? maxCap : baseCap;
+      return (obeliskLevel >= 60 && hasMaxCap) ? maxCap : baseCap;
     }
 
     var cap = baseCap;
