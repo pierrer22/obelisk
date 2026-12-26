@@ -5245,7 +5245,8 @@
         } else if (up.id === 'a1-strength-buff' || up.id === 'a1-dmg-exp') {
           lvWeight = 2.6;
         } else if (up.id === 'a0-perception-buff') {
-          lvWeight = 2.4;
+          lvWeight = activeAscension >= 1 ? 2.4 : 0.25;
+          if (activeAscension === 0) consensusTag = '0 Per = Skip';
         } else if (up.id === 'a0-agility-buff' && activeAscension >= 1) {
           lvWeight = 0.25;
         } else if (up.id === 'a2-buff-divinity') {
