@@ -4579,10 +4579,45 @@
     }
 
     var w3DebuffRemoved = toNum(toArray(s.fishing_notices_array)[14], 0) >= 1;
-    function getWorldBarTimeMult(barWorld) {
-      if (barWorld === 3 && !w3DebuffRemoved) return 1 / 0.70; // W3 -30% game speed debuff
-      if (barWorld >= 4) return 1 / 0.50; // Conservative W4 speed debuff penalty
-      return 1;
+    var ffCatForEta = (catalog && catalog.floorFarming) || {};
+    var ffOresForEta = Array.isArray(ffCatForEta.ores) ? ffCatForEta.ores : [];
+    var ffFloorsForEta = Array.isArray(ffCatForEta.floors) ? ffCatForEta.floors : [];
+    var oreByNameForEta = {};
+    for (var oe = 0; oe < ffOresForEta.length; oe++) {
+      oreByNameForEta[String(ffOresForEta[oe].name || '').toLowerCase()] = ffOresForEta[oe];
+    }
+    var bestOreTimeFactorByName = {};
+    function getRealBarTimeFactor(au) {
+      var barWorld = toNum(au.world, 1);
+      var worldSpeed = (barWorld === 3 && !w3DebuffRemoved) ? 0.70 : (barWorld >= 4 ? 0.50 : 1.0);
+      var barKey = String(au.costBar || '').split(' Bar')[0].toLowerCase();
+      if (barKey === 'earth-c137') barKey = 'earth-c-137';
+      if (bestOreTimeFactorByName[barKey] !== undefined) {
+        return bestOreTimeFactorByName[barKey];
+      }
+      var ore = oreByNameForEta[barKey];
+      if (!ore || ffFloorsForEta.length === 0) {
+        return 1 / worldSpeed;
+      }
+      var oreHp = Math.max(1, toNum(ore.hp, 1));
+      var hitsPerRock = Math.max(1, Math.ceil(oreHp / Math.max(1, unbuffedDmg)));
+      var bestRate = 0;
+      for (var fi = 0; fi < ffFloorsForEta.length; fi++) {
+        var ft = ffFloorsForEta[fi];
+        var fWorld = toNum(ft[1], 1);
+        if (fWorld > ctx.world) continue;
+        var weight = 0;
+        if (ft[2] === ore.id) weight = toNum(ft[4], 0);
+        else if (ft[3] === ore.id) weight = toNum(ft[5], 0);
+        if (weight <= 0) continue;
+        var fSpeedMult = Math.max(0.1, toNum(ft[11], 1));
+        var wMult = fWorld === 3 ? (w3DebuffRemoved ? 1.0 : 0.70) : (fWorld >= 4 ? 0.50 : 1.0);
+        var effRate = weight * fSpeedMult * wMult / hitsPerRock;
+        if (effRate > bestRate) bestRate = effRate;
+      }
+      var factor = bestRate > 0 ? Math.min(50, Math.max(0.5, 0.80 / bestRate)) : (1 / worldSpeed);
+      bestOreTimeFactorByName[barKey] = factor;
+      return factor;
     }
     function stepHours(au, lvNow, simSpLeft) {
       if (au.category === 'Skill' && au.spCost > 0) {
@@ -4595,10 +4630,12 @@
       if (au.id === 'store-pickaxe-dmg') {
         return 200 / gemsPerHr;
       }
+      // Note: catalog.obeliskPickaxe.upgrades has no exact per-level bar cost tables yet;
+      // scale base upgrade step duration by real best-floor spawn weight, floor speed mod,
+      // ore HP hits-per-rock, and world speed debuff (W3 -30% / W4 -50%).
       var baseStepHr = au.type === 'base_pickaxe' ? 0.85 : (au.maxLevel >= 50 ? 0.12 : 0.20);
       var growth = au.type === 'base_pickaxe' ? 1.55 : (au.maxLevel >= 50 ? 1.12 : 1.24);
-      var worldMult = getWorldBarTimeMult(toNum(au.world, 1));
-      return baseStepHr * Math.pow(growth, Math.max(0, lvNow - au.currentLevel)) * worldMult;
+      return baseStepHr * Math.pow(growth, Math.max(0, lvNow - au.currentLevel)) * getRealBarTimeFactor(au);
     }
 
     var includeGemPurchases = ctx.obeliskIncludeGems !== false;
