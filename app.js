@@ -5159,6 +5159,35 @@
             ])
           : null;
 
+      const idolCheckpoints = Array.isArray(r.idolCheckpoints) ? r.idolCheckpoints : [];
+      const readyCpCount = idolCheckpoints.filter((cp) => cp.status === 'ready').length;
+      const idolCheckpointsEl =
+        r.unlocked && idolCheckpoints.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'arch-idol-checkpoints-drawer', open: readyCpCount > 0 ? true : undefined }, [
+              el('summary', {
+                textContent: `🚦 When to Start Spending on Idols (${readyCpCount} ready)`,
+              }),
+              el(
+                'div',
+                { className: 'codes-drawer-list' },
+                idolCheckpoints.map((cp) =>
+                  el('div', { className: `code-row ${cp.status === 'done' ? 'is-redeemed' : ''}` }, [
+                    el('div', { className: 'code-row-body' }, [
+                      el('div', { className: 'code-row-head' }, [
+                        el('span', { className: 'code-pill', textContent: cp.title }),
+                        el('span', {
+                          className: `badge ${cp.status === 'ready' ? 'badge-world' : cp.status === 'done' ? 'badge-ob' : 'badge-muted'}`,
+                          textContent: cp.statusLabel,
+                        }),
+                      ]),
+                      el('div', { className: 'advisor-subbox-note', textContent: cp.detail }),
+                    ]),
+                  ])
+                )
+              ),
+            ])
+          : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-archaeology', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
@@ -5171,6 +5200,7 @@
             }),
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          idolCheckpointsEl,
           idolsDrawerEl,
           hasArchOverrides
             ? el('div', { className: 'advisor-card-actions' }, [

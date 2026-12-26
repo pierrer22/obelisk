@@ -5642,6 +5642,48 @@
       queue: queue,
       upgradeChecklist: upgradeChecklist,
       idolChecklist: idolChecklist,
+      idolCheckpoints: (function () {
+        var abilLv = getArchUpgradeLevel(ctx.manualState, { id: 'a0-unlock-ability', maxLevel: 3 });
+        var percLv = getArchUpgradeLevel(ctx.manualState, { id: 'a0-perception-buff', maxLevel: 5 });
+        var minosLv = getIdolCount(7);
+        var posLv = getIdolCount(9);
+        var nyxLv = getIdolCount(14);
+        var dioLv = getIdolCount(12);
+        var heraLv = getIdolCount(4);
+        var abilDone = abilLv >= 3;
+        return [
+          {
+            id: 'cp-abilities',
+            title: '1. Unlock Abilities (Lv 3/3) before Idols',
+            status: abilDone ? 'done' : 'waiting',
+            statusLabel: abilDone ? 'Done ✓' : ('Abilities ' + abilLv + '/3'),
+            detail: abilDone
+              ? 'Core Rare/Epic ability unlocks complete — safe to spend fragments on early Idols.'
+              : 'Hold Rare & Epic fragments until Unlock New Ability reaches Lv 3/3.'
+          },
+          {
+            id: 'cp-minos',
+            title: '2. Start Rare Idols → Minos (5/5)',
+            status: minosLv >= 5 ? 'done' : (abilDone && ctx.obeliskLevel >= 37 ? 'ready' : 'waiting'),
+            statusLabel: minosLv >= 5 ? 'Done ✓' : (abilDone && ctx.obeliskLevel >= 37 ? 'Ready now' : ('Minos ' + minosLv + '/5')),
+            detail: 'Permanent Gem Upgrade Cap +1 (OB 37+ / A0 Lv 55 priority). Perception is at Lv ' + percLv + '/5 — grab Lv 1–2 if still pushing stages, then prioritize Minos.'
+          },
+          {
+            id: 'cp-poseidon',
+            title: '3. Fishing Rare Idol → Poseidon (20/20)',
+            status: posLv >= 20 ? 'done' : (minosLv >= 5 && ctx.obeliskLevel >= 37 ? 'ready' : 'waiting'),
+            statusLabel: posLv >= 20 ? 'Done ✓' : (minosLv >= 5 && ctx.obeliskLevel >= 37 ? 'Ready now' : ('Poseidon ' + posLv + '/20')),
+            detail: 'Unlocks +166% Fishing Drone Power with Poly Guppy (Dock 4 Slow Method). Best started after Minos 5/5.'
+          },
+          {
+            id: 'cp-dionysus',
+            title: '4. Epic Idol → Dionysus (5/5, Void Gr 15)',
+            status: dioLv >= 5 ? 'done' : (voidFuelGrade >= 15 && abilDone ? 'ready' : 'waiting'),
+            statusLabel: dioLv >= 5 ? 'Done ✓' : (voidFuelGrade >= 15 ? 'Ready now' : ('Void Gr ' + voidFuelGrade + '/15')),
+            detail: 'Coal Upgrade & Drone Grade Cap +1. Requires Grade 15 Void Drone — level Nyx (' + nyxLv + '/20) & gild Void card first. Common filler: Hera (' + heraLv + '/3).'
+          }
+        ];
+      })(),
       nextByRarity: nextByRarity,
       visibleRarities: visibleRarities,
       levelOrder: {
