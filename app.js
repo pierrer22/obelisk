@@ -5655,7 +5655,13 @@
         state.manualState = { ownedGems: {}, ownedGemsAtImport: {}, ownedSkills: {}, ownedArchUpgrades: {}, levelOverrides: {} };
       }
       state.manualState.ownedGemsAtImport = { ...(state.manualState.ownedGems || {}) };
-      state.manualState.levelOverrides = {};
+      const prevArchUpgrades =
+        state.manualState.levelOverrides &&
+        typeof state.manualState.levelOverrides.archUpgrades === 'object' &&
+        state.manualState.levelOverrides.archUpgrades !== null
+          ? { ...state.manualState.levelOverrides.archUpgrades }
+          : null;
+      state.manualState.levelOverrides = prevArchUpgrades ? { archUpgrades: prevArchUpgrades } : {};
       if (state.platStrat) {
         state.platStrat = { ...state.platStrat, droneConfig: null };
       }
