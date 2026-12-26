@@ -3169,6 +3169,7 @@
               ]),
               renderExplicitNextBox(r.nextAction, r.cost, r.reason),
               buildGemActions(),
+              remainingCardGildsEl,
               manualGemUndoDrawerEl,
               gemIncomeEl,
               priorityBannerEl,
