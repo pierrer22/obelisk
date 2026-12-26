@@ -1623,7 +1623,7 @@
       { id: 'bomb', name: 'Bomb Cards (Remaining)', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Speeds up bomb cycles & clears (after Cherry/Battery/D20/Gem).' },
       { id: 'drone', name: 'Drone Cards (Remaining)', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Boosts Void, Chain, Elixir, Veinseeker & Frogger uptime/yield.' },
       { id: 'vein', name: 'Vein Cards', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Directly accelerates Stargazing & Construct Statue/Monument goals.' },
-      { id: 'star', name: 'Star Cards', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Improves star clear speed, SS income, and passive star bonuses.' },
+      { id: 'star', name: 'Star Cards', costLabel: '1,000 Gems ea', minWorld: 1, reason: 'Improves star clear speed, SS income, and passive star bonuses.' },
       { id: 'pet', name: 'Pet Cards (Remaining)', costLabel: '1,500 Gems ea', minWorld: 1, reason: 'Boosts pet levels & quest rewards (after Whale/Duck/Penguin).' },
       {
         id: 'fishing',
