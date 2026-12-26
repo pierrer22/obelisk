@@ -3077,14 +3077,20 @@
                         checked: row.done,
                         onChange: () => toggleManualOwned('ownedGems', row.toggleId, row.name),
                       }),
-                      el('div', { className: 'code-row-main' }, [
-                        el('div', { className: 'code-row-top' }, [
-                          el('strong', { textContent: `${row.order}. ${row.name}` }),
-                          el('span', { className: 'meta-pill', textContent: row.progressLabel || row.costLabel }),
+                      el('div', { className: 'code-row-body' }, [
+                        el('div', { className: 'code-row-head' }, [
+                          el('span', { className: 'code-pill', textContent: `${row.order}. ${row.name}` }),
+                          el('span', {
+                            className: `badge ${row.progressLabel ? 'badge-world' : 'badge-muted'}`,
+                            textContent: row.progressLabel || row.costLabel,
+                          }),
+                          !row.unlocked
+                            ? el('span', { className: 'badge badge-priority-optional', textContent: 'World 4' })
+                            : null,
                         ]),
                         el('div', {
-                          className: 'code-row-reward',
-                          textContent: row.unlocked ? row.reason : `Locked (World 4) • ${row.reason}`,
+                          className: 'advisor-subbox-note',
+                          textContent: row.reason,
                         }),
                       ]),
                     ])
