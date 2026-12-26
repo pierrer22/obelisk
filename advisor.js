@@ -4098,6 +4098,16 @@
     }
 
     // Super Star upgrades (only genuinely unlocked ones)
+    var ssWeights = { 0: 1.3, 1: 1.2, 2: 1.0, 3: 1.4, 4: 2.5 };
+    function estimateSsCost(costNote, curLv) {
+      if (!costNote) return null;
+      var m = String(costNote).match(/Base\s+([\d,]+(?:\.\d+)?)\s*SS,\s*([\d.]+)x/i);
+      if (!m) return null;
+      var base = parseFloat(m[1].replace(/,/g, ''));
+      var scale = parseFloat(m[2]);
+      if (!Number.isFinite(base) || !Number.isFinite(scale)) return null;
+      return Math.round(base * Math.pow(scale, curLv));
+    }
     var unmaxedSS = [];
     for (var j = 0; j < ssUpgrades.length; j++) {
       var s = ssUpgrades[j];
@@ -4107,6 +4117,8 @@
         var prevReq = toNum(s.unlockPrevLevel, 0);
         var prevCur = s.index > 0 ? (ctx.statsLower ? toNum(ssArr[s.index - 1], 0) : toNum(sgSsOv[s.index - 1], 0)) : 999;
         if (telescopeLv >= sTReq && prevCur >= prevReq) {
+          var estCost = estimateSsCost(s.costNote, sCur);
+          var rawCostNote = s.costNote || 'Super Stars';
           unmaxedSS.push({
             index: s.index,
             id: s.id,
@@ -4114,14 +4126,22 @@
             currentLevel: sCur,
             maxLevel: s.maxLevel,
             priorityRank: toNum(s.priorityRank, 99),
-            costNote: s.costNote || 'Super Stars',
+            nextCost: estCost,
+            costNote: estCost !== null ? ('~' + formatCompactNumber(estCost) + ' SS • ' + rawCostNote) : rawCostNote,
             effect: s.effect || '',
             reason: s.reason || ''
           });
         }
       }
     }
-    unmaxedSS.sort(function (a, b) { return a.priorityRank - b.priorityRank; });
+    unmaxedSS.sort(function (a, b) {
+      if (a.index <= 4 && b.index <= 4 && a.nextCost !== null && b.nextCost !== null) {
+        var sa = a.nextCost / (ssWeights[a.index] || 1.0);
+        var sb = b.nextCost / (ssWeights[b.index] || 1.0);
+        if (sa !== sb) return sa - sb;
+      }
+      return a.priorityRank - b.priorityRank;
+    });
 
     // If Base Game Speed (index 4) is still locked, prioritize the highest unlocked prereq in 0..3 with cur < 5
     var nextSuperStar = unmaxedSS.length > 0 ? unmaxedSS[0] : null;
