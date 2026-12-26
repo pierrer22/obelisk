@@ -6239,5 +6239,16 @@
   loadState();
   applyTheme();
   bindEvents();
+  const backToTopBtn = $('btn-back-to-top');
+  if (backToTopBtn) {
+    const syncBackToTop = () => {
+      backToTopBtn.hidden = window.scrollY < 300;
+    };
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    window.addEventListener('scroll', syncBackToTop, { passive: true });
+    syncBackToTop();
+  }
   init();
 })();
