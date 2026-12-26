@@ -1717,43 +1717,6 @@
     renderAll();
   }
 
-  function toggleDroneFueled(key, checked, droneOptions) {
-    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
-    base.fueled[key] = Boolean(checked);
-    state.platStrat = { ...state.platStrat, droneConfig: base };
-    saveState();
-    renderAll();
-  }
-
-  function setDroneFuelGrade(key, grade, droneOptions) {
-    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
-    base.grades[key] = Math.max(0, Math.min(50, Math.floor(Number(grade) || 0)));
-    state.platStrat = { ...state.platStrat, droneConfig: base };
-    saveState();
-    renderAll();
-  }
-
-  function applyDronePreset(preset, droneOptions) {
-    if (preset === 'save') {
-      state.platStrat = { ...state.platStrat, droneConfig: null };
-      saveState();
-      renderAll();
-      showToast('Drone config synced to imported save.');
-      return;
-    }
-    const base = buildCurrentDroneConfigSnapshot(droneOptions);
-    for (const k of Object.keys(base.fueled)) base.fueled[k] = false;
-    if (preset === 'elixir') {
-      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
-    } else if (preset === 'plat') {
-      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
-      if (Object.prototype.hasOwnProperty.call(base.fueled, 'void')) base.fueled.void = true;
-    }
-    state.platStrat = { ...state.platStrat, droneConfig: base };
-    saveState();
-    renderAll();
-  }
-
   function togglePlatCoreLootbugs(checked) {
     const cur = normalizeLootbugBuys(state.platStrat.lootbugBuys, state.platStrat.spendLootbugs);
     const next = { ...cur, ore2x: Boolean(checked), bomb10x: Boolean(checked) };
@@ -1762,43 +1725,6 @@
       lootbugBuys: next,
       spendLootbugs: Object.values(next).some(Boolean),
     };
-    saveState();
-    renderAll();
-  }
-
-  function toggleDroneFueled(key, checked, droneOptions) {
-    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
-    base.fueled[key] = Boolean(checked);
-    state.platStrat = { ...state.platStrat, droneConfig: base };
-    saveState();
-    renderAll();
-  }
-
-  function setDroneFuelGrade(key, grade, droneOptions) {
-    const base = normalizeDroneConfig(state.platStrat.droneConfig) || buildCurrentDroneConfigSnapshot(droneOptions);
-    base.grades[key] = Math.max(0, Math.min(50, Math.floor(Number(grade) || 0)));
-    state.platStrat = { ...state.platStrat, droneConfig: base };
-    saveState();
-    renderAll();
-  }
-
-  function applyDronePreset(preset, droneOptions) {
-    if (preset === 'save') {
-      state.platStrat = { ...state.platStrat, droneConfig: null };
-      saveState();
-      renderAll();
-      showToast('Drone config synced to imported save.');
-      return;
-    }
-    const base = buildCurrentDroneConfigSnapshot(droneOptions);
-    for (const k of Object.keys(base.fueled)) base.fueled[k] = false;
-    if (preset === 'elixir') {
-      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
-    } else if (preset === 'plat') {
-      if (Object.prototype.hasOwnProperty.call(base.fueled, 'elixir')) base.fueled.elixir = true;
-      if (Object.prototype.hasOwnProperty.call(base.fueled, 'void')) base.fueled.void = true;
-    }
-    state.platStrat = { ...state.platStrat, droneConfig: base };
     saveState();
     renderAll();
   }
