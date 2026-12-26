@@ -4578,6 +4578,12 @@
       itemReadinessStatus = 'Not enough with all items (' + formatSci(dmgAllItems) + ' vs ' + formatSci(effArmor) + ' armor): need ' + multNeededPierceWithAllItems.toFixed(2) + 'x to pierce (' + multNeededWithAllItems.toFixed(2) + 'x for 1-fight kill)';
     }
 
+    var w3DebuffRemoved = toNum(toArray(s.fishing_notices_array)[14], 0) >= 1;
+    function getWorldBarTimeMult(barWorld) {
+      if (barWorld === 3 && !w3DebuffRemoved) return 1 / 0.70; // W3 -30% game speed debuff
+      if (barWorld >= 4) return 1 / 0.50; // Conservative W4 speed debuff penalty
+      return 1;
+    }
     function stepHours(au, lvNow, simSpLeft) {
       if (au.category === 'Skill' && au.spCost > 0) {
         var spLeft = Math.max(0, au.spCost - Math.max(0, toNum(simSpLeft, 0)));
@@ -4591,7 +4597,8 @@
       }
       var baseStepHr = au.type === 'base_pickaxe' ? 0.85 : (au.maxLevel >= 50 ? 0.12 : 0.20);
       var growth = au.type === 'base_pickaxe' ? 1.55 : (au.maxLevel >= 50 ? 1.12 : 1.24);
-      return baseStepHr * Math.pow(growth, Math.max(0, lvNow - au.currentLevel));
+      var worldMult = getWorldBarTimeMult(toNum(au.world, 1));
+      return baseStepHr * Math.pow(growth, Math.max(0, lvNow - au.currentLevel)) * worldMult;
     }
 
     var includeGemPurchases = ctx.obeliskIncludeGems !== false;
