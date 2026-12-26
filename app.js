@@ -5204,6 +5204,32 @@
       const topObefishUpg = rankedUpgrades.length > 0 ? rankedUpgrades[0] : null;
       const rankedEnhances = Array.isArray(r.obefishRankedEnhances) ? r.obefishRankedEnhances : [];
 
+      const checkOffFishingUpgrade = (row) => {
+        captureUndoSnapshot();
+        if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') {
+          state.manualState.levelOverrides = {};
+        }
+        const lo = state.manualState.levelOverrides;
+        if (!lo.fishingUpgrades || typeof lo.fishingUpgrades !== 'object') lo.fishingUpgrades = {};
+        lo.fishingUpgrades[String(row.index)] = row.currentLevel + 1;
+        let deductNote = '';
+        if (row.fishIndex !== undefined && row.fishCost > 0 && lo.fishOwned && typeof lo.fishOwned === 'object') {
+          const prevOwned = Math.max(0, Math.floor(Number(lo.fishOwned[String(row.fishIndex)]) || 0));
+          if (prevOwned > 0) {
+            const nextOwned = Math.max(0, prevOwned - Math.floor(Number(row.fishCost) || 0));
+            if (nextOwned > 0) {
+              lo.fishOwned[String(row.fishIndex)] = nextOwned;
+            } else {
+              delete lo.fishOwned[String(row.fishIndex)];
+            }
+            deductNote = ` (−${formatCompactNumber(Math.min(prevOwned, row.fishCost))} ${row.fishName})`;
+          }
+        }
+        saveState();
+        renderAll();
+        showToast(`Checked off: ${row.name} Lv ${row.currentLevel + 1}${deductNote}`, true);
+      };
+
       const topObefishBox =
         r.unlocked && topObefishUpg
           ? el('div', { className: 'obefish-top-callout' }, [
@@ -5213,13 +5239,7 @@
                   type: 'button',
                   className: 'upgrade-check-btn',
                   textContent: '✓ +1 Lv',
-                  onClick: () =>
-                    setLevelOverride(
-                      'fishingUpgrades',
-                      topObefishUpg.index,
-                      topObefishUpg.currentLevel + 1,
-                      `${topObefishUpg.name} Lv ${topObefishUpg.currentLevel + 1}`
-                    ),
+                  onClick: () => checkOffFishingUpgrade(topObefishUpg),
                 }),
               ]),
               el('div', {
@@ -5349,13 +5369,7 @@
                           className: 'upgrade-check-btn',
                           textContent: '+1',
                           title: `Mark ${row.name} Lv ${row.currentLevel + 1}`,
-                          onClick: () =>
-                            setLevelOverride(
-                              'fishingUpgrades',
-                              row.index,
-                              row.currentLevel + 1,
-                              `${row.name} Lv ${row.currentLevel + 1}`
-                            ),
+                          onClick: () => checkOffFishingUpgrade(row),
                         }),
                       ]),
                     ])
