@@ -1932,9 +1932,15 @@ select {
 }
 
 .arch-rarity-badge.is-rare {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
+  background: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.38);
+  color: #4ade80;
+}
+
+[data-theme="light"] .arch-rarity-badge.is-rare {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.38);
+  color: #15803d;
 }
 
 .arch-rarity-badge.is-epic {
