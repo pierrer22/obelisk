@@ -1511,15 +1511,25 @@
     var miscObtainedCount = 0;
     var miscGildedHighCount = 0;
     var miscGildedPolyCount = 0;
+    var fishUpgsForMisc = ctx.statsLower ? toArray(ctx.statsLower.fishing_upgrades_array) : null;
+    var hasDock2 = fishUpgsForMisc ? toNum(fishUpgsForMisc[2], 0) >= 1 : (ctx.obeliskLevel >= 39);
     for (var mci = 0; mci < miscList.length; mci++) {
       var mc = miscList[mci];
       var mcMinOb = toNum(mc.minObelisk, 15);
       var mcMinW = toNum(mc.minWorld, 1);
       var mcUnlocked = (ctx.obeliskLevel >= mcMinOb) && (ctx.world >= mcMinW);
+      if (mc.id === 'fishing-rod' && !hasDock2) mcUnlocked = false;
       var obtainToggleId = 'misc-obtain-' + mc.id;
       var gildToggleId = 'misc-gild-' + mc.id;
-      var mcObtained = Boolean(ownedGems[obtainToggleId] || (mc.id === 'code' && ownedGems['code-ob15-misc-card']));
-      var mcGilded = Boolean(ownedGems[gildToggleId]);
+      var mcObtained = Boolean(
+        ownedGems[obtainToggleId] ||
+        (mc.id === 'code' && (ownedGems['code-ob15-misc-card'] || ctx.checkedSet.has('code-ob15-misc-card')))
+      );
+      var mcGilded = Boolean(
+        ownedGems[gildToggleId] ||
+        (mc.id === 'store' && (ownedGems['gild-store-misc-card'] || ctx.checkedSet.has('gild-store-misc-card'))) ||
+        (mc.id === 'relic' && (ownedGems['gild-relic-misc-card'] || ctx.checkedSet.has('gild-relic-misc-card')))
+      );
       var mcGemMeta = miscGildGemIncomeMeta[mc.id] || { rank: 50, tag: '', note: '' };
       var mcRow = {
         id: mc.id,

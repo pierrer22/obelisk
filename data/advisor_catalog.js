@@ -14689,7 +14689,7 @@ window.IOM_ADVISOR_CATALOG = {
       {
         "id": "lute",
         "name": "Lute",
-        "minObelisk": 60,
+        "minObelisk": 64,
         "minWorld": 4,
         "requiresLabel": "World 4",
         "howToObtain": "Wonderland Zone (F103–108), tap Bunny",
@@ -14704,7 +14704,7 @@ window.IOM_ADVISOR_CATALOG = {
       {
         "id": "cookie-clicker",
         "name": "Cookie Clicker",
-        "minObelisk": 60,
+        "minObelisk": 64,
         "minWorld": 4,
         "requiresLabel": "World 4",
         "howToObtain": "Candyland Zone, tap \"IOM\" Cookie beside Relic bar",

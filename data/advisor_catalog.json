@@ -14689,7 +14689,7 @@
       {
         "id": "lute",
         "name": "Lute",
-        "minObelisk": 60,
+        "minObelisk": 64,
         "minWorld": 4,
         "requiresLabel": "World 4",
         "howToObtain": "Wonderland Zone (F103\u2013108), tap Bunny",
@@ -14704,7 +14704,7 @@
       {
         "id": "cookie-clicker",
         "name": "Cookie Clicker",
-        "minObelisk": 60,
+        "minObelisk": 64,
         "minWorld": 4,
         "requiresLabel": "World 4",
         "howToObtain": "Candyland Zone, tap \"IOM\" Cookie beside Relic bar",
