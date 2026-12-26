@@ -3055,7 +3055,7 @@
       }
       const rcgs = r.remainingCardGildsSummary;
       const remainingCardGildsEl =
-        rcgs && Array.isArray(rcgs.rows) && rcgs.rows.length > 0 && (rcgs.isActiveStep || rcgs.doneCount > 0)
+        rcgs && Array.isArray(rcgs.rows) && rcgs.rows.length > 0
           ? el(
               'details',
               {
