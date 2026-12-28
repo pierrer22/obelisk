@@ -144,6 +144,7 @@
     archSimExtActiveOnly: false,
     archSimExtShowUnused: false,
     archSimIntActiveOnly: false,
+    archSimIntShowLocked: false,
     archSimOpenDrawers: {
       main: false,
       assumptions: false,
@@ -5051,6 +5052,7 @@
                   onChange: (ev) => {
                     cfg.currentMaxFloor = Math.max(1, Math.floor(Number(ev.target.value) || 1));
                     persistCfg();
+                    renderAll();
                   },
                 }),
               ]),
@@ -5567,6 +5569,16 @@
               for (const cu of catArchUpgrades) {
                 if (cu && cu.id) catUpgradeById.set(cu.id, cu);
               }
+              const maxFloor = Math.max(1, Number(cfg.currentMaxFloor) || 1);
+              const isUpgradeLocked = (up) => {
+                const ascLocked = Boolean(up.minAsc && cfg.ascension < up.minAsc);
+                const floorLocked = Boolean(up.minFloor && maxFloor < up.minFloor);
+                return { ascLocked, floorLocked, locked: ascLocked || floorLocked };
+              };
+              const hiddenLockedTotal = bridge.INTERNAL_UPGRADE_DEFS.filter((u) => {
+                const cur = Number(cfg.upgradeLevels[u.row]) || 0;
+                return isUpgradeLocked(u).locked && cur === 0;
+              }).length;
               const activeTotal = bridge.INTERNAL_UPGRADE_DEFS.filter(
                 (u) => (Number(cfg.upgradeLevels[u.row]) || 0) > 0
               ).length;
@@ -5577,16 +5589,24 @@
                   const activeInGroup = allInGroup.filter(
                     (u) => (Number(cfg.upgradeLevels[u.row]) || 0) > 0
                   ).length;
-                  const visibleDefs = state.archSimIntActiveOnly
-                    ? allInGroup.filter((u) => (Number(cfg.upgradeLevels[u.row]) || 0) > 0)
-                    : allInGroup;
-                  if (visibleDefs.length === 0 && state.archSimIntActiveOnly) return null;
+                  const lockedHiddenInGroup = allInGroup.filter((u) => {
+                    const cur = Number(cfg.upgradeLevels[u.row]) || 0;
+                    return isUpgradeLocked(u).locked && cur === 0;
+                  }).length;
+                  const visibleDefs = allInGroup.filter((u) => {
+                    const cur = Number(cfg.upgradeLevels[u.row]) || 0;
+                    if (state.archSimIntActiveOnly && cur === 0) return false;
+                    if (!state.archSimIntShowLocked && isUpgradeLocked(u).locked && cur === 0) return false;
+                    return true;
+                  });
+                  if (visibleDefs.length === 0 && !state.archSimIntShowLocked) return null;
 
                   const groupLocked = grp.minAsc && cfg.ascension < grp.minAsc;
                   const isFragGroup = grp.id === 'a0' || grp.id === 'a1' || grp.id === 'a2';
                   const groupAllMaxed =
                     isFragGroup &&
-                    allInGroup.every((u) => (Number(cfg.upgradeLevels[u.row]) || 0) >= u.max);
+                    visibleDefs.length > 0 &&
+                    visibleDefs.every((u) => (Number(cfg.upgradeLevels[u.row]) || 0) >= u.max);
                   return el('div', { className: 'arch-ext-group' }, [
                     el('div', { className: 'arch-ext-group-head' }, [
                       el('span', { textContent: grp.title }),
@@ -5596,15 +5616,15 @@
                               className: 'arch-ext-src-badge is-locked',
                               textContent: `Locked (A${grp.minAsc}+)`,
                             })
-                          : isFragGroup
+                          : isFragGroup && visibleDefs.length > 0
                           ? el('button', {
                               type: 'button',
                               className: 'arch-stepper-btn is-max',
                               textContent: 'Max All',
                               disabled: groupAllMaxed,
-                              title: `Set all ${grp.id.toUpperCase()} fragment upgrades to max`,
+                              title: `Set all visible ${grp.id.toUpperCase()} fragment upgrades to max`,
                               onClick: () => {
-                                for (const u of allInGroup) {
+                                for (const u of visibleDefs) {
                                   cfg.upgradeLevels[u.row] = u.max;
                                 }
                                 persistCfg();
@@ -5614,7 +5634,10 @@
                           : null,
                         el('span', {
                           className: 'badge badge-muted',
-                          textContent: `${activeInGroup}/${allInGroup.length} active`,
+                          textContent:
+                            !state.archSimIntShowLocked && lockedHiddenInGroup > 0
+                              ? `${activeInGroup}/${allInGroup.length} · ${lockedHiddenInGroup} locked`
+                              : `${activeInGroup}/${allInGroup.length} active`,
                         }),
                       ]),
                     ]),
@@ -5623,7 +5646,8 @@
                       { className: 'arch-ext-list' },
                       visibleDefs.map((up) => {
                         const curVal = Number(cfg.upgradeLevels[up.row]) || 0;
-                        const isLocked = up.minAsc && cfg.ascension < up.minAsc;
+                        const lockInfo = isUpgradeLocked(up);
+                        const isLocked = lockInfo.locked;
                         const effCap = up.dynamicCap
                           ? Math.min(up.max, (Number(cfg.archLevel) || 0) + 4)
                           : up.max;
@@ -5703,10 +5727,16 @@
                                   })
                                 : null,
                               el('span', { className: 'arch-ext-row-tag', textContent: `R${up.row}` }),
-                              isLocked
+                              lockInfo.ascLocked
                                 ? el('span', {
                                     className: 'arch-ext-src-badge is-locked',
                                     textContent: `Locked (A${up.minAsc}+)`,
+                                  })
+                                : null,
+                              lockInfo.floorLocked
+                                ? el('span', {
+                                    className: 'arch-ext-src-badge is-locked',
+                                    textContent: `Floor ${up.minFloor}+`,
                                   })
                                 : null,
                             ]),
@@ -5739,7 +5769,10 @@
                 },
                 [
                   el('summary', {
-                    textContent: `🔧 Internal Upgrades (${activeTotal}/${bridge.INTERNAL_UPGRADE_DEFS.length} active · 51/51 synced)`,
+                    textContent:
+                      !state.archSimIntShowLocked && hiddenLockedTotal > 0
+                        ? `🔧 Internal Upgrades (${activeTotal}/${bridge.INTERNAL_UPGRADE_DEFS.length - hiddenLockedTotal} unlocked · ${hiddenLockedTotal} hidden)`
+                        : `🔧 Internal Upgrades (${activeTotal}/${bridge.INTERNAL_UPGRADE_DEFS.length} active · 51/51 synced)`,
                   }),
                 el('div', { className: 'arch-sim-drawer-body' }, [
                   el('div', { className: 'arch-ext-toolbar' }, [
@@ -5755,6 +5788,21 @@
                         }),
                         el('span', { textContent: 'Hide 0 / active only' }),
                       ]),
+                      hiddenLockedTotal > 0 || state.archSimIntShowLocked
+                        ? el('label', {}, [
+                            el('input', {
+                              type: 'checkbox',
+                              checked: Boolean(state.archSimIntShowLocked),
+                              onChange: (ev) => {
+                                state.archSimIntShowLocked = Boolean(ev.target.checked);
+                                renderAll();
+                              },
+                            }),
+                            el('span', {
+                              textContent: `Show locked (${hiddenLockedTotal})`,
+                            }),
+                          ])
+                        : null,
                     ]),
                     el('button', {
                       type: 'button',
