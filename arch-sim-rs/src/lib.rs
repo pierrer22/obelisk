@@ -51,7 +51,7 @@ pub struct ArchStateInput {
     pub upgrade_levels: [u32; NUM_UPGRADES],
     pub external_levels: [i32; NUM_EXTERNALS],
     pub cards: [u32; NUM_BLOCKS],
-    pub reserved: u32,
+    pub sim_flags: u32, // bit0 = hold_quake_full_floor
     pub frag_weights: [f64; NUM_RARITIES],
 }
 
@@ -86,7 +86,7 @@ impl ArchStateInput {
             upgrade_levels: [0; NUM_UPGRADES],
             external_levels: [0; NUM_EXTERNALS],
             cards: [0; NUM_BLOCKS],
-            reserved: 0,
+            sim_flags: 0,
             frag_weights: [0.0; NUM_RARITIES],
         }
     }
@@ -119,6 +119,7 @@ impl ArchStateInput {
             afk_auto_tap: self.afk_auto_tap != 0,
             gm_quirks_enabled: self.gm_quirks_enabled != 0,
             fixed_skill_tick_order: self.fixed_skill_tick_order != 0,
+            hold_quake_full_floor: (self.sim_flags & 1) != 0,
             pre_asc1_geoduck_cap: geoduck_cap,
             base_stats: self.base_stats,
             upgrade_levels: self.upgrade_levels,
@@ -697,10 +698,66 @@ mod tests {
         assert_eq!(t1.floor_count, t2.floor_count);
         assert_eq!(t1.event_count, t2.event_count);
         assert_eq!(t1.final_floor, t2.final_floor);
+        let mut saw_t1 = false;
+        let mut saw_higher_tier = false;
+        for f in 0..(t1.floor_count as usize) {
+            let fl = &t1.floors[f];
+            for s in 0..NUM_SLOTS {
+                if fl.rarities[s] != 255 {
+                    let tier0 = (fl.mod_masks[s] >> 4) & 0x03;
+                    assert!(tier0 <= 3);
+                    if fl.floor_num == 1 {
+                        assert_eq!(tier0, 0, "Floor 1 blocks must be Tier 1 (tier0 == 0)");
+                        saw_t1 = true;
+                    } else if tier0 >= 1 {
+                        saw_higher_tier = true;
+                    }
+                }
+            }
+        }
+        assert!(saw_t1, "Expected at least one Tier 1 block on Floor 1");
+        assert!(saw_higher_tier || t1.final_floor < 12, "Expected Tier 2+ block on floor >= 12");
         for i in 0..(t1.event_count as usize) {
             assert!(t1.events[i].slot < NUM_SLOTS as u8);
             assert_eq!(t1.events[i].kind, t2.events[i].kind);
             assert_eq!(t1.events[i].value, t2.events[i].value);
+        }
+    }
+
+    #[test]
+    fn hold_quake_only_casts_on_full_24_block_floors() {
+        let mut p = sample_late_game_input();
+        p.hold_quake_full_floor = true;
+        let mut tr = Box::new(ArchTraceOutput::zeroed());
+        run_trace(&p, 777, 200, 100_000, &mut tr);
+
+        assert!(tr.floor_count > 0);
+        let mut quake_casts = 0u32;
+        for i in 0..(tr.event_count as usize) {
+            let ev = &tr.events[i];
+            if ev.kind == trace::EV_SKILL_CAST && (ev.value - 3.0).abs() < 0.01 {
+                let fl = &tr.floors[ev.floor_idx as usize];
+                let block_count = fl.rarities.iter().filter(|&&r| r != 255).count();
+                assert_eq!(
+                    block_count, NUM_SLOTS,
+                    "Quake cast on floor {} with only {} blocks!",
+                    ev.floor, block_count
+                );
+                quake_casts += 1;
+            }
+        }
+        // Sanity check: boss floor 11 has 24 blocks, so if reached Quake casts at least once;
+        // regardless, compare against hold=false which casts immediately on floor 1 (<24 blocks).
+        let mut p_off = p.clone();
+        p_off.hold_quake_full_floor = false;
+        let mut tr_off = Box::new(ArchTraceOutput::zeroed());
+        run_trace(&p_off, 777, 200, 100_000, &mut tr_off);
+        let first_quake_off = (0..(tr_off.event_count as usize))
+            .find(|&i| tr_off.events[i].kind == trace::EV_SKILL_CAST && (tr_off.events[i].value - 3.0).abs() < 0.01)
+            .map(|i| tr_off.events[i].floor);
+        assert_eq!(first_quake_off, Some(1));
+        if tr.final_floor >= 11 {
+            assert!(quake_casts > 0, "Expected Quake to fire on a 24-block floor once reached");
         }
     }
 }

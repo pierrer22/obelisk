@@ -145,6 +145,7 @@ impl TraceSkills {
         &mut self,
         dt: f64,
         stats: &DerivedStats,
+        allow_quake: bool,
         rng: &mut Rng,
         casts: &mut [u8; 3],
     ) -> f64 {
@@ -189,7 +190,7 @@ impl TraceSkills {
             }
         }
 
-        if stats.auto_quake {
+        if stats.auto_quake && allow_quake {
             let mut chain = 0;
             while self.quake_cd <= 0.0 && chain < 100 {
                 self.quake_charges += stats.quake_attacks as i32;
@@ -297,6 +298,8 @@ pub fn run_trace(
         }
 
         let mut floor = generate_floor(current_floor_id, input, &stats, &mut rng);
+        let floor_block_count = floor.grid.iter().filter(|s| s.is_some()).count();
+        let allow_quake = !input.hold_quake_full_floor || floor_block_count == NUM_SLOTS;
         out.final_floor = current_floor_id;
         let gleaming = floor.gleaming_multi > 1.0001;
         let is_boss = get_boss_floor(current_floor_id, input.asc2_unlocked).is_some();
@@ -371,7 +374,7 @@ pub fn run_trace(
 
                 let mut casts = [0u8; 3];
                 let (is_enrage, mut flurry_sta) = if input.fixed_skill_tick_order {
-                    let sr = skills.tick(time_passed, &stats, &mut rng, &mut casts);
+                    let sr = skills.tick(time_passed, &stats, allow_quake, &mut rng, &mut casts);
                     (skills.enrage_charges > 0, sr)
                 } else {
                     (skills.enrage_charges > 0, 0.0)
@@ -435,7 +438,7 @@ pub fn run_trace(
                 }
 
                 if !input.fixed_skill_tick_order {
-                    flurry_sta = skills.tick(time_passed, &stats, &mut rng, &mut casts);
+                    flurry_sta = skills.tick(time_passed, &stats, allow_quake, &mut rng, &mut casts);
                     for (ci, &did_cast) in casts.iter().enumerate() {
                         if did_cast != 0 {
                             out.push_event(ArchTraceEvent {

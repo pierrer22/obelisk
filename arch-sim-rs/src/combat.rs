@@ -131,7 +131,7 @@ struct SkillState {
 }
 
 impl SkillState {
-    fn tick(&mut self, dt: f64, stats: &DerivedStats, rng: &mut Rng) -> f64 {
+    fn tick(&mut self, dt: f64, stats: &DerivedStats, allow_quake: bool, rng: &mut Rng) -> f64 {
         let mut sta_restored = 0.0;
 
         if self.enrage_cd > 0.0 { self.enrage_cd -= dt; }
@@ -172,7 +172,7 @@ impl SkillState {
             }
         }
 
-        if stats.auto_quake {
+        if stats.auto_quake && allow_quake {
             let mut chain = 0;
             while self.quake_cd <= 0.0 && chain < 100 {
                 self.quake_charges += stats.quake_attacks as i32;
@@ -308,6 +308,8 @@ pub fn run_single_simulation(
         }
 
         let mut floor = generate_floor(current_floor_id, input, stats, rng);
+        let floor_block_count = floor.grid.iter().filter(|s| s.is_some()).count();
+        let allow_quake = !input.hold_quake_full_floor || floor_block_count == NUM_SLOTS;
         res.highest_floor = current_floor_id;
 
         for pos in 0..NUM_SLOTS {
@@ -347,7 +349,7 @@ pub fn run_single_simulation(
 
                 // Optional fix: tick skills before reading active flags (removes 1-hit lag).
                 let (is_enrage, mut flurry_sta_restored) = if input.fixed_skill_tick_order {
-                    let sr = skills.tick(time_passed, stats, rng);
+                    let sr = skills.tick(time_passed, stats, allow_quake, rng);
                     (skills.enrage_charges > 0, sr)
                 } else {
                     (is_enrage_pre, 0.0)
@@ -397,7 +399,7 @@ pub fn run_single_simulation(
 
                 // Legacy GM-lag ordering ticks skills here (after crosshair, before melee).
                 if !input.fixed_skill_tick_order {
-                    flurry_sta_restored = skills.tick(time_passed, stats, rng);
+                    flurry_sta_restored = skills.tick(time_passed, stats, allow_quake, rng);
                 }
                 if flurry_sta_restored > 0.0 {
                     let gain = (stats.max_sta - stamina).max(0.0).min(flurry_sta_restored);

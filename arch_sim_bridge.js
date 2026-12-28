@@ -597,6 +597,7 @@
       afkAutoTap: true,
       gmQuirksEnabled: true,
       fixedSkillTickOrder: true,
+      holdQuakeFullFloor: false,
       optTarget: 1, // default XP/min
       optRunsPerEval: 100,
       archAbilityInfernalBonus: 0,
@@ -632,6 +633,7 @@
     base.afkAutoTap = raw.afkAutoTap !== false;
     base.gmQuirksEnabled = raw.gmQuirksEnabled !== false;
     base.fixedSkillTickOrder = raw.fixedSkillTickOrder !== false;
+    base.holdQuakeFullFloor = Boolean(raw.holdQuakeFullFloor);
     base.optTarget = Math.max(0, Math.min(15, Math.floor(Number(raw.optTarget) || 0)));
     base.optRunsPerEval = Math.max(1, Math.min(255, Math.floor(Number(raw.optRunsPerEval) || 100)));
     base.archAbilityInfernalBonus = Number.isFinite(Number(raw.archAbilityInfernalBonus))
@@ -959,7 +961,7 @@
     for (let i = 0; i < 28; i += 1) {
       view.setUint32(500 + i * 4, Math.max(0, Math.floor(Number(cfg.cards[i]) || 0)), true);
     }
-    view.setUint32(612, 0, true);
+    view.setUint32(612, cfg.holdQuakeFullFloor ? 1 : 0, true);
     const weights = Array.isArray(cfg.fragWeights) ? cfg.fragWeights : [0, 0, 0, 0.15, 0.35, 1.0, 0];
     for (let i = 0; i < 7; i += 1) {
       const w = Number(weights[i]);

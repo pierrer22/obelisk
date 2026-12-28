@@ -5372,7 +5372,11 @@
                 },
               },
               [
-              el('summary', { textContent: '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)' }),
+              el('summary', {
+                textContent: cfg.holdQuakeFullFloor
+                  ? '⚙️ Assumptions & Accuracy Parity (All 28 external rows · Hold Quake 24)'
+                  : '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)',
+              }),
               el('div', { className: 'arch-sim-drawer-body' }, [
                 el('div', { className: 'arch-sim-toggle-row' }, [
                   el('label', {}, [
@@ -5397,7 +5401,25 @@
                     }),
                     el('span', { textContent: 'Fixed auto-cast skill tick (off = 1-hit lag)' }),
                   ]),
+                  el('label', {}, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(cfg.holdQuakeFullFloor),
+                      onChange: (ev) => {
+                        cfg.holdQuakeFullFloor = Boolean(ev.target.checked);
+                        persistCfg();
+                        renderAll();
+                      },
+                    }),
+                    el('span', { textContent: 'Hold Quake for 24-block floors' }),
+                  ]),
                 ]),
+                cfg.holdQuakeFullFloor
+                  ? el('div', {
+                      className: 'advisor-subbox-note',
+                      textContent: 'Active: only auto-cast Quake on full 24-block floors to maximize AoE hits per charge.',
+                    })
+                  : null,
                 el('div', { className: 'arch-sim-controls-grid' }, [
                   el('div', { className: 'arch-sim-field' }, [
                     el('label', { textContent: 'atk_spd' }),
