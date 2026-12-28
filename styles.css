@@ -4581,3 +4581,431 @@ body,
   align-items: baseline;
   gap: 0.45rem;
 }
+
+/* =========================================================
+   Rust/WASM Archaeology Simulator (inside #advisor-card-archaeology)
+   ========================================================= */
+.arch-sim-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.45rem;
+  min-width: 0;
+}
+
+.arch-sim-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.arch-sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.arch-sim-badge.is-loading {
+  background: var(--accent-cyan-soft);
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.arch-sim-badge.is-error {
+  background: var(--accent-coral-soft);
+  color: var(--accent-coral);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.arch-sim-elapsed {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.arch-sim-error-box {
+  background: var(--accent-coral-soft);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: var(--accent-coral);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.arch-sim-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 0.45rem;
+}
+
+.arch-sim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.arch-sim-field label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arch-sim-input,
+.arch-sim-select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.32rem 0.42rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.arch-sim-input:focus,
+.arch-sim-select:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+}
+
+.arch-sim-stats-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.arch-sim-stats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.arch-sim-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.arch-sim-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.arch-sim-stat-cell label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.arch-sim-stat-cell input {
+  text-align: center;
+  padding: 0.28rem 0.2rem;
+}
+
+.arch-sim-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.arch-sim-btn-run {
+  background: var(--accent-cyan);
+  color: #06131f;
+  font-weight: 700;
+  border: none;
+}
+
+.arch-sim-btn-run:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.arch-sim-btn-opt {
+  background: var(--accent-gold);
+  color: #1f1402;
+  font-weight: 700;
+  border: none;
+}
+
+.arch-sim-btn-opt:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.arch-sim-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+  gap: 0.4rem;
+}
+
+.arch-sim-kpi {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.arch-sim-kpi-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.arch-sim-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.arch-sim-kpi-val.is-pos {
+  color: var(--accent-emerald);
+}
+
+.arch-sim-kpi-val.is-neg {
+  color: var(--accent-coral);
+}
+
+.arch-sim-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.arch-sim-derived-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.arch-sim-derived-pill {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  padding: 0.16rem 0.42rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.arch-sim-derived-pill strong {
+  color: var(--text-primary);
+}
+
+.arch-sim-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+}
+
+.arch-sim-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.arch-sim-table th,
+.arch-sim-table td {
+  padding: 0.3rem 0.44rem;
+  text-align: right;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.arch-sim-table th:first-child,
+.arch-sim-table td:first-child {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.arch-sim-table tr:last-child td {
+  border-bottom: none;
+}
+
+.arch-sim-table thead th {
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  background: var(--bg-elevated);
+}
+
+.arch-sim-opt-box {
+  background: linear-gradient(135deg, rgba(245, 184, 65, 0.08), var(--bg-surface) 60%);
+  border: 1px solid rgba(245, 184, 65, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.arch-sim-opt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.arch-sim-delta-pos {
+  color: var(--accent-emerald);
+  font-weight: 700;
+}
+
+.arch-sim-delta-neg {
+  color: var(--accent-coral);
+  font-weight: 700;
+}
+
+.arch-sim-delta-zero {
+  color: var(--text-muted);
+}
+
+.arch-sim-drawer {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  padding: 0.35rem 0.55rem;
+}
+
+.arch-sim-drawer > summary {
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.arch-sim-drawer-body {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.arch-sim-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.arch-sim-toggle-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.arch-sim-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.35rem;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.arch-sim-mini-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  padding: 0.16rem 0.25rem;
+  border-radius: 4px;
+  background: var(--bg-elevated);
+}
+
+.arch-sim-mini-row.is-highlight {
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: var(--accent-cyan-soft);
+  color: var(--text-primary);
+}
+
+.arch-sim-mini-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.arch-sim-mini-row input {
+  width: 3.4rem;
+  padding: 0.14rem 0.26rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.arch-sim-ref-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.arch-sim-ref-links a {
+  color: var(--accent-cyan);
+  text-decoration: none;
+}
+
+.arch-sim-ref-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .arch-sim-stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

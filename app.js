@@ -136,6 +136,11 @@
     archUpgradeFilter: 'All Frags',
     archShowAllLevels: false,
     archShowDoneLevels: false,
+    archSimCfg: null,
+    archSimResult: null,
+    archSimOptResult: null,
+    archSimStatus: 'idle',
+    archSimError: null,
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -4580,6 +4585,841 @@
       cardMap.obelisk = { el: card, isWide: false };
     }
 
+    // Built-in offline Rust/WASM Archaeology Simulator renderer
+    const fmtSimNum = (val, decimals = 2) => {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return '—';
+      const abs = Math.abs(n);
+      if (abs >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+      if (abs >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+      if (abs >= 1e4) return `${(n / 1e3).toFixed(1)}k`;
+      if (decimals === 0) return Math.round(n).toLocaleString('en-US');
+      return n.toFixed(decimals);
+    };
+
+    const fmtSimPct = (val, decimals = 1) => {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return '—';
+      return `${(n * 100).toFixed(decimals)}%`;
+    };
+
+    const getArchSimCtx = (r) => ({
+      archRec: r,
+      manualState: state.manualState,
+      exportStats: state.exportStats,
+      obeliskLevel: state.obeliskLevel,
+      catalog: state.catalog,
+    });
+
+    const ensureArchSimCfg = (r) => {
+      const bridge = window.IOM_ARCH_SIM;
+      if (!bridge) return null;
+      if (!state.archSimCfg) {
+        state.archSimCfg = bridge.loadArchSimConfig(getArchSimCtx(r));
+      }
+      return state.archSimCfg;
+    };
+
+    const triggerArchSimWasmLoad = () => {
+      const bridge = window.IOM_ARCH_SIM;
+      if (!bridge) {
+        state.archSimStatus = 'error';
+        state.archSimError = 'arch_sim_bridge.js failed to load.';
+        return;
+      }
+      if (bridge.isArchSimLoaded()) {
+        state.archSimStatus = 'ready';
+        state.archSimError = null;
+        return;
+      }
+      if (state.archSimStatus === 'loading') return;
+      state.archSimStatus = 'loading';
+      state.archSimError = null;
+      bridge.loadArchSimWasm().then((res) => {
+        if (res && res.ok) {
+          state.archSimStatus = 'ready';
+          state.archSimError = null;
+        } else {
+          state.archSimStatus = 'error';
+          state.archSimError = (res && res.error) || 'Failed to instantiate WASM engine.';
+        }
+        renderAll();
+      });
+    };
+
+    const renderArchSimDrawer = (r) => {
+      const bridge = window.IOM_ARCH_SIM;
+      if (!bridge) {
+        return el('details', { className: 'advisor-queue-details', id: 'arch-simulator-drawer' }, [
+          el('summary', { textContent: '⚡ Archaeology Simulator (Rust/WASM)' }),
+          el('div', {
+            className: 'arch-sim-error-box',
+            textContent: 'arch_sim_bridge.js not loaded. Ensure arch_sim_wasm.js and arch_sim_bridge.js are present.',
+          }),
+        ]);
+      }
+
+      if (bridge.isArchSimLoaded() && state.archSimStatus !== 'ready') {
+        state.archSimStatus = 'ready';
+        state.archSimError = null;
+      }
+
+      const cfg = ensureArchSimCfg(r);
+      const persistCfg = () => bridge.saveArchSimConfig(cfg);
+      const statTotal = cfg.baseStats.reduce((a, b) => a + (Number(b) || 0), 0);
+
+      const badgeText =
+        state.archSimStatus === 'ready'
+          ? `Rust/WASM ready (v${bridge.getArchSimVersion() ?? 1})`
+          : state.archSimStatus === 'loading'
+          ? 'Loading WASM…'
+          : state.archSimStatus === 'error'
+          ? 'WASM load error'
+          : 'Open to boot WASM';
+      const badgeClass =
+        state.archSimStatus === 'ready'
+          ? 'arch-sim-badge'
+          : state.archSimStatus === 'error'
+          ? 'arch-sim-badge is-error'
+          : 'arch-sim-badge is-loading';
+
+      const lastElapsed =
+        (state.archSimOptResult && state.archSimOptResult.elapsedMs) ||
+        (state.archSimResult && state.archSimResult.elapsedMs) ||
+        null;
+
+      const handleRunSim = async () => {
+        if (!bridge.isArchSimLoaded()) {
+          state.archSimStatus = 'loading';
+          renderAll();
+          const loaded = await bridge.loadArchSimWasm();
+          if (!loaded.ok) {
+            state.archSimStatus = 'error';
+            state.archSimError = loaded.error;
+            renderAll();
+            return;
+          }
+          state.archSimStatus = 'ready';
+          state.archSimError = null;
+        }
+        try {
+          persistCfg();
+          state.archSimResult = bridge.runArchSim(cfg);
+          state.archSimError = null;
+          renderAll();
+        } catch (err) {
+          state.archSimError = err instanceof Error ? err.message : String(err);
+          renderAll();
+        }
+      };
+
+      const handleOptimize = async () => {
+        if (!bridge.isArchSimLoaded()) {
+          state.archSimStatus = 'loading';
+          renderAll();
+          const loaded = await bridge.loadArchSimWasm();
+          if (!loaded.ok) {
+            state.archSimStatus = 'error';
+            state.archSimError = loaded.error;
+            renderAll();
+            return;
+          }
+          state.archSimStatus = 'ready';
+          state.archSimError = null;
+        }
+        try {
+          persistCfg();
+          const res = bridge.optimizeArchStats(cfg, cfg.optTarget, cfg.optTotalPoints || 0);
+          state.archSimOptResult = res;
+          state.archSimResult = { ...res.sim, elapsedMs: res.elapsedMs };
+          state.archSimError = null;
+          renderAll();
+        } catch (err) {
+          state.archSimError = err instanceof Error ? err.message : String(err);
+          renderAll();
+        }
+      };
+
+      const handleResetDefaults = () => {
+        bridge.clearArchSimConfig();
+        state.archSimCfg = bridge.buildDefaultArchStateFromApp(getArchSimCtx(r));
+        bridge.saveArchSimConfig(state.archSimCfg);
+        state.archSimResult = null;
+        state.archSimOptResult = null;
+        showToast('Reset simulator config to save defaults.');
+        renderAll();
+      };
+
+      const handleSyncChecklistUpgrades = () => {
+        const defaults = bridge.buildDefaultArchStateFromApp(getArchSimCtx(r));
+        for (const def of bridge.INTERNAL_UPGRADE_DEFS) {
+          if (def.catalogId) {
+            cfg.upgradeLevels[def.row] = defaults.upgradeLevels[def.row];
+          }
+        }
+        cfg.hadesIdolLevel = defaults.hadesIdolLevel;
+        persistCfg();
+        showToast('Synced Archaeology upgrades & Hades idol from checklist.');
+        renderAll();
+      };
+
+      const handleExportCfg = () => {
+        const txt = JSON.stringify(bridge.normalizeConfig(cfg), null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(
+            () => showToast('Copied simulator config JSON to clipboard.'),
+            () => showToast('Clipboard copy blocked by browser.')
+          );
+        } else {
+          showToast('Clipboard API unavailable.');
+        }
+      };
+
+      const handleImportCfg = () => {
+        const raw = typeof window !== 'undefined' ? window.prompt('Paste simulator config JSON:') : null;
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          state.archSimCfg = bridge.normalizeConfig(parsed);
+          bridge.saveArchSimConfig(state.archSimCfg);
+          state.archSimResult = null;
+          state.archSimOptResult = null;
+          showToast('Imported simulator config JSON.');
+          renderAll();
+        } catch {
+          showToast('Invalid JSON — config unchanged.');
+        }
+      };
+
+      const simRes = state.archSimResult;
+      const optRes = state.archSimOptResult;
+
+      const makeKpi = (label, value, sub, toneClass = '') =>
+        el('div', { className: 'arch-sim-kpi' }, [
+          el('div', { className: 'arch-sim-kpi-label', textContent: label }),
+          el('div', { className: `arch-sim-kpi-val ${toneClass}`.trim(), textContent: value }),
+          sub ? el('div', { className: 'arch-sim-kpi-sub', textContent: sub }) : null,
+        ]);
+
+      const simResultsEl = simRes
+        ? el('div', { style: 'display:flex;flex-direction:column;gap:0.5rem;' }, [
+            el('div', { className: 'arch-sim-kpi-grid' }, [
+              makeKpi(
+                'Highest Floor',
+                `${fmtSimNum(simRes.highestFloor.mean, 1)} ± ${fmtSimNum(simRes.highestFloor.ci95Half, 1)}`,
+                `p10 ${fmtSimNum(simRes.highestFloor.p10, 0)} · p50 ${fmtSimNum(simRes.highestFloor.p50, 0)} · p90 ${fmtSimNum(simRes.highestFloor.p90, 0)}`
+              ),
+              makeKpi(
+                'XP / min',
+                fmtSimNum(simRes.xpPerMin.mean, 1),
+                `±${fmtSimNum(simRes.xpPerMin.ci95Half, 1)} · p50 ${fmtSimNum(simRes.xpPerMin.p50, 1)}`
+              ),
+              makeKpi(
+                'Blocks / min',
+                fmtSimNum(simRes.blocksPerMin.mean, 1),
+                `±${fmtSimNum(simRes.blocksPerMin.ci95Half, 1)} · p50 ${fmtSimNum(simRes.blocksPerMin.p50, 1)}`
+              ),
+              makeKpi(
+                'Avg Run Time',
+                `${fmtSimNum(simRes.runTimeSec.mean, 1)}s`,
+                `p10 ${fmtSimNum(simRes.runTimeSec.p10, 0)}s · p50 ${fmtSimNum(simRes.runTimeSec.p50, 0)}s · p90 ${fmtSimNum(simRes.runTimeSec.p90, 0)}s`
+              ),
+              makeKpi(
+                'Speed Pool Δ/min',
+                `${simRes.speedPoolDeltaPerMin.mean >= 0 ? '+' : ''}${fmtSimNum(simRes.speedPoolDeltaPerMin.mean, 2)}`,
+                `p50 ${fmtSimNum(simRes.speedPoolDeltaPerMin.p50, 2)} · ±${fmtSimNum(simRes.speedPoolDeltaPerMin.ci95Half, 2)}`,
+                simRes.speedPoolDeltaPerMin.mean > 0 ? 'is-pos' : simRes.speedPoolDeltaPerMin.mean < 0 ? 'is-neg' : ''
+              ),
+              makeKpi(
+                'Stamina Waste',
+                `${fmtSimNum(simRes.staminaWastePct.mean, 1)}%`,
+                `p50 ${fmtSimNum(simRes.staminaWastePct.p50, 1)}% · ${simRes.runsCompleted} runs`
+              ),
+            ]),
+            (simRes.hitFloorCap || simRes.hitIterCap)
+              ? el('div', {
+                  className: 'arch-sim-error-box',
+                  textContent: `Safety guard triggered: ${simRes.hitFloorCap ? 'max_floor_cap hit' : ''}${simRes.hitFloorCap && simRes.hitIterCap ? ' & ' : ''}${simRes.hitIterCap ? 'max_iterations hit' : ''}.`,
+                })
+              : null,
+            el('div', { className: 'arch-sim-derived-bar' }, [
+              el('span', { className: 'arch-sim-derived-pill' }, ['Max Sta ', el('strong', { textContent: fmtSimNum(simRes.derived.maxSta, 0) })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Dmg ', el('strong', { textContent: fmtSimNum(simRes.derived.damage, 1) })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Enr Dmg ', el('strong', { textContent: fmtSimNum(simRes.derived.enragedDamage, 1) })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Armor Pen ', el('strong', { textContent: fmtSimNum(simRes.derived.armorPen, 1) })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Crit ', el('strong', { textContent: fmtSimPct(simRes.derived.critCh) })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Super ', el('strong', { textContent: fmtSimPct(simRes.derived.superCh) })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Ultra ', el('strong', { textContent: fmtSimPct(simRes.derived.ultraCh) })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Inf Mult ', el('strong', { textContent: `${fmtSimNum(simRes.derived.infMult, 2)}×` })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['XP Mult ', el('strong', { textContent: `${fmtSimNum(simRes.derived.expMult, 2)}×` })]),
+              el('span', { className: 'arch-sim-derived-pill' }, ['Frag Mult ', el('strong', { textContent: `${fmtSimNum(simRes.derived.fragMult, 2)}×` })]),
+            ]),
+            el('div', { className: 'arch-sim-table-wrap' }, [
+              el('table', { className: 'arch-sim-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Fragment / Card EV' }),
+                    el('th', { textContent: 'Mean / min' }),
+                    el('th', { textContent: 'p50 / min' }),
+                  ]),
+                ]),
+                el('tbody', {}, [
+                  ...bridge.FRAG_NAMES.map((fname, idx) =>
+                    el('tr', {}, [
+                      el('td', { textContent: `${fname} Frags` }),
+                      el('td', { textContent: fmtSimNum(simRes.fragPerMinMean[idx], 3) }),
+                      el('td', { textContent: fmtSimNum(simRes.fragPerMinP50[idx], 3) }),
+                    ])
+                  ),
+                  el('tr', {}, [
+                    el('td', { textContent: 'Card EV — Base' }),
+                    el('td', { textContent: fmtSimNum(simRes.cardEv.basePerMin, 4) }),
+                    el('td', { textContent: '—' }),
+                  ]),
+                  el('tr', {}, [
+                    el('td', { textContent: 'Card EV — Poly' }),
+                    el('td', { textContent: fmtSimNum(simRes.cardEv.polyPerMin, 4) }),
+                    el('td', { textContent: '—' }),
+                  ]),
+                  el('tr', {}, [
+                    el('td', { textContent: 'Card EV — Infernal' }),
+                    el('td', { textContent: fmtSimNum(simRes.cardEv.infPerMin, 4) }),
+                    el('td', { textContent: '—' }),
+                  ]),
+                ]),
+              ]),
+            ]),
+          ])
+        : null;
+
+      const optResultsEl = optRes
+        ? el('div', { className: 'arch-sim-opt-box' }, [
+            el('div', { className: 'arch-sim-opt-head' }, [
+              el('span', {
+                textContent: `⚡ Optimized (${(bridge.OPT_TARGETS.find((t) => t.id === optRes.opt.target) || {}).label || 'Objective'})`,
+              }),
+              el('span', {
+                className: optRes.opt.improvementPct > 0 ? 'arch-sim-delta-pos' : 'arch-sim-delta-zero',
+                textContent: `${optRes.opt.improvementPct >= 0 ? '+' : ''}${fmtSimNum(optRes.opt.improvementPct, 2)}% (${optRes.opt.evaluations} evals)`,
+              }),
+            ]),
+            el('div', { className: 'arch-sim-table-wrap' }, [
+              el('table', { className: 'arch-sim-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Stat' }),
+                    el('th', { textContent: 'Current' }),
+                    el('th', { textContent: 'Optimized' }),
+                    el('th', { textContent: 'Δ' }),
+                  ]),
+                ]),
+                el(
+                  'tbody',
+                  {},
+                  bridge.STAT_NAMES.map((sname, idx) => {
+                    const cur = Number(cfg.baseStats[idx]) || 0;
+                    const best = Number(optRes.opt.bestStats[idx]) || 0;
+                    const delta = best - cur;
+                    const dClass = delta > 0 ? 'arch-sim-delta-pos' : delta < 0 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero';
+                    return el('tr', {}, [
+                      el('td', { textContent: bridge.STAT_FULL_NAMES[idx] || sname }),
+                      el('td', { textContent: String(cur) }),
+                      el('td', { textContent: String(best) }),
+                      el('td', { className: dClass, textContent: delta > 0 ? `+${delta}` : String(delta) }),
+                    ]);
+                  })
+                ),
+              ]),
+            ]),
+            el('div', { className: 'arch-sim-action-bar' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary btn-sm',
+                textContent: '✓ Apply Optimized Stats',
+                onClick: () => {
+                  for (let i = 0; i < 7; i += 1) {
+                    cfg.baseStats[i] = optRes.opt.bestStats[i];
+                  }
+                  persistCfg();
+                  showToast('Applied optimized base stats.');
+                  handleRunSim();
+                },
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary btn-sm',
+                textContent: '▶ Re-simulate',
+                onClick: handleRunSim,
+              }),
+            ]),
+          ])
+        : null;
+
+      return el(
+        'details',
+        {
+          className: 'advisor-queue-details',
+          id: 'arch-simulator-drawer',
+          onToggle: (ev) => {
+            if (ev.target && ev.target.open) {
+              triggerArchSimWasmLoad();
+            }
+          },
+        },
+        [
+          el('summary', { textContent: '⚡ Archaeology Simulator & Optimizer (Offline Rust/WASM)' }),
+          el('div', { className: 'arch-sim-panel' }, [
+            el('div', { className: 'arch-sim-status-row' }, [
+              el('span', { className: badgeClass, textContent: badgeText }),
+              lastElapsed !== null
+                ? el('span', { className: 'arch-sim-elapsed', textContent: `Last run: ${lastElapsed.toFixed(1)} ms` })
+                : null,
+            ]),
+            state.archSimError
+              ? el('div', { className: 'arch-sim-error-box', textContent: state.archSimError })
+              : null,
+
+            // Quick Controls
+            el('div', { className: 'arch-sim-controls-grid' }, [
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Ascension' }),
+                el(
+                  'select',
+                  {
+                    className: 'arch-sim-select',
+                    value: String(cfg.ascension),
+                    onChange: (ev) => {
+                      cfg.ascension = Number(ev.target.value) || 0;
+                      persistCfg();
+                    },
+                  },
+                  [
+                    el('option', { value: '0', textContent: 'A0' }),
+                    el('option', { value: '1', textContent: 'A1' }),
+                    el('option', { value: '2', textContent: 'A2' }),
+                  ]
+                ),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Arch Level' }),
+                el('input', {
+                  type: 'number',
+                  min: '0',
+                  max: '500',
+                  className: 'arch-sim-input',
+                  value: String(cfg.archLevel),
+                  onChange: (ev) => {
+                    cfg.archLevel = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                    persistCfg();
+                  },
+                }),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Max Floor' }),
+                el('input', {
+                  type: 'number',
+                  min: '1',
+                  max: '1000',
+                  className: 'arch-sim-input',
+                  value: String(cfg.currentMaxFloor),
+                  onChange: (ev) => {
+                    cfg.currentMaxFloor = Math.max(1, Math.floor(Number(ev.target.value) || 1));
+                    persistCfg();
+                  },
+                }),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Speed Pool' }),
+                el('input', {
+                  type: 'number',
+                  min: '0',
+                  className: 'arch-sim-input',
+                  value: String(cfg.startingSpeedPool),
+                  onChange: (ev) => {
+                    cfg.startingSpeedPool = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                    persistCfg();
+                  },
+                }),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Objective' }),
+                el(
+                  'select',
+                  {
+                    className: 'arch-sim-select',
+                    value: String(cfg.optTarget),
+                    onChange: (ev) => {
+                      cfg.optTarget = Number(ev.target.value) || 0;
+                      persistCfg();
+                    },
+                  },
+                  bridge.OPT_TARGETS.map((t) =>
+                    el('option', { value: String(t.id), textContent: t.label })
+                  )
+                ),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Runs' }),
+                el(
+                  'select',
+                  {
+                    className: 'arch-sim-select',
+                    value: String(cfg.runs),
+                    onChange: (ev) => {
+                      cfg.runs = Number(ev.target.value) || 1000;
+                      persistCfg();
+                    },
+                  },
+                  [200, 1000, 3000, 5000].map((n) =>
+                    el('option', { value: String(n), textContent: n.toLocaleString('en-US') })
+                  )
+                ),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Seed' }),
+                el('input', {
+                  type: 'number',
+                  min: '0',
+                  className: 'arch-sim-input',
+                  value: String(cfg.seed),
+                  onChange: (ev) => {
+                    cfg.seed = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                    persistCfg();
+                  },
+                }),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Crosshair' }),
+                el(
+                  'select',
+                  {
+                    className: 'arch-sim-select',
+                    value: cfg.afkAutoTap ? 'afk' : 'active',
+                    onChange: (ev) => {
+                      cfg.afkAutoTap = ev.target.value === 'afk';
+                      persistCfg();
+                    },
+                  },
+                  [
+                    el('option', { value: 'afk', textContent: 'AFK Auto-tap' }),
+                    el('option', { value: 'active', textContent: 'Active Tap' }),
+                  ]
+                ),
+              ]),
+            ]),
+
+            // 7 Base Stats
+            el('div', { className: 'arch-sim-stats-box' }, [
+              el('div', { className: 'arch-sim-stats-head' }, [
+                el('span', { textContent: 'Base Stats (Str / Agi / Per / Int / Luck / Div / Corr)' }),
+                el('span', { className: 'badge badge-muted', textContent: `Total: ${statTotal} pts` }),
+              ]),
+              el(
+                'div',
+                { className: 'arch-sim-stats-grid' },
+                bridge.STAT_NAMES.map((sname, idx) =>
+                  el('div', { className: 'arch-sim-stat-cell' }, [
+                    el('label', { textContent: sname }),
+                    el('input', {
+                      type: 'number',
+                      min: '0',
+                      max: '100',
+                      className: 'arch-sim-input',
+                      value: String(cfg.baseStats[idx]),
+                      ariaLabel: bridge.STAT_FULL_NAMES[idx],
+                      onChange: (ev) => {
+                        cfg.baseStats[idx] = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                        persistCfg();
+                        renderAll();
+                      },
+                    }),
+                  ])
+                )
+              ),
+            ]),
+
+            // Actions
+            el('div', { className: 'arch-sim-action-bar' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm arch-sim-btn-run',
+                textContent: '▶ Simulate Build',
+                onClick: handleRunSim,
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm arch-sim-btn-opt',
+                textContent: '⚡ Optimize Stats',
+                onClick: handleOptimize,
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary btn-sm',
+                textContent: '↺ Save Defaults',
+                onClick: handleResetDefaults,
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-ghost btn-sm',
+                textContent: 'Export JSON',
+                onClick: handleExportCfg,
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-ghost btn-sm',
+                textContent: 'Import JSON',
+                onClick: handleImportCfg,
+              }),
+            ]),
+
+            // Results
+            optResultsEl,
+            simResultsEl,
+
+            // Drawer 1: Assumptions & Accuracy Parity
+            el('details', { className: 'arch-sim-drawer' }, [
+              el('summary', { textContent: '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)' }),
+              el('div', { className: 'arch-sim-drawer-body' }, [
+                el('div', { className: 'arch-sim-toggle-row' }, [
+                  el('label', {}, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(cfg.gmQuirksEnabled),
+                      onChange: (ev) => {
+                        cfg.gmQuirksEnabled = Boolean(ev.target.checked);
+                        persistCfg();
+                      },
+                    }),
+                    el('span', { textContent: 'GM F150 armor skip & F300 double-trigger' }),
+                  ]),
+                  el('label', {}, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(cfg.fixedSkillTickOrder),
+                      onChange: (ev) => {
+                        cfg.fixedSkillTickOrder = Boolean(ev.target.checked);
+                        persistCfg();
+                      },
+                    }),
+                    el('span', { textContent: 'Fixed auto-cast skill tick (off = 1-hit lag)' }),
+                  ]),
+                ]),
+                el('div', { className: 'arch-sim-controls-grid' }, [
+                  el('div', { className: 'arch-sim-field' }, [
+                    el('label', { textContent: 'atk_spd' }),
+                    el('input', {
+                      type: 'number',
+                      step: '0.05',
+                      min: '0.1',
+                      className: 'arch-sim-input',
+                      value: String(cfg.atkSpd),
+                      onChange: (ev) => {
+                        cfg.atkSpd = Math.max(0.1, Number(ev.target.value) || 1.0);
+                        persistCfg();
+                      },
+                    }),
+                  ]),
+                  el('div', { className: 'arch-sim-field' }, [
+                    el('label', { textContent: 'crosshair_interval (s)' }),
+                    el('input', {
+                      type: 'number',
+                      step: '0.1',
+                      min: '0.1',
+                      className: 'arch-sim-input',
+                      value: String(cfg.crosshairInterval),
+                      onChange: (ev) => {
+                        cfg.crosshairInterval = Math.max(0.1, Number(ev.target.value) || 3.5);
+                        persistCfg();
+                      },
+                    }),
+                  ]),
+                  el('div', { className: 'arch-sim-field' }, [
+                    el('label', { textContent: 'max_floor_cap' }),
+                    el('input', {
+                      type: 'number',
+                      min: '50',
+                      max: '5000',
+                      className: 'arch-sim-input',
+                      value: String(cfg.maxFloorCap),
+                      onChange: (ev) => {
+                        cfg.maxFloorCap = Math.max(50, Math.floor(Number(ev.target.value) || 1000));
+                        persistCfg();
+                      },
+                    }),
+                  ]),
+                  el('div', { className: 'arch-sim-field' }, [
+                    el('label', { textContent: 'Pre-A1 Geoduck cap (bps)' }),
+                    el('input', {
+                      type: 'number',
+                      min: '0',
+                      max: '10000',
+                      className: 'arch-sim-input',
+                      value: String(cfg.preAsc1GeoduckCapBps),
+                      onChange: (ev) => {
+                        cfg.preAsc1GeoduckCapBps = Math.max(0, Math.min(10000, Math.floor(Number(ev.target.value) || 5000)));
+                        persistCfg();
+                      },
+                    }),
+                  ]),
+                ]),
+                el('div', {
+                  className: 'advisor-subbox-note',
+                  textContent: 'Parity fix: passes all 28 external bonus rows (0–27) including Lynx (22), Kromak (23), W4 Gilded (24), WQ22 (25), DC14 (26), DC17 (27). Pre-Asc1 Geoduck cap defaults to 5000 bps (50%).',
+                }),
+              ]),
+            ]),
+
+            // Drawer 2: External Bonuses (0..27)
+            el('details', { className: 'arch-sim-drawer' }, [
+              el('summary', { textContent: '🌐 External Bonuses (All 28 rows: 0–27)' }),
+              el('div', { className: 'arch-sim-drawer-body' }, [
+                el(
+                  'div',
+                  { className: 'arch-sim-mini-grid' },
+                  bridge.EXTERNAL_DEFS.map((ext) =>
+                    el('div', { className: `arch-sim-mini-row ${ext.highlight ? 'is-highlight' : ''}`.trim() }, [
+                      el('span', { title: ext.name, textContent: `${ext.row}: ${ext.name.replace(/^External \d+ /, '')}` }),
+                      el('input', {
+                        type: 'number',
+                        min: '0',
+                        value: String(cfg.externalLevels[ext.row] || 0),
+                        ariaLabel: ext.name,
+                        onChange: (ev) => {
+                          cfg.externalLevels[ext.row] = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                          persistCfg();
+                        },
+                      }),
+                    ])
+                  )
+                ),
+              ]),
+            ]),
+
+            // Drawer 3: Internal Upgrades (auto-synced)
+            el('details', { className: 'arch-sim-drawer' }, [
+              el('summary', { textContent: `🔧 Internal Upgrades (${bridge.INTERNAL_UPGRADE_DEFS.length} rows — auto-synced from Checklist)` }),
+              el('div', { className: 'arch-sim-drawer-body' }, [
+                el('div', { className: 'arch-sim-action-bar' }, [
+                  el('button', {
+                    type: 'button',
+                    className: 'btn btn-secondary btn-sm',
+                    textContent: '↻ Sync from Checklist',
+                    onClick: handleSyncChecklistUpgrades,
+                  }),
+                ]),
+                el(
+                  'div',
+                  { className: 'arch-sim-mini-grid' },
+                  bridge.INTERNAL_UPGRADE_DEFS.map((up) =>
+                    el('div', { className: 'arch-sim-mini-row' }, [
+                      el('span', { title: `${up.name} (max ${up.max})`, textContent: `${up.row}: ${up.name}` }),
+                      el('input', {
+                        type: 'number',
+                        min: '0',
+                        max: String(up.max),
+                        value: String(cfg.upgradeLevels[up.row] || 0),
+                        ariaLabel: up.name,
+                        onChange: (ev) => {
+                          cfg.upgradeLevels[up.row] = Math.max(0, Math.min(up.max, Math.floor(Number(ev.target.value) || 0)));
+                          persistCfg();
+                        },
+                      }),
+                    ])
+                  )
+                ),
+              ]),
+            ]),
+
+            // Drawer 4: Block Cards (28) & Infernal / Hades
+            el('details', { className: 'arch-sim-drawer' }, [
+              el('summary', { textContent: '🃏 Block Cards (28), Infernal Cards & Hades Idol' }),
+              el('div', { className: 'arch-sim-drawer-body' }, [
+                el('div', { className: 'arch-sim-controls-grid' }, [
+                  el('div', { className: 'arch-sim-field' }, [
+                    el('label', { textContent: 'Hades Idol Level' }),
+                    el('input', {
+                      type: 'number',
+                      min: '0',
+                      className: 'arch-sim-input',
+                      value: String(cfg.hadesIdolLevel),
+                      onChange: (ev) => {
+                        cfg.hadesIdolLevel = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                        persistCfg();
+                      },
+                    }),
+                  ]),
+                  el('div', { className: 'arch-sim-field' }, [
+                    el('label', { textContent: 'Total Infernal Cards' }),
+                    el('input', {
+                      type: 'number',
+                      min: '0',
+                      className: 'arch-sim-input',
+                      value: String(cfg.totalInfernalCards),
+                      onChange: (ev) => {
+                        cfg.totalInfernalCards = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                        persistCfg();
+                      },
+                    }),
+                  ]),
+                  el('div', { className: 'arch-sim-field' }, [
+                    el('label', { textContent: 'Arch Ability Inf Bonus' }),
+                    el('input', {
+                      type: 'number',
+                      step: '0.01',
+                      min: '0',
+                      className: 'arch-sim-input',
+                      value: String(cfg.archAbilityInfernalBonus),
+                      onChange: (ev) => {
+                        cfg.archAbilityInfernalBonus = Math.max(0, Number(ev.target.value) || 0);
+                        persistCfg();
+                      },
+                    }),
+                  ]),
+                ]),
+                el(
+                  'div',
+                  { className: 'arch-sim-mini-grid' },
+                  bridge.BLOCK_NAMES.map((bname, idx) =>
+                    el('div', { className: 'arch-sim-mini-row' }, [
+                      el('span', { textContent: bname }),
+                      el('input', {
+                        type: 'number',
+                        min: '0',
+                        value: String(cfg.cards[idx] || 0),
+                        ariaLabel: `Card ${bname}`,
+                        onChange: (ev) => {
+                          cfg.cards[idx] = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                          persistCfg();
+                        },
+                      }),
+                    ])
+                  )
+                ),
+              ]),
+            ]),
+
+            // Secondary reference links
+            el('div', { className: 'arch-sim-ref-links' }, [
+              el('span', { textContent: 'Reference:' }),
+              el('a', {
+                href: 'https://iom-arch-optimizer-web.pages.dev/#/welcome',
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                textContent: 'iom-arch-optimizer-web ↗',
+              }),
+              el('a', {
+                href: 'https://aizome.itch.io/iom-archaeology-calculator',
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                textContent: 'aizome calculator ↗',
+              }),
+              el('span', { textContent: '(Built-in WASM covers all 28 external rows offline)' }),
+            ]),
+          ]),
+        ]
+      );
+    };
+
     // 5. Archaeology Card
     {
       const r = recs.archaeology;
@@ -5144,54 +5984,7 @@
           levelOrderSection,
           buildsSection,
           checklistEl,
-          r.unlocked
-            ? el('details', { className: 'advisor-queue-details', id: 'arch-simulator-drawer' }, [
-                el('summary', { textContent: '🧪 Archaeology Simulator (iom-arch-optimizer)' }),
-                el('div', { className: 'advisor-card-actions', style: 'margin:0.45rem 0;flex-wrap:wrap;gap:0.4rem;' }, [
-                  el('button', {
-                    type: 'button',
-                    className: 'btn btn-secondary btn-sm',
-                    textContent: '📋 Copy Save JSON',
-                    onClick: () => {
-                      const raw = state.exportStats && state.exportStats.snapshot;
-                      if (!raw) {
-                        showToast('Import an ExportStats save first.');
-                        return;
-                      }
-                      const txt = JSON.stringify(raw);
-                      if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(txt).then(
-                          () => showToast('Copied ExportStats JSON — paste into Arch Simulator.'),
-                          () => showToast('Clipboard copy blocked — copy from your export file.')
-                        );
-                      } else {
-                        showToast('Clipboard API unavailable in this browser.');
-                      }
-                    },
-                  }),
-                  el('a', {
-                    className: 'btn btn-ghost btn-sm',
-                    href: 'https://iom-arch-optimizer-web.pages.dev/#/welcome',
-                    target: '_blank',
-                    rel: 'noopener noreferrer',
-                    textContent: 'Open Fullscreen ↗',
-                  }),
-                ]),
-                el('div', {
-                  className: 'advisor-subbox-note',
-                  textContent: 'Simulator loads only when this drawer is opened. Click Copy Save JSON to paste your imported save directly.',
-                  style: 'margin-bottom:0.4rem;',
-                }),
-                el('div', { className: 'arch-sim-frame-wrap' }, [
-                  el('iframe', {
-                    title: 'Idle Obelisk Miner Archaeology Simulator',
-                    src: 'https://iom-arch-optimizer-web.pages.dev/#/welcome',
-                    loading: 'lazy',
-                    style: 'width:100%;height:560px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-elevated);',
-                  }),
-                ]),
-              ])
-            : null,
+          r.unlocked ? renderArchSimDrawer(r) : null,
           ...renderAdvisorQueueAndFooter(r),
         ]
       );

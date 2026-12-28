@@ -1,0 +1,187 @@
+//! Fast 3-phase coordinate/hill-climb stat point allocator (`Coarse -> Fine -> Exact`).
+
+use crate::combat::{run_monte_carlo, MonteCarloResult};
+use crate::constants::*;
+use crate::player::{stat_caps, PlayerInput};
+
+#[derive(Clone, Debug)]
+pub struct OptResult {
+    pub target: u8,
+    pub phase_reached: u8,
+    pub evaluations: u32,
+    pub best_stats: [u32; NUM_STATS],
+    pub baseline_score: f64,
+    pub best_score: f64,
+    pub improvement_pct: f64,
+}
+
+#[inline]
+pub fn score_result(res: &MonteCarloResult, target: u8) -> f64 {
+    match target {
+        0 => res.highest_floor.mean,
+        1 => res.xp_per_min.mean,
+        2 => res.blocks_per_min.mean,
+        3 => res.speed_pool_delta_per_min.mean,
+        4..=10 => res.frag_per_min_mean[(target - 4) as usize],
+        11 => res.card_base_ev_per_min,
+        12 => res.card_poly_ev_per_min,
+        13 => res.card_inf_ev_per_min,
+        14 => res.card_base_ev_per_min + res.card_poly_ev_per_min + res.card_inf_ev_per_min,
+        _ => res.highest_floor.mean,
+    }
+}
+
+fn clamp_initial_stats(
+    stats: &[u32; NUM_STATS],
+    mins: &[u32; NUM_STATS],
+    maxs: &[u32; NUM_STATS],
+    total_points: u32,
+) -> [u32; NUM_STATS] {
+    let mut s = *stats;
+    for i in 0..NUM_STATS {
+        s[i] = s[i].max(mins[i]).min(maxs[i]);
+    }
+    let mut sum: u32 = s.iter().sum();
+
+    // Add deficit up to maxs
+    while sum < total_points {
+        let mut moved = false;
+        for i in 0..NUM_STATS {
+            if sum >= total_points { break; }
+            if s[i] < maxs[i] {
+                s[i] += 1;
+                sum += 1;
+                moved = true;
+            }
+        }
+        if !moved { break; }
+    }
+    // Remove excess down to mins
+    while sum > total_points {
+        let mut moved = false;
+        for i in (0..NUM_STATS).rev() {
+            if sum <= total_points { break; }
+            if s[i] > mins[i] {
+                s[i] -= 1;
+                sum -= 1;
+                moved = true;
+            }
+        }
+        if !moved { break; }
+    }
+    s
+}
+
+/// Runs 3-phase hill-climb (`step = 4 -> 2 -> 1`) keeping total stat points constant.
+/// Uses the same fixed `seed` for every candidate evaluation (common random numbers)
+/// so comparisons between stat allocations have minimal Monte Carlo noise.
+pub fn optimize_stats(
+    base_input: &PlayerInput,
+    target: u8,
+    runs_per_eval: u32,
+    seed: u64,
+    max_floor_cap: u32,
+    max_iterations: u32,
+    opt_total_points: u32,
+    opt_min_stats: [u32; NUM_STATS],
+    opt_max_stats: [u32; NUM_STATS],
+) -> OptResult {
+    let eval_runs = if runs_per_eval > 0 {
+        runs_per_eval
+    } else {
+        DEFAULT_OPT_RUNS_PER_EVAL
+    };
+
+    let default_caps = stat_caps(base_input);
+    let mut mins = [0u32; NUM_STATS];
+    let mut maxs = [0u32; NUM_STATS];
+    for i in 0..NUM_STATS {
+        maxs[i] = if opt_max_stats[i] > 0 {
+            opt_max_stats[i].min(default_caps[i])
+        } else {
+            default_caps[i]
+        };
+        mins[i] = opt_min_stats[i].min(maxs[i]);
+    }
+
+    let total_points = if opt_total_points > 0 {
+        opt_total_points
+    } else {
+        base_input.base_stats.iter().sum()
+    };
+
+    let eval_seed = if seed == 0 { 0xA5A5_1234_5678_90EF } else { seed };
+    let mut evals = 0u32;
+    let mut eval = |cand: [u32; NUM_STATS]| -> f64 {
+        let mut p = base_input.clone();
+        p.base_stats = cand;
+        evals += 1;
+        let mc = run_monte_carlo(&p, eval_runs, eval_seed, max_floor_cap, max_iterations);
+        score_result(&mc, target)
+    };
+
+    let baseline_stats = clamp_initial_stats(&base_input.base_stats, &mins, &maxs, total_points);
+    let baseline_score = eval(baseline_stats);
+    let mut best_stats = baseline_stats;
+    let mut best_score = baseline_score;
+
+    let mut phase_reached = 0u8;
+    let steps = [5u32, 2u32, 1u32];
+    for (phase_idx, &step) in steps.iter().enumerate() {
+        phase_reached = (phase_idx + 1) as u8;
+        let mut improved = true;
+        let mut rounds = 0u32;
+        while improved && rounds < 20 {
+            improved = false;
+            rounds += 1;
+            let mut local_best = best_stats;
+            let mut local_score = best_score;
+
+            for from in 0..NUM_STATS {
+                if best_stats[from] < mins[from].saturating_add(step) {
+                    continue;
+                }
+                for to in 0..NUM_STATS {
+                    if from == to {
+                        continue;
+                    }
+                    if best_stats[to].saturating_add(step) > maxs[to] {
+                        continue;
+                    }
+                    let mut cand = best_stats;
+                    cand[from] -= step;
+                    cand[to] += step;
+                    let sc = eval(cand);
+                    if sc > local_score + 1e-12 {
+                        local_score = sc;
+                        local_best = cand;
+                        improved = true;
+                    }
+                }
+            }
+
+            if improved {
+                best_stats = local_best;
+                best_score = local_score;
+            }
+        }
+    }
+
+    let improvement_pct = if baseline_score.abs() > 1e-12 {
+        100.0 * (best_score - baseline_score) / baseline_score.abs()
+    } else if best_score > 0.0 {
+        100.0
+    } else {
+        0.0
+    };
+
+    OptResult {
+        target,
+        phase_reached,
+        evaluations: evals,
+        best_stats,
+        baseline_score,
+        best_score,
+        improvement_pct,
+    }
+}

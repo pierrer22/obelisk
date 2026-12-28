@@ -37,7 +37,7 @@ You can import your in-game **ExportStats** JSON (from the in-game Settings -> E
    - **Skill Tree** (persistent **Skill Points Owned** input deducting `1 SP = 125 Gems` across Skill Tree, Gem Priority, Plat Strat, Obelisk Plan, and Fishing; recommended S-tier, milestone & multi-level Fishing interleaving order via `recommendedSteps`)
    - **Construct** (Vein Research & 2x Spawn with automatic blocker promotion and 1-click check-off, World 1 / 3 / 4 Statues with per-statue breakdown, and World 2 / 3 / 4 Monuments)
    - **Stargazing** (Combined section: **Best Star to Farm** with live clear-speed & marginal impact scoring across all 23 stars plus an **Upcoming Stars** table with projected scores and 1-click **Unlock** that dynamically updates the active ranking, plus **Stargazing Upgrades** covering 16 Regular Upgrades with exact Vein totals + Super Star hold amounts and 22 Super Star Upgrades)
-   - **Archaeology** (Level-by-level individual upgrade order across Ascension 0–2 with exact per-level Fragment/Gem costs, per-currency & `All Frags` / `Gems` filters, 1-click `✓ Lv k` check-off and level stepper, Suggested Stat Point Builds with goal filters, next best upgrade & idol per fragment rarity, and all 37 Idols)
+   - **Archaeology** (Level-by-level individual upgrade order across Ascension 0–2 with exact per-level Fragment/Gem costs, per-currency & `All Frags` / `Gems` filters, 1-click `✓ Lv k` check-off and level stepper, Suggested Stat Point Builds with goal filters, next best upgrade & idol per fragment rarity, all 37 Idols, and a built-in **offline Rust/WASM Archaeology Simulator & Stat Optimizer** with all 28 external bonus rows, 95% CIs, percentiles, and zero CDN/CORS requirements)
    - **Fishing** (Best Dock to Farm + unlocked dock comparison, all 23 Tier 1 & Tier 2 Notice Upgrades, 11 Docks, 18 Upgrades, 15 Enhancements, 11 Tributes, Poseidon Idol criteria, and `obefish` V2.0.6 fish/cost tables)
 
 ## Using `PROGRESSION_CHECKLIST.md`
@@ -56,3 +56,11 @@ python3 scripts/build_outputs.py
 ```
 
 The script validates all required keys, unique IDs, contiguous indices, category/priority values, numeric Obelisk ranges, `autoCheckRules` references against `data/progression.json`, and `https://` source URLs before writing outputs.
+
+### Rebuilding the Offline Rust/WASM Archaeology Simulator
+
+The Archaeology card embeds a zero-dependency Rust/WASM combat simulator and 3-phase stat optimizer (`arch-sim-rs/` -> `arch_sim_wasm.js` base64 wrapper so `file://` and GitHub Pages both work offline with zero `fetch()` CORS errors). After editing `arch-sim-rs/`, rebuild with:
+
+```bash
+bash scripts/build_arch_sim.sh
+```
