@@ -286,8 +286,6 @@
     let pulseTimer = 0;
     let goldFlashTimer = 0;
     let popups = [];
-    let particles = [];
-    let rings = [];
 
     const canvas = makeEl('canvas', { className: 'arch-viz-canvas' });
     const hudFloor = makeEl('span', { className: 'arch-viz-hud-pill', textContent: 'Floor —' });
@@ -371,8 +369,6 @@
       pulseTimer = 0;
       goldFlashTimer = 0;
       popups = [];
-      particles = [];
-      rings = [];
       if (currentTrace && currentTrace.floors[0]) {
         const fl = currentTrace.floors[0];
         for (let s = 0; s < 24; s += 1) {
@@ -442,17 +438,6 @@
         }
       } else if (ev.kind === EVENT_QUAKE_HIT && validSlot) {
         hpRatios[slot] = Math.max(0, Math.min(1, ev.hpRatio));
-        if (spawnEffects && !reduced) {
-          const r = slotToRect(slot, rectWidth, rectHeight);
-          rings.push({
-            x: r.x + r.w * 0.5,
-            y: r.y + r.h * 0.5,
-            radius: 6,
-            maxRadius: Math.max(r.w, r.h) * 1.15,
-            life: 0.42,
-            maxLife: 0.42,
-          });
-        }
       } else if (ev.kind === EVENT_CROSSHAIR_HIT && validSlot) {
         hpRatios[slot] = Math.max(0, Math.min(1, ev.hpRatio));
         if (isGoldCross) goldFlashTimer = 0.45;
@@ -472,24 +457,6 @@
         alive[slot] = 0;
         hpRatios[slot] = 0;
         kills += 1;
-        if (spawnEffects && !reduced) {
-          const r = slotToRect(slot, rectWidth, rectHeight);
-          const col = RARITY_COLORS[ev.rarity] || '#94a3b8';
-          for (let i = 0; i < 6; i += 1) {
-            const ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.4;
-            const spd = 28 + Math.random() * 44;
-            particles.push({
-              x: r.x + r.w * 0.5,
-              y: r.y + r.h * 0.5,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - 12,
-              size: 3 + Math.random() * 2,
-              color: col,
-              life: 0.45,
-              maxLife: 0.45,
-            });
-          }
-        }
       } else if (ev.kind === EVENT_SKILL_CAST && spawnEffects && !reduced) {
         const sName = ev.value === 1 ? 'ENRAGE!' : ev.value === 2 ? 'FLURRY!' : 'QUAKE!';
         const sCol = ev.value === 1 ? '#f87171' : ev.value === 2 ? '#38bdf8' : '#f5b841';
@@ -633,25 +600,6 @@
         ctx.fillRect(bx + 2, by + bh - barH - 2, (bw - 4) * hp, barH);
       }
 
-      // Quake rings
-      for (const ring of rings) {
-        const a = Math.max(0, ring.life / ring.maxLife);
-        ctx.strokeStyle = `rgba(245, 184, 65, ${a * 0.85})`;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Particles
-      for (const p of particles) {
-        const a = Math.max(0, p.life / p.maxLife);
-        ctx.globalAlpha = a;
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-      }
-      ctx.globalAlpha = 1;
-
       // Floating damage popups
       for (const pop of popups) {
         const a = Math.max(0, pop.life / pop.maxLife);
@@ -720,18 +668,6 @@
         pop.life -= dt;
       }
       popups = popups.filter((p) => p.life > 0);
-      for (const pt of particles) {
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vy += 90 * dt;
-        pt.life -= dt;
-      }
-      particles = particles.filter((p) => p.life > 0);
-      for (const ring of rings) {
-        ring.radius += (ring.maxRadius - ring.radius) * Math.min(1, dt * 10);
-        ring.life -= dt;
-      }
-      rings = rings.filter((r) => r.life > 0);
 
       draw();
       if (playing) {
