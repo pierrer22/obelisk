@@ -5318,6 +5318,10 @@
                   ? bridge.detectExternalSaveSources(getArchSimCtx(r))
                   : {};
                 let synced = 0;
+                if (src[4] !== undefined) {
+                  cfg.externalLevels[4] = src[4];
+                  synced += 1;
+                }
                 if (src[21] !== undefined) {
                   cfg.hadesIdolLevel = src[21];
                   cfg.externalLevels[21] = src[21];
@@ -5330,8 +5334,8 @@
                 persistCfg();
                 showToast(
                   synced > 0
-                    ? `Synced ${synced} external bonus(es) from save (Hades / Lynx).`
-                    : 'No save values found for Hades Idol or Lynx Star.'
+                    ? `Synced ${synced} external bonus(es) from save (Hestia / Hades / Lynx).`
+                    : 'No save values found for Hestia Idol, Hades Idol, or Lynx Star.'
                 );
                 renderAll();
               };
@@ -5386,6 +5390,26 @@
                               }),
                               el('span', { textContent: curVal > 0 ? 'ON' : 'OFF' }),
                             ])
+                          : ext.inputType === 'select' && Array.isArray(ext.options)
+                          ? el(
+                              'select',
+                              {
+                                className: 'arch-sim-select arch-card-select',
+                                value: String(curVal),
+                                ariaLabel: ext.name,
+                                onChange: (ev) => {
+                                  cfg.externalLevels[ext.row] = Math.max(
+                                    0,
+                                    Math.min(ext.max || 4, Math.floor(Number(ev.target.value) || 0))
+                                  );
+                                  persistCfg();
+                                  renderAll();
+                                },
+                              },
+                              ext.options.map((opt) =>
+                                el('option', { value: String(opt.value), textContent: opt.label })
+                              )
+                            )
                           : el('div', { className: 'arch-ext-num-wrap' }, [
                               el('input', {
                                 type: 'number',
@@ -5420,6 +5444,9 @@
                                 : null,
                             ]),
                             el('div', { className: 'arch-ext-formula', textContent: ext.formulaHint || '' }),
+                            ext.where
+                              ? el('div', { className: 'arch-ext-formula', textContent: ext.where })
+                              : null,
                           ]),
                           el('div', { className: 'arch-ext-right' }, [
                             el('span', {

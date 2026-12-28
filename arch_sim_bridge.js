@@ -62,13 +62,14 @@
 
   const EXTERNAL_GROUPS = [
     { id: 'infernal', title: 'Infernal Multiplier (Idol, Star, Statues, Quest & Challenge)' },
-    { id: 'fragments', title: 'Fragments, XP & Economy' },
-    { id: 'abilities', title: 'Abilities & Crosshair' },
-    { id: 'scaling', title: 'Floor Scaling (Max Floor ≤ 100)' },
-    { id: 'unused', title: 'Unused / Reserved Slots (ignored by engine)' },
+    { id: 'fragments', title: 'Fragments, XP & Economy (Idol, Pet, Tribute, Bundles & Challenge)' },
+    { id: 'abilities', title: 'Abilities & Crosshair (Skills, Bundle & Misc Card)' },
+    { id: 'scaling', title: 'Floor Scaling (Block Bonker Skill)' },
+    { id: 'unused', title: 'Unused / Legacy Slots (ignored by WASM engine)' },
   ];
 
-  // ALL 28 external bonus rows (0..27) verified line-by-line against arch-sim-rs/src/player.rs.
+  // ALL 28 external bonus rows (0..27) verified against arch-sim-rs/src/player.rs
+  // AND public game EXTERNAL_DEF names from iom-arch-optimizer-web.
   const EXTERNAL_DEFS = [
     // Unused / legacy reserved rows
     {
@@ -78,6 +79,7 @@
       inputType: 'number',
       formulaHint: 'Not used in combat engine',
       source: 'Legacy',
+      where: 'Unused — safe to leave at 0',
       computeEffect: () => 'No effect',
     },
     {
@@ -87,6 +89,7 @@
       inputType: 'number',
       formulaHint: 'Not used in combat engine',
       source: 'Legacy',
+      where: 'Unused — safe to leave at 0',
       computeEffect: () => 'No effect',
     },
     {
@@ -96,6 +99,7 @@
       inputType: 'number',
       formulaHint: 'Not used in combat engine',
       source: 'Legacy',
+      where: 'Unused — safe to leave at 0',
       computeEffect: () => 'No effect',
     },
     {
@@ -105,16 +109,20 @@
       inputType: 'number',
       formulaHint: 'Not used in combat engine',
       source: 'Legacy',
+      where: 'Unused — safe to leave at 0',
       computeEffect: () => 'No effect',
     },
     // Fragments, XP & Economy
     {
       row: 4,
-      name: 'Asc1+ Fragment Gain Bonus',
+      name: 'Hestia Idol (Fragment Gain)',
       category: 'fragments',
       inputType: 'number',
+      max: 3000,
+      autoSyncKey: 'hestia',
       formulaHint: '+0.01% per level (active at Ascension 1+)',
-      source: 'External / Misc',
+      source: 'Idol #24 — Hestia (Common)',
+      where: 'Where: Archaeology → Idols → Hestia',
       computeEffect: (lv, cfg) =>
         cfg && cfg.ascension >= 1
           ? `+${(lv * 0.01).toFixed(2)}% Frags`
@@ -122,38 +130,46 @@
     },
     {
       row: 5,
-      name: 'Base Fragment Gain Bonus',
+      name: 'Axolotl Pet Quest Rank',
       category: 'fragments',
       inputType: 'number',
-      formulaHint: '+3% × (level + 1) multiplicative Fragment Gain',
-      source: 'External / Misc',
+      max: 11,
+      formulaHint: '+3% × (rank + 1) multiplicative Fragment Gain (0 = base owned)',
+      source: 'Pet — Axolotl Quest Rank',
+      where: 'Where: Pets → Axolotl → Quest Rank (0–11)',
       computeEffect: (lv) => `+${((1 + lv) * 3).toFixed(0)}% Frags`,
     },
     {
       row: 6,
-      name: 'Reserved Slot 6',
+      name: 'Dino Pet Quest Rank (Slot A)',
       category: 'unused',
       inputType: 'number',
-      formulaHint: 'Not used in combat engine',
-      source: 'Legacy',
+      max: 11,
+      formulaHint: 'Not used in current WASM engine',
+      source: 'Pet — Dino Quest Rank',
+      where: 'Where: Pets → Dino → Quest Rank (ignored by engine)',
       computeEffect: () => 'No effect',
     },
     {
       row: 7,
-      name: 'Reserved Slot 7',
+      name: 'Dino Pet Quest Rank (Slot B)',
       category: 'unused',
       inputType: 'number',
-      formulaHint: 'Not used in combat engine',
-      source: 'Legacy',
+      max: 11,
+      formulaHint: 'Not used in current WASM engine',
+      source: 'Pet — Dino Quest Rank',
+      where: 'Where: Pets → Dino → Quest Rank (ignored by engine)',
       computeEffect: () => 'No effect',
     },
     {
       row: 8,
-      name: 'Geoduck Fish Fragment Bonus',
+      name: 'Geoduck Tribute (Mythic Chests)',
       category: 'fragments',
       inputType: 'number',
-      formulaHint: '+0.25%/lv (capped at 50% pre-Asc2, 75% at Asc2+)',
-      source: 'Fishing / Geoduck',
+      max: 9999,
+      formulaHint: '+0.25%/chest (capped at 50% pre-Asc2, 75% at Asc2+)',
+      source: 'Fishing Tribute — Geoduck',
+      where: 'Where: Fishing → Tributes → Geoduck; enter Mythic Chests from Relic menu top',
       computeEffect: (lv, cfg) => {
         const capPct =
           cfg && cfg.ascension >= 2
@@ -166,52 +182,59 @@
     // Abilities & Crosshair
     {
       row: 9,
-      name: 'Ability Charges & Duration',
+      name: 'Avada Keda- Skill (Charges & Duration)',
       category: 'abilities',
-      inputType: 'number',
-      formulaHint: '+5/lv Enrage charges, Flurry dur & Quake attacks',
-      source: 'External / Misc',
-      computeEffect: (lv) => `+${lv * 5} charges/dur`,
+      inputType: 'toggle',
+      formulaHint: '+5 Enrage charges, Flurry duration & Quake attacks',
+      source: 'Skill Tree — Avada Keda-',
+      where: 'Where: Skill Tree → Avada Keda- (toggle ON if purchased)',
+      computeEffect: (lv) => (lv > 0 ? `+${lv * 5} charges/dur` : 'OFF'),
     },
     {
       row: 10,
-      name: 'Ability Cooldown Reduction',
+      name: 'Avada Keda- Skill (Cooldown Reduction)',
       category: 'abilities',
-      inputType: 'number',
-      formulaHint: '−10s/lv base cooldown on Enrage, Flurry & Quake',
-      source: 'External / Misc',
-      computeEffect: (lv) => `−${lv * 10}s CD`,
+      inputType: 'toggle',
+      formulaHint: '−10s base cooldown on Enrage, Flurry & Quake',
+      source: 'Skill Tree — Avada Keda-',
+      where: 'Where: Skill Tree → Avada Keda- (toggle ON if purchased)',
+      computeEffect: (lv) => (lv > 0 ? `−${lv * 10}s CD` : 'OFF'),
     },
     {
       row: 11,
-      name: 'Ability Insta-Charge Chance',
+      name: 'Avada Keda- Skill (Insta-Charge)',
       category: 'abilities',
-      inputType: 'number',
-      formulaHint: '+3%/lv chance to instantly recharge abilities',
-      source: 'External / Misc',
-      computeEffect: (lv) => `+${(lv * 3).toFixed(0)}% insta`,
+      inputType: 'toggle',
+      formulaHint: '+3% chance to instantly recharge abilities',
+      source: 'Skill Tree — Avada Keda-',
+      where: 'Where: Skill Tree → Avada Keda- (toggle ON if purchased)',
+      computeEffect: (lv) => (lv > 0 ? `+${(lv * 3).toFixed(0)}% insta` : 'OFF'),
     },
-    // Floor Scaling (BB)
+    // Floor Scaling (Block Bonker Skill)
     {
       row: 12,
-      name: 'Max-Floor Damage Multiplier',
+      name: 'Block Bonker Skill (Damage Scaling)',
       category: 'scaling',
-      inputType: 'number',
-      formulaHint: '+1%/lv × min(Max Floor, 100) Damage mult',
-      source: 'External / BB',
+      inputType: 'toggle',
+      formulaHint: '+1% × min(Max Floor, 100) Damage multiplier',
+      source: 'Skill Tree — Block Bonker',
+      where: 'Where: Skill Tree → Block Bonker (toggle ON if purchased)',
       computeEffect: (lv, cfg) => {
+        if (lv <= 0) return 'OFF';
         const fl = Math.min(100, Math.max(0, (cfg && cfg.currentMaxFloor) || 0));
         return `+${(lv * fl).toFixed(0)}% Dmg`;
       },
     },
     {
       row: 13,
-      name: 'Max-Floor Stamina Multiplier',
+      name: 'Block Bonker Skill (Stamina Scaling)',
       category: 'scaling',
-      inputType: 'number',
-      formulaHint: '+1%/lv × min(Max Floor, 100) Max Stamina mult',
-      source: 'External / BB',
+      inputType: 'toggle',
+      formulaHint: '+1% × min(Max Floor, 100) Max Stamina multiplier',
+      source: 'Skill Tree — Block Bonker',
+      where: 'Where: Skill Tree → Block Bonker (toggle ON if purchased)',
       computeEffect: (lv, cfg) => {
+        if (lv <= 0) return 'OFF';
         const fl = Math.min(100, Math.max(0, (cfg && cfg.currentMaxFloor) || 0));
         return `+${(lv * fl).toFixed(0)}% Sta`;
       },
@@ -219,73 +242,87 @@
     // Speed / Frag / XP / Crosshair / Loot
     {
       row: 14,
-      name: 'Speed Mod Gain Bonus',
+      name: 'Block Bonker Skill (Speed Mod Gain)',
       category: 'fragments',
-      inputType: 'number',
-      formulaHint: '+15s/lv added to Speed Mod pool gain (before mults)',
-      source: 'External / Misc',
-      computeEffect: (lv) => `+${lv * 15}s Speed`,
+      inputType: 'toggle',
+      formulaHint: '+15s added to Speed Mod pool gain (before All Mod Mults)',
+      source: 'Skill Tree — Block Bonker',
+      where: 'Where: Skill Tree → Block Bonker (toggle ON if purchased)',
+      computeEffect: (lv) => (lv > 0 ? `+${lv * 15}s Speed` : 'OFF'),
     },
     {
       row: 15,
-      name: 'External Fragment Gain Multiplier',
+      name: 'Archaeology Bundle (Fragment Gain)',
       category: 'fragments',
-      inputType: 'number',
-      formulaHint: 'level × 1.25× Fragment Gain (0 = 1.00×)',
-      source: 'External / Bundle',
-      computeEffect: (lv) => `×${Math.max(1, lv * 1.25).toFixed(2)} Frags`,
+      inputType: 'toggle',
+      formulaHint: '×1.25 Fragment Gain multiplier when owned',
+      source: 'Store Bundle — Archaeology',
+      where: 'Where: Store → Bundles → Archaeology Bundle',
+      computeEffect: (lv) => (lv > 0 ? '×1.25 Frags' : 'OFF (1.00×)'),
     },
     {
       row: 16,
-      name: 'External XP Gain Multiplier',
+      name: 'Ascension Bundle (XP Gain)',
       category: 'fragments',
-      inputType: 'number',
-      formulaHint: 'level × 1.15× Archaeology XP Gain (0 = 1.00×)',
-      source: 'External / Bundle',
-      computeEffect: (lv) => `×${Math.max(1, lv * 1.15).toFixed(2)} XP`,
+      inputType: 'toggle',
+      formulaHint: '×1.15 Archaeology XP Gain multiplier when owned',
+      source: 'Store Bundle — Ascension',
+      where: 'Where: Store → Bundles → Ascension Bundle',
+      computeEffect: (lv) => (lv > 0 ? '×1.15 XP' : 'OFF (1.00×)'),
     },
     {
       row: 17,
-      name: 'Crosshair Auto-Tap Chance',
+      name: 'Ascension Bundle (Crosshair Auto-Tap)',
       category: 'abilities',
-      inputType: 'number',
-      formulaHint: '+5%/lv AFK crosshair auto-tap chance',
-      source: 'External / Misc',
-      computeEffect: (lv) => `+${(lv * 5).toFixed(0)}% auto-tap`,
+      inputType: 'toggle',
+      formulaHint: '+5% AFK crosshair auto-tap chance',
+      source: 'Store Bundle — Ascension',
+      where: 'Where: Store → Bundles → Ascension Bundle',
+      computeEffect: (lv) => (lv > 0 ? '+5% auto-tap' : 'OFF'),
     },
     {
       row: 18,
-      name: 'Loot Mod Chance Bonus',
+      name: 'Ascension Bundle (Loot Mod Chance)',
       category: 'fragments',
-      inputType: 'number',
-      formulaHint: '+2%/lv Loot Modifier spawn chance',
-      source: 'External / Misc',
-      computeEffect: (lv) => `+${(lv * 2).toFixed(0)}% Loot ch`,
+      inputType: 'toggle',
+      formulaHint: '+2% Loot Modifier spawn chance',
+      source: 'Store Bundle — Ascension',
+      where: 'Where: Store → Bundles → Ascension Bundle',
+      computeEffect: (lv) => (lv > 0 ? '+2% Loot ch' : 'OFF'),
     },
     {
       row: 19,
-      name: 'Gold Crosshair Chance Bonus',
+      name: 'Ascension Bundle (Gold Crosshair)',
       category: 'abilities',
-      inputType: 'number',
-      formulaHint: '+2%/lv Golden Crosshair spawn chance',
-      source: 'External / Misc',
-      computeEffect: (lv) => `+${(lv * 2).toFixed(0)}% Gold ch`,
+      inputType: 'toggle',
+      formulaHint: '+2% Golden Crosshair spawn chance',
+      source: 'Store Bundle — Ascension',
+      where: 'Where: Store → Bundles → Ascension Bundle',
+      computeEffect: (lv) => (lv > 0 ? '+2% Gold ch' : 'OFF'),
     },
     {
       row: 20,
-      name: 'Ability Cooldown Tier',
+      name: 'Arch Ability Misc Card',
       category: 'abilities',
-      inputType: 'number',
+      inputType: 'select',
       max: 4,
-      formulaHint: '0 = 0%, 1 = −3%, 2 = −6%, 3 = −10%, 4 = custom bonus',
-      source: 'External / Misc',
+      options: [
+        { value: 0, label: '0 · None (0% CD)' },
+        { value: 1, label: '1 · Base (−3% CD)' },
+        { value: 2, label: '2 · Gilded (−6% CD)' },
+        { value: 3, label: '3 · Polychrome (−10% CD)' },
+        { value: 4, label: '4 · Infernal (custom CD)' },
+      ],
+      formulaHint: 'Reduces Enrage, Flurry & Quake cooldowns (4 uses Arch Ability Inf CD)',
+      source: 'Misc Card — Arch Ability Card',
+      where: 'Where: Cards → Misc Cards → Arch Ability Card',
       computeEffect: (lv, cfg) => {
         if (lv === 0) return '0% CD';
         if (lv === 1) return '−3% CD';
         if (lv === 2) return '−6% CD';
         if (lv === 3) return '−10% CD';
         const custom = Number((cfg && cfg.archAbilityInfernalBonus) || 0) * 100;
-        return `${custom >= 0 ? '+' : ''}${custom.toFixed(1)}% CD (custom)`;
+        return `${custom >= 0 ? '+' : ''}${custom.toFixed(1)}% CD (Infernal)`;
       },
     },
     // Infernal Multiplier + DC14
@@ -297,8 +334,9 @@
       max: 6666,
       highlight: true,
       autoSyncKey: 'hades',
-      formulaHint: '+0.0045%/lv Infernal Card Multiplier (Asc 1+, uses max w/ Hades field)',
-      source: 'Idol #34 (Divine)',
+      formulaHint: '+0.0045%/lv Infernal Card Multiplier (Asc 1+, synced w/ Drawer 4)',
+      source: 'Idol #34 — Hades (Divine)',
+      where: 'Where: Archaeology → Idols → Hades',
       computeEffect: (lv, cfg) => {
         const effLv = Math.max(lv, Number((cfg && cfg.hadesIdolLevel) || 0));
         return cfg && cfg.ascension >= 1
@@ -314,8 +352,9 @@
       max: 48,
       highlight: true,
       autoSyncKey: 'lynx',
-      formulaHint: '+0.25%/lv Infernal Card Multiplier (from Stargazing)',
-      source: 'Star #19 (W4)',
+      formulaHint: '+0.25%/lv Infernal Card Multiplier',
+      source: 'Star #19 — Lynx (W4)',
+      where: 'Where: Stargazing → Stars → Lynx',
       computeEffect: (lv) => `+${(lv * 0.25).toFixed(2)}% Infernal`,
     },
     {
@@ -325,7 +364,8 @@
       inputType: 'toggle',
       highlight: true,
       formulaHint: 'Toggle ON to activate World 4 Statues Gilded Infernal bonus (Row 24)',
-      source: 'Statue (World 4)',
+      source: 'Statue — Kromak (World 4)',
+      where: 'Where: Construct → World 4 Statues → Kromak Statue',
       computeEffect: (lv) => (lv > 0 ? 'ON (enables Row 24)' : 'OFF'),
     },
     {
@@ -333,12 +373,14 @@
       name: 'World 4 Statues Gilded',
       category: 'infernal',
       inputType: 'number',
+      max: 9,
       highlight: true,
-      formulaHint: '+1%/lv Infernal Card Multiplier (requires Kromak Statue Row 23 ON)',
-      source: 'Statues (World 4)',
+      formulaHint: '+1%/gilded statue Infernal Card Multiplier (requires Kromak R23 ON)',
+      source: 'Statues — World 4 Gilded',
+      where: 'Where: Construct → World 4 Statues (count gilded 0–9)',
       computeEffect: (lv, cfg) => {
         const kromakOn = cfg && cfg.externalLevels && Number(cfg.externalLevels[23]) > 0;
-        if (!kromakOn) return lv > 0 ? 'Inactive (turn Row 23 ON)' : 'Off';
+        if (!kromakOn) return lv > 0 ? 'Inactive (turn R23 ON)' : 'Off';
         return `+${lv}% Infernal`;
       },
     },
@@ -349,7 +391,8 @@
       inputType: 'toggle',
       highlight: true,
       formulaHint: 'Toggle ON when completed: ×1.02 (+2%) Infernal Card Multiplier',
-      source: 'World Quest',
+      source: 'World Quest #22',
+      where: 'Where: Quests → World Quests → #22',
       computeEffect: (lv) => (lv > 0 ? '×1.02 (+2% Infernal)' : 'OFF'),
     },
     {
@@ -359,7 +402,8 @@
       inputType: 'toggle',
       highlight: true,
       formulaHint: 'Toggle ON when completed: ×1.10 (+10%) Fragment Gain Multiplier',
-      source: 'Divine Challenge',
+      source: 'Divine Challenge #14',
+      where: 'Where: Challenges → Divine Challenges → #14',
       computeEffect: (lv) => (lv > 0 ? '×1.10 (+10% Frags)' : 'OFF'),
     },
     {
@@ -369,7 +413,8 @@
       inputType: 'toggle',
       highlight: true,
       formulaHint: 'Toggle ON when completed: ×1.05 (+5%) Infernal Card Multiplier',
-      source: 'Divine Challenge',
+      source: 'Divine Challenge #17',
+      where: 'Where: Challenges → Divine Challenges → #17',
       computeEffect: (lv) => (lv > 0 ? '×1.05 (+5% Infernal)' : 'OFF'),
     },
   ];
@@ -635,12 +680,20 @@
       appCtx.statsLower ||
       null;
 
-    // Hades Idol (#34) -> row 21 & cfg.hadesIdolLevel
+    // Hestia Idol (#24) -> row 4 & Hades Idol (#34) -> row 21 + cfg.hadesIdolLevel
     const idolsArr = statsLower && Array.isArray(statsLower.idols_array) ? statsLower.idols_array : [];
     const catalogIdols =
       (appCtx.catalog && appCtx.catalog.archaeology && Array.isArray(appCtx.catalog.archaeology.idols))
         ? appCtx.catalog.archaeology.idols
         : [];
+    const hestiaEntry = catalogIdols.find((x) => /hestia/i.test(String(x.name || x.id || '')));
+    const hestiaIdx = hestiaEntry ? hestiaEntry.index : 24;
+    const hestiaOverride = archIdolsLo[String(hestiaIdx)] !== undefined ? archIdolsLo[String(hestiaIdx)] : archIdolsLo[hestiaIdx];
+    const hestiaRaw = hestiaOverride !== undefined ? hestiaOverride : idolsArr[hestiaIdx];
+    if (hestiaRaw !== undefined && Number.isFinite(Number(hestiaRaw))) {
+      found[4] = Math.max(0, Math.min(3000, Math.floor(Number(hestiaRaw))));
+    }
+
     const hadesEntry = catalogIdols.find((x) => /hades/i.test(String(x.name || x.id || '')));
     const hadesIdx = hadesEntry ? hadesEntry.index : 34;
     const hadesOverride = archIdolsLo[String(hadesIdx)] !== undefined ? archIdolsLo[String(hadesIdx)] : archIdolsLo[hadesIdx];
@@ -697,8 +750,11 @@
     cfg.archLevel = Math.max(1, Math.min(200, Math.floor((ob - 20) * 1.2)));
     cfg.currentMaxFloor = cfg.ascension >= 2 ? 120 : cfg.ascension >= 1 ? 65 : 25;
 
-    // Auto-sync known external bonuses from ExportStats / overrides (Hades Idol & Lynx Star)
+    // Auto-sync known external bonuses from ExportStats / overrides (Hestia, Hades & Lynx)
     const extSources = detectExternalSaveSources(appCtx);
+    if (extSources[4] !== undefined) {
+      cfg.externalLevels[4] = extSources[4];
+    }
     if (extSources[21] !== undefined) {
       cfg.hadesIdolLevel = extSources[21];
       cfg.externalLevels[21] = extSources[21];
