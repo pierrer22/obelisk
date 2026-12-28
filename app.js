@@ -145,13 +145,29 @@
     archSimExtShowUnused: false,
     archSimIntActiveOnly: false,
     archSimIntShowLocked: false,
-    archSimOpenDrawers: {
-      main: false,
-      assumptions: false,
-      externals: false,
-      internals: false,
-      cards: false,
-    },
+    archSimOpenDrawers: (() => {
+      const defaults = {
+        main: false,
+        assumptions: false,
+        externals: false,
+        internals: false,
+        cards: false,
+      };
+      try {
+        const raw = localStorage.getItem('iom_arch_sim_drawers_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (const k of Object.keys(defaults)) {
+              defaults[k] = Boolean(parsed[k]);
+            }
+          }
+        }
+      } catch {
+        // Ignore storage errors (private mode / quota)
+      }
+      return defaults;
+    })(),
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -4986,6 +5002,11 @@
           state.archSimOpenDrawers = {};
         }
         state.archSimOpenDrawers[key] = Boolean(open);
+        try {
+          localStorage.setItem('iom_arch_sim_drawers_v1', JSON.stringify(state.archSimOpenDrawers));
+        } catch {
+          // Ignore storage errors (private mode / quota)
+        }
       };
 
       return el(
