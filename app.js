@@ -143,6 +143,7 @@
     archSimError: null,
     archSimExtActiveOnly: false,
     archSimExtShowUnused: false,
+    archSimIntActiveOnly: false,
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -5449,108 +5450,343 @@
               ]);
             })(),
 
-            // Drawer 3: Internal Upgrades (auto-synced)
-            el('details', { className: 'arch-sim-drawer' }, [
-              el('summary', { textContent: `🔧 Internal Upgrades (${bridge.INTERNAL_UPGRADE_DEFS.length} rows — auto-synced from Checklist)` }),
-              el('div', { className: 'arch-sim-drawer-body' }, [
-                el('div', { className: 'arch-sim-action-bar' }, [
-                  el('button', {
-                    type: 'button',
-                    className: 'btn btn-secondary btn-sm',
-                    textContent: '↻ Sync from Checklist',
-                    onClick: handleSyncChecklistUpgrades,
-                  }),
-                ]),
-                el(
-                  'div',
-                  { className: 'arch-sim-mini-grid' },
-                  bridge.INTERNAL_UPGRADE_DEFS.map((up) =>
-                    el('div', { className: 'arch-sim-mini-row' }, [
-                      el('span', { title: `${up.name} (max ${up.max})`, textContent: `${up.row}: ${up.name}` }),
-                      el('input', {
-                        type: 'number',
-                        min: '0',
-                        max: String(up.max),
-                        value: String(cfg.upgradeLevels[up.row] || 0),
-                        ariaLabel: up.name,
-                        onChange: (ev) => {
-                          cfg.upgradeLevels[up.row] = Math.max(0, Math.min(up.max, Math.floor(Number(ev.target.value) || 0)));
-                          persistCfg();
-                        },
-                      }),
-                    ])
-                  )
-                ),
-              ]),
-            ]),
+            // Drawer 3: Internal Upgrades (51/51 auto-synced from Checklist, grouped Gem/A0/A1/A2)
+            (() => {
+              const intGroups = Array.isArray(bridge.INTERNAL_UPGRADE_GROUPS)
+                ? bridge.INTERNAL_UPGRADE_GROUPS
+                : [];
+              const activeTotal = bridge.INTERNAL_UPGRADE_DEFS.filter(
+                (u) => (Number(cfg.upgradeLevels[u.row]) || 0) > 0
+              ).length;
 
-            // Drawer 4: Block Cards (28) & Infernal / Hades
-            el('details', { className: 'arch-sim-drawer' }, [
-              el('summary', { textContent: '🃏 Block Cards (28), Infernal Cards & Hades Idol' }),
-              el('div', { className: 'arch-sim-drawer-body' }, [
-                el('div', { className: 'arch-sim-controls-grid' }, [
-                  el('div', { className: 'arch-sim-field' }, [
-                    el('label', { textContent: 'Hades Idol Level' }),
-                    el('input', {
-                      type: 'number',
-                      min: '0',
-                      className: 'arch-sim-input',
-                      value: String(cfg.hadesIdolLevel),
-                      onChange: (ev) => {
-                        cfg.hadesIdolLevel = Math.max(0, Math.floor(Number(ev.target.value) || 0));
-                        persistCfg();
-                      },
+              const groupNodes = intGroups
+                .map((grp) => {
+                  const allInGroup = bridge.INTERNAL_UPGRADE_DEFS.filter((u) => u.group === grp.id);
+                  const activeInGroup = allInGroup.filter(
+                    (u) => (Number(cfg.upgradeLevels[u.row]) || 0) > 0
+                  ).length;
+                  const visibleDefs = state.archSimIntActiveOnly
+                    ? allInGroup.filter((u) => (Number(cfg.upgradeLevels[u.row]) || 0) > 0)
+                    : allInGroup;
+                  if (visibleDefs.length === 0 && state.archSimIntActiveOnly) return null;
+
+                  const groupLocked = grp.minAsc && cfg.ascension < grp.minAsc;
+                  return el('div', { className: 'arch-ext-group' }, [
+                    el('div', { className: 'arch-ext-group-head' }, [
+                      el('span', { textContent: grp.title }),
+                      el('span', { className: 'arch-ext-title-row' }, [
+                        groupLocked
+                          ? el('span', {
+                              className: 'arch-ext-src-badge is-locked',
+                              textContent: `Locked (A${grp.minAsc}+)`,
+                            })
+                          : null,
+                        el('span', {
+                          className: 'badge badge-muted',
+                          textContent: `${activeInGroup}/${allInGroup.length} active`,
+                        }),
+                      ]),
+                    ]),
+                    el(
+                      'div',
+                      { className: 'arch-ext-list' },
+                      visibleDefs.map((up) => {
+                        const curVal = Number(cfg.upgradeLevels[up.row]) || 0;
+                        const isLocked = up.minAsc && cfg.ascension < up.minAsc;
+                        const effCap = up.dynamicCap
+                          ? Math.min(up.max, (Number(cfg.archLevel) || 0) + 4)
+                          : up.max;
+                        const isToggle = up.inputType === 'toggle' || up.max === 1;
+                        const isActive = curVal > 0;
+                        const rowCls = [
+                          'arch-ext-row',
+                          isActive ? 'is-active' : '',
+                          isLocked ? 'is-unused' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ');
+
+                        const controlEl = isToggle
+                          ? el('label', { className: 'arch-ext-toggle' }, [
+                              el('input', {
+                                type: 'checkbox',
+                                checked: curVal > 0,
+                                ariaLabel: up.name,
+                                onChange: (ev) => {
+                                  cfg.upgradeLevels[up.row] = ev.target.checked ? 1 : 0;
+                                  persistCfg();
+                                  renderAll();
+                                },
+                              }),
+                              el('span', { textContent: curVal > 0 ? 'ON' : 'OFF' }),
+                            ])
+                          : el('div', { className: 'arch-ext-num-wrap' }, [
+                              el('input', {
+                                type: 'number',
+                                min: '0',
+                                max: String(up.max),
+                                className: 'arch-sim-input arch-ext-num-input',
+                                value: String(curVal),
+                                ariaLabel: up.name,
+                                onChange: (ev) => {
+                                  const v = Math.max(
+                                    0,
+                                    Math.min(up.max, Math.floor(Number(ev.target.value) || 0))
+                                  );
+                                  cfg.upgradeLevels[up.row] = v;
+                                  persistCfg();
+                                  renderAll();
+                                },
+                              }),
+                              el('span', {
+                                className: 'arch-ext-max-hint',
+                                textContent: `/${effCap}`,
+                              }),
+                            ]);
+
+                        return el('div', { className: rowCls }, [
+                          el('div', { className: 'arch-ext-info' }, [
+                            el('div', { className: 'arch-ext-title-row' }, [
+                              el('span', { className: 'arch-ext-name', textContent: up.name }),
+                              el('span', { className: 'arch-ext-row-tag', textContent: `R${up.row}` }),
+                              isLocked
+                                ? el('span', {
+                                    className: 'arch-ext-src-badge is-locked',
+                                    textContent: `Locked (A${up.minAsc}+)`,
+                                  })
+                                : null,
+                            ]),
+                            up.dynamicCap
+                              ? el('div', {
+                                  className: 'arch-ext-formula',
+                                  textContent: `Effective cap: ${effCap} (min(${up.max}, Arch Lv ${cfg.archLevel} + 4))`,
+                                })
+                              : null,
+                          ]),
+                          el('div', { className: 'arch-ext-right' }, [controlEl]),
+                        ]);
+                      })
+                    ),
+                  ]);
+                })
+                .filter(Boolean);
+
+              return el('details', { className: 'arch-sim-drawer' }, [
+                el('summary', {
+                  textContent: `🔧 Internal Upgrades (${activeTotal}/${bridge.INTERNAL_UPGRADE_DEFS.length} active · 51/51 synced)`,
+                }),
+                el('div', { className: 'arch-sim-drawer-body' }, [
+                  el('div', { className: 'arch-ext-toolbar' }, [
+                    el('div', { className: 'arch-sim-toggle-row' }, [
+                      el('label', {}, [
+                        el('input', {
+                          type: 'checkbox',
+                          checked: Boolean(state.archSimIntActiveOnly),
+                          onChange: (ev) => {
+                            state.archSimIntActiveOnly = Boolean(ev.target.checked);
+                            renderAll();
+                          },
+                        }),
+                        el('span', { textContent: 'Hide 0 / active only' }),
+                      ]),
+                    ]),
+                    el('button', {
+                      type: 'button',
+                      className: 'btn btn-secondary btn-sm',
+                      textContent: '↻ Sync all 51 from Checklist',
+                      onClick: handleSyncChecklistUpgrades,
                     }),
                   ]),
-                  el('div', { className: 'arch-sim-field' }, [
-                    el('label', { textContent: 'Total Infernal Cards' }),
-                    el('input', {
-                      type: 'number',
-                      min: '0',
-                      className: 'arch-sim-input',
-                      value: String(cfg.totalInfernalCards),
-                      onChange: (ev) => {
-                        cfg.totalInfernalCards = Math.max(0, Math.floor(Number(ev.target.value) || 0));
-                        persistCfg();
-                      },
-                    }),
-                  ]),
-                  el('div', { className: 'arch-sim-field' }, [
-                    el('label', { textContent: 'Arch Ability Inf Bonus' }),
-                    el('input', {
-                      type: 'number',
-                      step: '0.01',
-                      min: '0',
-                      className: 'arch-sim-input',
-                      value: String(cfg.archAbilityInfernalBonus),
-                      onChange: (ev) => {
-                        cfg.archAbilityInfernalBonus = Math.max(0, Number(ev.target.value) || 0);
-                        persistCfg();
-                      },
-                    }),
-                  ]),
+                  groupNodes.length > 0
+                    ? el('div', { className: 'arch-ext-groups' }, groupNodes)
+                    : el('div', {
+                        className: 'advisor-subbox-note',
+                        textContent: 'No active upgrades match the filter. Uncheck "Hide 0 / active only" to edit.',
+                      }),
                 ]),
-                el(
-                  'div',
-                  { className: 'arch-sim-mini-grid' },
-                  bridge.BLOCK_NAMES.map((bname, idx) =>
-                    el('div', { className: 'arch-sim-mini-row' }, [
-                      el('span', { textContent: bname }),
+              ]);
+            })(),
+
+            // Drawer 4: Block Cards (28 grouped by Tier 1–4) & Infernal / Hades
+            (() => {
+              const cardLabels = bridge.CARD_LEVEL_LABELS || ['None', 'Base', 'Gilded', 'Poly', 'Infernal'];
+              const blockLabels = bridge.BLOCK_LABELS || bridge.BLOCK_NAMES;
+              const infBases = bridge.INFERNAL_BASES || [];
+              const liveInfMult =
+                simRes && simRes.derived && Number.isFinite(simRes.derived.infMult)
+                  ? simRes.derived.infMult
+                  : 1.0;
+
+              let t13Inf = 0;
+              let t4Inf = 0;
+              let totalActiveCards = 0;
+              for (let i = 0; i < 28; i += 1) {
+                const lv = Math.max(0, Math.min(4, Number(cfg.cards[i]) || 0));
+                if (lv > 0) totalActiveCards += 1;
+                if (lv === 4) {
+                  if (i < 21) t13Inf += 1;
+                  else t4Inf += 1;
+                }
+              }
+
+              const setAllCards = (level) => {
+                for (let i = 0; i < 28; i += 1) {
+                  cfg.cards[i] = level;
+                }
+                persistCfg();
+                renderAll();
+              };
+
+              const hadesEff = Math.max(
+                Number(cfg.hadesIdolLevel) || 0,
+                Number(cfg.externalLevels[21]) || 0
+              );
+              const r20IsCustom = Number(cfg.externalLevels[20]) >= 4;
+
+              const tierGroups = [0, 1, 2, 3].map((tierIdx) => {
+                const start = tierIdx * 7;
+                const tierLocked = tierIdx === 3 && cfg.ascension < 2;
+                return el('div', { className: 'arch-ext-group' }, [
+                  el('div', { className: 'arch-ext-group-head' }, [
+                    el('span', { textContent: `Tier ${tierIdx + 1} Blocks (Dirt → Divine)` }),
+                    tierLocked
+                      ? el('span', {
+                          className: 'arch-ext-src-badge is-locked',
+                          textContent: 'Locked (A2+)',
+                        })
+                      : null,
+                  ]),
+                  el(
+                    'div',
+                    { className: 'arch-card-tier-grid' },
+                    [0, 1, 2, 3, 4, 5, 6].map((rarIdx) => {
+                      const idx = start + rarIdx;
+                      const lv = Math.max(0, Math.min(4, Number(cfg.cards[idx]) || 0));
+                      const baseInf = infBases[idx] || 0;
+                      const effInf = baseInf * liveInfMult;
+                      return el(
+                        'div',
+                        {
+                          className: `arch-card-cell ${lv === 4 ? 'is-infernal' : lv > 0 ? 'is-active' : ''} ${tierLocked ? 'is-unused' : ''}`.trim(),
+                        },
+                        [
+                          el('div', { className: 'arch-card-cell-head' }, [
+                            el('span', {
+                              className: 'arch-card-name',
+                              textContent: blockLabels[idx] || bridge.BLOCK_NAMES[idx],
+                            }),
+                            lv === 4
+                              ? el('span', {
+                                  className: 'arch-ext-effect is-live',
+                                  title: `Infernal base ${baseInf} × ${liveInfMult.toFixed(2)}`,
+                                  textContent: `+${effInf >= 1 ? effInf.toFixed(2) : effInf.toFixed(4)}`,
+                                })
+                              : null,
+                          ]),
+                          el(
+                            'select',
+                            {
+                              className: 'arch-sim-select arch-card-select',
+                              value: String(lv),
+                              ariaLabel: `Card ${blockLabels[idx]}`,
+                              onChange: (ev) => {
+                                cfg.cards[idx] = Math.max(
+                                  0,
+                                  Math.min(4, Math.floor(Number(ev.target.value) || 0))
+                                );
+                                persistCfg();
+                                renderAll();
+                              },
+                            },
+                            cardLabels.map((lbl, cVal) =>
+                              el('option', { value: String(cVal), textContent: `${cVal} · ${lbl}` })
+                            )
+                          ),
+                        ]
+                      );
+                    })
+                  ),
+                ]);
+              });
+
+              return el('details', { className: 'arch-sim-drawer' }, [
+                el('summary', {
+                  textContent: `🃏 Block Cards (${totalActiveCards}/28 owned · ${t13Inf + t4Inf} Inf) & Hades`,
+                }),
+                el('div', { className: 'arch-sim-drawer-body' }, [
+                  el('div', { className: 'arch-sim-controls-grid' }, [
+                    el('div', { className: 'arch-sim-field' }, [
+                      el('label', { textContent: `Hades Idol (synced w/ R21: ${hadesEff})` }),
                       el('input', {
                         type: 'number',
                         min: '0',
-                        value: String(cfg.cards[idx] || 0),
-                        ariaLabel: `Card ${bname}`,
+                        max: '6666',
+                        className: 'arch-sim-input',
+                        value: String(hadesEff),
                         onChange: (ev) => {
-                          cfg.cards[idx] = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                          const v = Math.max(0, Math.min(6666, Math.floor(Number(ev.target.value) || 0)));
+                          cfg.hadesIdolLevel = v;
+                          cfg.externalLevels[21] = v;
+                          persistCfg();
+                          renderAll();
+                        },
+                      }),
+                    ]),
+                    el('div', { className: 'arch-sim-field' }, [
+                      el('label', { textContent: 'Total Infernal Cards (global)' }),
+                      el('input', {
+                        type: 'number',
+                        min: '0',
+                        className: 'arch-sim-input',
+                        value: String(cfg.totalInfernalCards),
+                        onChange: (ev) => {
+                          cfg.totalInfernalCards = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                          persistCfg();
+                          renderAll();
+                        },
+                      }),
+                    ]),
+                    el('div', { className: 'arch-sim-field' }, [
+                      el('label', {
+                        textContent: `Arch Ability Inf CD (R20==4${r20IsCustom ? ' · ACTIVE' : ' · off'})`,
+                      }),
+                      el('input', {
+                        type: 'number',
+                        step: '0.01',
+                        min: '-0.95',
+                        max: '0',
+                        className: 'arch-sim-input',
+                        placeholder: '-0.12 = -12% CD',
+                        value: String(cfg.archAbilityInfernalBonus),
+                        onChange: (ev) => {
+                          cfg.archAbilityInfernalBonus = Number(ev.target.value) || 0;
                           persistCfg();
                         },
                       }),
-                    ])
-                  )
-                ),
-              ]),
-            ]),
+                    ]),
+                  ]),
+                  el('div', { className: 'arch-card-bulk-bar' }, [
+                    el('span', {
+                      className: 'advisor-subbox-note',
+                      textContent: `T1–3: ${t13Inf}/21 Inf · T4: ${t4Inf}/7 Inf · Inf Mult: ${liveInfMult.toFixed(2)}×`,
+                    }),
+                    el(
+                      'div',
+                      { className: 'arch-card-bulk-btns' },
+                      [0, 1, 2, 3, 4].map((lv) =>
+                        el('button', {
+                          type: 'button',
+                          className: 'btn btn-secondary btn-sm',
+                          textContent: `All ${lv} (${cardLabels[lv]})`,
+                          onClick: () => setAllCards(lv),
+                        })
+                      )
+                    ),
+                  ]),
+                  el('div', { className: 'arch-ext-groups' }, tierGroups),
+                ]),
+              ]);
+            })(),
 
             // Secondary reference links
             el('div', { className: 'arch-sim-ref-links' }, [

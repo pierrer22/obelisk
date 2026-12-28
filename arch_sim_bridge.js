@@ -18,6 +18,30 @@
     'dirt4', 'com4', 'rare4', 'epic4', 'leg4', 'myth4', 'div4',
   ];
 
+  const BLOCK_LABELS = [
+    'Dirt T1', 'Common T1', 'Rare T1', 'Epic T1', 'Legendary T1', 'Mythic T1', 'Divine T1',
+    'Dirt T2', 'Common T2', 'Rare T2', 'Epic T2', 'Legendary T2', 'Mythic T2', 'Divine T2',
+    'Dirt T3', 'Common T3', 'Rare T3', 'Epic T3', 'Legendary T3', 'Mythic T3', 'Divine T3',
+    'Dirt T4', 'Common T4', 'Rare T4', 'Epic T4', 'Legendary T4', 'Mythic T4', 'Divine T4',
+  ];
+
+  const CARD_LEVEL_LABELS = ['None', 'Base', 'Gilded', 'Poly', 'Infernal'];
+
+  // Exact INFERNAL_BASES from arch-sim-rs/src/constants.rs:129-138
+  const INFERNAL_BASES = [
+    0.1, 0.06, 0.05, 0.3, 0.04, 0.013, 0.1,
+    0.12, 0.07, 20.0, 0.04, 0.05, 0.008, 0.0125,
+    0.08, 0.08, 0.4, 0.05, 40.0, 0.007, 1.0,
+    0.1, 0.015, 0.08, 0.1, 20.0, 0.01, 0.005,
+  ];
+
+  const INTERNAL_UPGRADE_GROUPS = [
+    { id: 'gem', title: 'Gem Upgrades (dynamic cap: min(max, Arch Lv + 4))', minAsc: 0 },
+    { id: 'a0', title: 'Ascension 0 Fragment Upgrades', minAsc: 0 },
+    { id: 'a1', title: 'Ascension 1 Upgrades (active at A1+)', minAsc: 1 },
+    { id: 'a2', title: 'Ascension 2 Upgrades (active at A2+)', minAsc: 2 },
+  ];
+
   const OPT_TARGETS = [
     { id: 0, key: 'highest_floor', label: 'Highest Floor' },
     { id: 1, key: 'xp_per_min', label: 'XP / min' },
@@ -350,59 +374,64 @@
     },
   ];
 
-  // Active internal upgrade rows (0..55) matching constants.rs INTERNAL_UPGRADE_CAPS
+  // ALL 51 active internal upgrade rows (0..55) matching constants.rs INTERNAL_UPGRADE_CAPS
+  // and 51/51 mapped 1-to-1 to data/advisor_catalog.json archaeology.upgrades IDs.
   const INTERNAL_UPGRADE_DEFS = [
-    { row: 3, name: 'Gem: Max Stamina & Sta Mod Ch', max: 50, catalogId: 'gem-max-stamina' },
-    { row: 4, name: 'Gem: Arch Exp Gain & Exp Mod Ch', max: 25, catalogId: 'gem-arch-exp' },
-    { row: 5, name: 'Gem: Fragment Gain & Loot Mod Ch', max: 25, catalogId: 'gem-fragment-gain' },
-    { row: 8, name: 'Unlock New Ability', max: 3, catalogId: 'a0-unlock-ability' },
-    { row: 9, name: 'Flat Damage (+1/lv)', max: 25, catalogId: 'a0-flat-dmg-1' },
-    { row: 10, name: 'Armor Penetration (+1/lv)', max: 25, catalogId: 'a0-armor-pen-1' },
-    { row: 11, name: 'Archaeology Exp Gain (+2%/lv)', max: 25, catalogId: 'a0-exp-gain-1' },
-    { row: 12, name: 'Stat Points (+1/lv)', max: 5 },
-    { row: 13, name: 'Crit Chance & Crit Damage', max: 25, catalogId: 'a0-crit-1' },
-    { row: 14, name: 'Max Stamina & Sta Mod Ch', max: 20, catalogId: 'a0-stam-1' },
-    { row: 15, name: 'Flat Damage (+2/lv)', max: 20, catalogId: 'a0-flat-dmg-2' },
-    { row: 16, name: 'Loot Mod Gain (+30%/lv)', max: 10 },
-    { row: 17, name: 'Unlock Fairy / Armor Pen', max: 15 },
-    { row: 18, name: 'Enrage & Crit Dmg / Enrage CD', max: 15 },
-    { row: 19, name: 'Gleaming Floor Chance', max: 30 },
-    { row: 20, name: 'Flat Dmg / Super Crit Chance', max: 25 },
-    { row: 21, name: 'Exp Gain / Fragment Gain', max: 20 },
-    { row: 22, name: 'Flurry Sta Gain / Flurry CD', max: 10 },
-    { row: 23, name: 'Max Sta / Sta Mod Gain', max: 5 },
-    { row: 24, name: 'All Mod Chances', max: 30 },
-    { row: 25, name: 'Flat Dmg / Damage Up', max: 5 },
-    { row: 26, name: 'Max Sta / Mod Chance', max: 5 },
-    { row: 27, name: 'Unlock Ability Fairy / Loot Mod Gain', max: 30, catalogId: 'a2-ability-fairy' },
-    { row: 28, name: 'Exp Gain / Max Sta', max: 15 },
-    { row: 29, name: 'Armor Pen / Ability Cooldowns', max: 10 },
-    { row: 30, name: 'Crit Dmg / Super Crit Dmg', max: 20 },
-    { row: 31, name: 'Quake Atks / Cooldown', max: 10 },
-    { row: 32, name: 'Flat Dmg / Enrage CD (GM quirk)', max: 5 },
-    { row: 33, name: 'Mod Chance / Armor Pen', max: 5 },
-    { row: 34, name: 'Buff Divinity (+0.20/lv)', max: 5, catalogId: 'a2-buff-divinity' },
-    { row: 35, name: 'Exp Gain / Mod Ch', max: 5 },
-    { row: 36, name: 'Damage Up / Armor Pen', max: 20 },
-    { row: 37, name: 'Super Crit / Ultra Crit Chance', max: 20 },
-    { row: 38, name: 'Exp Mod Gain / Chance', max: 20 },
-    { row: 39, name: 'Ability Insta Ch / Max Sta', max: 20 },
-    { row: 40, name: 'Ultra Crit Dmg / Sta Mod Ch', max: 20 },
-    { row: 41, name: 'Poly Card Bonus', max: 1 },
-    { row: 42, name: 'Frag Gain Mult (×1.25)', max: 1 },
-    { row: 43, name: 'Sta Mod Gain', max: 1 },
-    { row: 44, name: 'All Mod Chances (+1.5%)', max: 1 },
-    { row: 45, name: 'Exp Gain / All Stat Cap +5', max: 1 },
-    { row: 46, name: 'Gleaming Floor Multi (+3%/lv)', max: 30, catalogId: 'a2-gleaming-multi' },
-    { row: 47, name: 'Damage Up / Crit Dmg Up', max: 1 },
-    { row: 48, name: 'Gold Crosshair Ch / Auto-Tap Ch', max: 5 },
-    { row: 49, name: 'Flat Dmg / Ultra Crit Chance', max: 5 },
-    { row: 50, name: 'Ability Insta Ch / Sta Mod Ch', max: 25 },
-    { row: 51, name: 'Dmg Up / Exp Gain', max: 5 },
-    { row: 52, name: 'Corruption Buff: Dmg & Speed Mod', max: 10, catalogId: 'a2-corruption-buff' },
-    { row: 53, name: 'Super Crit Dmg / Exp Mod Gain', max: 40 },
-    { row: 54, name: 'Max Sta / Crosshair Auto-Tap Ch', max: 50 },
-    { row: 55, name: 'All Mod Multis (+2%/lv)', max: 10, catalogId: 'a2-all-mod-multis' },
+    // Gem upgrades (dynamic cap = min(max, arch_level + 4))
+    { row: 3, group: 'gem', dynamicCap: true, name: 'Gem: Max Stamina & Sta Mod Ch', max: 50, catalogId: 'gem-max-stamina' },
+    { row: 4, group: 'gem', dynamicCap: true, name: 'Gem: Arch Exp Gain & Exp Mod Ch', max: 25, catalogId: 'gem-arch-exp' },
+    { row: 5, group: 'gem', dynamicCap: true, name: 'Gem: Fragment Gain & Loot Mod Ch', max: 25, catalogId: 'gem-fragment-gain' },
+    // Ascension 0 upgrades
+    { row: 8, group: 'a0', name: 'Unlock New Ability', max: 3, catalogId: 'a0-unlock-ability' },
+    { row: 9, group: 'a0', name: 'Flat Damage (+1/lv)', max: 25, catalogId: 'a0-flat-dmg-1' },
+    { row: 10, group: 'a0', name: 'Armor Penetration (+1/lv)', max: 25, catalogId: 'a0-armor-pen-1' },
+    { row: 11, group: 'a0', name: 'Archaeology Exp Gain (+2%/lv)', max: 25, catalogId: 'a0-exp-gain-1' },
+    { row: 13, group: 'a0', name: 'Crit Chance & Crit Damage', max: 25, catalogId: 'a0-crit-1' },
+    { row: 14, group: 'a0', name: 'Max Stamina & Sta Mod Ch', max: 20, catalogId: 'a0-stam-1' },
+    { row: 15, group: 'a0', name: 'Flat Damage (+2/lv)', max: 20, catalogId: 'a0-flat-dmg-2' },
+    { row: 16, group: 'a0', name: 'Loot Mod Gain (+0.30×/lv)', max: 10, catalogId: 'a0-loot-mod-1' },
+    { row: 18, group: 'a0', name: 'Enrage Damage/Crit Dmg & Cooldown', max: 15, catalogId: 'a0-enrage' },
+    { row: 20, group: 'a0', name: 'Flat Dmg & Super Crit Chance', max: 25, catalogId: 'a0-flat-dmg-super-crit' },
+    { row: 21, group: 'a0', name: 'Exp Gain & Fragment Gain', max: 20, catalogId: 'a0-exp-frag-gain' },
+    { row: 22, group: 'a0', name: 'Flurry Sta Gain & Cooldown', max: 10, catalogId: 'a0-flurry' },
+    { row: 23, group: 'a0', name: 'Max Sta & Sta Mod Gain', max: 5, catalogId: 'a0-max-stam-mod-gain' },
+    { row: 25, group: 'a0', name: 'Strength Buff: Flat Dmg & Dmg %', max: 5, catalogId: 'a0-strength-buff' },
+    { row: 26, group: 'a0', name: 'Agility Buff: Max Sta & Mod Ch', max: 5, catalogId: 'a0-agility-buff' },
+    { row: 28, group: 'a0', name: 'Exp Gain & Max Stamina %', max: 15, catalogId: 'a0-exp-max-stam-pct' },
+    { row: 29, group: 'a0', name: 'Armor Pen & Ability Cooldowns', max: 10, catalogId: 'a0-armor-pen-cd' },
+    { row: 30, group: 'a0', name: 'Crit Dmg & Super Crit Dmg', max: 20, catalogId: 'a0-crit-super-crit-dmg' },
+    { row: 31, group: 'a0', name: 'Quake Attacks & Cooldown', max: 10, catalogId: 'a0-quake' },
+    { row: 33, group: 'a0', name: 'Perception Buff: Mod Ch & Armor Pen', max: 5, catalogId: 'a0-perception-buff' },
+    { row: 35, group: 'a0', name: 'Intellect Buff: Exp Gain & Mod Ch', max: 5, catalogId: 'a0-intellect-buff' },
+    { row: 36, group: 'a0', name: 'Damage Up & Armor Pen', max: 20, catalogId: 'a0-dmg-armor-pen' },
+    { row: 37, group: 'a0', name: 'Super Crit & Ultra Crit Chance', max: 20, catalogId: 'a0-super-ultra-crit' },
+    { row: 38, group: 'a0', name: 'Exp Mod Gain & Chance', max: 20, catalogId: 'a0-exp-mod' },
+    { row: 39, group: 'a0', name: 'Ability Insta Ch & Max Sta', max: 20, catalogId: 'a0-instacharge-stam' },
+    { row: 41, group: 'a0', inputType: 'toggle', name: 'Polychrome Arch Card Bonus (+15%)', max: 1, catalogId: 'a0-poly-arch-card' },
+    { row: 42, group: 'a0', inputType: 'toggle', name: 'Fragment Gain Mult (×1.25)', max: 1, catalogId: 'a0-frag-gain-x125' },
+    { row: 43, group: 'a0', inputType: 'toggle', name: 'Stamina Mod Gain (+2)', max: 1, catalogId: 'a0-stam-mod-gain-2' },
+    { row: 44, group: 'a0', inputType: 'toggle', name: 'All Mod Chances (+1.50%)', max: 1, catalogId: 'a0-all-mod-chances' },
+    { row: 45, group: 'a0', inputType: 'toggle', name: 'Exp Gain (2×) & Stat Caps (+5)', max: 1, catalogId: 'a0-exp-stat-caps' },
+    // Ascension 1 upgrades (locked pre-A1 per player.rs:163)
+    { row: 12, group: 'a1', minAsc: 1, name: 'Stat Points (+1/lv)', max: 5, catalogId: 'a1-stat-points' },
+    { row: 17, group: 'a1', minAsc: 1, name: 'Crosshair Fairies & Armor Pen', max: 15, catalogId: 'a1-crosshair-fairies' },
+    { row: 24, group: 'a1', minAsc: 1, name: 'All Mod Chances (+0.02%/lv)', max: 30, catalogId: 'a1-all-mod-chances' },
+    { row: 32, group: 'a1', minAsc: 1, name: 'Flat Dmg & Enrage CD (GM quirk)', max: 5, catalogId: 'a1-flat-dmg-enrage' },
+    { row: 40, group: 'a1', minAsc: 1, name: 'Ultra Crit Dmg & Sta Mod Ch', max: 20, catalogId: 'a1-ultra-crit-stam' },
+    { row: 47, group: 'a1', minAsc: 1, inputType: 'toggle', name: 'Strength Buff: Dmg & Crit Dmg', max: 1, catalogId: 'a1-strength-buff' },
+    { row: 48, group: 'a1', minAsc: 1, name: 'Gold Crosshair Ch & Auto-Tap Ch', max: 5, catalogId: 'a1-gold-crosshair' },
+    { row: 49, group: 'a1', minAsc: 1, name: 'Flat Dmg & Ultra Crit Chance', max: 5, catalogId: 'a1-flat-dmg-ultra' },
+    { row: 50, group: 'a1', minAsc: 1, name: 'Ability Insta Ch & Sta Mod Ch', max: 25, catalogId: 'a1-instacharge-stam' },
+    { row: 51, group: 'a1', minAsc: 1, name: 'Dmg Up & Arch Exp Gain', max: 5, catalogId: 'a1-dmg-exp' },
+    { row: 53, group: 'a1', minAsc: 1, name: 'Super Crit Dmg & Exp Mod Gain', max: 40, catalogId: 'a1-super-crit-exp' },
+    { row: 54, group: 'a1', minAsc: 1, name: 'Max Sta & Crosshair Auto-Tap Ch', max: 50, catalogId: 'a1-max-stam-crosshair' },
+    // Ascension 2 upgrades (locked pre-A2 per player.rs:168)
+    { row: 19, group: 'a2', minAsc: 2, name: 'Gleaming Floor Chance (+0.10%/lv)', max: 30, catalogId: 'a2-gleaming-chance' },
+    { row: 27, group: 'a2', minAsc: 2, name: 'Ability Fairy & Loot Mod Gain', max: 30, catalogId: 'a2-ability-fairy' },
+    { row: 34, group: 'a2', minAsc: 2, name: 'Buff Divinity: All Div Stats (+0.20/lv)', max: 5, catalogId: 'a2-buff-divinity' },
+    { row: 46, group: 'a2', minAsc: 2, name: 'Gleaming Floor Multi (+3%/lv)', max: 30, catalogId: 'a2-gleaming-multi' },
+    { row: 52, group: 'a2', minAsc: 2, name: 'Corruption Buff: Damage & All Mod Multipliers', max: 10, catalogId: 'a2-corruption-buff' },
+    { row: 55, group: 'a2', minAsc: 2, name: 'All Mod Multipliers (+2%/lv)', max: 10, catalogId: 'a2-all-mod-multis' },
   ];
 
   // Runtime WASM instance cache
@@ -587,7 +616,7 @@
     }
     if (Array.isArray(raw.cards)) {
       for (let i = 0; i < 28; i += 1) {
-        base.cards[i] = Math.max(0, Math.floor(Number(raw.cards[i]) || 0));
+        base.cards[i] = Math.max(0, Math.min(4, Math.floor(Number(raw.cards[i]) || 0)));
       }
     }
     return base;
@@ -1032,9 +1061,13 @@
     BASE_STAT_CAPS,
     FRAG_NAMES,
     BLOCK_NAMES,
+    BLOCK_LABELS,
+    CARD_LEVEL_LABELS,
+    INFERNAL_BASES,
     OPT_TARGETS,
     EXTERNAL_GROUPS,
     EXTERNAL_DEFS,
+    INTERNAL_UPGRADE_GROUPS,
     INTERNAL_UPGRADE_DEFS,
     detectExternalSaveSources,
     loadArchSimWasm,

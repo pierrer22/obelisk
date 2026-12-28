@@ -5201,3 +5201,82 @@ body,
     justify-content: space-between;
   }
 }
+
+.arch-ext-src-badge.is-locked {
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.arch-ext-name {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.arch-card-bulk-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.arch-card-bulk-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.arch-card-bulk-btns .btn {
+  padding: 0.18rem 0.45rem;
+  font-size: 0.69rem;
+}
+
+.arch-card-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 0.35rem;
+  padding: 0.42rem;
+}
+
+.arch-card-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  padding: 0.32rem 0.38rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+.arch-card-cell.is-active {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.arch-card-cell.is-infernal {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.06);
+}
+
+.arch-card-cell.is-unused {
+  opacity: 0.62;
+}
+
+.arch-card-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.arch-card-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.arch-card-select {
+  font-size: 0.71rem;
+  padding: 0.2rem 0.28rem;
+}

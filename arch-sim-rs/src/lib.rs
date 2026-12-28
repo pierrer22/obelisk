@@ -609,4 +609,21 @@ mod tests {
         p.pre_asc1_geoduck_cap = 0.75;
         assert!((compute_derived_stats(&p).geoduck_bonus - 0.75).abs() < 1e-12);
     }
+
+    #[test]
+    fn card_level_above_4_treated_as_infernal() {
+        let mut p4 = sample_late_game_input();
+        p4.cards[BLK_RARE2] = 4;
+        p4.cards[BLK_LEG4] = 4;
+        p4.cards[BLK_DIV1] = 4;
+
+        let mut p5 = p4.clone();
+        p5.cards[BLK_RARE2] = 5;
+        p5.cards[BLK_LEG4] = 5;
+        p5.cards[BLK_DIV1] = 5;
+
+        let d4 = compute_derived_stats(&p4);
+        let d5 = compute_derived_stats(&p5);
+        assert_eq!(d4.to_array(), d5.to_array());
+    }
 }

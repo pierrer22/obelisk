@@ -285,7 +285,7 @@ pub fn compute_derived_stats(input: &PlayerInput) -> DerivedStats {
     // Infernal cards & multiplier (ALL rows: 21 Hades, 22 Lynx, 23+24 Kromak/W4, 25 WQ22, 27 DC17)
     let arch_inf_cards = if input.asc1_unlocked {
         input.cards.iter().enumerate().filter(|&(i, &lvl)| {
-            lvl == 4 && (!is_tier4(i as u8) || input.asc2_unlocked)
+            lvl >= 4 && (!is_tier4(i as u8) || input.asc2_unlocked)
         }).count() as f64
     } else {
         0.0
@@ -306,7 +306,7 @@ pub fn compute_derived_stats(input: &PlayerInput) -> DerivedStats {
             if is_tier4(i as u8) && !input.asc2_unlocked {
                 continue;
             }
-            if input.cards[i] == 4 {
+            if input.cards[i] >= 4 {
                 inf[i] = INFERNAL_BASES[i] * inf_mult;
             }
         }
