@@ -141,6 +141,8 @@
     archSimOptResult: null,
     archSimStatus: 'idle',
     archSimError: null,
+    archSimExtActiveOnly: false,
+    archSimExtShowUnused: false,
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -5269,31 +5271,183 @@
               ]),
             ]),
 
-            // Drawer 2: External Bonuses (0..27)
-            el('details', { className: 'arch-sim-drawer' }, [
-              el('summary', { textContent: '🌐 External Bonuses (All 28 rows: 0–27)' }),
-              el('div', { className: 'arch-sim-drawer-body' }, [
-                el(
-                  'div',
-                  { className: 'arch-sim-mini-grid' },
-                  bridge.EXTERNAL_DEFS.map((ext) =>
-                    el('div', { className: `arch-sim-mini-row ${ext.highlight ? 'is-highlight' : ''}`.trim() }, [
-                      el('span', { title: ext.name, textContent: `${ext.row}: ${ext.name.replace(/^External \d+ /, '')}` }),
-                      el('input', {
-                        type: 'number',
-                        min: '0',
-                        value: String(cfg.externalLevels[ext.row] || 0),
-                        ariaLabel: ext.name,
-                        onChange: (ev) => {
-                          cfg.externalLevels[ext.row] = Math.max(0, Math.floor(Number(ev.target.value) || 0));
-                          persistCfg();
-                        },
+            // Drawer 2: External Bonuses (All 28 rows grouped & self-explanatory)
+            (() => {
+              const extGroups = Array.isArray(bridge.EXTERNAL_GROUPS) ? bridge.EXTERNAL_GROUPS : [];
+              const saveSources = bridge.detectExternalSaveSources
+                ? bridge.detectExternalSaveSources(getArchSimCtx(r))
+                : {};
+              const nonUnusedDefs = bridge.EXTERNAL_DEFS.filter((d) => d.category !== 'unused');
+              const activeTotal = nonUnusedDefs.filter((d) => (Number(cfg.externalLevels[d.row]) || 0) > 0).length;
+
+              const handleSyncExternals = () => {
+                const src = bridge.detectExternalSaveSources
+                  ? bridge.detectExternalSaveSources(getArchSimCtx(r))
+                  : {};
+                let synced = 0;
+                if (src[21] !== undefined) {
+                  cfg.hadesIdolLevel = src[21];
+                  cfg.externalLevels[21] = src[21];
+                  synced += 1;
+                }
+                if (src[22] !== undefined) {
+                  cfg.externalLevels[22] = src[22];
+                  synced += 1;
+                }
+                persistCfg();
+                showToast(
+                  synced > 0
+                    ? `Synced ${synced} external bonus(es) from save (Hades / Lynx).`
+                    : 'No save values found for Hades Idol or Lynx Star.'
+                );
+                renderAll();
+              };
+
+              const groupNodes = extGroups
+                .filter((grp) => grp.id !== 'unused' || state.archSimExtShowUnused)
+                .map((grp) => {
+                  const allInGroup = bridge.EXTERNAL_DEFS.filter((d) => d.category === grp.id);
+                  const activeInGroup = allInGroup.filter((d) => (Number(cfg.externalLevels[d.row]) || 0) > 0).length;
+                  const visibleDefs = state.archSimExtActiveOnly
+                    ? allInGroup.filter((d) => (Number(cfg.externalLevels[d.row]) || 0) > 0)
+                    : allInGroup;
+                  if (visibleDefs.length === 0 && state.archSimExtActiveOnly) return null;
+
+                  return el('div', { className: 'arch-ext-group' }, [
+                    el('div', { className: 'arch-ext-group-head' }, [
+                      el('span', { textContent: grp.title }),
+                      el('span', {
+                        className: 'badge badge-muted',
+                        textContent: `${activeInGroup}/${allInGroup.length} active`,
                       }),
-                    ])
-                  )
-                ),
-              ]),
-            ]),
+                    ]),
+                    el(
+                      'div',
+                      { className: 'arch-ext-list' },
+                      visibleDefs.map((ext) => {
+                        const curVal = Number(cfg.externalLevels[ext.row]) || 0;
+                        const isFromSave = saveSources[ext.row] !== undefined;
+                        const effText = ext.computeEffect ? ext.computeEffect(curVal, cfg) : '';
+                        const isToggle = ext.inputType === 'toggle';
+                        const isActive = curVal > 0;
+                        const rowCls = [
+                          'arch-ext-row',
+                          ext.highlight ? 'is-highlight' : '',
+                          isActive ? 'is-active' : '',
+                          ext.category === 'unused' ? 'is-unused' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ');
+
+                        const controlEl = isToggle
+                          ? el('label', { className: 'arch-ext-toggle' }, [
+                              el('input', {
+                                type: 'checkbox',
+                                checked: curVal > 0,
+                                ariaLabel: ext.name,
+                                onChange: (ev) => {
+                                  cfg.externalLevels[ext.row] = ev.target.checked ? 1 : 0;
+                                  persistCfg();
+                                  renderAll();
+                                },
+                              }),
+                              el('span', { textContent: curVal > 0 ? 'ON' : 'OFF' }),
+                            ])
+                          : el('div', { className: 'arch-ext-num-wrap' }, [
+                              el('input', {
+                                type: 'number',
+                                min: '0',
+                                max: ext.max !== undefined ? String(ext.max) : undefined,
+                                className: 'arch-sim-input arch-ext-num-input',
+                                value: String(curVal),
+                                ariaLabel: ext.name,
+                                onChange: (ev) => {
+                                  let v = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                                  if (ext.max !== undefined) v = Math.min(ext.max, v);
+                                  cfg.externalLevels[ext.row] = v;
+                                  if (ext.row === 21) cfg.hadesIdolLevel = v;
+                                  persistCfg();
+                                  renderAll();
+                                },
+                              }),
+                              ext.max !== undefined
+                                ? el('span', { className: 'arch-ext-max-hint', textContent: `/${ext.max}` })
+                                : null,
+                            ]);
+
+                        return el('div', { className: rowCls }, [
+                          el('div', { className: 'arch-ext-info' }, [
+                            el('div', { className: 'arch-ext-title-row' }, [
+                              el('span', { className: 'arch-ext-name', textContent: ext.name }),
+                              el('span', { className: 'arch-ext-row-tag', textContent: `R${ext.row}` }),
+                              isFromSave
+                                ? el('span', { className: 'arch-ext-src-badge is-save', textContent: 'From save' })
+                                : ext.category !== 'unused'
+                                ? el('span', { className: 'arch-ext-src-badge', textContent: ext.source || 'Manual' })
+                                : null,
+                            ]),
+                            el('div', { className: 'arch-ext-formula', textContent: ext.formulaHint || '' }),
+                          ]),
+                          el('div', { className: 'arch-ext-right' }, [
+                            el('span', {
+                              className: `arch-ext-effect ${isActive || ext.row === 5 ? 'is-live' : ''}`.trim(),
+                              textContent: effText,
+                            }),
+                            controlEl,
+                          ]),
+                        ]);
+                      })
+                    ),
+                  ]);
+                })
+                .filter(Boolean);
+
+              return el('details', { className: 'arch-sim-drawer' }, [
+                el('summary', {
+                  textContent: `🌐 External Bonuses (${activeTotal}/${nonUnusedDefs.length} active · 28 total rows)`,
+                }),
+                el('div', { className: 'arch-sim-drawer-body' }, [
+                  el('div', { className: 'arch-ext-toolbar' }, [
+                    el('div', { className: 'arch-sim-toggle-row' }, [
+                      el('label', {}, [
+                        el('input', {
+                          type: 'checkbox',
+                          checked: Boolean(state.archSimExtActiveOnly),
+                          onChange: (ev) => {
+                            state.archSimExtActiveOnly = Boolean(ev.target.checked);
+                            renderAll();
+                          },
+                        }),
+                        el('span', { textContent: 'Hide 0 / active only' }),
+                      ]),
+                      el('label', {}, [
+                        el('input', {
+                          type: 'checkbox',
+                          checked: Boolean(state.archSimExtShowUnused),
+                          onChange: (ev) => {
+                            state.archSimExtShowUnused = Boolean(ev.target.checked);
+                            renderAll();
+                          },
+                        }),
+                        el('span', { textContent: 'Show unused slots (6)' }),
+                      ]),
+                    ]),
+                    el('button', {
+                      type: 'button',
+                      className: 'btn btn-secondary btn-sm',
+                      textContent: '↻ Sync from Save',
+                      onClick: handleSyncExternals,
+                    }),
+                  ]),
+                  groupNodes.length > 0
+                    ? el('div', { className: 'arch-ext-groups' }, groupNodes)
+                    : el('div', {
+                        className: 'advisor-subbox-note',
+                        textContent: 'No active external bonuses match the filter. Uncheck "Hide 0 / active only" to edit.',
+                      }),
+                ]),
+              ]);
+            })(),
 
             // Drawer 3: Internal Upgrades (auto-synced)
             el('details', { className: 'arch-sim-drawer' }, [
