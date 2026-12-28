@@ -144,6 +144,13 @@
     archSimExtActiveOnly: false,
     archSimExtShowUnused: false,
     archSimIntActiveOnly: false,
+    archSimOpenDrawers: {
+      main: false,
+      assumptions: false,
+      externals: false,
+      internals: false,
+      cards: false,
+    },
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -4958,14 +4965,27 @@
           ])
         : null;
 
+      const isDrawerOpen = (key) =>
+        Boolean(state.archSimOpenDrawers && state.archSimOpenDrawers[key]);
+      const setDrawerOpen = (key, open) => {
+        if (!state.archSimOpenDrawers || typeof state.archSimOpenDrawers !== 'object') {
+          state.archSimOpenDrawers = {};
+        }
+        state.archSimOpenDrawers[key] = Boolean(open);
+      };
+
       return el(
         'details',
         {
           className: 'advisor-queue-details',
           id: 'arch-simulator-drawer',
+          open: isDrawerOpen('main'),
           onToggle: (ev) => {
-            if (ev.target && ev.target.open) {
-              triggerArchSimWasmLoad();
+            if (ev.target && ev.target.id === 'arch-simulator-drawer') {
+              setDrawerOpen('main', ev.target.open);
+              if (ev.target.open) {
+                triggerArchSimWasmLoad();
+              }
             }
           },
         },
@@ -5180,7 +5200,19 @@
             simResultsEl,
 
             // Drawer 1: Assumptions & Accuracy Parity
-            el('details', { className: 'arch-sim-drawer' }, [
+            el(
+              'details',
+              {
+                className: 'arch-sim-drawer',
+                id: 'arch-sim-drawer-assumptions',
+                open: isDrawerOpen('assumptions'),
+                onToggle: (ev) => {
+                  if (ev.target && ev.target.id === 'arch-sim-drawer-assumptions') {
+                    setDrawerOpen('assumptions', ev.target.open);
+                  }
+                },
+              },
+              [
               el('summary', { textContent: '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)' }),
               el('div', { className: 'arch-sim-drawer-body' }, [
                 el('div', { className: 'arch-sim-toggle-row' }, [
@@ -5403,10 +5435,22 @@
                 })
                 .filter(Boolean);
 
-              return el('details', { className: 'arch-sim-drawer' }, [
-                el('summary', {
-                  textContent: `🌐 External Bonuses (${activeTotal}/${nonUnusedDefs.length} active · 28 total rows)`,
-                }),
+              return el(
+                'details',
+                {
+                  className: 'arch-sim-drawer',
+                  id: 'arch-sim-drawer-externals',
+                  open: isDrawerOpen('externals'),
+                  onToggle: (ev) => {
+                    if (ev.target && ev.target.id === 'arch-sim-drawer-externals') {
+                      setDrawerOpen('externals', ev.target.open);
+                    }
+                  },
+                },
+                [
+                  el('summary', {
+                    textContent: `🌐 External Bonuses (${activeTotal}/${nonUnusedDefs.length} active · 28 total rows)`,
+                  }),
                 el('div', { className: 'arch-sim-drawer-body' }, [
                   el('div', { className: 'arch-ext-toolbar' }, [
                     el('div', { className: 'arch-sim-toggle-row' }, [
@@ -5571,10 +5615,22 @@
                 })
                 .filter(Boolean);
 
-              return el('details', { className: 'arch-sim-drawer' }, [
-                el('summary', {
-                  textContent: `🔧 Internal Upgrades (${activeTotal}/${bridge.INTERNAL_UPGRADE_DEFS.length} active · 51/51 synced)`,
-                }),
+              return el(
+                'details',
+                {
+                  className: 'arch-sim-drawer',
+                  id: 'arch-sim-drawer-internals',
+                  open: isDrawerOpen('internals'),
+                  onToggle: (ev) => {
+                    if (ev.target && ev.target.id === 'arch-sim-drawer-internals') {
+                      setDrawerOpen('internals', ev.target.open);
+                    }
+                  },
+                },
+                [
+                  el('summary', {
+                    textContent: `🔧 Internal Upgrades (${activeTotal}/${bridge.INTERNAL_UPGRADE_DEFS.length} active · 51/51 synced)`,
+                  }),
                 el('div', { className: 'arch-sim-drawer-body' }, [
                   el('div', { className: 'arch-ext-toolbar' }, [
                     el('div', { className: 'arch-sim-toggle-row' }, [
@@ -5709,10 +5765,22 @@
                 ]);
               });
 
-              return el('details', { className: 'arch-sim-drawer' }, [
-                el('summary', {
-                  textContent: `🃏 Block Cards (${totalActiveCards}/28 owned · ${t13Inf + t4Inf} Inf) & Hades`,
-                }),
+              return el(
+                'details',
+                {
+                  className: 'arch-sim-drawer',
+                  id: 'arch-sim-drawer-cards',
+                  open: isDrawerOpen('cards'),
+                  onToggle: (ev) => {
+                    if (ev.target && ev.target.id === 'arch-sim-drawer-cards') {
+                      setDrawerOpen('cards', ev.target.open);
+                    }
+                  },
+                },
+                [
+                  el('summary', {
+                    textContent: `🃏 Block Cards (${totalActiveCards}/28 owned · ${t13Inf + t4Inf} Inf) & Hades`,
+                  }),
                 el('div', { className: 'arch-sim-drawer-body' }, [
                   el('div', { className: 'arch-sim-controls-grid' }, [
                     el('div', { className: 'arch-sim-field' }, [
