@@ -410,6 +410,9 @@
         node.appendChild(child);
       }
     }
+    if (tag === 'select' && props.value !== undefined && props.value !== null) {
+      node.value = String(props.value);
+    }
     return node;
   }
 
@@ -5407,7 +5410,11 @@
                                 },
                               },
                               ext.options.map((opt) =>
-                                el('option', { value: String(opt.value), textContent: opt.label })
+                                el('option', {
+                                  value: String(opt.value),
+                                  textContent: opt.label,
+                                  selected: opt.value === curVal,
+                                })
                               )
                             )
                           : el('div', { className: 'arch-ext-num-wrap' }, [
@@ -5782,7 +5789,11 @@
                               },
                             },
                             cardLabels.map((lbl, cVal) =>
-                              el('option', { value: String(cVal), textContent: `${cVal} · ${lbl}` })
+                              el('option', {
+                                value: String(cVal),
+                                textContent: `${cVal} · ${lbl}`,
+                                selected: cVal === lv,
+                              })
                             )
                           ),
                         ]
