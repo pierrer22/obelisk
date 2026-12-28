@@ -1232,13 +1232,18 @@
       const off = 24 + i * 52;
       const rarities = [];
       const modMasks = [];
+      const tiers = [];
       for (let s = 0; s < 24; s += 1) {
-        rarities.push(view.getUint8(off + s));
-        modMasks.push(view.getUint8(off + 24 + s));
+        const rar = view.getUint8(off + s);
+        const rawMod = view.getUint8(off + 24 + s);
+        rarities.push(rar);
+        modMasks.push(rawMod & 0x0f);
+        tiers.push(rar === 255 ? 0 : ((rawMod >> 4) & 0x03) + 1);
       }
       floors.push({
         rarities,
         modMasks,
+        tiers,
         gleaming: view.getUint8(off + 48) !== 0,
         isBoss: view.getUint8(off + 49) !== 0,
         floorNum: view.getUint16(off + 50, true),

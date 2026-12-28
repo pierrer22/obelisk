@@ -314,7 +314,7 @@ pub fn run_trace(
         for (s, slot_opt) in floor.grid.iter().enumerate() {
             if let Some(b) = slot_opt {
                 tf.rarities[s] = b.block_id % 7;
-                let mut mask = 0u8;
+                let mut mask = ((b.block_id / 7).min(3)) << 4;
                 if b.mod_exp_multi > 1.0 { mask |= 1; }
                 if b.mod_loot_multi > 1.0 { mask |= 2; }
                 if b.mod_sta_gain > 0.0 { mask |= 4; }

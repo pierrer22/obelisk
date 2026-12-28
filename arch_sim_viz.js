@@ -598,12 +598,21 @@
         ctx.lineWidth = slot === activeSlot ? 2 : 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
 
-        // Rarity label
+        // Rarity label + block tier (T1..T4)
+        const tier = fl && Array.isArray(fl.tiers) ? fl.tiers[slot] : 0;
         ctx.fillStyle = light ? '#0f172a' : '#e2e8f0';
-        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(RARITY_SHORT[rar] || 'BLK', bx + bw * 0.5, by + bh * 0.46);
+        ctx.fillText(RARITY_SHORT[rar] || 'BLK', bx + bw * 0.5, by + bh * (tier > 0 ? 0.36 : 0.46));
+
+        if (tier > 0) {
+          ctx.fillStyle = light ? 'rgba(15,23,42,0.68)' : 'rgba(226,232,240,0.72)';
+          ctx.font = '700 8.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`T${tier}`, bx + bw * 0.5, by + bh * 0.64);
+        }
 
         // Modifier corner dot
         if (modMask > 0) {
