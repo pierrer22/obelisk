@@ -5554,6 +5554,19 @@
               const intGroups = Array.isArray(bridge.INTERNAL_UPGRADE_GROUPS)
                 ? bridge.INTERNAL_UPGRADE_GROUPS
                 : [];
+              const catUpgradeById = new Map();
+              const catArchUpgrades =
+                (state.catalog && state.catalog.archaeology && Array.isArray(state.catalog.archaeology.upgrades))
+                  ? state.catalog.archaeology.upgrades
+                  : (typeof window !== 'undefined' &&
+                      window.IOM_ADVISOR_CATALOG &&
+                      window.IOM_ADVISOR_CATALOG.archaeology &&
+                      Array.isArray(window.IOM_ADVISOR_CATALOG.archaeology.upgrades))
+                  ? window.IOM_ADVISOR_CATALOG.archaeology.upgrades
+                  : [];
+              for (const cu of catArchUpgrades) {
+                if (cu && cu.id) catUpgradeById.set(cu.id, cu);
+              }
               const activeTotal = bridge.INTERNAL_UPGRADE_DEFS.filter(
                 (u) => (Number(cfg.upgradeLevels[u.row]) || 0) > 0
               ).length;
@@ -5676,10 +5689,19 @@
                                 : null,
                             ]);
 
+                        const catEntry = up.catalogId ? catUpgradeById.get(up.catalogId) : null;
+                        const fragQuality = catEntry && catEntry.fragmentType ? String(catEntry.fragmentType) : '';
+                        const showQualityBadge = Boolean(fragQuality) && (isFragGroup || fragQuality !== 'Gems');
                         return el('div', { className: rowCls }, [
                           el('div', { className: 'arch-ext-info' }, [
                             el('div', { className: 'arch-ext-title-row' }, [
                               el('span', { className: 'arch-ext-name', textContent: up.name }),
+                              showQualityBadge
+                                ? el('span', {
+                                    className: `arch-rarity-badge is-${fragQuality.toLowerCase()}`,
+                                    textContent: fragQuality,
+                                  })
+                                : null,
                               el('span', { className: 'arch-ext-row-tag', textContent: `R${up.row}` }),
                               isLocked
                                 ? el('span', {
