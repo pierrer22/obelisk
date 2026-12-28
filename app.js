@@ -5570,6 +5570,10 @@
                   if (visibleDefs.length === 0 && state.archSimIntActiveOnly) return null;
 
                   const groupLocked = grp.minAsc && cfg.ascension < grp.minAsc;
+                  const isFragGroup = grp.id === 'a0' || grp.id === 'a1' || grp.id === 'a2';
+                  const groupAllMaxed =
+                    isFragGroup &&
+                    allInGroup.every((u) => (Number(cfg.upgradeLevels[u.row]) || 0) >= u.max);
                   return el('div', { className: 'arch-ext-group' }, [
                     el('div', { className: 'arch-ext-group-head' }, [
                       el('span', { textContent: grp.title }),
@@ -5578,6 +5582,21 @@
                           ? el('span', {
                               className: 'arch-ext-src-badge is-locked',
                               textContent: `Locked (A${grp.minAsc}+)`,
+                            })
+                          : isFragGroup
+                          ? el('button', {
+                              type: 'button',
+                              className: 'arch-stepper-btn is-max',
+                              textContent: 'Max All',
+                              disabled: groupAllMaxed,
+                              title: `Set all ${grp.id.toUpperCase()} fragment upgrades to max`,
+                              onClick: () => {
+                                for (const u of allInGroup) {
+                                  cfg.upgradeLevels[u.row] = u.max;
+                                }
+                                persistCfg();
+                                renderAll();
+                              },
                             })
                           : null,
                         el('span', {
@@ -5641,6 +5660,20 @@
                                 className: 'arch-ext-max-hint',
                                 textContent: `/${effCap}`,
                               }),
+                              isFragGroup
+                                ? el('button', {
+                                    type: 'button',
+                                    className: 'arch-stepper-btn is-max',
+                                    textContent: 'Max',
+                                    disabled: curVal >= up.max,
+                                    title: `Set ${up.name} to Lv ${up.max}`,
+                                    onClick: () => {
+                                      cfg.upgradeLevels[up.row] = up.max;
+                                      persistCfg();
+                                      renderAll();
+                                    },
+                                  })
+                                : null,
                             ]);
 
                         return el('div', { className: rowCls }, [
