@@ -62,9 +62,8 @@
 
   const EXTERNAL_GROUPS = [
     { id: 'infernal', title: 'Infernal Multiplier (Idol, Star, Statues, Quest & Challenge)' },
-    { id: 'fragments', title: 'Fragments, XP & Economy (Idol, Pet, Tribute, Bundles & Challenge)' },
-    { id: 'abilities', title: 'Abilities & Crosshair (Skills, Bundle & Misc Card)' },
-    { id: 'scaling', title: 'Floor Scaling (Block Bonker Skill)' },
+    { id: 'fragments', title: 'Fragments, XP & Economy (Idol, Pet, Tribute & Challenge)' },
+    { id: 'abilities', title: 'Skills, Bundles & Misc Card' },
     { id: 'unused', title: 'Unused / Legacy Slots (ignored by WASM engine)' },
   ];
 
@@ -667,6 +666,93 @@
     return base;
   }
 
+  function buildExternalUiItems() {
+    const byRow = new Map(EXTERNAL_DEFS.map((d) => [d.row, d]));
+    const single = (row) => {
+      const d = byRow.get(row);
+      return {
+        ...d,
+        rows: [row],
+        rowLabel: `R${row}`,
+      };
+    };
+    return [
+      // Infernal Multiplier
+      single(21), // Hades Idol
+      single(22), // Lynx Star
+      single(23), // Kromak Statue Unlocked
+      single(24), // World 4 Statues Gilded
+      single(25), // World Quest 22
+      single(27), // Divine Challenge 17
+      // Fragments, XP & Economy
+      single(4),  // Hestia Idol
+      single(5),  // Axolotl Pet Quest Rank
+      single(8),  // Geoduck Tribute
+      single(26), // Divine Challenge 14
+      // Skills, Bundles & Misc Card (merged 1-toggle-per-unlock!)
+      {
+        row: 9,
+        rows: [9, 10, 11],
+        rowLabel: 'R9–R11',
+        name: 'Avada Keda- Skill',
+        category: 'abilities',
+        inputType: 'toggle',
+        formulaHint: '+5 charges/dur · −10s CD · +3% insta-charge (sets R9, R10 & R11)',
+        source: 'Skill Tree — Avada Keda-',
+        where: 'Where: Skill Tree → Avada Keda- (toggle ON if purchased)',
+        computeEffect: (lv) => (lv > 0 ? '+5 chg/dur · −10s CD · +3% insta' : 'OFF'),
+      },
+      {
+        row: 12,
+        rows: [12, 13, 14],
+        rowLabel: 'R12–R14',
+        name: 'Block Bonker Skill',
+        category: 'abilities',
+        inputType: 'toggle',
+        formulaHint: '+1%×min(Floor,100) Dmg & Sta · +15s Speed Mod gain (sets R12, R13 & R14)',
+        source: 'Skill Tree — Block Bonker',
+        where: 'Where: Skill Tree → Block Bonker (toggle ON if purchased)',
+        computeEffect: (lv, cfg) => {
+          if (lv <= 0) return 'OFF';
+          const fl = Math.min(100, Math.max(0, (cfg && cfg.currentMaxFloor) || 0));
+          return `+${fl}% Dmg & Sta · +15s Speed`;
+        },
+      },
+      {
+        row: 15,
+        rows: [15],
+        rowLabel: 'R15',
+        name: 'Archaeology Bundle',
+        category: 'fragments',
+        inputType: 'toggle',
+        formulaHint: '×1.25 Fragment Gain multiplier when owned',
+        source: 'Store Bundle — Archaeology',
+        where: 'Where: Store → Bundles → Archaeology Bundle',
+        computeEffect: (lv) => (lv > 0 ? '×1.25 Frags' : 'OFF (1.00×)'),
+      },
+      {
+        row: 16,
+        rows: [16, 17, 18, 19],
+        rowLabel: 'R16–R19',
+        name: 'Ascension Bundle',
+        category: 'abilities',
+        inputType: 'toggle',
+        formulaHint: '×1.15 XP · +5% auto-tap · +2% Loot ch · +2% Gold ch (sets R16–R19)',
+        source: 'Store Bundle — Ascension',
+        where: 'Where: Store → Bundles → Ascension Bundle',
+        computeEffect: (lv) => (lv > 0 ? '×1.15 XP · +5% tap · +2% Loot/Gold' : 'OFF'),
+      },
+      single(20), // Arch Ability Misc Card
+      // Unused / Legacy
+      single(0),
+      single(1),
+      single(2),
+      single(3),
+      single(6),
+      single(7),
+    ];
+  }
+
   function detectExternalSaveSources(appCtx) {
     const found = {};
     if (!appCtx || typeof appCtx !== 'object') return found;
@@ -1123,6 +1209,7 @@
     OPT_TARGETS,
     EXTERNAL_GROUPS,
     EXTERNAL_DEFS,
+    EXTERNAL_UI_ITEMS: buildExternalUiItems(),
     INTERNAL_UPGRADE_GROUPS,
     INTERNAL_UPGRADE_DEFS,
     detectExternalSaveSources,

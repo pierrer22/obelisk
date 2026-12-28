@@ -5307,14 +5307,25 @@
               ]),
             ]),
 
-            // Drawer 2: External Bonuses (All 28 rows grouped & self-explanatory)
+            // Drawer 2: External Bonuses (28 WASM rows merged into 1 control per in-game unlock)
             (() => {
               const extGroups = Array.isArray(bridge.EXTERNAL_GROUPS) ? bridge.EXTERNAL_GROUPS : [];
+              const extItems = Array.isArray(bridge.EXTERNAL_UI_ITEMS)
+                ? bridge.EXTERNAL_UI_ITEMS
+                : bridge.EXTERNAL_DEFS.map((d) => ({ ...d, rows: [d.row], rowLabel: `R${d.row}` }));
               const saveSources = bridge.detectExternalSaveSources
                 ? bridge.detectExternalSaveSources(getArchSimCtx(r))
                 : {};
-              const nonUnusedDefs = bridge.EXTERNAL_DEFS.filter((d) => d.category !== 'unused');
-              const activeTotal = nonUnusedDefs.filter((d) => (Number(cfg.externalLevels[d.row]) || 0) > 0).length;
+              const isItemActive = (ext) =>
+                (ext.rows || [ext.row]).some((ri) => (Number(cfg.externalLevels[ri]) || 0) > 0);
+              const isItemMixed = (ext) => {
+                const rows = ext.rows || [ext.row];
+                if (rows.length <= 1) return false;
+                const vals = rows.map((ri) => ((Number(cfg.externalLevels[ri]) || 0) > 0 ? 1 : 0));
+                return vals.some((v) => v !== vals[0]);
+              };
+              const nonUnusedItems = extItems.filter((d) => d.category !== 'unused');
+              const activeTotal = nonUnusedItems.filter(isItemActive).length;
 
               const handleSyncExternals = () => {
                 const src = bridge.detectExternalSaveSources
@@ -5346,10 +5357,10 @@
               const groupNodes = extGroups
                 .filter((grp) => grp.id !== 'unused' || state.archSimExtShowUnused)
                 .map((grp) => {
-                  const allInGroup = bridge.EXTERNAL_DEFS.filter((d) => d.category === grp.id);
-                  const activeInGroup = allInGroup.filter((d) => (Number(cfg.externalLevels[d.row]) || 0) > 0).length;
+                  const allInGroup = extItems.filter((d) => d.category === grp.id);
+                  const activeInGroup = allInGroup.filter(isItemActive).length;
                   const visibleDefs = state.archSimExtActiveOnly
-                    ? allInGroup.filter((d) => (Number(cfg.externalLevels[d.row]) || 0) > 0)
+                    ? allInGroup.filter(isItemActive)
                     : allInGroup;
                   if (visibleDefs.length === 0 && state.archSimExtActiveOnly) return null;
 
@@ -5365,11 +5376,15 @@
                       'div',
                       { className: 'arch-ext-list' },
                       visibleDefs.map((ext) => {
+                        const rows = ext.rows || [ext.row];
                         const curVal = Number(cfg.externalLevels[ext.row]) || 0;
-                        const isFromSave = saveSources[ext.row] !== undefined;
-                        const effText = ext.computeEffect ? ext.computeEffect(curVal, cfg) : '';
+                        const isMixed = isItemMixed(ext);
+                        const isActive = isItemActive(ext);
+                        const isFromSave = rows.some((ri) => saveSources[ri] !== undefined);
+                        const effText = ext.computeEffect
+                          ? ext.computeEffect(isActive ? Math.max(1, curVal) : 0, cfg)
+                          : '';
                         const isToggle = ext.inputType === 'toggle';
-                        const isActive = curVal > 0;
                         const rowCls = [
                           'arch-ext-row',
                           ext.highlight ? 'is-highlight' : '',
@@ -5383,15 +5398,18 @@
                           ? el('label', { className: 'arch-ext-toggle' }, [
                               el('input', {
                                 type: 'checkbox',
-                                checked: curVal > 0,
+                                checked: isActive,
                                 ariaLabel: ext.name,
                                 onChange: (ev) => {
-                                  cfg.externalLevels[ext.row] = ev.target.checked ? 1 : 0;
+                                  const nextVal = ev.target.checked ? 1 : 0;
+                                  for (const ri of rows) {
+                                    cfg.externalLevels[ri] = nextVal;
+                                  }
                                   persistCfg();
                                   renderAll();
                                 },
                               }),
-                              el('span', { textContent: curVal > 0 ? 'ON' : 'OFF' }),
+                              el('span', { textContent: isMixed ? 'MIXED' : isActive ? 'ON' : 'OFF' }),
                             ])
                           : ext.inputType === 'select' && Array.isArray(ext.options)
                           ? el(
@@ -5443,7 +5461,10 @@
                           el('div', { className: 'arch-ext-info' }, [
                             el('div', { className: 'arch-ext-title-row' }, [
                               el('span', { className: 'arch-ext-name', textContent: ext.name }),
-                              el('span', { className: 'arch-ext-row-tag', textContent: `R${ext.row}` }),
+                              el('span', { className: 'arch-ext-row-tag', textContent: ext.rowLabel || `R${ext.row}` }),
+                              isMixed
+                                ? el('span', { className: 'arch-ext-src-badge is-locked', textContent: 'Mixed' })
+                                : null,
                               isFromSave
                                 ? el('span', { className: 'arch-ext-src-badge is-save', textContent: 'From save' })
                                 : ext.category !== 'unused'
@@ -5483,7 +5504,7 @@
                 },
                 [
                   el('summary', {
-                    textContent: `🌐 External Bonuses (${activeTotal}/${nonUnusedDefs.length} active · 28 total rows)`,
+                    textContent: `🌐 External Bonuses (${activeTotal}/${nonUnusedItems.length} active · 28 WASM rows)`,
                   }),
                 el('div', { className: 'arch-sim-drawer-body' }, [
                   el('div', { className: 'arch-ext-toolbar' }, [
