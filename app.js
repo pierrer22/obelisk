@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'iom_checklist_v1';
-  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'bestFloor', 'contracts', 'stargazing', 'archaeology', 'fishing'];
+  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'bestFloor', 'contracts', 'challenges', 'stargazing', 'archaeology', 'fishing'];
   const ADVISOR_CARD_META = {
     gem: { icon: '💎', label: 'Gem Spending' },
     construct: { icon: '🏗️', label: 'Construct' },
@@ -10,6 +10,7 @@
     obelisk: { icon: '⛏️', label: 'Obelisk Pickaxe Plan' },
     bestFloor: { icon: '🗺️', label: 'Best Floor to Farm' },
     contracts: { icon: '📜', label: 'Contract Loadout' },
+    challenges: { icon: '🏆', label: 'Challenges' },
     stargazing: { icon: '🔭', label: 'Stargazing' },
     archaeology: { icon: '🏺', label: 'Archaeology' },
     fishing: { icon: '🎣', label: 'Fishing' },
@@ -2195,7 +2196,7 @@
       ctaBar.hidden = Boolean(recs && recs.hasExportStats);
     }
     if ($('tab-advisor-count')) {
-      $('tab-advisor-count').textContent = '8';
+      $('tab-advisor-count').textContent = String(DEFAULT_ADVISOR_CARD_ORDER.length);
     }
     if (recs && recs.hasExportStats) {
       ctaTitle.textContent = `Personalized Advisor Active (OB ${recs.saveMeta.obeliskLevel}, World ${recs.saveMeta.world})`;
@@ -5564,6 +5565,130 @@
         ]
       );
       cardMap.fishing = { el: card, isWide: false };
+    }
+
+    // 10. Challenges
+    if (recs.challenges) {
+      const ch = recs.challenges;
+      const tiers = Array.isArray(ch.tiers) ? ch.tiers : [];
+      const milestones = Array.isArray(ch.milestones) ? ch.milestones : [];
+
+      const ruleBox = el('div', { className: 'challenge-rule-box' }, [
+        el('strong', { textContent: 'Priority Rule: ' }),
+        el('span', { textContent: ch.ruleOfThumb }),
+      ]);
+
+      const tierDrawers = tiers.map((t) => {
+        const isActiveTier = t.id === ch.activeTierId;
+        const pct = t.totalCoins > 0 ? Math.min(100, Math.round((t.coinsSpent / t.totalCoins) * 100)) : 0;
+        const isOpen = isActiveTier && ch.unlocked;
+        const tableWrap = el('div', { className: 'ranked-stars-table-wrap', style: 'margin-top:0.45rem;' }, [
+          el('table', { className: 'ranked-stars-table challenge-priority-table' }, [
+            el('thead', {}, [
+              el('tr', {}, [
+                el('th', { textContent: '#' }),
+                el('th', { textContent: 'Upgrade' }),
+                el('th', { textContent: 'Bonus' }),
+                el('th', { textContent: 'Cost' }),
+                el('th', { textContent: 'Lv' }),
+              ]),
+            ]),
+            el(
+              'tbody',
+              {},
+              t.upgrades.map((u) => {
+                const isNext = ch.nextUpgrade && ch.nextUpgrade.index === u.index;
+                const rowCls = [
+                  u.isMaxed ? 'is-challenge-maxed' : '',
+                  isNext ? 'dock-row-recommended' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+                const nextLv = u.currentLevel >= u.maxLevel ? 0 : u.currentLevel + 1;
+                return el('tr', { className: rowCls, title: u.note }, [
+                  el('td', { className: 'challenge-rank-cell' }, [
+                    el('span', { textContent: String(u.priorityRank) }),
+                    el('span', {
+                      className: `challenge-tier-badge is-${u.priorityTier.toLowerCase()}`,
+                      textContent: u.priorityTier,
+                    }),
+                  ]),
+                  el('td', { className: 'challenge-name-cell' }, [
+                    el('div', { textContent: u.name }),
+                    el('div', { className: 'challenge-subnote', textContent: `Min ${u.minChallenges} ${t.label} • ${u.note}` }),
+                  ]),
+                  el('td', { textContent: u.bonus }),
+                  el('td', { textContent: `${u.coinCost}c` }),
+                  el('td', {}, [
+                    el('button', {
+                      type: 'button',
+                      className: `upgrade-check-btn ${u.isMaxed ? 'is-checked' : ''}`,
+                      textContent: `${u.currentLevel}/${u.maxLevel}`,
+                      title: u.isMaxed ? `Reset ${u.name} to 0` : `Set ${u.name} to Lv ${nextLv}`,
+                      onClick: () =>
+                        setLevelOverride('challenges', u.index, nextLv, `${u.name} Lv ${nextLv}`),
+                    }),
+                  ]),
+                ]);
+              })
+            ),
+          ]),
+        ]);
+
+        return el('details', { id: `challenges-tier-${t.id}`, className: 'advisor-queue-details', open: isOpen ? true : undefined }, [
+          el('summary', {
+            textContent: `${t.label} Priority Order (${t.maxedCount}/${t.totalUpgrades} maxed • ${t.coinsSpent}/${t.totalCoins} coins • ${pct}%)`,
+          }),
+          tableWrap,
+        ]);
+      });
+
+      const milestonesDetails = milestones.length
+        ? el('details', { id: 'challenges-milestones-drawer', className: 'advisor-queue-details' }, [
+            el('summary', { textContent: `Key Challenge Milestones (${milestones.length})` }),
+            el(
+              'ul',
+              { className: 'challenge-milestones-list' },
+              milestones.map((m) =>
+                el('li', {}, [
+                  el('span', { className: 'badge badge-ob', textContent: m.label }),
+                  el('span', { textContent: ` ${m.text}` }),
+                ])
+              )
+            ),
+          ])
+        : null;
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-challenges', className: `advisor-card ${ch.unlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🏆 Challenges' }),
+            el('span', {
+              className: `badge ${ch.unlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: ch.unlocked
+                ? `${ch.activeTierLabel} ${ch.activeTierMaxed}/${ch.activeTierTotal}`
+                : `Locked (OB ${ch.unlockObelisk})`,
+            }),
+          ]),
+          renderExplicitNextBox(ch.nextAction, ch.cost, ch.reason),
+          hasAnyLevelOverride(['challenges'])
+            ? el('div', { className: 'advisor-card-actions' }, [
+                el('button', {
+                  type: 'button',
+                  className: 'upgrade-reset-btn',
+                  textContent: '↺ Reset manual checks',
+                  onClick: () => clearLevelOverrides(['challenges'], 'Challenges'),
+                }),
+              ])
+            : null,
+          ruleBox,
+          ...tierDrawers,
+          milestonesDetails,
+        ]
+      );
+      cardMap.challenges = { el: card, isWide: false };
     }
 
     const order = normalizeAdvisorCardOrder(state.advisorCardOrder);

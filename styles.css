@@ -4475,3 +4475,109 @@ body,
     display: none !important;
   }
 }
+
+/* Challenges Advisor Card */
+.challenge-rule-box {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-gold, #f59e0b);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+}
+
+.challenge-rule-box strong {
+  color: var(--text-primary);
+}
+
+.challenge-priority-table td,
+.challenge-priority-table th {
+  padding: 0.35rem 0.4rem;
+  font-size: 0.75rem;
+  vertical-align: middle;
+}
+
+.challenge-rank-cell {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.challenge-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+  padding: 0.05rem 0.28rem;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.challenge-tier-badge.is-s {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.challenge-tier-badge.is-a {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.challenge-tier-badge.is-b {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.challenge-tier-badge.is-c {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+[data-theme="light"] .challenge-tier-badge.is-s { color: #b45309; background: rgba(245, 158, 11, 0.16); }
+[data-theme="light"] .challenge-tier-badge.is-a { color: #0369a1; background: rgba(14, 165, 233, 0.14); }
+[data-theme="light"] .challenge-tier-badge.is-b { color: #047857; background: rgba(16, 185, 129, 0.14); }
+[data-theme="light"] .challenge-tier-badge.is-c { color: #475569; background: rgba(100, 116, 139, 0.12); }
+
+.challenge-name-cell {
+  min-width: 0;
+}
+
+.challenge-subnote {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 0.12rem;
+  line-height: 1.25;
+}
+
+.challenge-priority-table tr.is-challenge-maxed td {
+  opacity: 0.55;
+}
+
+.challenge-milestones-list {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.challenge-milestones-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}

@@ -7114,6 +7114,191 @@
     return s;
   }
 
+  var CHALLENGE_UPGRADES_CATALOG = [
+    // Regular (indices 0..17, 49 challenges = 490 coins)
+    { index: 0, tier: 'regular', name: 'Bar Upgrade Costs', bonus: '-5%/lv', maxLevel: 3, coinCost: 10, minChallenges: 1, priorityRank: 14, priorityTier: 'B', note: 'Reduces early bar upgrade costs.' },
+    { index: 1, tier: 'regular', name: 'Chain Bomb Amount', bonus: '+1/lv', maxLevel: 3, coinCost: 10, minChallenges: 2, priorityRank: 16, priorityTier: 'C', note: 'Helps Chain Bomb stack challenges (1, 17, 26).' },
+    { index: 2, tier: 'regular', name: 'Pickaxe Super Crit Damage', bonus: '+10%/lv', maxLevel: 3, coinCost: 10, minChallenges: 3, priorityRank: 17, priorityTier: 'C', note: 'Decent early DPS; outscaled by bottom upgrades.' },
+    { index: 3, tier: 'regular', name: 'Exp Gain & PP Gain', bonus: '+10%/lv', maxLevel: 3, coinCost: 10, minChallenges: 4, priorityRank: 13, priorityTier: 'B', note: 'Speeds up prestiges & Dwarf leveling.' },
+    { index: 4, tier: 'regular', name: 'Bomb Capacity', bonus: '+3', maxLevel: 1, coinCost: 20, minChallenges: 6, priorityRank: 15, priorityTier: 'C', note: 'Small flat bump; minor once Battery scales.' },
+    { index: 5, tier: 'regular', name: 'Bomb Crit Damage', bonus: '+20%/lv', maxLevel: 3, coinCost: 10, minChallenges: 7, priorityRank: 18, priorityTier: 'C', note: 'Lowest priority; finish last.' },
+    { index: 6, tier: 'regular', name: 'Pickaxe Damage / Challenge', bonus: '+1%/lv', maxLevel: 3, coinCost: 10, minChallenges: 8, priorityRank: 12, priorityTier: 'B', note: 'Scales permanently from +1% up to +100%/lv.' },
+    { index: 7, tier: 'regular', name: 'Skill Bit Chance', bonus: '+1%', maxLevel: 1, coinCost: 20, minChallenges: 10, priorityRank: 11, priorityTier: 'B', note: 'Accelerates Skill Tree unlocks.' },
+    { index: 8, tier: 'regular', name: 'Ore Sell Price', bonus: '+15%/lv', maxLevel: 3, coinCost: 10, minChallenges: 11, priorityRank: 10, priorityTier: 'B', note: 'Boosts Gold & early Gold challenges.' },
+    { index: 9, tier: 'regular', name: 'Double Craft Chance', bonus: '+3%/lv', maxLevel: 3, coinCost: 10, minChallenges: 12, priorityRank: 9, priorityTier: 'B', note: 'Strong bar crafting multiplier.' },
+    { index: 10, tier: 'regular', name: 'Bomb Super & Ultra Crit Chance', bonus: '+25% / +5%', maxLevel: 1, coinCost: 30, minChallenges: 15, priorityRank: 8, priorityTier: 'A', note: 'Big jump for Bomb, D20 & Transmuter damage.' },
+    { index: 11, tier: 'regular', name: 'Pickaxe Dmg / Skill Node', bonus: '+1%/lv', maxLevel: 3, coinCost: 10, minChallenges: 16, priorityRank: 7, priorityTier: 'A', note: 'Scales with every Skill Tree node unlocked.' },
+    { index: 12, tier: 'regular', name: 'Pickaxe Super Crit Chance', bonus: '+2%/lv', maxLevel: 3, coinCost: 10, minChallenges: 17, priorityRank: 6, priorityTier: 'A', note: 'High DPS scaling for OB pushes.' },
+    { index: 13, tier: 'regular', name: 'Obelisk Armor', bonus: '-12%', maxLevel: 1, coinCost: 30, minChallenges: 20, priorityRank: 3, priorityTier: 'S', note: 'Directly breaks OB19+ armor walls.' },
+    { index: 14, tier: 'regular', name: 'Golden Vein Multi', bonus: '+5%/lv', maxLevel: 3, coinCost: 10, minChallenges: 21, priorityRank: 5, priorityTier: 'A', note: 'Strong vein, Statue & Monument speedup.' },
+    { index: 15, tier: 'regular', name: 'Pickaxe & Bomb Super Crit', bonus: '+2%/lv', maxLevel: 3, coinCost: 10, minChallenges: 22, priorityRank: 4, priorityTier: 'A', note: 'Dual DPS scaling for pickaxe & bombs.' },
+    { index: 16, tier: 'regular', name: 'Bar Craft Costs', bonus: '-5%/lv', maxLevel: 2, coinCost: 10, minChallenges: 23, priorityRank: 2, priorityTier: 'S', note: 'Cuts every bar recipe cost — huge W1/W2 boost.' },
+    { index: 17, tier: 'regular', name: 'Gems from Freebie Pack', bonus: '+1 Gem', maxLevel: 1, coinCost: 10, minChallenges: 24, priorityRank: 1, priorityTier: 'S', note: 'Best Regular upgrade: permanent gem income!' },
+
+    // Extreme (indices 18..26, 26 challenges = 260 coins)
+    { index: 18, tier: 'extreme', name: 'Pickaxe Dmg / Obelisk Lv', bonus: '+2%/lv', maxLevel: 3, coinCost: 10, minChallenges: 1, priorityRank: 7, priorityTier: 'B', note: 'Steady permanent DPS scaling per OB.' },
+    { index: 19, tier: 'extreme', name: 'Golden Floor Multiplier', bonus: '+1x/lv', maxLevel: 2, coinCost: 10, minChallenges: 2, priorityRank: 8, priorityTier: 'B', note: 'Helpful early gold/ore farm multiplier.' },
+    { index: 20, tier: 'extreme', name: 'Lootbug Spawn Rate', bonus: '+10%', maxLevel: 1, coinCost: 30, minChallenges: 5, priorityRank: 5, priorityTier: 'A', note: 'More gems, 2x ore, & freebie buffs.' },
+    { index: 21, tier: 'extreme', name: 'Banked Freebie Cap', bonus: '+1 Cap', maxLevel: 1, coinCost: 30, minChallenges: 8, priorityRank: 4, priorityTier: 'A', note: 'More offline/idle freebie gems & loot.' },
+    { index: 22, tier: 'extreme', name: 'Super Star Spawn Rate', bonus: '+10%', maxLevel: 1, coinCost: 30, minChallenges: 11, priorityRank: 3, priorityTier: 'S', note: 'Breaks Stargazing / Super Star bottlenecks.' },
+    { index: 23, tier: 'extreme', name: 'Pet Level Cap', bonus: '+1 Cap', maxLevel: 1, coinCost: 30, minChallenges: 14, priorityRank: 2, priorityTier: 'S', note: 'Permanent +1 cap to every pet bonus.' },
+    { index: 24, tier: 'extreme', name: 'Rainbow Floor Multiplier', bonus: '+5%/lv', maxLevel: 3, coinCost: 10, minChallenges: 15, priorityRank: 6, priorityTier: 'A', note: 'Strong multiplicative floor rewards.' },
+    { index: 25, tier: 'extreme', name: 'Bomb Ultra Crit Chance', bonus: '+4%/lv', maxLevel: 3, coinCost: 10, minChallenges: 16, priorityRank: 9, priorityTier: 'C', note: 'Niche burst damage; finish last.' },
+    { index: 26, tier: 'extreme', name: 'Galactic Rainbow Chance', bonus: '+2%', maxLevel: 1, coinCost: 30, minChallenges: 19, priorityRank: 1, priorityTier: 'S', note: 'Best Extreme upgrade: massive ore/bar/vein spike.' },
+
+    // Divine (indices 27..51, 25 challenges = 250 coins — 1 level each, 10 coins each)
+    { index: 27, tier: 'divine', name: 'Super Star Supergiant Chance', bonus: '+1.50%', maxLevel: 1, coinCost: 10, minChallenges: 1, priorityRank: 1, priorityTier: 'S', note: 'Unlocked with DC1.' },
+    { index: 28, tier: 'divine', name: 'Shiny Fish Multiplier', bonus: '+10%', maxLevel: 1, coinCost: 10, minChallenges: 2, priorityRank: 2, priorityTier: 'A', note: 'Unlocked with DC2.' },
+    { index: 29, tier: 'divine', name: 'Golden Ore Chance', bonus: '+1%', maxLevel: 1, coinCost: 10, minChallenges: 3, priorityRank: 3, priorityTier: 'B', note: 'Unlocked with DC3.' },
+    { index: 30, tier: 'divine', name: 'Star Supergiant Chance', bonus: '+2%', maxLevel: 1, coinCost: 10, minChallenges: 4, priorityRank: 4, priorityTier: 'A', note: 'Unlocked with DC4.' },
+    { index: 31, tier: 'divine', name: 'Star Spawn Rate', bonus: '+10%', maxLevel: 1, coinCost: 10, minChallenges: 5, priorityRank: 5, priorityTier: 'S', note: 'Unlocked with DC5.' },
+    { index: 32, tier: 'divine', name: 'Golden Frog Chance', bonus: '+1%', maxLevel: 1, coinCost: 10, minChallenges: 6, priorityRank: 6, priorityTier: 'A', note: 'Unlocked with DC6.' },
+    { index: 33, tier: 'divine', name: 'Super Stonks Chance', bonus: '+1%', maxLevel: 1, coinCost: 10, minChallenges: 7, priorityRank: 7, priorityTier: 'A', note: 'Unlocked with DC7.' },
+    { index: 34, tier: 'divine', name: 'Novagiant Combo Multi', bonus: '+20%', maxLevel: 1, coinCost: 10, minChallenges: 8, priorityRank: 8, priorityTier: 'B', note: 'Unlocked with DC8.' },
+    { index: 35, tier: 'divine', name: 'Divine Relic Caps', bonus: '+2', maxLevel: 1, coinCost: 10, minChallenges: 9, priorityRank: 9, priorityTier: 'S', note: 'Unlocked with DC9.' },
+    { index: 36, tier: 'divine', name: 'Unlock: Golden Starfruit', bonus: 'Unlock', maxLevel: 1, coinCost: 10, minChallenges: 10, priorityRank: 10, priorityTier: 'S', note: 'Unlocked with DC10.' },
+    { index: 37, tier: 'divine', name: 'Big Lootfrog Chance', bonus: '+0.50%', maxLevel: 1, coinCost: 10, minChallenges: 11, priorityRank: 11, priorityTier: 'B', note: 'Unlocked with DC11.' },
+    { index: 38, tier: 'divine', name: 'All Stonks Multiplier', bonus: '1.15x', maxLevel: 1, coinCost: 10, minChallenges: 12, priorityRank: 12, priorityTier: 'S', note: 'Unlocked with DC12.' },
+    { index: 39, tier: 'divine', name: 'Dwarf & Prism Drone Cap', bonus: '+5 / +5', maxLevel: 1, coinCost: 10, minChallenges: 13, priorityRank: 13, priorityTier: 'S', note: 'Unlocked with DC13.' },
+    { index: 40, tier: 'divine', name: 'Archaeology Fragment Gain', bonus: '+10%', maxLevel: 1, coinCost: 10, minChallenges: 14, priorityRank: 14, priorityTier: 'A', note: 'Unlocked with DC14.' },
+    { index: 41, tier: 'divine', name: 'Galactic Portal Multiplier', bonus: '+15%', maxLevel: 1, coinCost: 10, minChallenges: 15, priorityRank: 15, priorityTier: 'A', note: 'Unlocked with DC15.' },
+    { index: 42, tier: 'divine', name: 'Radiant Star Multiplier', bonus: '+12%', maxLevel: 1, coinCost: 10, minChallenges: 16, priorityRank: 16, priorityTier: 'S', note: 'Unlocked with DC16.' },
+    { index: 43, tier: 'divine', name: 'Infernal Card Multiplier', bonus: '+5%', maxLevel: 1, coinCost: 10, minChallenges: 17, priorityRank: 17, priorityTier: 'A', note: 'Unlocked with DC17.' },
+    { index: 44, tier: 'divine', name: 'Minotaur Drone Grade Cap', bonus: '+3', maxLevel: 1, coinCost: 10, minChallenges: 18, priorityRank: 18, priorityTier: 'B', note: 'Unlocked with DC18.' },
+    { index: 45, tier: 'divine', name: 'Blind Wizard Chance', bonus: '+1%', maxLevel: 1, coinCost: 10, minChallenges: 19, priorityRank: 19, priorityTier: 'A', note: 'Unlocked with DC19.' },
+    { index: 46, tier: 'divine', name: 'Golden Void Portal Chance', bonus: '+10%', maxLevel: 1, coinCost: 10, minChallenges: 20, priorityRank: 20, priorityTier: 'B', note: 'Unlocked with DC20.' },
+    { index: 47, tier: 'divine', name: 'Unlock Spell: Draconic Hoard', bonus: 'Unlock', maxLevel: 1, coinCost: 10, minChallenges: 21, priorityRank: 21, priorityTier: 'S', note: 'Unlocked with DC21.' },
+    { index: 48, tier: 'divine', name: 'Rainbow Ore Multi', bonus: '+12.5%', maxLevel: 1, coinCost: 10, minChallenges: 22, priorityRank: 22, priorityTier: 'B', note: 'Unlocked with DC22.' },
+    { index: 49, tier: 'divine', name: 'Super Star Supergiant Multi', bonus: '+7.5%', maxLevel: 1, coinCost: 10, minChallenges: 23, priorityRank: 23, priorityTier: 'A', note: 'Unlocked with DC23.' },
+    { index: 50, tier: 'divine', name: 'Arcanist Spell Power', bonus: '+4%', maxLevel: 1, coinCost: 10, minChallenges: 24, priorityRank: 24, priorityTier: 'B', note: 'Unlocked with DC24.' },
+    { index: 51, tier: 'divine', name: 'All Shiny Essence Loot', bonus: '+2', maxLevel: 1, coinCost: 10, minChallenges: 25, priorityRank: 25, priorityTier: 'B', note: 'Unlocked with DC25.' }
+  ];
+
+  var CHALLENGE_TIER_META = [
+    { id: 'regular', label: 'Regular', coinLabel: 'Challenge Coins', totalChallenges: 49, totalCoins: 490 },
+    { id: 'extreme', label: 'Extreme', coinLabel: 'Extreme Coins', totalChallenges: 26, totalCoins: 260 },
+    { id: 'divine', label: 'Divine', coinLabel: 'Divine Coins', totalChallenges: 25, totalCoins: 250 }
+  ];
+
+  var CHALLENGE_MILESTONES = [
+    { label: 'OB 10', text: 'Unlock Regular Challenges (49 total, 10 coins each).' },
+    { label: 'C24', text: 'Buy +1 Gem from Freebie Pack immediately when unlocked.' },
+    { label: 'C39', text: 'Stop before World 2 Monument (Chain Grade 5 needed for C40).' },
+    { label: 'C49', text: 'Finish all 49 Regular Challenges to unlock Extreme Challenges.' },
+    { label: 'EC19 (68/100)', text: 'Recommended checkpoint before World 3 Monument (OB 42).' },
+    { label: 'EC26 (75/100)', text: 'Finish all 26 Extreme Challenges to unlock Divine Challenges.' }
+  ];
+
+  function buildChallengesRecommendation(ctx) {
+    var unlocked = ctx.obeliskLevel >= 10;
+    var s = ctx.statsLower || {};
+    var arr = toArray(s.challenge_upgrades_array);
+    var lo = (ctx.manualState && ctx.manualState.levelOverrides && ctx.manualState.levelOverrides.challenges) || {};
+
+    var tierMap = {};
+    var tiers = CHALLENGE_TIER_META.map(function (meta) {
+      var t = {
+        id: meta.id,
+        label: meta.label,
+        coinLabel: meta.coinLabel,
+        totalChallenges: meta.totalChallenges,
+        totalCoins: meta.totalCoins,
+        maxedCount: 0,
+        totalUpgrades: 0,
+        coinsSpent: 0,
+        upgrades: []
+      };
+      tierMap[meta.id] = t;
+      return t;
+    });
+
+    for (var i = 0; i < CHALLENGE_UPGRADES_CATALOG.length; i++) {
+      var u = CHALLENGE_UPGRADES_CATALOG[i];
+      var baseLv = toNum(arr[u.index], 0);
+      var hasOverride = Object.prototype.hasOwnProperty.call(lo, u.index) || Object.prototype.hasOwnProperty.call(lo, String(u.index));
+      var rawLv = hasOverride ? toNum(lo[u.index] !== undefined ? lo[u.index] : lo[String(u.index)], baseLv) : baseLv;
+      var lv = Math.max(0, Math.min(u.maxLevel, Math.floor(rawLv)));
+      var t = tierMap[u.tier];
+      t.totalUpgrades += 1;
+      if (lv >= u.maxLevel) t.maxedCount += 1;
+      t.coinsSpent += lv * u.coinCost;
+      t.upgrades.push({
+        index: u.index,
+        tier: u.tier,
+        name: u.name,
+        bonus: u.bonus,
+        maxLevel: u.maxLevel,
+        currentLevel: lv,
+        isManual: hasOverride,
+        isMaxed: lv >= u.maxLevel,
+        coinCost: u.coinCost,
+        minChallenges: u.minChallenges,
+        priorityRank: u.priorityRank,
+        priorityTier: u.priorityTier,
+        note: u.note
+      });
+    }
+
+    tiers.forEach(function (t) {
+      t.upgrades.sort(function (a, b) {
+        return a.priorityRank - b.priorityRank;
+      });
+    });
+
+    var activeTier = tierMap.regular;
+    if (tierMap.regular.maxedCount >= tierMap.regular.totalUpgrades) {
+      activeTier = tierMap.extreme;
+    }
+    if (tierMap.regular.maxedCount >= tierMap.regular.totalUpgrades && tierMap.extreme.maxedCount >= tierMap.extreme.totalUpgrades) {
+      activeTier = tierMap.divine;
+    }
+
+    var nextUpgrade = null;
+    for (var j = 0; j < activeTier.upgrades.length; j++) {
+      if (!activeTier.upgrades[j].isMaxed) {
+        nextUpgrade = activeTier.upgrades[j];
+        break;
+      }
+    }
+
+    var totalMaxed = tierMap.regular.maxedCount + tierMap.extreme.maxedCount + tierMap.divine.maxedCount;
+    var totalUpgrades = CHALLENGE_UPGRADES_CATALOG.length;
+    var allMaxed = totalMaxed >= totalUpgrades;
+
+    return {
+      unlocked: unlocked,
+      unlockObelisk: 10,
+      activeTierId: activeTier.id,
+      activeTierLabel: activeTier.label,
+      activeTierMaxed: activeTier.maxedCount,
+      activeTierTotal: activeTier.totalUpgrades,
+      totalMaxed: totalMaxed,
+      totalUpgrades: totalUpgrades,
+      allMaxed: allMaxed,
+      nextAction: !unlocked
+        ? 'Reach Obelisk 10 to unlock Challenges'
+        : allMaxed
+          ? 'All 52 Challenge Upgrades maxed!'
+          : nextUpgrade
+            ? nextUpgrade.name + ' (' + nextUpgrade.currentLevel + '/' + nextUpgrade.maxLevel + ')'
+            : 'All ' + activeTier.label + ' upgrades maxed',
+      cost: !unlocked
+        ? 'OB 10'
+        : nextUpgrade
+          ? nextUpgrade.coinCost + ' ' + activeTier.coinLabel + ' • Min ' + nextUpgrade.minChallenges + ' ' + activeTier.label
+          : '—',
+      reason: !unlocked
+        ? 'Challenges unlock at OB10. Always buy the bottom-most unlocked upgrade first to reach the strongest bonuses.'
+        : nextUpgrade
+          ? 'Priority #' + nextUpgrade.priorityRank + ' (' + nextUpgrade.priorityTier + '-tier) in ' + activeTier.label + ': ' + nextUpgrade.bonus + ' — ' + nextUpgrade.note
+          : 'All Challenge upgrades complete across Regular, Extreme, and Divine.',
+      nextUpgrade: nextUpgrade,
+      ruleOfThumb: 'Always unlock the bottom-most upgrade available first to reach the strongest bonuses, then max by priority order below.',
+      tiers: tiers,
+      milestones: CHALLENGE_MILESTONES
+    };
+  }
+
   function getManualWorldOverride(manualState) {
     var lo = (manualState && manualState.levelOverrides) || {};
     var w = Number.isFinite(Number(lo.worldsUnlocked)) ? Math.max(0, Math.floor(Number(lo.worldsUnlocked))) : 0;
@@ -7198,6 +7383,7 @@
     var obelisk = buildObeliskPickaxeRecommendation(ctx, catalog);
     var archaeology = buildArchaeologyRecommendation(ctx, catalog);
     var fishing = buildFishingRecommendation(ctx, catalog);
+    var challenges = buildChallengesRecommendation(ctx);
 
     var headlineNextStep = selectHeadlineNextStep(ctx, {
       gem: gem,
@@ -7257,7 +7443,8 @@
       stargazing: stargazing,
       obelisk: obelisk,
       archaeology: archaeology,
-      fishing: fishing
+      fishing: fishing,
+      challenges: challenges
     };
   }
 
