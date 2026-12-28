@@ -16,7 +16,7 @@ pub struct OptResult {
 }
 
 #[inline]
-pub fn score_result(res: &MonteCarloResult, target: u8) -> f64 {
+pub fn score_result(res: &MonteCarloResult, target: u8, frag_weights: &[f64; NUM_RARITIES]) -> f64 {
     match target {
         0 => res.highest_floor.mean,
         1 => res.xp_per_min.mean,
@@ -27,6 +27,16 @@ pub fn score_result(res: &MonteCarloResult, target: u8) -> f64 {
         12 => res.card_poly_ev_per_min,
         13 => res.card_inf_ev_per_min,
         14 => res.card_base_ev_per_min + res.card_poly_ev_per_min + res.card_inf_ev_per_min,
+        15 => {
+            let mut sum = 0.0;
+            for r in 0..NUM_RARITIES {
+                let w = frag_weights[r];
+                if w.is_finite() && w > 0.0 {
+                    sum += res.frag_per_min_mean[r] * w;
+                }
+            }
+            sum
+        }
         _ => res.highest_floor.mean,
     }
 }
@@ -85,6 +95,7 @@ pub fn optimize_stats(
     opt_total_points: u32,
     opt_min_stats: [u32; NUM_STATS],
     opt_max_stats: [u32; NUM_STATS],
+    frag_weights: [f64; NUM_RARITIES],
 ) -> OptResult {
     let eval_runs = if runs_per_eval > 0 {
         runs_per_eval
@@ -117,7 +128,7 @@ pub fn optimize_stats(
         p.base_stats = cand;
         evals += 1;
         let mc = run_monte_carlo(&p, eval_runs, eval_seed, max_floor_cap, max_iterations);
-        score_result(&mc, target)
+        score_result(&mc, target, &frag_weights)
     };
 
     let baseline_stats = clamp_initial_stats(&base_input.base_stats, &mins, &maxs, total_points);

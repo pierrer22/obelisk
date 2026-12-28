@@ -50,6 +50,7 @@ pub struct ArchStateInput {
     pub external_levels: [i32; NUM_EXTERNALS],
     pub cards: [u32; NUM_BLOCKS],
     pub reserved: u32,
+    pub frag_weights: [f64; NUM_RARITIES],
 }
 
 impl ArchStateInput {
@@ -84,6 +85,7 @@ impl ArchStateInput {
             external_levels: [0; NUM_EXTERNALS],
             cards: [0; NUM_BLOCKS],
             reserved: 0,
+            frag_weights: [0.0; NUM_RARITIES],
         }
     }
 
@@ -278,7 +280,7 @@ impl ArchOptOutput {
 
 // Compile-time ABI layout verification matching our posted JS spec.
 const _: () = {
-    assert!(core::mem::size_of::<ArchStateInput>() == 616);
+    assert!(core::mem::size_of::<ArchStateInput>() == 672);
     assert!(core::mem::size_of::<ArchSimOutput>() == 1400);
     assert!(core::mem::size_of::<ArchOptOutput>() == 64);
 };
@@ -374,6 +376,7 @@ pub extern "C" fn arch_optimize_stats() -> u32 {
             state.opt_total_points,
             state.opt_min_stats,
             state.opt_max_stats,
+            state.frag_weights,
         );
         let mut opt_out = ArchOptOutput::zeroed();
         opt_out.schema_version = SCHEMA_VERSION;
@@ -567,7 +570,7 @@ mod tests {
         let mut p = sample_late_game_input();
         // Deliberately bad baseline: dump points into Corr (reduces max stamina) & Int instead of Str/Agi
         p.base_stats = [2, 2, 2, 25, 2, 2, 10];
-        let opt = optimize_stats(&p, 0, 12, 777, 1000, 500_000, 45, [0; 7], [0; 7]);
+        let opt = optimize_stats(&p, 0, 12, 777, 1000, 500_000, 45, [0; 7], [0; 7], [0.0; NUM_RARITIES]);
         assert!(opt.best_score >= opt.baseline_score);
         assert!(opt.best_score > 0.0);
         assert_eq!(opt.best_stats.iter().sum::<u32>(), 45);
@@ -625,5 +628,27 @@ mod tests {
         let d4 = compute_derived_stats(&p4);
         let d5 = compute_derived_stats(&p5);
         assert_eq!(d4.to_array(), d5.to_array());
+    }
+
+    #[test]
+    fn weighted_fragments_objective_scoring_and_opt() {
+        let mut mc = MonteCarloResult::default();
+        mc.frag_per_min_mean = [0.0, 10.0, 5.0, 4.0, 2.0, 1.0, 0.5];
+        let weights = [0.0, 0.0, 0.0, 0.15, 0.35, 1.0, 0.0];
+        let expected = 4.0 * 0.15 + 2.0 * 0.35 + 1.0 * 1.0;
+        let got = optimizer::score_result(&mc, 15, &weights);
+        assert!((got - expected).abs() < 1e-12);
+
+        // Zero weights and negative weights return 0.0 (no NaN)
+        assert_eq!(optimizer::score_result(&mc, 15, &[0.0; NUM_RARITIES]), 0.0);
+        assert_eq!(optimizer::score_result(&mc, 15, &[-1.0; NUM_RARITIES]), 0.0);
+
+        // End-to-end optimizer run with opt_target = 15
+        let mut p = sample_late_game_input();
+        p.base_stats = [2, 2, 2, 25, 2, 2, 10];
+        let opt = optimize_stats(&p, 15, 10, 42, 1000, 500_000, 45, [0; 7], [0; 7], weights);
+        assert!(opt.best_score.is_finite());
+        assert!(opt.best_score >= opt.baseline_score);
+        assert_eq!(opt.best_stats.iter().sum::<u32>(), 45);
     }
 }

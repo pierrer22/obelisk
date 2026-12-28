@@ -3,7 +3,7 @@
 
   const SIM_STORAGE_KEY = 'iom_arch_sim_cfg_v1';
   const SCHEMA_VERSION = 1;
-  const STATE_LEN = 616;
+  const STATE_LEN = 672;
   const OUT_LEN = 1400;
   const OPT_OUT_LEN = 64;
 
@@ -58,6 +58,15 @@
     { id: 12, key: 'card_poly_ev', label: 'Card EV — Poly' },
     { id: 13, key: 'card_inf_ev', label: 'Card EV — Infernal' },
     { id: 14, key: 'card_total_ev', label: 'Card EV — Total' },
+    { id: 15, key: 'weighted_frags', label: 'Weighted Fragments (Custom)' },
+  ];
+
+  const FRAG_WEIGHT_PRESETS = [
+    { id: 'mythic_focus', label: 'Mythic Focus', weights: [0, 0, 0, 0.15, 0.35, 1.0, 0] },
+    { id: 'balanced_elm', label: 'Balanced (E/L/M)', weights: [0, 0, 0, 0.5, 0.75, 1.0, 0] },
+    { id: 'leg_epic', label: 'Legendary + Epic', weights: [0, 0, 0, 0.5, 1.0, 0, 0] },
+    { id: 'divine_push', label: 'Divine Push', weights: [0, 0, 0, 0, 0.15, 0.4, 1.0] },
+    { id: 'clear', label: 'Clear', weights: [0, 0, 0, 0, 0, 0, 0] },
   ];
 
   const EXTERNAL_GROUPS = [
@@ -600,6 +609,7 @@
       upgradeLevels: new Array(56).fill(0),
       externalLevels: new Array(28).fill(0),
       cards: new Array(28).fill(0),
+      fragWeights: [0, 0, 0, 0.15, 0.35, 1.0, 0], // Default: Mythic Focus
     };
   }
 
@@ -619,7 +629,7 @@
     base.afkAutoTap = raw.afkAutoTap !== false;
     base.gmQuirksEnabled = raw.gmQuirksEnabled !== false;
     base.fixedSkillTickOrder = raw.fixedSkillTickOrder !== false;
-    base.optTarget = Math.max(0, Math.min(14, Math.floor(Number(raw.optTarget) || 0)));
+    base.optTarget = Math.max(0, Math.min(15, Math.floor(Number(raw.optTarget) || 0)));
     base.optRunsPerEval = Math.max(0, Math.min(200, Math.floor(Number(raw.optRunsPerEval) || 20)));
     base.archAbilityInfernalBonus = Number.isFinite(Number(raw.archAbilityInfernalBonus))
       ? Math.max(0, Number(raw.archAbilityInfernalBonus))
@@ -662,6 +672,12 @@
     if (Array.isArray(raw.cards)) {
       for (let i = 0; i < 28; i += 1) {
         base.cards[i] = Math.max(0, Math.min(4, Math.floor(Number(raw.cards[i]) || 0)));
+      }
+    }
+    if (Array.isArray(raw.fragWeights)) {
+      for (let i = 0; i < 7; i += 1) {
+        const w = Number(raw.fragWeights[i]);
+        base.fragWeights[i] = Number.isFinite(w) && w > 0 ? w : 0;
       }
     }
     return base;
@@ -902,7 +918,7 @@
     view.setUint8(3, cfg.afkAutoTap ? 1 : 0);
     view.setUint8(4, cfg.gmQuirksEnabled ? 1 : 0);
     view.setUint8(5, cfg.fixedSkillTickOrder ? 1 : 0);
-    view.setUint8(6, Math.max(0, Math.min(14, Math.floor(Number(cfg.optTarget) || 0))));
+    view.setUint8(6, Math.max(0, Math.min(15, Math.floor(Number(cfg.optTarget) || 0))));
     view.setUint8(7, Math.max(0, Math.min(255, Math.floor(Number(cfg.optRunsPerEval) || 0))));
 
     view.setUint32(8, Math.max(0, Math.floor(Number(cfg.archLevel) || 0)), true);
@@ -941,6 +957,11 @@
       view.setUint32(500 + i * 4, Math.max(0, Math.floor(Number(cfg.cards[i]) || 0)), true);
     }
     view.setUint32(612, 0, true);
+    const weights = Array.isArray(cfg.fragWeights) ? cfg.fragWeights : [0, 0, 0, 0.15, 0.35, 1.0, 0];
+    for (let i = 0; i < 7; i += 1) {
+      const w = Number(weights[i]);
+      view.setFloat64(616 + i * 8, Number.isFinite(w) && w > 0 ? w : 0, true);
+    }
   }
 
   function readStatSummary(view, offset) {
@@ -1168,7 +1189,7 @@
     ensureLoadedSync();
     const cfg = normalizeConfig(rawCfg);
     if (target !== undefined && target !== null) {
-      cfg.optTarget = Math.max(0, Math.min(14, Math.floor(Number(target) || 0)));
+      cfg.optTarget = Math.max(0, Math.min(15, Math.floor(Number(target) || 0)));
     }
     if (budgetPts !== undefined && budgetPts !== null && Number(budgetPts) > 0) {
       cfg.optTotalPoints = Math.floor(Number(budgetPts));
@@ -1208,6 +1229,7 @@
     CARD_LEVEL_LABELS,
     INFERNAL_BASES,
     OPT_TARGETS,
+    FRAG_WEIGHT_PRESETS,
     EXTERNAL_GROUPS,
     EXTERNAL_DEFS,
     EXTERNAL_UI_ITEMS: buildExternalUiItems(),

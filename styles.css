@@ -5280,3 +5280,15 @@ body,
   font-size: 0.71rem;
   padding: 0.2rem 0.28rem;
 }
+
+.arch-sim-weights-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+@media (max-width: 520px) {
+  .arch-sim-weights-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

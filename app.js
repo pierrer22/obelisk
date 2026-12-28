@@ -4917,6 +4917,12 @@
                 textContent: `${optRes.opt.improvementPct >= 0 ? '+' : ''}${fmtSimNum(optRes.opt.improvementPct, 2)}% (${optRes.opt.evaluations} evals)`,
               }),
             ]),
+            optRes.opt.target === 15
+              ? el('div', {
+                  className: 'advisor-subbox-note',
+                  textContent: `Weighted Frags/min: ${fmtSimNum(optRes.opt.baselineScore, 3)} → ${fmtSimNum(optRes.opt.bestScore, 3)}`,
+                })
+              : null,
             el('div', { className: 'arch-sim-table-wrap' }, [
               el('table', { className: 'arch-sim-table' }, [
                 el('thead', {}, [
@@ -5079,6 +5085,7 @@
                     onChange: (ev) => {
                       cfg.optTarget = Number(ev.target.value) || 0;
                       persistCfg();
+                      renderAll();
                     },
                   },
                   bridge.OPT_TARGETS.map((t) =>
@@ -5135,6 +5142,64 @@
                 ),
               ]),
             ]),
+
+            // Weighted Fragments inline panel (only when Objective == 15)
+            Number(cfg.optTarget) === 15
+              ? (() => {
+                  if (!Array.isArray(cfg.fragWeights)) {
+                    cfg.fragWeights = [0, 0, 0, 0.15, 0.35, 1.0, 0];
+                  }
+                  const presets = Array.isArray(bridge.FRAG_WEIGHT_PRESETS)
+                    ? bridge.FRAG_WEIGHT_PRESETS
+                    : [];
+                  const rarityIndices = [1, 2, 3, 4, 5, 6]; // Common..Divine (Dirt=0 always drops 0 frags)
+                  return el('div', { className: 'arch-sim-stats-box arch-sim-weights-box' }, [
+                    el('div', { className: 'arch-sim-stats-head' }, [
+                      el('span', { textContent: 'Fragment Weights (Score = Σ weight × Frags/min)' }),
+                    ]),
+                    el(
+                      'div',
+                      { className: 'arch-card-bulk-btns' },
+                      presets.map((p) =>
+                        el('button', {
+                          type: 'button',
+                          className: 'btn btn-secondary btn-sm',
+                          textContent: p.label,
+                          onClick: () => {
+                            cfg.fragWeights = p.weights.slice(0, 7);
+                            persistCfg();
+                            renderAll();
+                          },
+                        })
+                      )
+                    ),
+                    el(
+                      'div',
+                      { className: 'arch-sim-weights-grid' },
+                      rarityIndices.map((ri) => {
+                        const rName = bridge.FRAG_NAMES[ri] || `R${ri}`;
+                        const val = Number(cfg.fragWeights[ri]) || 0;
+                        return el('div', { className: 'arch-sim-stat-cell' }, [
+                          el('label', { textContent: rName }),
+                          el('input', {
+                            type: 'number',
+                            min: '0',
+                            step: '0.05',
+                            className: 'arch-sim-input',
+                            value: String(val),
+                            ariaLabel: `${rName} fragment weight`,
+                            onChange: (ev) => {
+                              const n = Number(ev.target.value);
+                              cfg.fragWeights[ri] = Number.isFinite(n) && n > 0 ? n : 0;
+                              persistCfg();
+                            },
+                          }),
+                        ]);
+                      })
+                    ),
+                  ]);
+                })()
+              : null,
 
             // 7 Base Stats
             el('div', { className: 'arch-sim-stats-box' }, [
