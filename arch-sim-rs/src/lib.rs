@@ -9,11 +9,13 @@ pub mod floor;
 pub mod optimizer;
 pub mod player;
 pub mod rng;
+pub mod trace;
 
 use combat::{run_monte_carlo, MonteCarloResult, StatSummary};
 use constants::*;
 use optimizer::optimize_stats;
 use player::{compute_derived_stats, PlayerInput};
+use trace::{run_trace, ArchTraceOutput};
 
 pub const SCHEMA_VERSION: u8 = 1;
 pub const ARCH_VERSION: u32 = 0x0001_0000; // v1.0.0
@@ -288,6 +290,36 @@ const _: () = {
 static mut STATE_BUF: ArchStateInput = ArchStateInput::zeroed();
 static mut OUT_BUF: ArchSimOutput = ArchSimOutput::zeroed();
 static mut OPT_OUT_BUF: ArchOptOutput = ArchOptOutput::zeroed();
+static mut TRACE_BUF: ArchTraceOutput = ArchTraceOutput::zeroed();
+
+#[no_mangle]
+pub extern "C" fn arch_trace_ptr() -> *const u8 {
+    core::ptr::addr_of!(TRACE_BUF) as *const u8
+}
+
+#[no_mangle]
+pub extern "C" fn arch_trace_len() -> usize {
+    core::mem::size_of::<ArchTraceOutput>()
+}
+
+#[no_mangle]
+pub extern "C" fn arch_trace_run() -> u32 {
+    unsafe {
+        let state = *core::ptr::addr_of!(STATE_BUF);
+        if state.schema_version != SCHEMA_VERSION {
+            return 1;
+        }
+        let p = state.to_player_input();
+        run_trace(
+            &p,
+            state.seed,
+            state.max_floor_cap,
+            state.max_iterations,
+            &mut *core::ptr::addr_of_mut!(TRACE_BUF),
+        );
+        0
+    }
+}
 
 #[no_mangle]
 pub extern "C" fn arch_version() -> u32 {
@@ -650,5 +682,25 @@ mod tests {
         assert!(opt.best_score.is_finite());
         assert!(opt.best_score >= opt.baseline_score);
         assert_eq!(opt.best_stats.iter().sum::<u32>(), 45);
+    }
+
+    #[test]
+    fn trace_run_populates_deterministic_events() {
+        let p = sample_late_game_input();
+        let mut t1 = Box::new(ArchTraceOutput::zeroed());
+        let mut t2 = Box::new(ArchTraceOutput::zeroed());
+        run_trace(&p, 12345, 200, 100_000, &mut t1);
+        run_trace(&p, 12345, 200, 100_000, &mut t2);
+
+        assert!(t1.floor_count > 0);
+        assert!(t1.event_count > 0);
+        assert_eq!(t1.floor_count, t2.floor_count);
+        assert_eq!(t1.event_count, t2.event_count);
+        assert_eq!(t1.final_floor, t2.final_floor);
+        for i in 0..(t1.event_count as usize) {
+            assert!(t1.events[i].slot < NUM_SLOTS as u8);
+            assert_eq!(t1.events[i].kind, t2.events[i].kind);
+            assert_eq!(t1.events[i].value, t2.events[i].value);
+        }
     }
 }

@@ -5292,3 +5292,305 @@ body,
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Live 24-Slot Snake Floor Playback & Breakdown Charts */
+.arch-viz-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.arch-viz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.arch-viz-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.arch-viz-status-note {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.arch-viz-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.arch-viz-hud-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.arch-viz-buffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.arch-viz-buff {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0.1rem 0.38rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  opacity: 0.45;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.arch-viz-buff.is-on {
+  opacity: 1;
+}
+
+.arch-viz-buff.is-enr.is-on {
+  color: var(--accent-coral);
+  background: var(--accent-coral-soft);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.arch-viz-buff.is-flu.is-on {
+  color: var(--accent-cyan);
+  background: var(--accent-cyan-soft);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.arch-viz-buff.is-qke.is-on {
+  color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+  border-color: rgba(245, 184, 65, 0.4);
+}
+
+.arch-viz-sta-bar {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.arch-viz-sta-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+  transition: width 0.08s linear;
+}
+
+.arch-viz-sta-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 0.48rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.arch-viz-canvas {
+  width: 100%;
+  height: 218px;
+  display: block;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.arch-viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.arch-viz-speeds {
+  display: flex;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+
+.arch-viz-speed-btn {
+  padding: 0.16rem 0.42rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.arch-viz-scrubber {
+  width: 100%;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.arch-viz-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+.arch-viz-chart-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.arch-viz-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.arch-viz-chart-sub {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.arch-viz-stack-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.arch-viz-stack-bar.is-thin {
+  height: 10px;
+}
+
+.arch-viz-seg {
+  height: 100%;
+  transition: width 0.35s ease;
+}
+
+.arch-viz-seg.is-melee,
+.arch-viz-dot.is-melee { background: #38bdf8; }
+.arch-viz-seg.is-quake,
+.arch-viz-dot.is-quake { background: #f5b841; }
+.arch-viz-seg.is-cross,
+.arch-viz-dot.is-cross { background: #34d399; }
+
+.arch-viz-seg.is-norm,
+.arch-viz-dot.is-norm { background: #64748b; }
+.arch-viz-seg.is-crit,
+.arch-viz-dot.is-crit { background: #f87171; }
+.arch-viz-seg.is-super,
+.arch-viz-dot.is-super { background: #f5b841; }
+.arch-viz-seg.is-ultra,
+.arch-viz-dot.is-ultra { background: #38bdf8; }
+
+.arch-viz-crit-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.arch-viz-crit-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+}
+
+.arch-viz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+}
+
+.arch-viz-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.arch-viz-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.arch-viz-range-track {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.arch-viz-range-iqr {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.35);
+}
+
+.arch-viz-range-ci {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 999px;
+  background: var(--accent-cyan);
+}
+
+.arch-viz-range-p50 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent-gold);
+}
+
+.arch-viz-range-labels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 520px) {
+  .arch-viz-canvas {
+    height: 186px;
+  }
+}

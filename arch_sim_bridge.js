@@ -6,6 +6,9 @@
   const STATE_LEN = 672;
   const OUT_LEN = 1400;
   const OPT_OUT_LEN = 64;
+  const TRACE_LEN = 41752;
+  const TRACE_MAX_FLOORS = 64;
+  const TRACE_MAX_EVENTS = 1600;
 
   const STAT_NAMES = ['Str', 'Agi', 'Per', 'Int', 'Luck', 'Div', 'Corr'];
   const STAT_FULL_NAMES = ['Strength', 'Agility', 'Perception', 'Intellect', 'Luck', 'Divinity', 'Corruption'];
@@ -1214,12 +1217,99 @@
     };
   }
 
+  function unpackTraceOutput(view) {
+    const schemaVersion = view.getUint8(0);
+    const truncated = view.getUint8(1) !== 0;
+    const floorCount = view.getUint16(2, true);
+    const eventCount = view.getUint32(4, true);
+    const finalFloor = view.getUint32(8, true);
+    const finalTimeSec = view.getFloat32(12, true);
+    const seed = view.getBigUint64(16, true).toString();
+
+    const safeFloors = Math.min(floorCount, TRACE_MAX_FLOORS);
+    const floors = [];
+    for (let i = 0; i < safeFloors; i += 1) {
+      const off = 24 + i * 52;
+      const rarities = [];
+      const modMasks = [];
+      for (let s = 0; s < 24; s += 1) {
+        rarities.push(view.getUint8(off + s));
+        modMasks.push(view.getUint8(off + 24 + s));
+      }
+      floors.push({
+        rarities,
+        modMasks,
+        gleaming: view.getUint8(off + 48) !== 0,
+        isBoss: view.getUint8(off + 49) !== 0,
+        floorNum: view.getUint16(off + 50, true),
+      });
+    }
+
+    const safeEvents = Math.min(eventCount, TRACE_MAX_EVENTS);
+    const events = [];
+    for (let i = 0; i < safeEvents; i += 1) {
+      const off = 3352 + i * 24;
+      events.push({
+        kind: view.getUint8(off),
+        slot: view.getUint8(off + 1),
+        rarity: view.getUint8(off + 2),
+        flags: view.getUint8(off + 3),
+        floor: view.getUint16(off + 4, true),
+        floorIdx: view.getUint16(off + 6, true),
+        hpRatio: view.getFloat32(off + 8, true),
+        staminaRatio: view.getFloat32(off + 12, true),
+        value: view.getFloat32(off + 16, true),
+        timeSec: view.getFloat32(off + 20, true),
+      });
+    }
+
+    return {
+      schemaVersion,
+      truncated,
+      floorCount: safeFloors,
+      eventCount: safeEvents,
+      finalFloor,
+      finalTimeSec,
+      seed,
+      floors,
+      events,
+    };
+  }
+
+  function traceArchRun(rawCfg) {
+    ensureLoadedSync();
+    if (
+      typeof wasmExports.arch_trace_run !== 'function' ||
+      typeof wasmExports.arch_trace_ptr !== 'function' ||
+      typeof wasmExports.arch_trace_len !== 'function'
+    ) {
+      throw new Error('WASM trace export not available. Rebuild arch_sim_wasm.js.');
+    }
+    if (wasmExports.arch_trace_len() !== TRACE_LEN) {
+      throw new Error(`Trace buffer size mismatch: got ${wasmExports.arch_trace_len()}, expected ${TRACE_LEN}`);
+    }
+    const cfg = normalizeConfig(rawCfg);
+    const statePtr = wasmExports.arch_state_ptr();
+    const stateView = new DataView(wasmMemory.buffer, statePtr, STATE_LEN);
+    packState(stateView, cfg);
+    const t0 = nowMs();
+    const rc = wasmExports.arch_trace_run();
+    const elapsedMs = nowMs() - t0;
+    if (rc !== 0) {
+      throw new Error(`arch_trace_run failed with code ${rc}`);
+    }
+    const tracePtr = wasmExports.arch_trace_ptr();
+    const traceView = new DataView(wasmMemory.buffer, tracePtr, TRACE_LEN);
+    return { ...unpackTraceOutput(traceView), elapsedMs };
+  }
+
   const api = {
     SIM_STORAGE_KEY,
     SCHEMA_VERSION,
     STATE_LEN,
     OUT_LEN,
     OPT_OUT_LEN,
+    TRACE_LEN,
     STAT_NAMES,
     STAT_FULL_NAMES,
     BASE_STAT_CAPS,
@@ -1249,6 +1339,7 @@
     calcArchStats,
     runArchSim,
     optimizeArchStats,
+    traceArchRun,
   };
 
   if (typeof window !== 'undefined') {

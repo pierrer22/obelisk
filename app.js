@@ -139,6 +139,7 @@
     archSimCfg: null,
     archSimResult: null,
     archSimOptResult: null,
+    archSimTrace: null,
     archSimStatus: 'idle',
     archSimError: null,
     archSimExtActiveOnly: false,
@@ -4735,6 +4736,13 @@
         try {
           persistCfg();
           state.archSimResult = bridge.runArchSim(cfg);
+          try {
+            if (typeof bridge.traceArchRun === 'function') {
+              state.archSimTrace = bridge.traceArchRun(cfg);
+            }
+          } catch {
+            state.archSimTrace = null;
+          }
           state.archSimError = null;
           renderAll();
         } catch (err) {
@@ -4762,6 +4770,14 @@
           const res = bridge.optimizeArchStats(cfg, cfg.optTarget, cfg.optTotalPoints || 0);
           state.archSimOptResult = { ...res, optRunsPerEval: cfg.optRunsPerEval };
           state.archSimResult = { ...res.sim, elapsedMs: res.elapsedMs };
+          try {
+            if (typeof bridge.traceArchRun === 'function') {
+              const bestCfg = { ...cfg, baseStats: res.opt.bestStats.slice(0, 7) };
+              state.archSimTrace = bridge.traceArchRun(bestCfg);
+            }
+          } catch {
+            state.archSimTrace = null;
+          }
           state.archSimError = null;
           renderAll();
         } catch (err) {
@@ -4823,6 +4839,28 @@
 
       const simRes = state.archSimResult;
       const optRes = state.archSimOptResult;
+      const viz = typeof window !== 'undefined' ? window.IOM_ARCH_VIZ : null;
+      const vizPanelEl =
+        viz && (simRes || state.archSimTrace)
+          ? viz.createPlaybackPanel({
+              trace: state.archSimTrace,
+              simRes,
+              isOpenCheck: () => isDrawerOpen('main'),
+              onRequestTrace: () => {
+                try {
+                  if (bridge.isArchSimLoaded() && typeof bridge.traceArchRun === 'function') {
+                    const tr = bridge.traceArchRun(cfg);
+                    state.archSimTrace = tr;
+                    return tr;
+                  }
+                } catch (err) {
+                  state.archSimError = err instanceof Error ? err.message : String(err);
+                  renderAll();
+                }
+                return null;
+              },
+            })
+          : null;
 
       const makeKpi = (label, value, sub, toneClass = '') =>
         el('div', { className: 'arch-sim-kpi' }, [
@@ -5020,6 +5058,8 @@
               setDrawerOpen('main', ev.target.open);
               if (ev.target.open) {
                 triggerArchSimWasmLoad();
+              } else if (typeof window !== 'undefined' && window.IOM_ARCH_VIZ) {
+                window.IOM_ARCH_VIZ.stopActivePlayback();
               }
             }
           },
@@ -5316,6 +5356,7 @@
             // Results
             optResultsEl,
             simResultsEl,
+            vizPanelEl,
 
             // Drawer 1: Assumptions & Accuracy Parity
             el(
