@@ -51,7 +51,7 @@ pub struct ArchStateInput {
     pub upgrade_levels: [u32; NUM_UPGRADES],
     pub external_levels: [i32; NUM_EXTERNALS],
     pub cards: [u32; NUM_BLOCKS],
-    pub sim_flags: u32, // bit0 = hold_quake_full_floor
+    pub sim_flags: u32, // bit0 = hold_quake_full_floor, bit1 = opt_random_seed_per_eval
     pub frag_weights: [f64; NUM_RARITIES],
 }
 
@@ -120,6 +120,7 @@ impl ArchStateInput {
             gm_quirks_enabled: self.gm_quirks_enabled != 0,
             fixed_skill_tick_order: self.fixed_skill_tick_order != 0,
             hold_quake_full_floor: (self.sim_flags & 1) != 0,
+            opt_random_seed_per_eval: (self.sim_flags & 2) != 0,
             pre_asc1_geoduck_cap: geoduck_cap,
             base_stats: self.base_stats,
             upgrade_levels: self.upgrade_levels,
@@ -423,12 +424,18 @@ pub extern "C" fn arch_optimize_stats() -> u32 {
         *core::ptr::addr_of_mut!(OPT_OUT_BUF) = opt_out;
 
         // Also run a full Monte Carlo sim of the best_stats so UI gets CIs immediately.
+        // When opt_random_seed_per_eval is set, use an independent confirmation seed to avoid selection bias.
+        let final_seed = if p.opt_random_seed_per_eval {
+            optimizer::mix_seed(state.seed, 0xCAFE_BABE_DEAD_BEEFu64)
+        } else {
+            state.seed
+        };
         let mut best_p = p;
         best_p.base_stats = opt.best_stats;
         let mc = run_monte_carlo(
             &best_p,
             state.runs,
-            state.seed,
+            final_seed,
             state.max_floor_cap,
             state.max_iterations,
         );
@@ -759,5 +766,32 @@ mod tests {
         if tr.final_floor >= 11 {
             assert!(quake_casts > 0, "Expected Quake to fire on a 24-block floor once reached");
         }
+    }
+
+    #[test]
+    fn random_seed_per_eval_optimizer_runs_cleanly_with_combined_flags() {
+        let mut state = ArchStateInput::zeroed();
+        state.asc1_unlocked = 1;
+        state.asc2_unlocked = 1;
+        state.arch_level = 50;
+        state.current_max_floor = 120;
+        state.starting_speed_pool = 100;
+        state.base_stats = [10, 10, 10, 10, 10, 5, 5];
+        state.upgrade_levels[3] = 20;
+        state.upgrade_levels[8] = 3;
+        state.upgrade_levels[9] = 25;
+        state.sim_flags = 3; // bit0=hold_quake_full_floor + bit1=opt_random_seed_per_eval
+        let p = state.to_player_input();
+        assert!(p.hold_quake_full_floor);
+        assert!(p.opt_random_seed_per_eval);
+
+        let opt = optimize_stats(&p, 0, 16, 42, 1000, 500_000, 60, [0; 7], [0; 7], [0.0; NUM_RARITIES]);
+        assert!(opt.best_score.is_finite());
+        assert!(opt.baseline_score.is_finite());
+        assert!(opt.best_score >= opt.baseline_score);
+        assert_eq!(opt.best_stats.iter().sum::<u32>(), 60);
+        // Distinct mixed seeds
+        assert_ne!(optimizer::mix_seed(42, 1), optimizer::mix_seed(42, 2));
+        assert_ne!(optimizer::mix_seed(42, 1), optimizer::mix_seed(43, 1));
     }
 }

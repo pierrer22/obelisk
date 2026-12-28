@@ -130,10 +130,20 @@ fn weighted_initial_stats(
     s
 }
 
+/// SplitMix64 avalanche hash mixing a base seed with an evaluation index so
+/// every candidate evaluation receives an independent PRNG stream.
+#[inline]
+pub fn mix_seed(base_seed: u64, eval_idx: u64) -> u64 {
+    let mut z = base_seed.wrapping_add(eval_idx.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
 /// Runs multi-start 4-phase hill-climb (`step = 10 -> 5 -> 2 -> 1`) plus final
 /// pairwise ±1 polish, keeping total stat points constant.
-/// Uses the same fixed `seed` for every candidate evaluation (common random numbers)
-/// so comparisons between stat allocations have minimal Monte Carlo noise.
+/// Uses CRN by default, or an independent mixed seed per evaluation when
+/// `base_input.opt_random_seed_per_eval` is enabled.
 pub fn optimize_stats(
     base_input: &PlayerInput,
     target: u8,
@@ -171,12 +181,18 @@ pub fn optimize_stats(
     };
 
     let eval_seed = if seed == 0 { 0xA5A5_1234_5678_90EF } else { seed };
+    let random_per_eval = base_input.opt_random_seed_per_eval;
     let mut evals = 0u32;
     let mut eval = |cand: [u32; NUM_STATS]| -> f64 {
         let mut p = base_input.clone();
         p.base_stats = cand;
         evals += 1;
-        let mc = run_monte_carlo(&p, eval_runs, eval_seed, max_floor_cap, max_iterations);
+        let run_seed = if random_per_eval {
+            mix_seed(eval_seed, evals as u64)
+        } else {
+            eval_seed
+        };
+        let mc = run_monte_carlo(&p, eval_runs, run_seed, max_floor_cap, max_iterations);
         score_result(&mc, target, &frag_weights)
     };
 

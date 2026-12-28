@@ -4768,7 +4768,11 @@
         try {
           persistCfg();
           const res = bridge.optimizeArchStats(cfg, cfg.optTarget, cfg.optTotalPoints || 0);
-          state.archSimOptResult = { ...res, optRunsPerEval: cfg.optRunsPerEval };
+          state.archSimOptResult = {
+            ...res,
+            optRunsPerEval: cfg.optRunsPerEval,
+            randomSeed: Boolean(cfg.optRandomSeedPerEval),
+          };
           state.archSimResult = { ...res.sim, elapsedMs: res.elapsedMs };
           try {
             if (typeof bridge.traceArchRun === 'function') {
@@ -4973,7 +4977,7 @@
             ]),
             el('div', {
               className: 'advisor-subbox-note',
-              textContent: `${optRes.opt.evaluations} evals · ${optRes.optRunsPerEval || cfg.optRunsPerEval || 100} runs/eval · ${optRes.opt.phaseReached || 0} phases · ${Number(optRes.elapsedMs || 0).toFixed(1)} ms`,
+              textContent: `${optRes.opt.evaluations} evals · ${optRes.optRunsPerEval || cfg.optRunsPerEval || 100} runs/eval · ${optRes.opt.phaseReached || 0} phases · ${Number(optRes.elapsedMs || 0).toFixed(1)} ms${optRes.randomSeed ? ' · fresh random seeds' : ''}`,
             }),
             optRes.opt.target === 15
               ? el('div', {
@@ -5373,9 +5377,14 @@
               },
               [
               el('summary', {
-                textContent: cfg.holdQuakeFullFloor
-                  ? '⚙️ Assumptions & Accuracy Parity (All 28 external rows · Hold Quake 24)'
-                  : '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)',
+                textContent: (() => {
+                  const tags = [];
+                  if (cfg.holdQuakeFullFloor) tags.push('Hold Quake 24');
+                  if (cfg.optRandomSeedPerEval) tags.push('Random Opt Seed');
+                  return tags.length > 0
+                    ? `⚙️ Assumptions & Accuracy Parity (${tags.join(' · ')})`
+                    : '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)';
+                })(),
               }),
               el('div', { className: 'arch-sim-drawer-body' }, [
                 el('div', { className: 'arch-sim-toggle-row' }, [
@@ -5413,7 +5422,25 @@
                     }),
                     el('span', { textContent: 'Hold Quake for 24-block floors' }),
                   ]),
+                  el('label', {}, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(cfg.optRandomSeedPerEval),
+                      onChange: (ev) => {
+                        cfg.optRandomSeedPerEval = Boolean(ev.target.checked);
+                        persistCfg();
+                        renderAll();
+                      },
+                    }),
+                    el('span', { textContent: 'Random seed per optimizer iteration' }),
+                  ]),
                 ]),
+                cfg.optRandomSeedPerEval
+                  ? el('div', {
+                      className: 'advisor-subbox-note',
+                      textContent: 'Active: fresh seed on every candidate eval + final confirmation run to prevent seed overfitting.',
+                    })
+                  : null,
                 cfg.holdQuakeFullFloor
                   ? el('div', {
                       className: 'advisor-subbox-note',

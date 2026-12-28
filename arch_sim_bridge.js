@@ -598,6 +598,7 @@
       gmQuirksEnabled: true,
       fixedSkillTickOrder: true,
       holdQuakeFullFloor: false,
+      optRandomSeedPerEval: true,
       optTarget: 1, // default XP/min
       optRunsPerEval: 100,
       archAbilityInfernalBonus: 0,
@@ -634,6 +635,7 @@
     base.gmQuirksEnabled = raw.gmQuirksEnabled !== false;
     base.fixedSkillTickOrder = raw.fixedSkillTickOrder !== false;
     base.holdQuakeFullFloor = Boolean(raw.holdQuakeFullFloor);
+    base.optRandomSeedPerEval = raw.optRandomSeedPerEval !== false;
     base.optTarget = Math.max(0, Math.min(15, Math.floor(Number(raw.optTarget) || 0)));
     base.optRunsPerEval = Math.max(1, Math.min(255, Math.floor(Number(raw.optRunsPerEval) || 100)));
     base.archAbilityInfernalBonus = Number.isFinite(Number(raw.archAbilityInfernalBonus))
@@ -961,7 +963,10 @@
     for (let i = 0; i < 28; i += 1) {
       view.setUint32(500 + i * 4, Math.max(0, Math.floor(Number(cfg.cards[i]) || 0)), true);
     }
-    view.setUint32(612, cfg.holdQuakeFullFloor ? 1 : 0, true);
+    const simFlags =
+      (cfg.holdQuakeFullFloor ? 1 : 0) |
+      (cfg.optRandomSeedPerEval ? 2 : 0);
+    view.setUint32(612, simFlags, true);
     const weights = Array.isArray(cfg.fragWeights) ? cfg.fragWeights : [0, 0, 0, 0.15, 0.35, 1.0, 0];
     for (let i = 0; i < 7; i += 1) {
       const w = Number(weights[i]);
@@ -1198,6 +1203,15 @@
     }
     if (budgetPts !== undefined && budgetPts !== null && Number(budgetPts) > 0) {
       cfg.optTotalPoints = Math.floor(Number(budgetPts));
+    }
+    if (cfg.optRandomSeedPerEval) {
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const buf = new Uint32Array(1);
+        crypto.getRandomValues(buf);
+        cfg.seed = buf[0];
+      } else {
+        cfg.seed = Math.floor(Math.random() * 0xffffffff);
+      }
     }
     const statePtr = wasmExports.arch_state_ptr();
     const outPtr = wasmExports.arch_out_ptr();
