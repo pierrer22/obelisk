@@ -20,7 +20,7 @@ pub const DEFAULT_CROSSHAIR_INTERVAL: f64 = 3.5;
 pub const DEFAULT_MAX_FLOOR_CAP: u32 = 1_000;
 pub const DEFAULT_MAX_ITERATIONS: u32 = 2_000_000;
 pub const DEFAULT_RUNS: u32 = 50;
-pub const DEFAULT_OPT_RUNS_PER_EVAL: u32 = 20;
+pub const DEFAULT_OPT_RUNS_PER_EVAL: u32 = 100;
 pub const DEFAULT_PRE_ASC1_GEODUCK_CAP_BPS: u32 = 5_000; // 0.50
 
 /// Base stat indices matching `[Str, Agi, Per, Int, Luck, Div, Corr]`.

@@ -82,7 +82,56 @@ fn clamp_initial_stats(
     s
 }
 
-/// Runs 3-phase hill-climb (`step = 4 -> 2 -> 1`) keeping total stat points constant.
+/// Builds a weighted feasible allocation respecting `[mins, maxs]` and summing to `total_points`.
+fn weighted_initial_stats(
+    weights: &[u32; NUM_STATS],
+    mins: &[u32; NUM_STATS],
+    maxs: &[u32; NUM_STATS],
+    total_points: u32,
+) -> [u32; NUM_STATS] {
+    let mut s = *mins;
+    let mut sum: u32 = s.iter().sum();
+    if sum >= total_points {
+        return clamp_initial_stats(&s, mins, maxs, total_points);
+    }
+    let wsum: f64 = weights.iter().map(|&w| w as f64).sum();
+    if wsum > 0.0 {
+        let rem = (total_points - sum) as f64;
+        for i in 0..NUM_STATS {
+            let add = ((rem * (weights[i] as f64) / wsum).floor() as u32)
+                .min(maxs[i].saturating_sub(s[i]));
+            s[i] += add;
+            sum += add;
+        }
+    }
+    // Distribute any leftover points round-robin to stats with highest weight first.
+    while sum < total_points {
+        let mut moved = false;
+        for i in 0..NUM_STATS {
+            if sum >= total_points { break; }
+            if weights[i] > 0 && s[i] < maxs[i] {
+                s[i] += 1;
+                sum += 1;
+                moved = true;
+            }
+        }
+        if !moved {
+            for i in 0..NUM_STATS {
+                if sum >= total_points { break; }
+                if s[i] < maxs[i] {
+                    s[i] += 1;
+                    sum += 1;
+                    moved = true;
+                }
+            }
+        }
+        if !moved { break; }
+    }
+    s
+}
+
+/// Runs multi-start 4-phase hill-climb (`step = 10 -> 5 -> 2 -> 1`) plus final
+/// pairwise ±1 polish, keeping total stat points constant.
 /// Uses the same fixed `seed` for every candidate evaluation (common random numbers)
 /// so comparisons between stat allocations have minimal Monte Carlo noise.
 pub fn optimize_stats(
@@ -136,13 +185,30 @@ pub fn optimize_stats(
     let mut best_stats = baseline_stats;
     let mut best_score = baseline_score;
 
+    // Multi-start seeds: balanced, offense-biased (Str/Per/Luck/Corr), stamina/crit-biased (Agi/Str/Luck/Div)
+    let alt_starts = [
+        weighted_initial_stats(&[2, 2, 2, 2, 2, 1, 1], &mins, &maxs, total_points), // balanced
+        weighted_initial_stats(&[5, 2, 3, 1, 3, 2, 2], &mins, &maxs, total_points), // offense/loot
+        weighted_initial_stats(&[3, 5, 2, 1, 3, 2, 0], &mins, &maxs, total_points), // stamina/sustain
+    ];
+    for start in alt_starts {
+        if start == baseline_stats || start == best_stats {
+            continue;
+        }
+        let sc = eval(start);
+        if sc > best_score + 1e-12 {
+            best_score = sc;
+            best_stats = start;
+        }
+    }
+
     let mut phase_reached = 0u8;
-    let steps = [5u32, 2u32, 1u32];
+    let steps = [10u32, 5u32, 2u32, 1u32];
     for (phase_idx, &step) in steps.iter().enumerate() {
         phase_reached = (phase_idx + 1) as u8;
         let mut improved = true;
         let mut rounds = 0u32;
-        while improved && rounds < 20 {
+        while improved && rounds < 24 {
             improved = false;
             rounds += 1;
             let mut local_best = best_stats;

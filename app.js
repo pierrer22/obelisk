@@ -4744,7 +4744,7 @@
         try {
           persistCfg();
           const res = bridge.optimizeArchStats(cfg, cfg.optTarget, cfg.optTotalPoints || 0);
-          state.archSimOptResult = res;
+          state.archSimOptResult = { ...res, optRunsPerEval: cfg.optRunsPerEval };
           state.archSimResult = { ...res.sim, elapsedMs: res.elapsedMs };
           state.archSimError = null;
           renderAll();
@@ -4914,9 +4914,13 @@
               }),
               el('span', {
                 className: optRes.opt.improvementPct > 0 ? 'arch-sim-delta-pos' : 'arch-sim-delta-zero',
-                textContent: `${optRes.opt.improvementPct >= 0 ? '+' : ''}${fmtSimNum(optRes.opt.improvementPct, 2)}% (${optRes.opt.evaluations} evals)`,
+                textContent: `${optRes.opt.improvementPct >= 0 ? '+' : ''}${fmtSimNum(optRes.opt.improvementPct, 2)}%`,
               }),
             ]),
+            el('div', {
+              className: 'advisor-subbox-note',
+              textContent: `${optRes.opt.evaluations} evals · ${optRes.optRunsPerEval || cfg.optRunsPerEval || 100} runs/eval · ${optRes.opt.phaseReached || 0} phases · ${Number(optRes.elapsedMs || 0).toFixed(1)} ms`,
+            }),
             optRes.opt.target === 15
               ? el('div', {
                   className: 'advisor-subbox-note',
@@ -5107,6 +5111,29 @@
                   },
                   [200, 1000, 3000, 5000].map((n) =>
                     el('option', { value: String(n), textContent: n.toLocaleString('en-US') })
+                  )
+                ),
+              ]),
+              el('div', { className: 'arch-sim-field' }, [
+                el('label', { textContent: 'Opt. Depth' }),
+                el(
+                  'select',
+                  {
+                    className: 'arch-sim-select',
+                    value: String(cfg.optRunsPerEval || 100),
+                    ariaLabel: 'Optimizer runs per evaluation',
+                    onChange: (ev) => {
+                      cfg.optRunsPerEval = Math.max(1, Math.min(255, Math.floor(Number(ev.target.value) || 100)));
+                      persistCfg();
+                    },
+                  },
+                  [
+                    { val: 40, label: 'Fast (40)' },
+                    { val: 100, label: 'Accurate (100)' },
+                    { val: 180, label: 'Thorough (180)' },
+                    { val: 250, label: 'Max (250)' },
+                  ].map((o) =>
+                    el('option', { value: String(o.val), textContent: o.label })
                   )
                 ),
               ]),

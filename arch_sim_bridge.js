@@ -595,7 +595,7 @@
       gmQuirksEnabled: true,
       fixedSkillTickOrder: true,
       optTarget: 1, // default XP/min
-      optRunsPerEval: 20,
+      optRunsPerEval: 100,
       archAbilityInfernalBonus: 0,
       atkSpd: 1.0,
       crosshairInterval: 3.5,
@@ -630,7 +630,7 @@
     base.gmQuirksEnabled = raw.gmQuirksEnabled !== false;
     base.fixedSkillTickOrder = raw.fixedSkillTickOrder !== false;
     base.optTarget = Math.max(0, Math.min(15, Math.floor(Number(raw.optTarget) || 0)));
-    base.optRunsPerEval = Math.max(0, Math.min(200, Math.floor(Number(raw.optRunsPerEval) || 20)));
+    base.optRunsPerEval = Math.max(1, Math.min(255, Math.floor(Number(raw.optRunsPerEval) || 100)));
     base.archAbilityInfernalBonus = Number.isFinite(Number(raw.archAbilityInfernalBonus))
       ? Math.max(0, Number(raw.archAbilityInfernalBonus))
       : 0;
