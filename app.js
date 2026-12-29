@@ -173,6 +173,8 @@
       }
       return defaults;
     })(),
+    skillTreeSearch: '',
+    skillTreeFilter: 'all',
     expandedPhases: new Set(),
     expandedItems: new Set(),
     expandedGuides: new Set(),
@@ -1579,6 +1581,35 @@
     renderAll();
     const lvSuffix = desired > 1 ? ` (Lv ${bucket[id]})` : '';
     showToast(`Marked owned: ${label || id}${lvSuffix}${spNote}`, true);
+  }
+
+  function setSkillNodeLevel(id, nextLevel, label) {
+    if (!id) return;
+    captureUndoSnapshot();
+    const bucket = state.manualState.ownedSkills || (state.manualState.ownedSkills = {});
+    const clamped = Math.max(0, Math.floor(Number(nextLevel) || 0));
+    bucket[id] = clamped;
+    saveState();
+    renderAll();
+    const statusText = clamped === 0 ? 'Unowned' : clamped === 1 ? 'Owned' : `Lv ${clamped}`;
+    showToast(`Skill Tree: ${label || id} → ${statusText}`, true);
+  }
+
+  function clearSkillNodeOverride(id, label) {
+    if (!id || !state.manualState.ownedSkills) return;
+    captureUndoSnapshot();
+    delete state.manualState.ownedSkills[id];
+    saveState();
+    renderAll();
+    showToast(`Reverted skill to save: ${label || id}`, true);
+  }
+
+  function clearAllSkillOverrides() {
+    captureUndoSnapshot();
+    state.manualState.ownedSkills = {};
+    saveState();
+    renderAll();
+    showToast('Reset manual Skill Tree overrides to save defaults.', true);
   }
 
   function setLevelOverride(bucket, key, value, label) {
@@ -3264,6 +3295,117 @@
           ])
         : null;
 
+      const skillNodesList = Array.isArray(r.nodesList) ? r.nodesList : [];
+      const skillOverrideCount = skillNodesList.filter((n) => n.hasOverride).length;
+      const skillOwnedTotal = skillNodesList.filter((n) => n.currentLevel > 0).length;
+      const skillQuery = String(state.skillTreeSearch || '').trim().toLowerCase();
+      const filteredSkillNodes = skillNodesList.filter((n) => {
+        if (state.skillTreeFilter === 'owned' && n.currentLevel <= 0) return false;
+        if (state.skillTreeFilter === 'unowned' && n.currentLevel > 0) return false;
+        if (state.skillTreeFilter === 'edited' && !n.hasOverride) return false;
+        if (skillQuery) {
+          const hay = `${n.name} ${n.effect} ${n.id} ${n.tier}`.toLowerCase();
+          if (!hay.includes(skillQuery)) return false;
+        }
+        return true;
+      });
+
+      const skillDrawerEl =
+        r.unlocked && skillNodesList.length > 0
+          ? el('details', { className: 'arch-checklist-details', id: 'skill-tree-nodes-drawer' }, [
+              el('summary', {
+                textContent: `✏️ Manage Skill Tree Nodes (${skillOwnedTotal}/${skillNodesList.length} owned${skillOverrideCount > 0 ? ` · ${skillOverrideCount} edited` : ''})`,
+              }),
+              el('div', { style: 'display:flex;flex-direction:column;gap:0.4rem;margin-top:0.45rem;' }, [
+                el('div', { style: 'display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;' }, [
+                  el('input', {
+                    type: 'search',
+                    className: 'arch-sim-input',
+                    style: 'flex:1;min-width:140px;',
+                    placeholder: 'Search skill name or effect…',
+                    value: state.skillTreeSearch || '',
+                    ariaLabel: 'Search Skill Tree nodes',
+                    onInput: (ev) => {
+                      state.skillTreeSearch = ev.target.value;
+                      renderAll();
+                    },
+                  }),
+                  skillOverrideCount > 0
+                    ? el('button', {
+                        type: 'button',
+                        className: 'upgrade-reset-btn',
+                        textContent: '↺ Reset manual',
+                        onClick: clearAllSkillOverrides,
+                      })
+                    : null,
+                ]),
+                el(
+                  'div',
+                  { className: 'mode-pills' },
+                  [
+                    { id: 'all', label: `All (${skillNodesList.length})` },
+                    { id: 'owned', label: `Owned (${skillOwnedTotal})` },
+                    { id: 'unowned', label: `Unowned (${skillNodesList.length - skillOwnedTotal})` },
+                    { id: 'edited', label: `Edited (${skillOverrideCount})` },
+                  ].map((f) =>
+                    el('button', {
+                      type: 'button',
+                      className: `mode-pill ${state.skillTreeFilter === f.id ? 'is-active' : ''}`,
+                      textContent: f.label,
+                      onClick: () => {
+                        state.skillTreeFilter = f.id;
+                        renderAll();
+                      },
+                    })
+                  )
+                ),
+                el(
+                  'div',
+                  { className: 'arch-checklist-list', style: 'max-height:280px;' },
+                  filteredSkillNodes.length > 0
+                    ? filteredSkillNodes.map((sn) => {
+                        const isOwned = sn.currentLevel > 0;
+                        return el('div', { className: `arch-stepper-row ${isOwned ? 'is-owned' : ''}` }, [
+                          el('div', { className: 'arch-stepper-info', style: 'flex-direction:column;align-items:flex-start;gap:0.1rem;' }, [
+                            el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:0.28rem;' }, [
+                              sn.tier
+                                ? el('span', { className: 'badge badge-muted', textContent: sn.tier })
+                                : null,
+                              el('span', { className: 'arch-stepper-name', style: 'white-space:normal;text-decoration:none;', textContent: sn.name }),
+                              sn.hasOverride
+                                ? el('span', { className: 'arch-ext-src-badge is-save', textContent: 'Manual' })
+                                : null,
+                            ]),
+                            sn.effect
+                              ? el('div', { className: 'advisor-subbox-note', style: 'font-size:0.68rem;', textContent: sn.effect })
+                              : null,
+                          ]),
+                          el('div', { className: 'arch-stepper-controls' }, [
+                            el('button', {
+                              type: 'button',
+                              className: `arch-stepper-btn ${isOwned ? 'is-max' : ''}`,
+                              textContent: isOwned ? '✓ Owned' : '✗ Unowned',
+                              title: isOwned ? `Mark ${sn.name} unowned` : `Mark ${sn.name} owned`,
+                              onClick: () => setSkillNodeLevel(sn.id, isOwned ? 0 : 1, sn.name),
+                            }),
+                            sn.hasOverride
+                              ? el('button', {
+                                  type: 'button',
+                                  className: 'arch-stepper-btn',
+                                  textContent: '↺',
+                                  title: `Revert ${sn.name} to imported save value`,
+                                  onClick: () => clearSkillNodeOverride(sn.id, sn.name),
+                                })
+                              : null,
+                          ]),
+                        ]);
+                      })
+                    : [el('div', { className: 'advisor-subbox-note', textContent: 'No Skill Tree nodes match your filter.' })]
+                ),
+              ]),
+            ])
+          : null;
+
       const card = el(
         'article',
         { id: 'advisor-card-skillTree', className: `advisor-card ${r.unlocked ? '' : 'is-locked'}` },
@@ -3288,6 +3430,7 @@
                 }),
               ])
             : null,
+          skillDrawerEl,
           ...renderAdvisorQueueAndFooter(r),
         ]
       );

@@ -1879,11 +1879,18 @@
         ? toNum(skillArr[node.index], 0)
         : 0;
       var container = ctx.manualState && ctx.manualState.ownedSkills;
-      var rawManual = (container && typeof container === 'object' && !Array.isArray(container) && !(container instanceof Set))
-        ? container[node.id]
-        : (hasManualFlag(ctx.manualState, 'ownedSkills', node.id) ? 1 : 0);
-      var manualLv = rawManual === true ? 1 : toNum(rawManual, 0);
-      return Math.max(exportLv, manualLv);
+      if (container && typeof container === 'object' && !Array.isArray(container) && !(container instanceof Set)) {
+        if (Object.prototype.hasOwnProperty.call(container, node.id)) {
+          var rawManual = container[node.id];
+          if (typeof rawManual === 'boolean') return rawManual ? 1 : 0;
+          if (typeof rawManual === 'number' && Number.isFinite(rawManual)) {
+            return Math.max(0, Math.floor(rawManual));
+          }
+        }
+      } else if (hasManualFlag(ctx.manualState, 'ownedSkills', node.id)) {
+        return Math.max(exportLv, 1);
+      }
+      return exportLv;
     }
 
     function isNodeOwned(node) {
@@ -2062,6 +2069,28 @@
 
     var nextCalc = calcSkillGemCost(nextBuyableNode.spCost, nextCurLv, spOwned);
 
+    var rawSkillArr = ctx.rawStatsLower ? toArray(ctx.rawStatsLower.skill_tree_nodes_array) : [];
+    var manualSkillsMap = (ctx.manualState && ctx.manualState.ownedSkills && typeof ctx.manualState.ownedSkills === 'object' && !Array.isArray(ctx.manualState.ownedSkills) && !(ctx.manualState.ownedSkills instanceof Set))
+      ? ctx.manualState.ownedSkills
+      : {};
+    var nodesList = nodes.map(function (n) {
+      var curLv = getNodeLevel(n);
+      var expLv = (typeof n.index === 'number') ? toNum(rawSkillArr[n.index], 0) : 0;
+      var hasOv = Object.prototype.hasOwnProperty.call(manualSkillsMap, n.id);
+      return {
+        id: n.id,
+        index: n.index,
+        name: n.name,
+        tier: n.tier || '',
+        spCost: toNum(n.spCost, 1),
+        minObelisk: toNum(n.minObelisk, 4),
+        effect: n.effect || '',
+        currentLevel: curLv,
+        exportLevel: expLv,
+        hasOverride: hasOv
+      };
+    });
+
     return {
       unlocked: true,
       unlockObelisk: unlockObelisk,
@@ -2080,6 +2109,7 @@
       canAffordWithSp: nextCalc.totalSp > 0 && nextCalc.spNeeded === 0,
       queue: queue,
       manualToggleId: nextBuyableNode.id,
+      nodesList: nodesList,
       sourceUrl: sourceUrl
     };
   }
@@ -7338,10 +7368,43 @@
     return s;
   }
 
+  function applySkillTreeOverrides(statsLower, manualState, catalog) {
+    var owned = manualState && manualState.ownedSkills;
+    if (!owned || typeof owned !== 'object' || Array.isArray(owned) || owned instanceof Set) {
+      return statsLower;
+    }
+    var keys = Object.keys(owned);
+    if (keys.length === 0) return statsLower;
+    var nodes = (catalog && catalog.skillTree && Array.isArray(catalog.skillTree.nodes))
+      ? catalog.skillTree.nodes
+      : [];
+    if (nodes.length === 0) return statsLower;
+    var s = statsLower ? Object.assign({}, statsLower) : {};
+    var arr = toArray(s.skill_tree_nodes_array).slice();
+    var byId = {};
+    for (var i = 0; i < nodes.length; i++) {
+      byId[nodes[i].id] = nodes[i];
+    }
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k];
+      var node = byId[id];
+      if (!node || typeof node.index !== 'number' || node.index < 0) continue;
+      var rawVal = owned[id];
+      var val = typeof rawVal === 'boolean'
+        ? (rawVal ? 1 : 0)
+        : Math.max(0, Math.floor(toNum(rawVal, 0)));
+      while (arr.length <= node.index) arr.push(0);
+      arr[node.index] = val;
+    }
+    s.skill_tree_nodes_array = arr;
+    return s;
+  }
+
   function computeRecommendations(input, progressionData, catalog) {
     var opts = input || {};
     var rawStatsLower = extractStatsLower(opts.exportStats);
     var statsLower = applyStatsLevelOverrides(rawStatsLower, opts.manualState);
+    statsLower = applySkillTreeOverrides(statsLower, opts.manualState, catalog);
     statsLower = applyDroneConfigOverrides(statsLower, opts.platStrat && opts.platStrat.droneConfig);
     var obeliskLevel = toNum(opts.obeliskLevel, rawStatsLower ? toNum(rawStatsLower.obelisk_level, 0) : 0);
     var manualWorld = getManualWorldOverride(opts.manualState);
