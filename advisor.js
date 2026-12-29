@@ -5250,6 +5250,11 @@
           if (activeAscension === 0) consensusTag = '0 Per = Skip';
         } else if (up.id === 'a0-agility-buff' && activeAscension >= 1) {
           lvWeight = 0.25;
+        } else if (up.id === 'a0-intellect-buff') {
+          if (activeAscension === 0 || activeAscension === 2 || (activeAscension === 1 && activeGoal !== 'xp')) {
+            lvWeight = 0.25;
+            consensusTag = '0 Int = Skip';
+          }
         } else if (up.id === 'a2-buff-divinity') {
           lvWeight = 2.8;
         } else if (up.id === 'a2-corruption-buff') {
