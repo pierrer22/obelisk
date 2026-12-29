@@ -4795,8 +4795,12 @@
         }
       };
 
-      const scoreSimForTarget = (simOut, target, fragWeights) => {
+      const scoreSimForTarget = (simOut, target, fragWeights, requirePosSpeed) => {
         if (!simOut) return 0;
+        if (requirePosSpeed) {
+          const spd = Number(simOut.speedPoolDeltaPerMin && simOut.speedPoolDeltaPerMin.mean) || 0;
+          if (spd < 0) return -1e9 + spd * 1e3;
+        }
         switch (target) {
           case 0: return Number(simOut.highestFloor && simOut.highestFloor.mean) || 0;
           case 1: return Number(simOut.xpPerMin && simOut.xpPerMin.mean) || 0;
@@ -4848,6 +4852,7 @@
 
         const target = Number(cfg.optTarget) || 0;
         const useRandomSeeds = Boolean(cfg.optRandomSeedPerEval);
+        const requirePosSpeed = Boolean(cfg.optRequirePosSpeedDelta);
         const confirmRuns = useRandomSeeds ? Math.max(Number(cfg.runs) || 200, 200) : Math.max(Number(cfg.runs) || 200, 100);
         const MAX_ROUNDS = 25;
         const REQUIRED_STABLE = useRandomSeeds ? 3 : 1;
@@ -4873,7 +4878,7 @@
             runs: confirmRuns,
           };
           const baseConfirm = bridge.runArchSim(baseCfg);
-          const baselineScore = scoreSimForTarget(baseConfirm, target, cfg.fragWeights);
+          const baselineScore = scoreSimForTarget(baseConfirm, target, cfg.fragWeights, requirePosSpeed);
 
           let globalBestStats = cfg.baseStats.slice(0, 7);
           let globalBestScore = baselineScore;
@@ -4909,7 +4914,7 @@
                 : Number(cfg.seed) || 0,
             };
             const candSim = bridge.runArchSim(confCfg);
-            const candScore = scoreSimForTarget(candSim, target, cfg.fragWeights);
+            const candScore = scoreSimForTarget(candSim, target, cfg.fragWeights, requirePosSpeed);
 
             const improved = !sameStats && candScore > globalBestScore * 1.0001;
             if (improved) {
@@ -4922,9 +4927,9 @@
             }
 
             const totalMs = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - tStart;
-            const impPct = baselineScore > 0
+            const impPct = baselineScore > 0 && globalBestScore >= 0
               ? ((globalBestScore - baselineScore) / Math.abs(baselineScore)) * 100
-              : (globalBestScore > 0 ? 100 : 0);
+              : (baselineScore < 0 && globalBestScore >= 0 ? 100 : 0);
 
             state.archSimOptResult = {
               opt: {
@@ -4969,9 +4974,9 @@
             state.archSimTrace = null;
           }
 
-          const finalImpPct = baselineScore > 0
+          const finalImpPct = baselineScore > 0 && globalBestScore >= 0
             ? ((globalBestScore - baselineScore) / Math.abs(baselineScore)) * 100
-            : (globalBestScore > 0 ? 100 : 0);
+            : (baselineScore < 0 && globalBestScore >= 0 ? 100 : 0);
           state.archSimOptStatus =
             stopReason === 'converged'
               ? `✓ Converged after ${round} round${round === 1 ? '' : 's'} · ${totalEvals} evals · ${finalImpPct >= 0 ? '+' : ''}${fmtSimNum(finalImpPct, 2)}%`
@@ -5185,6 +5190,15 @@
               ? el('div', {
                   className: 'advisor-subbox-note',
                   textContent: state.archSimOptStatus,
+                })
+              : null,
+            cfg.optRequirePosSpeedDelta && optRes.sim && optRes.sim.speedPoolDeltaPerMin
+              ? el('div', {
+                  className: `advisor-subbox-note ${optRes.sim.speedPoolDeltaPerMin.mean >= 0 ? 'arch-sim-delta-pos' : 'arch-sim-delta-neg'}`,
+                  textContent:
+                    optRes.sim.speedPoolDeltaPerMin.mean >= 0
+                      ? `✓ Speed Δ ≥ 0 (+${fmtSimNum(optRes.sim.speedPoolDeltaPerMin.mean, 2)}/min)`
+                      : `⚠ Best found is negative Speed Δ (${fmtSimNum(optRes.sim.speedPoolDeltaPerMin.mean, 2)}/min)`,
                 })
               : null,
             optRes.opt.target === 15
@@ -5591,6 +5605,7 @@
                   if (cfg.holdQuakeFullFloor) tags.push('Hold Quake 24');
                   if (cfg.optRandomSeedPerEval) tags.push('Random Opt Seed');
                   if (cfg.cardEvUnownedOnly) tags.push('Unowned Card EV');
+                  if (cfg.optRequirePosSpeedDelta) tags.push('Speed Δ ≥ 0');
                   return tags.length > 0
                     ? `⚙️ Assumptions & Accuracy Parity (${tags.join(' · ')})`
                     : '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)';
@@ -5656,7 +5671,25 @@
                     }),
                     el('span', { textContent: 'Unowned cards only (Card EV)' }),
                   ]),
+                  el('label', {}, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(cfg.optRequirePosSpeedDelta),
+                      onChange: (ev) => {
+                        cfg.optRequirePosSpeedDelta = Boolean(ev.target.checked);
+                        persistCfg();
+                        renderAll();
+                      },
+                    }),
+                    el('span', { textContent: 'Require Speed Pool Δ ≥ 0' }),
+                  ]),
                 ]),
+                cfg.optRequirePosSpeedDelta
+                  ? el('div', {
+                      className: 'advisor-subbox-note',
+                      textContent: 'Active: when optimizing, penalizes builds that drain banked Arch Seconds so the recommended build stays speed-sustainable.',
+                    })
+                  : null,
                 cfg.cardEvUnownedOnly
                   ? el('div', {
                       className: 'advisor-subbox-note',

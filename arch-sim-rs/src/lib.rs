@@ -51,7 +51,7 @@ pub struct ArchStateInput {
     pub upgrade_levels: [u32; NUM_UPGRADES],
     pub external_levels: [i32; NUM_EXTERNALS],
     pub cards: [u32; NUM_BLOCKS],
-    pub sim_flags: u32, // bit0 = hold_quake_full_floor, bit1 = opt_random_seed_per_eval, bit2 = card_ev_unowned_only
+    pub sim_flags: u32, // bit0=hold_quake_full_floor, bit1=opt_random_seed_per_eval, bit2=card_ev_unowned_only, bit3=opt_require_pos_speed_delta
     pub frag_weights: [f64; NUM_RARITIES],
 }
 
@@ -122,6 +122,7 @@ impl ArchStateInput {
             hold_quake_full_floor: (self.sim_flags & 1) != 0,
             opt_random_seed_per_eval: (self.sim_flags & 2) != 0,
             card_ev_unowned_only: (self.sim_flags & 4) != 0,
+            opt_require_pos_speed_delta: (self.sim_flags & 8) != 0,
             pre_asc1_geoduck_cap: geoduck_cap,
             base_stats: self.base_stats,
             upgrade_levels: self.upgrade_levels,
@@ -825,5 +826,36 @@ mod tests {
         let mut state = ArchStateInput::zeroed();
         state.sim_flags = 4;
         assert!(state.to_player_input().card_ev_unowned_only);
+    }
+
+    #[test]
+    fn require_pos_speed_delta_constraint_penalizes_negative_deltas() {
+        let mut feasible = MonteCarloResult::default();
+        feasible.highest_floor.mean = 0.0;
+        feasible.speed_pool_delta_per_min.mean = 0.0;
+
+        let mut slightly_neg = MonteCarloResult::default();
+        slightly_neg.highest_floor.mean = 100.0;
+        slightly_neg.speed_pool_delta_per_min.mean = -1.5;
+
+        let mut very_neg = MonteCarloResult::default();
+        very_neg.highest_floor.mean = 200.0;
+        very_neg.speed_pool_delta_per_min.mean = -10.0;
+
+        let w = [0.0; NUM_RARITIES];
+        let s_ok = optimizer::score_with_constraints(&feasible, 0, &w, true);
+        let s_slight = optimizer::score_with_constraints(&slightly_neg, 0, &w, true);
+        let s_very = optimizer::score_with_constraints(&very_neg, 0, &w, true);
+
+        assert!(s_ok > s_slight, "feasible 0.0 must beat penalized negative speed delta");
+        assert!(s_slight > s_very, "less-negative speed delta must beat more-negative");
+
+        // Disabled -> returns raw score
+        assert_eq!(optimizer::score_with_constraints(&very_neg, 0, &w, false), 200.0);
+
+        // ABI bit 3 mapping
+        let mut state = ArchStateInput::zeroed();
+        state.sim_flags = 8;
+        assert!(state.to_player_input().opt_require_pos_speed_delta);
     }
 }

@@ -41,6 +41,23 @@ pub fn score_result(res: &MonteCarloResult, target: u8, frag_weights: &[f64; NUM
     }
 }
 
+/// Applies hard constraint penalty when `require_pos_speed` is enabled so any
+/// negative speed-pool delta ranks strictly below feasible (`>= 0`) solutions
+/// while monotonically guiding hill-climbing toward feasibility.
+#[inline]
+pub fn score_with_constraints(
+    res: &MonteCarloResult,
+    target: u8,
+    frag_weights: &[f64; NUM_RARITIES],
+    require_pos_speed: bool,
+) -> f64 {
+    if require_pos_speed && res.speed_pool_delta_per_min.mean < 0.0 {
+        -1e9 + res.speed_pool_delta_per_min.mean * 1e3
+    } else {
+        score_result(res, target, frag_weights)
+    }
+}
+
 fn clamp_initial_stats(
     stats: &[u32; NUM_STATS],
     mins: &[u32; NUM_STATS],
@@ -182,13 +199,14 @@ pub fn optimize_stats(
 
     let eval_seed = if seed == 0 { 0xA5A5_1234_5678_90EF } else { seed };
     let random_per_eval = base_input.opt_random_seed_per_eval;
+    let require_pos_speed = base_input.opt_require_pos_speed_delta;
     let mut evals = 0u32;
     let eval_with_seed = |cand: [u32; NUM_STATS], run_seed: u64, counter: &mut u32| -> f64 {
         let mut p = base_input.clone();
         p.base_stats = cand;
         *counter += 1;
         let mc = run_monte_carlo(&p, eval_runs, run_seed, max_floor_cap, max_iterations);
-        score_result(&mc, target, &frag_weights)
+        score_with_constraints(&mc, target, &frag_weights, require_pos_speed)
     };
     let eval = |cand: [u32; NUM_STATS], counter: &mut u32| -> f64 {
         let run_seed = if random_per_eval {
@@ -295,7 +313,13 @@ pub fn optimize_stats(
         }
     }
 
-    let improvement_pct = if baseline_score.abs() > 1e-12 {
+    let improvement_pct = if baseline_score < -1e8 {
+        if best_score >= -1e8 {
+            100.0
+        } else {
+            0.0
+        }
+    } else if baseline_score.abs() > 1e-12 {
         100.0 * (best_score - baseline_score) / baseline_score.abs()
     } else if best_score > 0.0 {
         100.0
