@@ -530,7 +530,12 @@
       if (parsed.theme === 'light' || parsed.theme === 'dark') {
         state.theme = parsed.theme;
       }
-      if (parsed.activeTab === 'advisor' || parsed.activeTab === 'checklist' || parsed.activeTab === 'guides') {
+      if (
+        parsed.activeTab === 'advisor' ||
+        parsed.activeTab === 'checklist' ||
+        parsed.activeTab === 'guides' ||
+        parsed.activeTab === 'archsim'
+      ) {
         state.activeTab = parsed.activeTab;
       }
       if (parsed.exportStats && typeof parsed.exportStats === 'object') {
@@ -4849,7 +4854,7 @@
           ? viz.createPlaybackPanel({
               trace: state.archSimTrace,
               simRes,
-              isOpenCheck: () => isDrawerOpen('main'),
+              isOpenCheck: () => state.activeTab === 'archsim',
               onRequestTrace: () => {
                 try {
                   if (bridge.isArchSimLoaded() && typeof bridge.traceArchRun === 'function') {
@@ -5051,32 +5056,33 @@
         }
       };
 
+      if (state.activeTab === 'archsim' && state.archSimStatus === 'idle') {
+        triggerArchSimWasmLoad();
+      }
+
       return el(
-        'details',
+        'section',
         {
-          className: 'advisor-queue-details',
-          id: 'arch-simulator-drawer',
-          open: isDrawerOpen('main'),
-          onToggle: (ev) => {
-            if (ev.target && ev.target.id === 'arch-simulator-drawer') {
-              setDrawerOpen('main', ev.target.open);
-              if (ev.target.open) {
-                triggerArchSimWasmLoad();
-              } else if (typeof window !== 'undefined' && window.IOM_ARCH_VIZ) {
-                window.IOM_ARCH_VIZ.stopActivePlayback();
-              }
-            }
-          },
+          className: 'arch-sim-page-card',
+          id: 'arch-simulator-page-card',
         },
         [
-          el('summary', { textContent: '⚡ Archaeology Simulator & Optimizer (Offline Rust/WASM)' }),
-          el('div', { className: 'arch-sim-panel' }, [
+          el('div', { className: 'arch-sim-page-head' }, [
+            el('div', {}, [
+              el('h2', { className: 'arch-sim-page-title', textContent: '⚡ Archaeology Simulator & Optimizer' }),
+              el('p', {
+                className: 'arch-sim-page-sub',
+                textContent: 'Offline Rust/WASM Monte Carlo engine · 28 external rows · live 24-slot snake playback · 4-phase stat optimizer',
+              }),
+            ]),
             el('div', { className: 'arch-sim-status-row' }, [
               el('span', { className: badgeClass, textContent: badgeText }),
               lastElapsed !== null
                 ? el('span', { className: 'arch-sim-elapsed', textContent: `Last run: ${lastElapsed.toFixed(1)} ms` })
                 : null,
             ]),
+          ]),
+          el('div', { className: 'arch-sim-panel' }, [
             state.archSimError
               ? el('div', { className: 'arch-sim-error-box', textContent: state.archSimError })
               : null,
@@ -6807,11 +6813,53 @@
           levelOrderSection,
           buildsSection,
           checklistEl,
-          r.unlocked ? renderArchSimDrawer(r) : null,
+          el('div', { className: 'arch-sim-cta-box' }, [
+            el('div', { className: 'arch-sim-cta-row' }, [
+              el('div', {}, [
+                el('div', { className: 'arch-sim-cta-title', textContent: '⚡ Offline Rust/WASM Archaeology Simulator' }),
+                el('div', {
+                  className: 'arch-sim-cta-sub',
+                  textContent: 'Full-page view with live 24-slot snake playback, 4-phase optimizer, Weighted Fragments & all 28 external rows.',
+                }),
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm arch-sim-btn-run',
+                textContent: 'Open Arch Simulator →',
+                onClick: () => {
+                  state.activeTab = 'archsim';
+                  saveState();
+                  renderTabs();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+              }),
+            ]),
+            el('div', { className: 'arch-sim-ref-links' }, [
+              el('span', { textContent: 'Reference:' }),
+              el('a', {
+                href: 'https://iom-arch-optimizer-web.pages.dev/#/welcome',
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                textContent: 'iom-arch-optimizer-web ↗',
+              }),
+              el('a', {
+                href: 'https://aizome.itch.io/iom-archaeology-calculator',
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                textContent: 'aizome calculator ↗',
+              }),
+            ]),
+          ]),
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
       cardMap.archaeology = { el: card, isWide: false };
+
+      // Mount full-page Arch Simulator into dedicated tab container
+      const archSimPageEl = $('arch-sim-page-container');
+      if (archSimPageEl) {
+        archSimPageEl.replaceChildren(renderArchSimDrawer(r));
+      }
     }
 
     // 6. Fishing Card
@@ -7353,6 +7401,7 @@
     const isAdvisor = state.activeTab === 'advisor';
     const isChecklist = state.activeTab === 'checklist';
     const isGuides = state.activeTab === 'guides';
+    const isArchSim = state.activeTab === 'archsim';
 
     $('tab-btn-advisor').classList.toggle('is-active', isAdvisor);
     $('tab-btn-advisor').setAttribute('aria-selected', String(isAdvisor));
@@ -7365,6 +7414,28 @@
     $('tab-btn-guides').classList.toggle('is-active', isGuides);
     $('tab-btn-guides').setAttribute('aria-selected', String(isGuides));
     $('tab-panel-guides').hidden = !isGuides;
+
+    if ($('tab-btn-archsim') && $('tab-panel-archsim')) {
+      $('tab-btn-archsim').classList.toggle('is-active', isArchSim);
+      $('tab-btn-archsim').setAttribute('aria-selected', String(isArchSim));
+      $('tab-panel-archsim').hidden = !isArchSim;
+    }
+
+    if (!isArchSim && typeof window !== 'undefined' && window.IOM_ARCH_VIZ) {
+      window.IOM_ARCH_VIZ.stopActivePlayback();
+    }
+    if (isArchSim && typeof window !== 'undefined' && window.IOM_ARCH_SIM && !window.IOM_ARCH_SIM.isArchSimLoaded()) {
+      window.IOM_ARCH_SIM.loadArchSimWasm().then((res) => {
+        if (res && res.ok) {
+          state.archSimStatus = 'ready';
+          state.archSimError = null;
+        } else {
+          state.archSimStatus = 'error';
+          state.archSimError = (res && res.error) || 'Failed to instantiate WASM engine.';
+        }
+        renderAll();
+      });
+    }
 
     const drawer = $('phase-overview-drawer');
     if (drawer && !state.phaseDrawerUserToggled) {
@@ -7766,6 +7837,11 @@
       saveState();
       renderTabs();
     });
+    $('tab-btn-archsim')?.addEventListener('click', () => {
+      state.activeTab = 'archsim';
+      saveState();
+      renderTabs();
+    });
 
     // Mobile slide-out sidebar & floating jump button
     const openMenu = () => setMobileSidebarOpen(true);
@@ -7777,7 +7853,7 @@
     document.querySelectorAll('[data-mobile-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = btn.dataset.mobileTab;
-        if (next === 'advisor' || next === 'checklist' || next === 'guides') {
+        if (next === 'advisor' || next === 'checklist' || next === 'guides' || next === 'archsim') {
           state.activeTab = next;
           saveState();
           renderTabs();

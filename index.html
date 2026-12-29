@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261229p" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
 </head>
 <body>
   <div class="app-shell">
@@ -215,6 +215,16 @@
             Strategy Guides
             <span id="tab-guides-count" class="tab-count">0</span>
           </button>
+          <button
+            type="button"
+            id="tab-btn-archsim"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-archsim"
+          >
+            Arch Simulator
+          </button>
         </nav>
 
         <!-- Tab 1: Next Steps Advisor -->
@@ -306,6 +316,11 @@
             <p>No strategy guides match your search.</p>
           </div>
         </section>
+
+        <!-- Tab 4: Arch Simulator (Dedicated Full-Page View) -->
+        <section id="tab-panel-archsim" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-archsim" hidden>
+          <div id="arch-sim-page-container" class="arch-sim-page"></div>
+        </section>
       </div>
     </main>
 
@@ -367,6 +382,9 @@
           <button type="button" class="mobile-sidebar-item" data-mobile-tab="guides">
             <span>Strategy Guides</span>
           </button>
+          <button type="button" class="mobile-sidebar-item" data-mobile-tab="archsim">
+            <span>⚡ Arch Simulator</span>
+          </button>
         </div>
       </div>
       <div class="mobile-sidebar-section">
@@ -398,6 +416,6 @@
   <script src="arch_sim_wasm.js?v=20261229t"></script>
   <script src="arch_sim_bridge.js?v=20261229t"></script>
   <script src="arch_sim_viz.js?v=20261229r"></script>
-  <script src="app.js?v=20261229t"></script>
+  <script src="app.js?v=20261230a"></script>
 </body>
 </html>
