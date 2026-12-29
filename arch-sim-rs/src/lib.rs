@@ -51,7 +51,7 @@ pub struct ArchStateInput {
     pub upgrade_levels: [u32; NUM_UPGRADES],
     pub external_levels: [i32; NUM_EXTERNALS],
     pub cards: [u32; NUM_BLOCKS],
-    pub sim_flags: u32, // bit0 = hold_quake_full_floor, bit1 = opt_random_seed_per_eval
+    pub sim_flags: u32, // bit0 = hold_quake_full_floor, bit1 = opt_random_seed_per_eval, bit2 = card_ev_unowned_only
     pub frag_weights: [f64; NUM_RARITIES],
 }
 
@@ -121,6 +121,7 @@ impl ArchStateInput {
             fixed_skill_tick_order: self.fixed_skill_tick_order != 0,
             hold_quake_full_floor: (self.sim_flags & 1) != 0,
             opt_random_seed_per_eval: (self.sim_flags & 2) != 0,
+            card_ev_unowned_only: (self.sim_flags & 4) != 0,
             pre_asc1_geoduck_cap: geoduck_cap,
             base_stats: self.base_stats,
             upgrade_levels: self.upgrade_levels,
@@ -793,5 +794,36 @@ mod tests {
         // Distinct mixed seeds
         assert_ne!(optimizer::mix_seed(42, 1), optimizer::mix_seed(42, 2));
         assert_ne!(optimizer::mix_seed(42, 1), optimizer::mix_seed(43, 1));
+    }
+
+    #[test]
+    fn card_ev_unowned_only_filters_by_card_level() {
+        let mut p_all = sample_late_game_input();
+        p_all.cards = [4; NUM_BLOCKS];
+        p_all.card_ev_unowned_only = false;
+        let r_all = run_monte_carlo(&p_all, 10, 42, 1000, 500_000);
+        assert!(r_all.card_base_ev_per_min > 0.0);
+        assert!(r_all.card_poly_ev_per_min > 0.0);
+        assert!(r_all.card_inf_ev_per_min > 0.0);
+
+        let mut p_unowned = p_all.clone();
+        p_unowned.card_ev_unowned_only = true;
+        let r_zero = run_monte_carlo(&p_unowned, 10, 42, 1000, 500_000);
+        assert_eq!(r_zero.card_base_ev_per_min, 0.0);
+        assert_eq!(r_zero.card_poly_ev_per_min, 0.0);
+        assert_eq!(r_zero.card_inf_ev_per_min, 0.0);
+
+        // Partial ownership: level 2 owns Base (<1 is false), still needs Poly (<3) and Infernal (<4).
+        let mut p_mid = p_unowned.clone();
+        p_mid.cards = [2; NUM_BLOCKS];
+        let r_mid = run_monte_carlo(&p_mid, 10, 42, 1000, 500_000);
+        assert_eq!(r_mid.card_base_ev_per_min, 0.0);
+        assert!(r_mid.card_poly_ev_per_min > 0.0);
+        assert!(r_mid.card_inf_ev_per_min > 0.0);
+
+        // Check ABI flag bit 2 mapping
+        let mut state = ArchStateInput::zeroed();
+        state.sim_flags = 4;
+        assert!(state.to_player_input().card_ev_unowned_only);
     }
 }

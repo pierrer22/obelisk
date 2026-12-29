@@ -599,6 +599,7 @@
       fixedSkillTickOrder: true,
       holdQuakeFullFloor: false,
       optRandomSeedPerEval: true,
+      cardEvUnownedOnly: false,
       optTarget: 1, // default XP/min
       optRunsPerEval: 100,
       archAbilityInfernalBonus: 0,
@@ -636,6 +637,7 @@
     base.fixedSkillTickOrder = raw.fixedSkillTickOrder !== false;
     base.holdQuakeFullFloor = Boolean(raw.holdQuakeFullFloor);
     base.optRandomSeedPerEval = raw.optRandomSeedPerEval !== false;
+    base.cardEvUnownedOnly = Boolean(raw.cardEvUnownedOnly);
     base.optTarget = Math.max(0, Math.min(15, Math.floor(Number(raw.optTarget) || 0)));
     base.optRunsPerEval = Math.max(1, Math.min(255, Math.floor(Number(raw.optRunsPerEval) || 100)));
     base.archAbilityInfernalBonus = Number.isFinite(Number(raw.archAbilityInfernalBonus))
@@ -965,7 +967,8 @@
     }
     const simFlags =
       (cfg.holdQuakeFullFloor ? 1 : 0) |
-      (cfg.optRandomSeedPerEval ? 2 : 0);
+      (cfg.optRandomSeedPerEval ? 2 : 0) |
+      (cfg.cardEvUnownedOnly ? 4 : 0);
     view.setUint32(612, simFlags, true);
     const weights = Array.isArray(cfg.fragWeights) ? cfg.fragWeights : [0, 0, 0, 0.15, 0.35, 1.0, 0];
     for (let i = 0; i < 7; i += 1) {

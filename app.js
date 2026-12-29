@@ -4936,7 +4936,11 @@
               el('table', { className: 'arch-sim-table' }, [
                 el('thead', {}, [
                   el('tr', {}, [
-                    el('th', { textContent: 'Fragment / Card EV' }),
+                    el('th', {
+                      textContent: cfg.cardEvUnownedOnly
+                        ? 'Fragment / Card EV (unowned only)'
+                        : 'Fragment / Card EV',
+                    }),
                     el('th', { textContent: 'Mean / min' }),
                     el('th', { textContent: 'p50 / min' }),
                   ]),
@@ -5388,6 +5392,7 @@
                   const tags = [];
                   if (cfg.holdQuakeFullFloor) tags.push('Hold Quake 24');
                   if (cfg.optRandomSeedPerEval) tags.push('Random Opt Seed');
+                  if (cfg.cardEvUnownedOnly) tags.push('Unowned Card EV');
                   return tags.length > 0
                     ? `⚙️ Assumptions & Accuracy Parity (${tags.join(' · ')})`
                     : '⚙️ Assumptions & Accuracy Parity (All 28 external rows active)';
@@ -5441,7 +5446,25 @@
                     }),
                     el('span', { textContent: 'Random seed per optimizer iteration' }),
                   ]),
+                  el('label', {}, [
+                    el('input', {
+                      type: 'checkbox',
+                      checked: Boolean(cfg.cardEvUnownedOnly),
+                      onChange: (ev) => {
+                        cfg.cardEvUnownedOnly = Boolean(ev.target.checked);
+                        persistCfg();
+                        renderAll();
+                      },
+                    }),
+                    el('span', { textContent: 'Unowned cards only (Card EV)' }),
+                  ]),
                 ]),
+                cfg.cardEvUnownedOnly
+                  ? el('div', {
+                      className: 'advisor-subbox-note',
+                      textContent: "Active: Card EV only counts Base (<1), Poly (<3), and Infernal (<4) drops you don't own yet — also steers Card EV optimizer targets.",
+                    })
+                  : null,
                 cfg.optRandomSeedPerEval
                   ? el('div', {
                       className: 'advisor-subbox-note',

@@ -573,9 +573,16 @@ pub fn run_monte_carlo(
             if cnt > 0.0 {
                 let (ob, op, oi) = card_drop_odds(b as u8);
                 let b_pm = cnt / mins;
-                run_base_ev += b_pm / ob;
-                run_poly_ev += b_pm / op;
-                run_inf_ev += b_pm / oi;
+                if !input.card_ev_unowned_only {
+                    run_base_ev += b_pm / ob;
+                    run_poly_ev += b_pm / op;
+                    run_inf_ev += b_pm / oi;
+                } else {
+                    let lvl = input.cards[b];
+                    if lvl < 1 { run_base_ev += b_pm / ob; }
+                    if lvl < 3 { run_poly_ev += b_pm / op; }
+                    if lvl < 4 { run_inf_ev += b_pm / oi; }
+                }
             }
         }
         card_base_sum += run_base_ev;
