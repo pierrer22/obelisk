@@ -641,6 +641,41 @@
     }
   }
 
+  const ARCH_SIM_FILTERS_KEY = 'iom_arch_sim_filters_v1';
+  const ARCH_SIM_FILTER_KEYS = [
+    'archSimExtActiveOnly',
+    'archSimExtShowUnused',
+    'archSimIntActiveOnly',
+    'archSimIntShowLocked',
+    'archSimIntHideMaxed',
+  ];
+
+  function loadArchSimFilters() {
+    try {
+      const raw = localStorage.getItem(ARCH_SIM_FILTERS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      for (const k of ARCH_SIM_FILTER_KEYS) {
+        if (k in parsed) state[k] = Boolean(parsed[k]);
+      }
+    } catch {
+      // Ignore storage errors (private mode / quota)
+    }
+  }
+
+  function saveArchSimFilters() {
+    try {
+      const out = {};
+      for (const k of ARCH_SIM_FILTER_KEYS) {
+        out[k] = Boolean(state[k]);
+      }
+      localStorage.setItem(ARCH_SIM_FILTERS_KEY, JSON.stringify(out));
+    } catch {
+      // Ignore storage errors (private mode / quota)
+    }
+  }
+
   function saveState() {
     try {
       const payload = {
@@ -5750,6 +5785,7 @@
                           checked: Boolean(state.archSimExtActiveOnly),
                           onChange: (ev) => {
                             state.archSimExtActiveOnly = Boolean(ev.target.checked);
+                            saveArchSimFilters();
                             renderAll();
                           },
                         }),
@@ -5761,6 +5797,7 @@
                           checked: Boolean(state.archSimExtShowUnused),
                           onChange: (ev) => {
                             state.archSimExtShowUnused = Boolean(ev.target.checked);
+                            saveArchSimFilters();
                             renderAll();
                           },
                         }),
@@ -6021,6 +6058,7 @@
                           checked: Boolean(state.archSimIntActiveOnly),
                           onChange: (ev) => {
                             state.archSimIntActiveOnly = Boolean(ev.target.checked);
+                            saveArchSimFilters();
                             renderAll();
                           },
                         }),
@@ -6033,6 +6071,7 @@
                               checked: Boolean(state.archSimIntHideMaxed),
                               onChange: (ev) => {
                                 state.archSimIntHideMaxed = Boolean(ev.target.checked);
+                                saveArchSimFilters();
                                 renderAll();
                               },
                             }),
@@ -6048,6 +6087,7 @@
                               checked: Boolean(state.archSimIntShowLocked),
                               onChange: (ev) => {
                                 state.archSimIntShowLocked = Boolean(ev.target.checked);
+                                saveArchSimFilters();
                                 renderAll();
                               },
                             }),
@@ -8097,6 +8137,7 @@
   }
 
   loadState();
+  loadArchSimFilters();
   applyTheme();
   bindEvents();
   const backToTopBtn = $('btn-back-to-top');
