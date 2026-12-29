@@ -183,21 +183,24 @@ pub fn optimize_stats(
     let eval_seed = if seed == 0 { 0xA5A5_1234_5678_90EF } else { seed };
     let random_per_eval = base_input.opt_random_seed_per_eval;
     let mut evals = 0u32;
-    let mut eval = |cand: [u32; NUM_STATS]| -> f64 {
+    let eval_with_seed = |cand: [u32; NUM_STATS], run_seed: u64, counter: &mut u32| -> f64 {
         let mut p = base_input.clone();
         p.base_stats = cand;
-        evals += 1;
-        let run_seed = if random_per_eval {
-            mix_seed(eval_seed, evals as u64)
-        } else {
-            eval_seed
-        };
+        *counter += 1;
         let mc = run_monte_carlo(&p, eval_runs, run_seed, max_floor_cap, max_iterations);
         score_result(&mc, target, &frag_weights)
     };
+    let eval = |cand: [u32; NUM_STATS], counter: &mut u32| -> f64 {
+        let run_seed = if random_per_eval {
+            mix_seed(eval_seed, (*counter + 1) as u64)
+        } else {
+            eval_seed
+        };
+        eval_with_seed(cand, run_seed, counter)
+    };
 
     let baseline_stats = clamp_initial_stats(&base_input.base_stats, &mins, &maxs, total_points);
-    let baseline_score = eval(baseline_stats);
+    let baseline_score = eval(baseline_stats, &mut evals);
     let mut best_stats = baseline_stats;
     let mut best_score = baseline_score;
 
@@ -211,52 +214,84 @@ pub fn optimize_stats(
         if start == baseline_stats || start == best_stats {
             continue;
         }
-        let sc = eval(start);
+        let sc = eval(start, &mut evals);
         if sc > best_score + 1e-12 {
-            best_score = sc;
-            best_stats = start;
+            if random_per_eval {
+                let vseed = mix_seed(eval_seed, (evals as u64).wrapping_add(0x517C_C1B7_2722_0A95));
+                let cand_v = eval_with_seed(start, vseed, &mut evals);
+                let inc_v = eval_with_seed(best_stats, vseed, &mut evals);
+                if cand_v > inc_v + 1e-12 {
+                    best_score = cand_v;
+                    best_stats = start;
+                }
+            } else {
+                best_score = sc;
+                best_stats = start;
+            }
         }
     }
 
     let mut phase_reached = 0u8;
     let steps = [10u32, 5u32, 2u32, 1u32];
-    for (phase_idx, &step) in steps.iter().enumerate() {
-        phase_reached = (phase_idx + 1) as u8;
-        let mut improved = true;
-        let mut rounds = 0u32;
-        while improved && rounds < 24 {
-            improved = false;
-            rounds += 1;
-            let mut local_best = best_stats;
-            let mut local_score = best_score;
+    for _cycle in 0..3 {
+        let mut cycle_improved = false;
+        for (phase_idx, &step) in steps.iter().enumerate() {
+            phase_reached = phase_reached.max((phase_idx + 1) as u8);
+            let mut improved = true;
+            let mut rounds = 0u32;
+            while improved && rounds < 24 {
+                improved = false;
+                rounds += 1;
+                let mut local_best = best_stats;
+                let mut local_score = best_score;
 
-            for from in 0..NUM_STATS {
-                if best_stats[from] < mins[from].saturating_add(step) {
-                    continue;
-                }
-                for to in 0..NUM_STATS {
-                    if from == to {
+                for from in 0..NUM_STATS {
+                    if best_stats[from] < mins[from].saturating_add(step) {
                         continue;
                     }
-                    if best_stats[to].saturating_add(step) > maxs[to] {
-                        continue;
-                    }
-                    let mut cand = best_stats;
-                    cand[from] -= step;
-                    cand[to] += step;
-                    let sc = eval(cand);
-                    if sc > local_score + 1e-12 {
-                        local_score = sc;
-                        local_best = cand;
-                        improved = true;
+                    for to in 0..NUM_STATS {
+                        if from == to {
+                            continue;
+                        }
+                        if best_stats[to].saturating_add(step) > maxs[to] {
+                            continue;
+                        }
+                        let mut cand = best_stats;
+                        cand[from] -= step;
+                        cand[to] += step;
+                        let sc = eval(cand, &mut evals);
+                        if sc > local_score + 1e-12 {
+                            if random_per_eval {
+                                // Paired verification on a fresh shared seed to suppress single-seed noise.
+                                let vseed = mix_seed(
+                                    eval_seed,
+                                    (evals as u64).wrapping_add(0x517C_C1B7_2722_0A95),
+                                );
+                                let cand_v = eval_with_seed(cand, vseed, &mut evals);
+                                let inc_v = eval_with_seed(local_best, vseed, &mut evals);
+                                if cand_v > inc_v + 1e-12 {
+                                    local_score = cand_v;
+                                    local_best = cand;
+                                    improved = true;
+                                }
+                            } else {
+                                local_score = sc;
+                                local_best = cand;
+                                improved = true;
+                            }
+                        }
                     }
                 }
-            }
 
-            if improved {
-                best_stats = local_best;
-                best_score = local_score;
+                if improved {
+                    best_stats = local_best;
+                    best_score = local_score;
+                    cycle_improved = true;
+                }
             }
+        }
+        if !cycle_improved {
+            break;
         }
     }
 

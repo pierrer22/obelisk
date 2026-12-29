@@ -139,6 +139,9 @@
     archSimCfg: null,
     archSimResult: null,
     archSimOptResult: null,
+    archSimOptRunning: false,
+    archSimOptStopRequested: false,
+    archSimOptStatus: '',
     archSimTrace: null,
     archSimStatus: 'idle',
     archSimError: null,
@@ -4792,7 +4795,43 @@
         }
       };
 
+      const scoreSimForTarget = (simOut, target, fragWeights) => {
+        if (!simOut) return 0;
+        switch (target) {
+          case 0: return Number(simOut.highestFloor && simOut.highestFloor.mean) || 0;
+          case 1: return Number(simOut.xpPerMin && simOut.xpPerMin.mean) || 0;
+          case 2: return Number(simOut.blocksPerMin && simOut.blocksPerMin.mean) || 0;
+          case 3: return Number(simOut.speedPoolDeltaPerMin && simOut.speedPoolDeltaPerMin.mean) || 0;
+          case 4: case 5: case 6: case 7: case 8: case 9: case 10:
+            return Number(simOut.fragPerMinMean && simOut.fragPerMinMean[target - 4]) || 0;
+          case 11: return Number(simOut.cardEv && simOut.cardEv.basePerMin) || 0;
+          case 12: return Number(simOut.cardEv && simOut.cardEv.polyPerMin) || 0;
+          case 13: return Number(simOut.cardEv && simOut.cardEv.infPerMin) || 0;
+          case 14: return Number(simOut.cardEv && simOut.cardEv.totalPerMin) || 0;
+          case 15: {
+            const ws = Array.isArray(fragWeights) ? fragWeights : [];
+            let sum = 0;
+            for (let i = 0; i < 7; i += 1) {
+              const w = Number(ws[i]);
+              if (Number.isFinite(w) && w > 0) {
+                sum += (Number(simOut.fragPerMinMean && simOut.fragPerMinMean[i]) || 0) * w;
+              }
+            }
+            return Number.isFinite(sum) ? sum : 0;
+          }
+          default: return 0;
+        }
+      };
+
+      const handleStopOptimize = () => {
+        state.archSimOptStopRequested = true;
+      };
+
       const handleOptimize = async () => {
+        if (state.archSimOptRunning) {
+          state.archSimOptStopRequested = true;
+          return;
+        }
         if (!bridge.isArchSimLoaded()) {
           state.archSimStatus = 'loading';
           renderAll();
@@ -4806,27 +4845,145 @@
           state.archSimStatus = 'ready';
           state.archSimError = null;
         }
+
+        const target = Number(cfg.optTarget) || 0;
+        const useRandomSeeds = Boolean(cfg.optRandomSeedPerEval);
+        const confirmRuns = useRandomSeeds ? Math.max(Number(cfg.runs) || 200, 200) : Math.max(Number(cfg.runs) || 200, 100);
+        const MAX_ROUNDS = 25;
+        const REQUIRED_STABLE = useRandomSeeds ? 3 : 1;
+
+        state.archSimOptRunning = true;
+        state.archSimOptStopRequested = false;
+        state.archSimOptStatus = 'Starting convergence search…';
+        state.archSimError = null;
+        persistCfg();
+        renderAll();
+
+        const yieldUi = () => new Promise((resolve) => setTimeout(resolve, 0));
+
         try {
-          persistCfg();
-          const res = bridge.optimizeArchStats(cfg, cfg.optTarget, cfg.optTotalPoints || 0);
-          state.archSimOptResult = {
-            ...res,
-            optRunsPerEval: cfg.optRunsPerEval,
-            randomSeed: Boolean(cfg.optRandomSeedPerEval),
+          const tStart = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+          let totalEvals = 0;
+          let maxPhase = 0;
+
+          // Baseline confirmation sim
+          const baseCfg = {
+            ...cfg,
+            baseStats: cfg.baseStats.slice(0, 7),
+            runs: confirmRuns,
           };
-          state.archSimResult = { ...res.sim, elapsedMs: res.elapsedMs };
+          const baseConfirm = bridge.runArchSim(baseCfg);
+          const baselineScore = scoreSimForTarget(baseConfirm, target, cfg.fragWeights);
+
+          let globalBestStats = cfg.baseStats.slice(0, 7);
+          let globalBestScore = baselineScore;
+          let globalBestSim = baseConfirm;
+          let stableRounds = 0;
+          let round = 0;
+          let stopReason = 'converged';
+
+          while (round < MAX_ROUNDS) {
+            if (state.archSimOptStopRequested || state.activeTab !== 'archsim') {
+              stopReason = 'stopped';
+              break;
+            }
+            round += 1;
+            const roundCfg = {
+              ...cfg,
+              baseStats: globalBestStats.slice(0, 7),
+            };
+            const res = bridge.optimizeArchStats(roundCfg, target, cfg.optTotalPoints || 0);
+            totalEvals += Number(res.opt.evaluations) || 0;
+            maxPhase = Math.max(maxPhase, Number(res.opt.phaseReached) || 0);
+
+            const candStats = res.opt.bestStats.slice(0, 7);
+            const sameStats = candStats.every((v, idx) => v === globalBestStats[idx]);
+
+            // Fresh confirmation sim so noisy rounds can never regress global best
+            const confCfg = {
+              ...cfg,
+              baseStats: candStats,
+              runs: confirmRuns,
+              seed: useRandomSeeds
+                ? Math.floor(Math.random() * 0xffffffff)
+                : Number(cfg.seed) || 0,
+            };
+            const candSim = bridge.runArchSim(confCfg);
+            const candScore = scoreSimForTarget(candSim, target, cfg.fragWeights);
+
+            const improved = !sameStats && candScore > globalBestScore * 1.0001;
+            if (improved) {
+              globalBestStats = candStats;
+              globalBestScore = candScore;
+              globalBestSim = candSim;
+              stableRounds = 0;
+            } else {
+              stableRounds += 1;
+            }
+
+            const totalMs = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - tStart;
+            const impPct = baselineScore > 0
+              ? ((globalBestScore - baselineScore) / Math.abs(baselineScore)) * 100
+              : (globalBestScore > 0 ? 100 : 0);
+
+            state.archSimOptResult = {
+              opt: {
+                target,
+                phaseReached: maxPhase,
+                evaluations: totalEvals,
+                bestStats: globalBestStats.slice(0, 7),
+                baselineScore,
+                bestScore: globalBestScore,
+                improvementPct: impPct,
+              },
+              sim: globalBestSim,
+              elapsedMs: totalMs,
+              optRunsPerEval: cfg.optRunsPerEval,
+              randomSeed: useRandomSeeds,
+              rounds: round,
+              stableRounds,
+              requiredStable: REQUIRED_STABLE,
+            };
+            state.archSimResult = { ...globalBestSim, elapsedMs: totalMs };
+            state.archSimOptStatus =
+              `Iterating round ${round}… · stable ${stableRounds}/${REQUIRED_STABLE} · ${totalEvals} evals · best ${fmtSimNum(globalBestScore, 2)} (${impPct >= 0 ? '+' : ''}${fmtSimNum(impPct, 2)}%)`;
+
+            if (stableRounds >= REQUIRED_STABLE) {
+              stopReason = 'converged';
+              break;
+            }
+            renderAll();
+            await yieldUi();
+          }
+
+          if (round >= MAX_ROUNDS && stopReason === 'converged' && stableRounds < REQUIRED_STABLE) {
+            stopReason = 'max_rounds';
+          }
+
+          // Update trace once at the end with the converged best stats
           try {
             if (typeof bridge.traceArchRun === 'function') {
-              const bestCfg = { ...cfg, baseStats: res.opt.bestStats.slice(0, 7) };
-              state.archSimTrace = bridge.traceArchRun(bestCfg);
+              state.archSimTrace = bridge.traceArchRun({ ...cfg, baseStats: globalBestStats.slice(0, 7) });
             }
           } catch {
             state.archSimTrace = null;
           }
-          state.archSimError = null;
-          renderAll();
+
+          const finalImpPct = baselineScore > 0
+            ? ((globalBestScore - baselineScore) / Math.abs(baselineScore)) * 100
+            : (globalBestScore > 0 ? 100 : 0);
+          state.archSimOptStatus =
+            stopReason === 'converged'
+              ? `✓ Converged after ${round} round${round === 1 ? '' : 's'} · ${totalEvals} evals · ${finalImpPct >= 0 ? '+' : ''}${fmtSimNum(finalImpPct, 2)}%`
+              : stopReason === 'stopped'
+              ? `⏹ Stopped after ${round} round${round === 1 ? '' : 's'} (kept best found)`
+              : `Reached ${MAX_ROUNDS} rounds · ${totalEvals} evals (kept best found)`;
         } catch (err) {
           state.archSimError = err instanceof Error ? err.message : String(err);
+          state.archSimOptStatus = '';
+        } finally {
+          state.archSimOptRunning = false;
+          state.archSimOptStopRequested = false;
           renderAll();
         }
       };
@@ -5022,8 +5179,14 @@
             ]),
             el('div', {
               className: 'advisor-subbox-note',
-              textContent: `${optRes.opt.evaluations} evals · ${optRes.optRunsPerEval || cfg.optRunsPerEval || 100} runs/eval · ${optRes.opt.phaseReached || 0} phases · ${Number(optRes.elapsedMs || 0).toFixed(1)} ms${optRes.randomSeed ? ' · fresh random seeds' : ''}`,
+              textContent: `${optRes.opt.evaluations} evals · ${optRes.optRunsPerEval || cfg.optRunsPerEval || 100} runs/eval · ${optRes.rounds || 1} round${(optRes.rounds || 1) === 1 ? '' : 's'} · ${optRes.opt.phaseReached || 0} phases · ${Number(optRes.elapsedMs || 0).toFixed(1)} ms${optRes.randomSeed ? ' · fresh random seeds' : ''}`,
             }),
+            state.archSimOptStatus
+              ? el('div', {
+                  className: 'advisor-subbox-note',
+                  textContent: state.archSimOptStatus,
+                })
+              : null,
             optRes.opt.target === 15
               ? el('div', {
                   className: 'advisor-subbox-note',
@@ -5380,8 +5543,8 @@
               el('button', {
                 type: 'button',
                 className: 'btn btn-sm arch-sim-btn-opt',
-                textContent: '⚡ Optimize Stats',
-                onClick: handleOptimize,
+                textContent: state.archSimOptRunning ? '⏹ Stop Optimizing' : '⚡ Optimize Stats',
+                onClick: state.archSimOptRunning ? handleStopOptimize : handleOptimize,
               }),
               el('button', {
                 type: 'button',
@@ -7505,6 +7668,9 @@
       $('tab-panel-archsim').hidden = !isArchSim;
     }
 
+    if (!isArchSim && state.archSimOptRunning) {
+      state.archSimOptStopRequested = true;
+    }
     if (!isArchSim && typeof window !== 'undefined' && window.IOM_ARCH_VIZ) {
       window.IOM_ARCH_VIZ.stopActivePlayback();
     }
