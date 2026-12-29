@@ -459,7 +459,7 @@
     { row: 30, group: 'a0', minFloor: 20, name: 'Crit Dmg & Super Crit Dmg', max: 20, catalogId: 'a0-crit-super-crit-dmg' },
     { row: 31, group: 'a0', minFloor: 20, name: 'Quake Attacks & Cooldown', max: 10, catalogId: 'a0-quake' },
     { row: 33, group: 'a0', minFloor: 22, name: 'Perception Buff: Mod Ch & Armor Pen', max: 5, catalogId: 'a0-perception-buff' },
-    { row: 35, group: 'a0', minFloor: 24, name: 'Intellect Buff: Exp Gain & Mod Ch', max: 5, catalogId: 'a0-intellect-buff' },
+    { row: 35, group: 'a0', minFloor: 24, name: 'Intellect Buff: Exp Gain & Exp Mod Ch', max: 5, catalogId: 'a0-intellect-buff' },
     { row: 36, group: 'a0', minFloor: 26, name: 'Damage Up & Armor Pen', max: 20, catalogId: 'a0-dmg-armor-pen' },
     { row: 37, group: 'a0', minFloor: 28, name: 'Super Crit & Ultra Crit Chance', max: 20, catalogId: 'a0-super-ultra-crit' },
     { row: 38, group: 'a0', minFloor: 30, name: 'Exp Mod Gain & Chance', max: 20, catalogId: 'a0-exp-mod' },
