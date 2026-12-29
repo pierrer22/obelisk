@@ -146,6 +146,7 @@
     archSimExtShowUnused: false,
     archSimIntActiveOnly: false,
     archSimIntShowLocked: false,
+    archSimIntHideMaxed: false,
     archSimOpenDrawers: (() => {
       const defaults = {
         main: false,
@@ -5784,6 +5785,10 @@
                 const floorLocked = Boolean(up.minFloor && maxFloor < up.minFloor);
                 return { ascLocked, floorLocked, locked: ascLocked || floorLocked };
               };
+              const isFragUpgrade = (u) => u.group === 'a0' || u.group === 'a1' || u.group === 'a2';
+              const maxedFragTotal = bridge.INTERNAL_UPGRADE_DEFS.filter(
+                (u) => isFragUpgrade(u) && (Number(cfg.upgradeLevels[u.row]) || 0) >= u.max
+              ).length;
               const hiddenLockedTotal = bridge.INTERNAL_UPGRADE_DEFS.filter((u) => {
                 const cur = Number(cfg.upgradeLevels[u.row]) || 0;
                 return isUpgradeLocked(u).locked && cur === 0;
@@ -5805,6 +5810,7 @@
                   const visibleDefs = allInGroup.filter((u) => {
                     const cur = Number(cfg.upgradeLevels[u.row]) || 0;
                     if (state.archSimIntActiveOnly && cur === 0) return false;
+                    if (state.archSimIntHideMaxed && isFragUpgrade(u) && cur >= u.max) return false;
                     if (!state.archSimIntShowLocked && isUpgradeLocked(u).locked && cur === 0) return false;
                     return true;
                   });
@@ -5997,6 +6003,21 @@
                         }),
                         el('span', { textContent: 'Hide 0 / active only' }),
                       ]),
+                      maxedFragTotal > 0 || state.archSimIntHideMaxed
+                        ? el('label', {}, [
+                            el('input', {
+                              type: 'checkbox',
+                              checked: Boolean(state.archSimIntHideMaxed),
+                              onChange: (ev) => {
+                                state.archSimIntHideMaxed = Boolean(ev.target.checked);
+                                renderAll();
+                              },
+                            }),
+                            el('span', {
+                              textContent: `Hide maxed (${maxedFragTotal})`,
+                            }),
+                          ])
+                        : null,
                       hiddenLockedTotal > 0 || state.archSimIntShowLocked
                         ? el('label', {}, [
                             el('input', {
@@ -6024,7 +6045,7 @@
                     ? el('div', { className: 'arch-ext-groups' }, groupNodes)
                     : el('div', {
                         className: 'advisor-subbox-note',
-                        textContent: 'No active upgrades match the filter. Uncheck "Hide 0 / active only" to edit.',
+                        textContent: 'No upgrades match the current filters. Uncheck "Hide 0" or "Hide maxed" to view.',
                       }),
                 ]),
               ]);
