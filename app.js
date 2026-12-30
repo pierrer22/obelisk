@@ -5822,11 +5822,16 @@
                         'tbody',
                         {},
                         nuRes.fragRows.map((fr) => {
-                          const shortFragMap = { Common: 'Com', Rare: 'Rare', Epic: 'Epic', Legendary: 'Leg', Mythic: 'Myth', Divine: 'Div' };
-                          const shortFrag = shortFragMap[fr.fragType] || fr.fragType;
+                          const rarClass = `is-${String(fr.fragType || '').toLowerCase()}`;
                           return el('tr', {}, [
                             el('td', { textContent: `${fr.name} (${fr.currentLevel}/${fr.maxLevel})` }),
-                            el('td', { textContent: `${formatCompactNumber(fr.cost)} ${shortFrag}`, title: `${fr.cost} ${fr.fragType}` }),
+                            el('td', {}, [
+                              el('span', {
+                                className: `arch-rarity-badge ${rarClass}`,
+                                textContent: formatCompactNumber(fr.cost),
+                                title: `${fr.cost} ${fr.fragType}`,
+                              }),
+                            ]),
                             el('td', {
                               className: fr.floorDelta > 0.01 ? 'arch-sim-delta-pos' : fr.floorDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
                               textContent: `${fr.floorDelta >= 0 ? '+' : ''}${fmtSimNum(fr.floorDelta, 2)}`,
