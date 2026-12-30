@@ -5543,8 +5543,8 @@
       if (activeAscension === 0) {
         var a0GemWeight = {
           'gem-fragment-gain': 1.5,
-          'gem-arch-exp': 1.2,
-          'gem-max-stamina': 1.0
+          'gem-max-stamina': 1.2,
+          'gem-arch-exp': 1.0
         };
         var wa = a0GemWeight[a.id] || 1.0;
         var wb = a0GemWeight[b.id] || 1.0;
