@@ -4943,7 +4943,8 @@ body,
 }
 
 .arch-sim-table-wrap {
-  overflow-x: auto;
+  overflow-x: hidden;
+  max-width: 100%;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   background: var(--bg-surface);
@@ -4951,6 +4952,7 @@ body,
 
 .arch-sim-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -4958,10 +4960,14 @@ body,
 
 .arch-sim-table th,
 .arch-sim-table td {
-  padding: 0.3rem 0.44rem;
+  padding: 0.3rem 0.36rem;
   text-align: left;
   border-bottom: 1px solid var(--border-subtle);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.25;
+  vertical-align: middle;
 }
 
 .arch-sim-table th:first-child,
