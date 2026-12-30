@@ -450,6 +450,14 @@
         node.setAttribute(key, String(val));
       }
     }
+    if (tag === 'input' && props.type === 'number' && !props.inputmode && !props.inputMode) {
+      const stepStr = props.step !== undefined && props.step !== null ? String(props.step) : '';
+      const isDecimal = stepStr === 'any' || stepStr.includes('.');
+      node.setAttribute('inputmode', isDecimal ? 'decimal' : 'numeric');
+      if (!isDecimal && !props.pattern) {
+        node.setAttribute('pattern', '[0-9]*');
+      }
+    }
     const list = Array.isArray(children) ? children : [children];
     for (const child of list) {
       if (child === null || child === undefined || child === false) continue;
