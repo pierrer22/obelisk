@@ -5249,6 +5249,7 @@
                 bestScore: globalBestScore,
                 improvementPct: impPct,
               },
+              baselineSim: baseConfirm,
               sim: globalBestSim,
               elapsedMs: totalMs,
               optRunsPerEval: cfg.optRunsPerEval,
@@ -5480,7 +5481,24 @@
         : null;
 
       const optResultsEl = optRes
-        ? el('div', { className: 'arch-sim-opt-box' }, [
+        ? (() => {
+            const BAL_FRAG_WEIGHTS = [0, 0, 0, 0.5, 0.75, 1.0, 0];
+            const calcBalFrags = (simObj) => {
+              const arr = (simObj && Array.isArray(simObj.fragPerMinMean)) ? simObj.fragPerMinMean : [];
+              let total = 0;
+              for (let fi = 0; fi < BAL_FRAG_WEIGHTS.length; fi += 1) {
+                total += (Number(arr[fi]) || 0) * BAL_FRAG_WEIGHTS[fi];
+              }
+              return total;
+            };
+            const baseFlr = optRes.baselineSim && optRes.baselineSim.highestFloor ? Number(optRes.baselineSim.highestFloor.mean) || 0 : 0;
+            const bestFlr = optRes.sim && optRes.sim.highestFloor ? Number(optRes.sim.highestFloor.mean) || 0 : 0;
+            const flrDelta = bestFlr - baseFlr;
+            const baseBalF = calcBalFrags(optRes.baselineSim);
+            const bestBalF = calcBalFrags(optRes.sim);
+            const balFDelta = bestBalF - baseBalF;
+            const balFPct = baseBalF > 0 ? (balFDelta / baseBalF) * 100 : 0;
+            return el('div', { className: 'arch-sim-opt-box' }, [
             el('div', { className: 'arch-sim-opt-head' }, [
               el('span', {
                 textContent: `⚡ Optimized (${(bridge.OPT_TARGETS.find((t) => t.id === optRes.opt.target) || {}).label || 'Objective'})`,
@@ -5490,6 +5508,28 @@
                 textContent: `${optRes.opt.improvementPct >= 0 ? '+' : ''}${fmtSimNum(optRes.opt.improvementPct, 2)}%`,
               }),
             ]),
+            optRes.baselineSim && optRes.sim
+              ? el('div', { className: 'advisor-subbox-note', style: 'display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.2rem;' }, [
+                  el('span', {}, [
+                    'Highest Floor: ',
+                    el('strong', { textContent: `${fmtSimNum(baseFlr, 1)} → ${fmtSimNum(bestFlr, 1)}` }),
+                    ' ',
+                    el('span', {
+                      className: flrDelta > 0.01 ? 'arch-sim-delta-pos' : flrDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                      textContent: `(${flrDelta >= 0 ? '+' : ''}${fmtSimNum(flrDelta, 2)})`,
+                    }),
+                  ]),
+                  el('span', {}, [
+                    'Frags/min (Balanced): ',
+                    el('strong', { textContent: `${fmtSimNum(baseBalF, 2)} → ${fmtSimNum(bestBalF, 2)}` }),
+                    ' ',
+                    el('span', {
+                      className: balFDelta > 0.001 ? 'arch-sim-delta-pos' : balFDelta < -0.001 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                      textContent: `(${balFDelta >= 0 ? '+' : ''}${fmtSimNum(balFDelta, 2)}, ${balFPct >= 0 ? '+' : ''}${fmtSimNum(balFPct, 1)}%)`,
+                    }),
+                  ]),
+                ])
+              : null,
             el('div', {
               className: 'advisor-subbox-note',
               textContent: `${optRes.opt.evaluations} evals · ${optRes.optRunsPerEval || cfg.optRunsPerEval || 100} runs/eval · ${optRes.rounds || 1} round${(optRes.rounds || 1) === 1 ? '' : 's'} · ${optRes.opt.phaseReached || 0} phases · ${Number(optRes.elapsedMs || 0).toFixed(1)} ms${optRes.randomSeed ? ' · fresh random seeds' : ''}`,
@@ -5564,6 +5604,228 @@
                 onClick: handleRunSim,
               }),
             ]),
+          ]);
+          })()
+        : null;
+
+      const handleModelNextUpgrades = async () => {
+        if (!bridge.isArchSimLoaded()) {
+          state.archSimStatus = 'loading';
+          renderAll();
+          const loaded = await bridge.loadArchSimWasm();
+          if (!loaded.ok) {
+            state.archSimStatus = 'error';
+            state.archSimError = loaded.error;
+            renderAll();
+            return;
+          }
+          state.archSimStatus = 'ready';
+          state.archSimError = null;
+        }
+        const tStart = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+        const runs = Math.min(Math.max(Number(cfg.runs) || 200, 100), 250);
+        const seed = Number(cfg.seed) || 12345;
+        const BAL_W = [0, 0, 0, 0.5, 0.75, 1.0, 0];
+        const balScore = (s) => {
+          const arr = (s && Array.isArray(s.fragPerMinMean)) ? s.fragPerMinMean : [];
+          let sum = 0;
+          for (let i = 0; i < BAL_W.length; i += 1) sum += (Number(arr[i]) || 0) * BAL_W[i];
+          return sum;
+        };
+
+        const baseCfg = { ...cfg, runs, seed };
+        const baseSim = bridge.runArchSim(baseCfg);
+        const baseFloor = baseSim.highestFloor ? Number(baseSim.highestFloor.mean) || 0 : 0;
+        const baseBal = balScore(baseSim);
+        const baseXp = baseSim.xpPerMin ? Number(baseSim.xpPerMin.mean) || 0 : 0;
+        const asc = Math.max(0, Math.min(2, Number(cfg.ascension) || 0));
+
+        // 1) Next Skill Point (+1 to each unlocked base stat)
+        const statRows = [];
+        for (let i = 0; i < 7; i += 1) {
+          if (i >= 5 && asc < 2) continue;
+          const cur = Number(cfg.baseStats[i]) || 0;
+          const candStats = cfg.baseStats.slice(0, 7);
+          candStats[i] = cur + 1;
+          const sim = bridge.runArchSim({ ...baseCfg, baseStats: candStats });
+          const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
+          const bal = balScore(sim);
+          const xp = sim.xpPerMin ? Number(sim.xpPerMin.mean) || 0 : 0;
+          statRows.push({
+            index: i,
+            name: bridge.STAT_FULL_NAMES[i] || bridge.STAT_NAMES[i],
+            current: cur,
+            floorDelta: flr - baseFloor,
+            balDelta: bal - baseBal,
+            xpDelta: xp - baseXp,
+          });
+        }
+        statRows.sort((a, b) => (b.balDelta - a.balDelta) || (b.floorDelta - a.floorDelta));
+
+        // 2) Next Fragment Upgrade (ranked by increase per fragment)
+        const catUpgs = (window.IOM_ADVISOR_CATALOG && window.IOM_ADVISOR_CATALOG.archaeology && Array.isArray(window.IOM_ADVISOR_CATALOG.archaeology.upgrades))
+          ? window.IOM_ADVISOR_CATALOG.archaeology.upgrades
+          : [];
+        const catById = {};
+        for (const u of catUpgs) catById[u.id] = u;
+        const calcNextFragCost = (u, nextLv, ascTier) => {
+          if (!u) return 0;
+          if (Array.isArray(u.customLevels)) {
+            const match = u.customLevels.find((c) => Number(c.level) === nextLv);
+            return match ? Number(match.cost) || 0 : 0;
+          }
+          if (Array.isArray(u.baseCosts)) {
+            const base = Number(u.baseCosts[ascTier] ?? u.baseCosts[0]) || 0;
+            if (base <= 0) return 0;
+            const mult = Number(u.costMult) || 1;
+            const raw = base * Math.pow(mult, Math.max(0, nextLv - 1));
+            const cap = Array.isArray(u.costCap) ? u.costCap[ascTier] : null;
+            return Math.round(cap !== null && cap !== undefined && Number(cap) > 0 ? Math.min(raw, Number(cap)) : raw);
+          }
+          return 0;
+        };
+
+        const fragRows = [];
+        for (const def of (bridge.INTERNAL_UPGRADE_DEFS || [])) {
+          if (def.group === 'gem') continue;
+          if (Number(def.minAsc || 0) > asc) continue;
+          if (Number(def.minFloor || 0) > Math.ceil(baseFloor) + 2) continue;
+          const curLv = Number(cfg.upgrades && cfg.upgrades[def.row]) || 0;
+          if (curLv >= def.max) continue;
+          const uMeta = catById[def.catalogId];
+          if (!uMeta || uMeta.currency !== 'fragments') continue;
+          const nextCost = calcNextFragCost(uMeta, curLv + 1, asc);
+          if (nextCost <= 0) continue;
+
+          const candUpgrades = Array.isArray(cfg.upgrades) ? cfg.upgrades.slice() : [];
+          candUpgrades[def.row] = curLv + 1;
+          const sim = bridge.runArchSim({ ...baseCfg, upgrades: candUpgrades });
+          const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
+          const bal = balScore(sim);
+          const balDelta = bal - baseBal;
+          fragRows.push({
+            row: def.row,
+            name: def.name,
+            currentLevel: curLv,
+            maxLevel: def.max,
+            fragType: uMeta.fragmentType || 'Frags',
+            cost: nextCost,
+            floorDelta: flr - baseFloor,
+            balDelta,
+            gainPerFrag: balDelta / nextCost,
+          });
+        }
+        fragRows.sort((a, b) => b.gainPerFrag - a.gainPerFrag);
+
+        const elapsedMs = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - tStart;
+        state.archSimNextUpgrades = {
+          runs,
+          elapsedMs,
+          baseFloor,
+          baseBal,
+          statRows,
+          fragRows: fragRows.slice(0, 12),
+        };
+        renderAll();
+      };
+
+      const nuRes = state.archSimNextUpgrades;
+      const nextUpgradesEl = nuRes
+        ? el('div', { className: 'arch-sim-opt-box' }, [
+            el('div', { className: 'arch-sim-opt-head' }, [
+              el('span', { textContent: '📊 Next Upgrade Strength (Paired Sim)' }),
+              el('span', {
+                className: 'advisor-subbox-note',
+                textContent: `${nuRes.runs} runs/cand · ${Number(nuRes.elapsedMs || 0).toFixed(0)} ms`,
+              }),
+            ]),
+            el('div', { className: 'advisor-subbox-label', style: 'margin:0.35rem 0 0.25rem;', textContent: 'Next Skill Point (+1 Stat)' }),
+            el('div', { className: 'arch-sim-table-wrap' }, [
+              el('table', { className: 'arch-sim-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { scope: 'col', textContent: 'Stat' }),
+                    el('th', { scope: 'col', textContent: 'Δ Floor' }),
+                    el('th', { scope: 'col', textContent: 'Δ Frags/m (Bal)' }),
+                    el('th', { scope: 'col', textContent: 'Δ XP/m' }),
+                    el('th', { scope: 'col', textContent: '' }),
+                  ]),
+                ]),
+                el(
+                  'tbody',
+                  {},
+                  nuRes.statRows.map((sr) =>
+                    el('tr', {}, [
+                      el('td', { textContent: `${sr.name} (${sr.current} → ${sr.current + 1})` }),
+                      el('td', {
+                        className: sr.floorDelta > 0.01 ? 'arch-sim-delta-pos' : sr.floorDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                        textContent: `${sr.floorDelta >= 0 ? '+' : ''}${fmtSimNum(sr.floorDelta, 2)}`,
+                      }),
+                      el('td', {
+                        className: sr.balDelta > 0.001 ? 'arch-sim-delta-pos' : sr.balDelta < -0.001 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                        textContent: `${sr.balDelta >= 0 ? '+' : ''}${fmtSimNum(sr.balDelta, 3)}`,
+                      }),
+                      el('td', {
+                        textContent: `${sr.xpDelta >= 0 ? '+' : ''}${fmtSimNum(sr.xpDelta, 1)}`,
+                      }),
+                      el('td', {}, [
+                        el('button', {
+                          type: 'button',
+                          className: 'upgrade-check-btn',
+                          textContent: '+1',
+                          title: `Add +1 ${sr.name}`,
+                          onClick: () => {
+                            cfg.baseStats[sr.index] = (Number(cfg.baseStats[sr.index]) || 0) + 1;
+                            persistCfg();
+                            showToast(`Added +1 ${sr.name}`);
+                            handleModelNextUpgrades();
+                          },
+                        }),
+                      ]),
+                    ])
+                  )
+                ),
+              ]),
+            ]),
+            nuRes.fragRows.length > 0
+              ? el('div', { style: 'margin-top:0.55rem;' }, [
+                  el('div', { className: 'advisor-subbox-label', style: 'margin-bottom:0.25rem;', textContent: 'Next Fragment Upgrade (Ranked by Gain / Frag)' }),
+                  el('div', { className: 'arch-sim-table-wrap' }, [
+                    el('table', { className: 'arch-sim-table' }, [
+                      el('thead', {}, [
+                        el('tr', {}, [
+                          el('th', { scope: 'col', textContent: 'Upgrade' }),
+                          el('th', { scope: 'col', textContent: 'Cost' }),
+                          el('th', { scope: 'col', textContent: 'Δ Floor' }),
+                          el('th', { scope: 'col', textContent: 'Δ Frags/m' }),
+                          el('th', { scope: 'col', textContent: 'Gain / 1k Frags' }),
+                        ]),
+                      ]),
+                      el(
+                        'tbody',
+                        {},
+                        nuRes.fragRows.map((fr) =>
+                          el('tr', {}, [
+                            el('td', { textContent: `${fr.name} (${fr.currentLevel}/${fr.maxLevel})` }),
+                            el('td', { textContent: `${formatCompactNumber(fr.cost)} ${fr.fragType}` }),
+                            el('td', {
+                              className: fr.floorDelta > 0.01 ? 'arch-sim-delta-pos' : fr.floorDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                              textContent: `${fr.floorDelta >= 0 ? '+' : ''}${fmtSimNum(fr.floorDelta, 2)}`,
+                            }),
+                            el('td', {
+                              className: fr.balDelta > 0.001 ? 'arch-sim-delta-pos' : fr.balDelta < -0.001 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                              textContent: `${fr.balDelta >= 0 ? '+' : ''}${fmtSimNum(fr.balDelta, 3)}`,
+                            }),
+                            el('td', {
+                              textContent: `${fr.gainPerFrag >= 0 ? '+' : ''}${fmtSimNum(fr.gainPerFrag * 1000, 4)}`,
+                            }),
+                          ])
+                        )
+                      ),
+                    ]),
+                  ]),
+                ])
+              : el('div', { className: 'advisor-subbox-note', style: 'margin-top:0.4rem;', textContent: 'No unlocked, non-maxed fragment upgrades found for current floor/ascension.' }),
           ])
         : null;
 
@@ -5871,6 +6133,12 @@
               el('button', {
                 type: 'button',
                 className: 'btn btn-secondary btn-sm',
+                textContent: '📊 Model Next Upgrades',
+                onClick: handleModelNextUpgrades,
+              }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-secondary btn-sm',
                 textContent: '↺ Save Defaults',
                 onClick: handleResetDefaults,
               }),
@@ -5890,6 +6158,7 @@
 
             // Results
             optResultsEl,
+            nextUpgradesEl,
             simResultsEl,
             vizPanelEl,
 
