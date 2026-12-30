@@ -7632,9 +7632,11 @@
                               className: 'badge badge-current',
                               style: 'margin-left:0.35rem;',
                               textContent: row.skipReason,
-                              title: row.skipReason === 'Save for Boat'
-                                ? 'Shares fish with the next Boat upgrade and pays back slower than unlocking the Boat'
-                                : 'Slow payback vs. farming for the next Boat/dock',
+                              title: row.skipReason === 'Save for Boat' || row.skipReason === 'Save for T1 Dock'
+                                ? 'Shares fish with the next Boat upgrade and slows it down'
+                                : row.skipReason && row.skipReason.indexOf('Save for ') === 0
+                                  ? 'Shares fish with a much larger gain upgrade and slows reaching it'
+                                  : 'Slow payback on its own',
                             })
                           : null,
                         el('div', { className: 'advisor-subbox-note', textContent: `Lv ${row.currentLevel}/${row.maxLevel}` }),

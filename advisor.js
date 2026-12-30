@@ -6402,22 +6402,48 @@
       }
 
       // Goal: W3 Debuff Removal via Notices (Notice #15 / index 14) while locked.
-      // Only guard same-fish Boat conflicts when unlocking T1 docks (< 6), and flag genuinely slow payback upgrades.
+      // Look ahead across ALL unlocked upgrades for larger-gain upgrades on the same fish.
+      // Only block a smaller upgrade if spending its fish actually slows down the larger gain (or T1 Dock unlock).
       var targetingW3Debuff = ctx.obeliskLevel >= 37 && toNum(noticesArr[14], 0) < 1;
       for (var fi = 0; fi < obefishRankedUpgrades.length; fi++) {
         var uItem = obefishRankedUpgrades[fi];
+        var uGrowthFrac = uItem.growthPct / 100;
+        var uFph = toNum(fishPerHourByIndex[uItem.fishIndex], 0);
+        var fishSpendDelayHrs = uFph > 0 ? (uItem.fishCost / uFph) : uItem.estHours;
+
+        // 1) Look ahead for a significantly larger-gain upgrade using the SAME fish
+        var blockingBigUpg = null;
+        for (var bi = 0; bi < obefishRankedUpgrades.length; bi++) {
+          if (bi === fi) continue;
+          var big = obefishRankedUpgrades[bi];
+          if (big.fishIndex !== uItem.fishIndex) continue;
+          if (big.growthPct < 5 || big.growthPct < uItem.growthPct * 1.8) continue;
+          var timeSavedOnBig = big.estHours * (uGrowthFrac / (1 + uGrowthFrac));
+          if (fishSpendDelayHrs > timeSavedOnBig) {
+            if (!blockingBigUpg || big.growthPct > blockingBigUpg.growthPct) {
+              blockingBigUpg = big;
+            }
+          }
+        }
+
+        // 2) Same-fish Boat conflict (only when unlocking T1 docks < 6 while targeting Notice #15, or post-debuff)
         var needsT1Dock = targetingW3Debuff && maxDock < 6;
         var boatConflict = Boolean(
           fallbackBoatUpgrade &&
           (needsT1Dock || !targetingW3Debuff) &&
           uItem.fishIndex === fallbackBoatUpgrade.fishIndex &&
           Number.isFinite(fallbackBoatUpgrade.estHours) &&
-          uItem.paybackHours > fallbackBoatUpgrade.estHours
+          fishSpendDelayHrs > (fallbackBoatUpgrade.estHours * (uGrowthFrac / (1 + uGrowthFrac)))
         );
+
         var verySlowPayback =
           (uItem.paybackHours > 72 && uItem.growthPct < 5) ||
           (uItem.paybackHours > 48 && uItem.growthPct < 2);
-        if (boatConflict) {
+
+        if (blockingBigUpg) {
+          uItem.isInefficient = true;
+          uItem.skipReason = 'Save for ' + blockingBigUpg.name;
+        } else if (boatConflict) {
           uItem.isInefficient = true;
           uItem.skipReason = needsT1Dock ? 'Save for T1 Dock' : 'Save for Boat';
         } else if (verySlowPayback) {
