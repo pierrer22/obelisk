@@ -822,6 +822,34 @@ window.IOM_DATA = {
           "repeatable": false,
           "sourceTitle": "Cards Guide",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards"
+        },
+        {
+          "id": "post-dio5-drone-coal-priority",
+          "title": "Follow Post-Dio-5 Drone tab & Coal upgrade priority",
+          "category": "Drones",
+          "priority": "high",
+          "obeliskRange": [
+            42,
+            59
+          ],
+          "details": "After Dionysus 5, upgrade Drone tab in strict order: Coal Production > Drone Suit Upgrade Cap > Fuel Duration > Fuel Save Chance (+ Coal Capacity only as needed to avoid capping offline runs). Aim for Generator Lv 16 in mid-W3 and Lv 20 alongside W3 Stargazing.",
+          "repeatable": true,
+          "sourceTitle": "Progression Guide",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide"
+        },
+        {
+          "id": "hold-gifts-until-ob60",
+          "title": "Hold all Gifts until OB60 (20x value jump)",
+          "category": "Events",
+          "priority": "critical",
+          "obeliskRange": [
+            42,
+            59
+          ],
+          "details": "Stop opening Gifts before OB60 whenever possible: Gifts become 20x better at OB60 (including rewards from Events and redemption codes like WTHREEPTWO). Bank them safely until after OB60 unlocks Infernal nodes.",
+          "repeatable": true,
+          "sourceTitle": "Events Guide",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Events_Guide"
         }
       ]
     },
@@ -928,6 +956,20 @@ window.IOM_DATA = {
           "repeatable": false,
           "sourceTitle": "Wiki Codes",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Codes"
+        },
+        {
+          "id": "black-hole-milestones-ob60-65",
+          "title": "Track Black Hole milestones (BH7, BH12, BH14, BH15)",
+          "category": "Stargazing",
+          "priority": "high",
+          "obeliskRange": [
+            60,
+            65
+          ],
+          "details": "Unlock Black Hole via SS[12] at OB60+. Hit BH7 (+5 Orion/Draco), BH12 (Mr. Nibbles Cap +2 to break the 308/310 Butterfly Pet wall), BH14 (W4 Monument recommended level), and BH15 (+40 Scorpio). Continue toward BH18 (Hyperion Idol) and BH19 (first Arcanist BH upgrade) for OB70.",
+          "repeatable": false,
+          "sourceTitle": "Progression Guide",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide"
         }
       ]
     },
@@ -1083,6 +1125,20 @@ window.IOM_DATA = {
           "repeatable": false,
           "sourceTitle": "DerSucher Arch Guide",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/DerSucher_Noob_Arch_Guide"
+        },
+        {
+          "id": "arcanist-spells-mana-blue-giant",
+          "title": "Prioritize Arcanist mana regen, cast rotation & Blue Giant (SS[21])",
+          "category": "Core",
+          "priority": "high",
+          "obeliskRange": [
+            70,
+            70
+          ],
+          "details": "Inside Arcanist (Floors 121-132), invest in Arcanist Mana Regen (SS[20]) and mana capacity before spamming expensive casts. Unlock Blue Giant (SS[21]) for high-impact burst windows; pool mana near cap, sync active drones/buffs, cast priority spells, then rebuild mana.",
+          "repeatable": true,
+          "sourceTitle": "Progression Guide",
+          "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide"
         }
       ]
     }
@@ -1304,7 +1360,7 @@ window.IOM_DATA = {
       "id": "events-guide",
       "title": "Events Guide (Post-V2.2.61 Rework + Legacy Note)",
       "category": "Events",
-      "summary": "Current V2.2.61+ Event strategy: Corruption persistence, Gem Bar budgets, Boon/Training traps, and Snowflake upgrade order.",
+      "summary": "Current V2.2.61+ Event strategy: Wave 50/100 rewards, Corruption persistence, low-budget Gem Bars, OB60 Gift Hold (20x value), and Snowflake upgrade order.",
       "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Events_Guide",
       "sections": [
         {
@@ -1323,6 +1379,14 @@ window.IOM_DATA = {
             "Avoid Boons (Run 1): Miner's Grit, Bellow's Charm, Deep Veins, Titan's Grip. Leave Refinery traps (Bauble, Milk & Cookies, Gingerbread) at Lv 1.",
             "Training: Pick Juggernaut (+80 HP) over Golden Touch unless >28M coins; in Corrupted mode pick Executioner over Berserker (0.4s attack cap). Best stats: Dodge (Footwork/Quick Step), Max HP, Regen, Lower Enemy Crit/Dmg. Avoid Miner's Grit, Family Business, Bauble Knuckles.",
             "Snowflakes order: Golden Chance x4 → Golden Multi x1 → alternate to 8/5 → add Rainbow Chance to 11/8/3 → add Rainbow Multi to 11/8/5/2 (optional 15/10/10/7)."
+          ]
+        },
+        {
+          "heading": "OB60 Gift Hold Rule",
+          "obeliskNote": "Pre-OB60 → OB60+",
+          "bullets": [
+            "Hold all Gifts until OB60: Gifts become 20x better at OB60, making early openings a major long-term loss.",
+            "Bank Gifts earned from Wave 100 Corruption refunds, redemption codes (e.g., WTHREEPTWO 30x, ANOTHERWORLDMAKEITSTOP 40x), and seasonal events until you cross OB60."
           ]
         }
       ]
@@ -1431,6 +1495,125 @@ window.IOM_DATA = {
           "bullets": [
             "Turn on Minnie DLC in Let's Go Fishing and switch gem spend to Token Multiplier enhancements (+5% per level, base 10 tokens/notice).",
             "Always turn in as many Notices as possible BEFORE buying Token Multiplier upgrades: 50 notices before 1st level = 500 + 50 stimulus = 550 tokens (vs 505 if bought before turning in)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcanist-guide",
+      "title": "Arcanist Guide (OB70+ — Spells, Mana & Floors 121–132)",
+      "category": "Core",
+      "summary": "OB70+ Arcanist unlock requirements (Bear Infernal, BH18/19, DC13+DC16, Rhino pet), spell priorities including Blue Giant (SS[21]), mana regen/capacity upgrades, and cast rotation.",
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+      "sections": [
+        {
+          "heading": "Unlock & Floors 121–132 Requirements",
+          "obeliskNote": "OB70+",
+          "bullets": [
+            "OB70 unlocks Arcanist (Floors 121–132), Minotaur Suit, and Improved Gift Loot.",
+            "Bear Drone Infernal Card is mandatory before entering Arcanist (ideally collect all Drone Infernal cards first).",
+            "Black Hole milestones: reach BH18 (Hyperion Idol) and BH19 (first Arcanist Black Hole upgrade).",
+            "Complete DC13 + DC16 and unlock Rhino Pet (max Butterfly via +5 Dwarf levels from DC13, or +5 Butterfly from WQ19)."
+          ]
+        },
+        {
+          "heading": "Spells Catalog & Blue Giant",
+          "obeliskNote": "OB70+ / SS[21]",
+          "bullets": [
+            "Blue Giant (Super Star upgrade SS[21] — Unlock Spell: Blue Giant) is the headline late-endgame Arcanist spell; treat it as the top spell unlock target once SS progression reaches it.",
+            "Pair high-value burst/multiplier spells with active drone and floor buff windows rather than firing them blindly on cooldown.",
+            "Keep low-impact filler casts off auto-spam when they starve mana needed for priority burst spells."
+          ]
+        },
+        {
+          "heading": "Mana Regen, Capacity & Cast Rotation",
+          "obeliskNote": "OB70+ / SS[20]",
+          "bullets": [
+            "Upgrade Arcanist Mana Regen (SS[20]) and mana capacity early — higher regen directly increases how often you can trigger priority spell windows.",
+            "Recommended cast rotation: (1) pool mana near cap while buffs/drones build, (2) activate active drone/floor/crit windows, (3) dump priority spells starting with Blue Giant (when unlocked), (4) rebuild mana between burst cycles.",
+            "Avoid overspending mana on weak sustain casts right before a burst window or bonus floor spawns."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drone-coal-guide",
+      "title": "Drone & Coal Upgrades Guide (Post-Dio-5 & Generator Milestones)",
+      "category": "Drones",
+      "summary": "Exact Post-Dio-5 Drone tab upgrade priority order and Fuel Generator gem milestones from Lv 16 through Lv 30.",
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+      "sections": [
+        {
+          "heading": "Post-Dio-5 Drone Tab Priority",
+          "obeliskNote": "OB42–65+",
+          "bullets": [
+            "Strict upgrade order after reaching Dionysus Idol Lv 5: Coal Production > Drone Suit Upgrade Cap > Fuel Duration > Fuel Save Chance.",
+            "Buy Coal Capacity only as needed so coal does not cap out during offline or overnight sessions.",
+            "Coal Production speeds up every downstream Drone and Fuel Generator milestone, while Drone Suit Upgrade Cap unlocks higher suit ceilings."
+          ]
+        },
+        {
+          "heading": "Fuel Generator Milestones",
+          "obeliskNote": "Lv 16 → 20 → 22–30",
+          "bullets": [
+            "Generator Lv 16: Mid-World 3 sustain milestone — stabilizes early coal income while completing W3 transition tasks.",
+            "Generator Lv 20: Late-World 3 parallel milestone — finish alongside W3 Stargazing (Orion/Hercules/Phoenix) and Archaeology upgrades.",
+            "Generator Lv 22 → 30 (OB60–65): Costs 1,231,615 gems total (22→24: 62,555; 24→28: 458,945; 29: 284,045; 30: 426,070).",
+            "Keep D2T2 (Dune's Eelworm) Elixir active during the Gen 22→30 push for 3x coal generation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "black-hole-guide",
+      "title": "Black Hole Guide (OB60+ Level Milestones)",
+      "category": "Stargazing",
+      "summary": "Unlock path and level-by-level milestone tracker for the Black Hole from BH7 through BH19.",
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+      "sections": [
+        {
+          "heading": "Unlock & Early Milestones (BH1–BH12)",
+          "obeliskNote": "OB60+",
+          "bullets": [
+            "Unlock Black Hole via Super Star upgrade SS[12] (Unlock the Black Hole) at OB60+ alongside Infernal Stars (typically between the 8th Gilded and 3rd Plat W3 Statue) + Lootfrogs.",
+            "BH7: +5 Orion & Draco star levels — first major star ceiling boost.",
+            "BH12: Mr. Nibbles Cap +2 — primary breakpoint to clear the 308/310 Butterfly Pet wall (alternative: Storm Serpent D9T1)."
+          ]
+        },
+        {
+          "heading": "Mid-to-Late Milestones (BH14–BH19)",
+          "obeliskNote": "OB64–70+",
+          "bullets": [
+            "BH14: Recommended level before entering World 4 Monument (-80% game speed debuff).",
+            "BH15: +40 Scorpio star levels — major late-W3 / early-W4 star jump.",
+            "BH18: Hyperion Idol (idol index 30) — key OB70 Arcanist readiness requirement.",
+            "BH19: First Arcanist Black Hole upgrade — unlocks the initial BH bonus tailored for OB70+ Arcanist runs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "divine-relic-reroll-guide",
+      "title": "Divine Relic Reroll Guide (Chests & Post-10 Priorities)",
+      "category": "Gems",
+      "summary": "Base Divine odds (1/25,000), chest readiness thresholds (100k–200k+), target reroll rate (1/12k–15k), and post-10 Divine stat priorities.",
+      "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+      "sections": [
+        {
+          "heading": "Base Odds & Reroll Target",
+          "obeliskNote": "OB60+",
+          "bullets": [
+            "Base Divine Relic drop rate is 1/25,000 per Relic Chest.",
+            "Do not reroll early on small stashes — bank 100,000–200,000+ Relic Chests before chasing a reroll.",
+            "Target an effective rate of 1/12,000–1/15,000 during reroll sessions (double-check exact expected costs in the Ultimate Gem Calculator)."
+          ]
+        },
+        {
+          "heading": "Post-10 Divine Priorities & Trap",
+          "obeliskNote": "10+ Divines",
+          "bullets": [
+            "After hitting 10+ Divines, prioritize capping: (1) Supernova Multipliers (stars), (2) Rainbow Floor Multi +20% (ore/bar farming), and (3) Fishing Ticks (faster fishing progression).",
+            "Trap to avoid: keep Rainbow Floor Chance +1% as low as possible unless specifically grinding bars — over-rolling it wastes Divine rolls that belong on higher-value multipliers."
           ]
         }
       ]

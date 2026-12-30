@@ -14717,5 +14717,264 @@ window.IOM_ADVISOR_CATALOG = {
         "gildTier": "high"
       }
     ]
+  },
+  "arcanistCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "unlockObelisk": 70,
+    "floorRange": [
+      121,
+      132
+    ],
+    "requirements": [
+      {
+        "id": "bear-infernal",
+        "label": "Bear Drone Infernal Card (mandatory; ideally all Drone Infernals)",
+        "required": true
+      },
+      {
+        "id": "bh-18",
+        "label": "Black Hole Lv 18 (Hyperion Idol)",
+        "required": true,
+        "blackHoleLevel": 18
+      },
+      {
+        "id": "bh-19",
+        "label": "Black Hole Lv 19 (first Arcanist BH upgrade)",
+        "required": true,
+        "blackHoleLevel": 19
+      },
+      {
+        "id": "dc-13-16",
+        "label": "DC13 + DC16 completed (+5 Dwarf or +5 Butterfly from WQ19)",
+        "required": true
+      },
+      {
+        "id": "rhino-pet",
+        "label": "Rhino Pet unlocked (pet index 15)",
+        "required": true,
+        "petIndex": 15
+      }
+    ],
+    "manaPriorities": [
+      {
+        "id": "arcanist-mana-regen",
+        "label": "Arcanist Mana Regen",
+        "superStarIndex": 20,
+        "priority": "critical"
+      },
+      {
+        "id": "mana-capacity",
+        "label": "Mana Capacity upgrades",
+        "priority": "high"
+      }
+    ],
+    "spells": [
+      {
+        "id": "blue-giant",
+        "name": "Blue Giant",
+        "superStarIndex": 21,
+        "priority": "critical",
+        "role": "Headline late-endgame burst spell; pair with active buff/drone windows."
+      },
+      {
+        "id": "burst-multipliers",
+        "name": "High-value burst / multiplier spells",
+        "priority": "high",
+        "role": "Cast after mana pool fills during active combo windows."
+      },
+      {
+        "id": "filler-casts",
+        "name": "Low-impact filler casts",
+        "priority": "low",
+        "role": "Avoid spamming if they starve mana for Blue Giant / burst windows."
+      }
+    ],
+    "castRotation": [
+      "Pool mana near cap while passive buffs and drones spin up.",
+      "Trigger active drone, floor, and crit combo windows.",
+      "Cast priority burst spells starting with Blue Giant (SS[21]) once unlocked.",
+      "Rebuild mana during cooldowns or offline time instead of draining on filler casts."
+    ]
+  },
+  "droneCoalCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "postDio5Priority": [
+      {
+        "rank": 1,
+        "id": "coal-production",
+        "name": "Coal Production",
+        "note": "Top priority after Dionysus Idol Lv 5; speeds every downstream drone/generator goal."
+      },
+      {
+        "rank": 2,
+        "id": "drone-suit-upgrade-cap",
+        "name": "Drone Suit Upgrade Cap",
+        "note": "Unlocks higher suit upgrade ceilings."
+      },
+      {
+        "rank": 3,
+        "id": "fuel-duration",
+        "name": "Fuel Duration",
+        "note": "Extends active fuel uptime per run."
+      },
+      {
+        "rank": 4,
+        "id": "fuel-save-chance",
+        "name": "Fuel Save Chance",
+        "note": "Reduces effective fuel burn rate."
+      },
+      {
+        "rank": 5,
+        "id": "coal-capacity",
+        "name": "Coal Capacity (as needed)",
+        "note": "Only level as needed to prevent overnight/offline capping."
+      }
+    ],
+    "generatorMilestones": [
+      {
+        "level": 16,
+        "phase": "Mid-W3 (OB42-59)",
+        "gemCost": null,
+        "note": "Stabilizes mid-W3 coal income."
+      },
+      {
+        "level": 20,
+        "phase": "Late-W3 (OB42-59)",
+        "gemCost": null,
+        "note": "Parallel goal with W3 Stargazing and Arch completion."
+      },
+      {
+        "level": 24,
+        "phase": "OB60-65",
+        "gemCost": 62555,
+        "note": "Lv 22→24 segment (62,555 gems)."
+      },
+      {
+        "level": 28,
+        "phase": "OB60-65",
+        "gemCost": 458945,
+        "note": "Lv 24→28 segment (458,945 gems)."
+      },
+      {
+        "level": 29,
+        "phase": "OB60-65",
+        "gemCost": 284045,
+        "note": "Lv 29 single level (284,045 gems)."
+      },
+      {
+        "level": 30,
+        "phase": "OB60-65",
+        "gemCost": 426070,
+        "note": "Lv 30 single level (426,070 gems); Lv 22→30 total = 1,231,615 gems. Keep D2T2 Elixir active for 3x coal gen."
+      }
+    ],
+    "gen22To30TotalGems": 1231615
+  },
+  "blackHoleCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "unlockObelisk": 60,
+    "unlockSuperStarIndex": 12,
+    "milestones": [
+      {
+        "level": 7,
+        "reward": "+5 Orion / Draco",
+        "note": "First major star ceiling boost.",
+        "stars": [
+          "orion",
+          "draco"
+        ]
+      },
+      {
+        "level": 12,
+        "reward": "Mr. Nibbles Cap +2",
+        "note": "Breaks the 308/310 Butterfly Pet wall (alt: Storm Serpent D9T1)."
+      },
+      {
+        "level": 14,
+        "reward": "W4 Monument Recommended",
+        "note": "Recommended BH level before World 4 Monument (OB64)."
+      },
+      {
+        "level": 15,
+        "reward": "+40 Scorpio",
+        "note": "Large Scorpio star level jump.",
+        "stars": [
+          "scorpio"
+        ]
+      },
+      {
+        "level": 18,
+        "reward": "Hyperion Idol",
+        "note": "Unlocks/prepares Hyperion Idol (idol index 30) for OB70.",
+        "idolIndex": 30
+      },
+      {
+        "level": 19,
+        "reward": "First Arcanist BH Upgrade",
+        "note": "First Arcanist-specific Black Hole upgrade (OB70+)."
+      }
+    ]
+  },
+  "divineRelicsCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "baseRateLabel": "1/25,000",
+    "baseRateDenominator": 25000,
+    "targetRateLabel": "1/12,000–15,000",
+    "targetRateRange": [
+      12000,
+      15000
+    ],
+    "recommendedChestsMin": 100000,
+    "recommendedChestsComfort": 200000,
+    "post10Priorities": [
+      {
+        "rank": 1,
+        "name": "Supernova Multipliers",
+        "priority": "critical",
+        "note": "Top post-10 Divine target for star scaling."
+      },
+      {
+        "rank": 2,
+        "name": "Rainbow Floor Multi +20%",
+        "priority": "high",
+        "note": "Strong ore/bar farming multiplier."
+      },
+      {
+        "rank": 3,
+        "name": "Fishing Ticks",
+        "priority": "high",
+        "note": "Accelerates fishing progression."
+      }
+    ],
+    "avoid": [
+      {
+        "name": "Rainbow Floor Chance +1%",
+        "note": "Keep as low as possible unless specifically grinding bars."
+      }
+    ]
+  },
+  "eventsGiftsCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Events_Guide",
+    "reworkVersion": "V2.2.61",
+    "giftHoldObelisk": 60,
+    "giftHoldMultiplier": 20,
+    "giftHoldNote": "Gifts become 20x better at OB60 — hold them until OB60 whenever possible.",
+    "waveMilestones": [
+      {
+        "wave": 50,
+        "reward": "Miner + Lootbug Skins"
+      },
+      {
+        "wave": 100,
+        "reward": "Bag Skin + Corruption prestige (refunds 1,350 gems + Gifts)"
+      }
+    ],
+    "lowBudgetGems": {
+      "coinIncome": 495,
+      "fiveBoons": 1500,
+      "total": 1995,
+      "note": "Skip Auto-Refining on Run 1 (mandatory on Corrupted Run). First-run max = 1,333 Gem Bars (19,995 gems)."
+    },
+    "snowflakeOrder": "Golden Chance x4 → Golden Multi x1 → alternate to 8/5 → Rainbow Chance to 11/8/3 → Rainbow Multi to 11/8/5/2 (optional 15/10/10/7)."
   }
 };

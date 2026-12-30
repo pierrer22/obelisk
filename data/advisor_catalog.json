@@ -439,7 +439,7 @@
       "title": "Redeem Active Starter Codes (Gems, SP, Relic Chests & Gifts)",
       "costGems": 0,
       "costDisplay": "Free (Starter Codes)",
-      "reason": "Menu \u2192 Options \u2192 Enter Code. Redeem KOSH, KOSHROUNDTWO, OSRS, TWENTYGIFTSPLS, TELLACONCODE, STICKERPACK (+ Cloud Save codes in the Redeemable Codes drawer below). Gifts scale with OB level (OB 30: 5x Arch Frags; OB 37: Sushi + 5x Fishing Ticks).",
+      "reason": "Menu → Options → Enter Code. Redeem KOSH, KOSHROUNDTWO, OSRS, TWENTYGIFTSPLS, TELLACONCODE, STICKERPACK (+ Cloud Save codes in the Redeemable Codes drawer below). Gifts scale with OB level (OB 30: 5x Arch Frags; OB 37: Sushi + 5x Fishing Ticks).",
       "check": {
         "type": "manual",
         "index": null,
@@ -472,7 +472,7 @@
       "tier": "Tier 1 (OB 0-17)",
       "minObelisk": 0,
       "maxObelisk": 17,
-      "title": "Pickaxe Damage \u2192 Level 10",
+      "title": "Pickaxe Damage → Level 10",
       "costGems": 2000,
       "costDisplay": "2,000 Gems",
       "category": "Gem Upgrade",
@@ -783,9 +783,9 @@
       "maxObelisk": 29,
       "title": "Unlock Stone Veins ASAP",
       "costGems": 0,
-      "costDisplay": "\u2014",
+      "costDisplay": "—",
       "category": "Construct",
-      "reason": "Alternate Statue \u2192 Vein \u2192 Statue; buy 2x Vein Spawn Rate if vein-bottlenecked.",
+      "reason": "Alternate Statue → Vein → Statue; buy 2x Vein Spawn Rate if vein-bottlenecked.",
       "check": {
         "type": "vein_researched_gte",
         "index": null,
@@ -858,7 +858,7 @@
       "maxObelisk": 36,
       "title": "Gild Bar & Ore cards for Statue/Challenge goals",
       "costGems": 0,
-      "costDisplay": "\u2014",
+      "costDisplay": "—",
       "category": "Cards",
       "reason": "15 bar & ore cards required later (Extreme Challenge 5).",
       "check": {
@@ -1041,7 +1041,7 @@
       "costGems": 7800,
       "costDisplay": "7,800 Gems",
       "category": "Gem Upgrade",
-      "reason": "Save Chests until x13 \u2014 requires Minos Lv 5 from Archaeology.",
+      "reason": "Save Chests until x13 — requires Minos Lv 5 from Archaeology.",
       "check": {
         "type": "gem_upgrade_gte",
         "index": 4,
@@ -1077,7 +1077,7 @@
       "costGems": 5000,
       "costDisplay": "5,000 Gems",
       "category": "Skill",
-      "reason": "Unlocks Polychrome Cards (2x \u2192 4x multipliers).",
+      "reason": "Unlocks Polychrome Cards (2x → 4x multipliers).",
       "check": {
         "type": "skill_owned",
         "index": 39,
@@ -1147,7 +1147,7 @@
       "maxObelisk": 36,
       "title": "Execute Plat Strat (All 9 W1 Statues)",
       "costGems": 32500,
-      "costDisplay": "31,500\u201332,500 Gems",
+      "costDisplay": "31,500–32,500 Gems",
       "category": "Construct",
       "reason": "Platinize all 9 W1 Statues per Platinize Statues Guide.",
       "check": {
@@ -1186,7 +1186,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Void Portal Multiplier 1.05x \u2192 1.10x Gilded \u2192 1.20x Polychrome.",
+      "reason": "Void Portal Multiplier 1.05x → 1.10x Gilded → 1.20x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1204,7 +1204,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Golden Floor Multiplier 1.06x \u2192 1.12x Gilded \u2192 1.24x Polychrome.",
+      "reason": "Golden Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1222,7 +1222,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Rainbow Floor Multiplier 1.06x \u2192 1.12x Gilded \u2192 1.24x Polychrome.",
+      "reason": "Rainbow Floor Multiplier 1.06x → 1.12x Gilded → 1.24x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1240,7 +1240,7 @@
       "costGems": 1350,
       "costDisplay": "1,350 Gems",
       "category": "Cards",
-      "reason": "Golden Floor Multi +1x \u2192 +2x Gilded \u2192 +4x Polychrome.",
+      "reason": "Golden Floor Multi +1x → +2x Gilded → +4x Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1258,7 +1258,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Bar Craft Cost -3% \u2192 -6% Gilded \u2192 -10% Polychrome.",
+      "reason": "Bar Craft Cost -3% → -6% Gilded → -10% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1276,7 +1276,7 @@
       "costGems": 2100,
       "costDisplay": "2,100 Gems",
       "category": "Cards",
-      "reason": "Rainbow Floor Multiplier +10% \u2192 +20% Gilded \u2192 +30% Polychrome.",
+      "reason": "Rainbow Floor Multiplier +10% → +20% Gilded → +30% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1316,7 +1316,7 @@
       "tier": "Pre/Post Plat Cleanup (OB 35-42)",
       "minObelisk": 35,
       "maxObelisk": 42,
-      "title": "Buy Penguin Quest (Count Waddle \u2014 Optional)",
+      "title": "Buy Penguin Quest (Count Waddle — Optional)",
       "costGems": 3500,
       "costDisplay": "3,500 Gems",
       "category": "Pets",
@@ -1427,7 +1427,7 @@
       "costGems": 1650,
       "costDisplay": "1,650 Gems",
       "category": "Cards",
-      "reason": "Triple Lootbug Chance +5% \u2192 +10% Gilded \u2192 +15% Polychrome.",
+      "reason": "Triple Lootbug Chance +5% → +10% Gilded → +15% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1446,7 +1446,7 @@
       "costGems": 1050,
       "costDisplay": "1,050 Gems",
       "category": "Cards",
-      "reason": "Lootbug Spawn Rate +5% \u2192 +10% Gilded \u2192 +15% Polychrome.",
+      "reason": "Lootbug Spawn Rate +5% → +10% Gilded → +15% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1465,7 +1465,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Lootbug Loot Multiplier +10% \u2192 +20% Gilded \u2192 +30% Polychrome.",
+      "reason": "Lootbug Loot Multiplier +10% → +20% Gilded → +30% Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1504,7 +1504,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Freebie Gems +1 \u2192 +2 Gilded \u2192 +4 Polychrome.",
+      "reason": "Freebie Gems +1 → +2 Gilded → +4 Polychrome.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1523,7 +1523,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Freebie Bonus Relic Chance +1% \u2192 +2% Gilded \u2192 +4% Polychrome (very easy Polychrome).",
+      "reason": "Freebie Bonus Relic Chance +1% → +2% Gilded → +4% Polychrome (very easy Polychrome).",
       "check": {
         "type": "manual",
         "index": null,
@@ -1542,7 +1542,7 @@
       "costGems": 1500,
       "costDisplay": "1,500 Gems",
       "category": "Cards",
-      "reason": "Freebie Timer -2s \u2192 -4s Gilded \u2192 -6s Polychrome (very easy Polychrome).",
+      "reason": "Freebie Timer -2s → -4s Gilded → -6s Polychrome (very easy Polychrome).",
       "check": {
         "type": "manual",
         "index": null,
@@ -1599,7 +1599,7 @@
       "costGems": 7500,
       "costDisplay": "7,500 Gems + Veins",
       "category": "Construct",
-      "reason": "OB 42+ Quick W3 Dip: build W3 Monument (7,500 Gems + 750k Valley/Jungle/Volcano Veins), grab Orion Star, then resume remaining OB 37\u201342 steps.",
+      "reason": "OB 42+ Quick W3 Dip: build W3 Monument (7,500 Gems + 750k Valley/Jungle/Volcano Veins), grab Orion Star, then resume remaining OB 37–42 steps.",
       "check": {
         "type": "world_gte",
         "index": null,
@@ -1636,7 +1636,7 @@
       "tier": "Quick W3 Dip (OB 42+)",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "Quick W3 Dip: Veins to Jurassic (63,663) \u2192 Telescope Lv 14 \u2192 Orion Star",
+      "title": "Quick W3 Dip: Veins to Jurassic (63,663) → Telescope Lv 14 → Orion Star",
       "costGems": 3500,
       "costDisplay": "3,500 Gems",
       "category": "Stargazing",
@@ -1734,7 +1734,7 @@
       "costGems": 0,
       "costDisplay": "Banked Seconds (Arch)",
       "category": "Archaeology",
-      "reason": "Follow 🗿ob42-50: Block Bonker \u2192 Card Gilds \u2192 Axolotl quest \u2192 Gem Upgrades \u2192 Avada. Once Frag Gain is maxed, pause further arch gem upgrades and spend banked seconds to rush Dio 5. If not yet Lv 50, spend seconds to hit Lv 50 and put epic frags into epic upgrades along the way. Drone tab priority while/after Dio 5: Coal Production > Drone Suit Upgrade Cap > Fuel Duration > Fuel Save Chance (+ Coal Cap as needed). Stop using banked seconds after Dio 5.",
+      "reason": "Follow 🗿ob42-50: Block Bonker → Card Gilds → Axolotl quest → Gem Upgrades → Avada. Once Frag Gain is maxed, pause further arch gem upgrades and spend banked seconds to rush Dio 5. If not yet Lv 50, spend seconds to hit Lv 50 and put epic frags into epic upgrades along the way. Drone tab priority while/after Dio 5: Coal Production > Drone Suit Upgrade Cap > Fuel Duration > Fuel Save Chance (+ Coal Cap as needed). Stop using banked seconds after Dio 5.",
       "check": {
         "type": "idol_gte",
         "index": 12,
@@ -1749,11 +1749,11 @@
       "tier": "OB 42+ Archaeology Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "4. Finish Arch Gem Upgrades: Frag Gain FIRST \u2192 (Pause for Dio 5) \u2192 Stamina \u2192 XP",
+      "title": "4. Finish Arch Gem Upgrades: Frag Gain FIRST → (Pause for Dio 5) → Stamina → XP",
       "costGems": 78327,
       "costDisplay": "~78,327 Gems",
       "category": "Archaeology",
-      "reason": "Max Fragment Gain (20,790) FIRST, then pause arch gem upgrades & use banked seconds to rush Dio 5 (with Lv 50 condition). After Step 3 (Gilding All Cards), resume 🗿ob42-50: finish remaining Arch Gem Upgrades (Stamina 39,320 \u2192 XP 18,217), max Dio 5 coal upgrades (except coal capacity & drone exp), then spend remaining banked seconds.",
+      "reason": "Max Fragment Gain (20,790) FIRST, then pause arch gem upgrades & use banked seconds to rush Dio 5 (with Lv 50 condition). After Step 3 (Gilding All Cards), resume 🗿ob42-50: finish remaining Arch Gem Upgrades (Stamina 39,320 → XP 18,217), max Dio 5 coal upgrades (except coal capacity & drone exp), then spend remaining banked seconds.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1785,11 +1785,11 @@
       "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "5. Fishing: 25\u201350k Gems \u2192 Lootbug Fishing Ticks (Disable Minnie's DLC)",
+      "title": "5. Fishing: 25–50k Gems → Lootbug Fishing Ticks (Disable Minnie's DLC)",
       "costGems": 40000,
-      "costDisplay": "25,000\u201350,000 Gems",
+      "costDisplay": "25,000–50,000 Gems",
       "category": "Fishing",
-      "reason": "Follow Let's Go Fishing spreadsheet for enhancements. At 25\u201350k gems invested, start buying fishing ticks from lootbugs. Disable Minnie's DLC so gems focus on docks/fish gain, not notices. Once you reach 999% on D1 Guppy, polychrome the Guppy card for the Poseidon idol.",
+      "reason": "Follow Let's Go Fishing spreadsheet for enhancements. At 25–50k gems invested, start buying fishing ticks from lootbugs. Disable Minnie's DLC so gems focus on docks/fish gain, not notices. Once you reach 999% on D1 Guppy, polychrome the Guppy card for the Poseidon idol.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1803,11 +1803,11 @@
       "tier": "OB 42+ Fishing Subsection",
       "minObelisk": 42,
       "maxObelisk": 59,
-      "title": "5. ~200k Fishing Gems \u2192 Token Multiplier (5\u20139 Lvls if short) \u2192 W3 Debuff Notice",
+      "title": "5. ~200k Fishing Gems → Token Multiplier (5–9 Lvls if short) → W3 Debuff Notice",
       "costGems": 200000,
       "costDisplay": "~200,000+ Gems",
       "category": "Fishing",
-      "reason": "Invest gems in Fishing until ~200k invested (Minnie's DLC OFF), then go for the W3 Debuff removal notice. If hitting a 3 D6 fish requirement and missing tokens, buy Token Multiplier enhancement until affordable (5\u20139 levels). You can optionally do 1\u20133 W3 statues here.",
+      "reason": "Invest gems in Fishing until ~200k invested (Minnie's DLC OFF), then go for the W3 Debuff removal notice. If hitting a 3 D6 fish requirement and missing tokens, buy Token Multiplier enhancement until affordable (5–9 levels). You can optionally do 1–3 W3 statues here.",
       "check": {
         "type": "fishing_notice_gte",
         "index": 14,
@@ -1861,7 +1861,7 @@
       "costGems": 290000,
       "costDisplay": "290,000 Gems",
       "category": "Fishing",
-      "reason": "Order: D1T1 \u2192 D2T1 \u2192 Gild D2 Leg Card \u2192 Gild D1 Leg Card \u2192 D1T2.",
+      "reason": "Order: D1T1 → D2T1 → Gild D2 Leg Card → Gild D1 Leg Card → D1T2.",
       "check": {
         "type": "manual",
         "index": null,
@@ -1877,7 +1877,7 @@
       "maxObelisk": 65,
       "title": "W3 Statue Gilds & 2-4 Statue Plats",
       "costGems": 382500,
-      "costDisplay": "295,000\u2013470,000 Gems",
+      "costDisplay": "295,000–470,000 Gems",
       "category": "Construct",
       "reason": "Should have Dino Lv 10 by now (Plats 3-4 harder for F2P).",
       "check": {
@@ -1895,7 +1895,7 @@
       "maxObelisk": 65,
       "title": "Tributes Phase 2 (D2T2 & D5T1)",
       "costGems": 225000,
-      "costDisplay": "150,000\u2013300,000 Gems",
+      "costDisplay": "150,000–300,000 Gems",
       "category": "Fishing",
       "reason": "D2T2 (Elixir crits), then D5T1 if caught. Should have Mr. Nibbles unlocked.",
       "check": {
@@ -1913,7 +1913,7 @@
       "maxObelisk": 65,
       "title": "Fishing Enhance Upgrades (~2M total)",
       "costGems": 1050000,
-      "costDisplay": "900,000\u20131,200,000 Gems",
+      "costDisplay": "900,000–1,200,000 Gems",
       "category": "Fishing",
       "reason": "Aim for ~2M total gems invested in fishing before Cthulhu.",
       "check": {
@@ -1949,7 +1949,7 @@
       "maxObelisk": 65,
       "title": "Gild remaining Legendary Fish Cards",
       "costGems": 0,
-      "costDisplay": "\u2014",
+      "costDisplay": "—",
       "category": "Cards",
       "reason": "Gild all before entering Tier 2 Fishing (~OB 62).",
       "check": {
@@ -3155,7 +3155,7 @@
       {
         "id": "leprechauns-legacy",
         "targetLevel": 1,
-        "note": "OB37\u201342 Gem Sprint: 1.10x All Star, Vein Income, Golden Floor & Bomb Recharge."
+        "note": "OB37–42 Gem Sprint: 1.10x All Star, Vein Income, Golden Floor & Bomb Recharge."
       },
       {
         "id": "block-bonker",
@@ -3170,12 +3170,12 @@
       {
         "id": "with-this-fish-i-summon-two-more-fish",
         "targetLevel": 3,
-        "note": "Fishing Step 2: Max Lv 1\u20133."
+        "note": "Fishing Step 2: Max Lv 1–3."
       },
       {
         "id": "lets-pick-up-the-pace",
         "targetLevel": 3,
-        "note": "Fishing Step 3: Finish Lv 2\u20133."
+        "note": "Fishing Step 3: Finish Lv 2–3."
       },
       {
         "id": "fishing-with-friends",
@@ -3190,17 +3190,17 @@
       {
         "id": "fishing-with-friends",
         "targetLevel": 3,
-        "note": "Fishing Step 6: Finish Lv 2\u20133."
+        "note": "Fishing Step 6: Finish Lv 2–3."
       },
       {
         "id": "motley-school",
         "targetLevel": 2,
-        "note": "Fishing Step 7: Unlock Lv 1\u20132 (~200k gems \u2192 Notice Stimulus \u2192 Remove W3 Debuff \u2192 T1 Docks)."
+        "note": "Fishing Step 7: Unlock Lv 1–2 (~200k gems → Notice Stimulus → Remove W3 Debuff → T1 Docks)."
       },
       {
         "id": "friendship-ended-with-tier-1-items",
         "targetLevel": 3,
-        "note": "Fishing Step 8: Finish Lv 2\u20133 after T1 Docks."
+        "note": "Fishing Step 8: Finish Lv 2–3 after T1 Docks."
       },
       {
         "id": "motley-school",
@@ -3210,7 +3210,7 @@
       {
         "id": "completionist-gatekeeper",
         "targetLevel": 3,
-        "note": "Fishing Step 10: Max Lv 1\u20133."
+        "note": "Fishing Step 10: Max Lv 1–3."
       },
       {
         "id": "flaming-veins",
@@ -3235,7 +3235,7 @@
       {
         "id": "avada-keda",
         "targetLevel": 1,
-        "note": "Optional later: skip during Lv55\u201360 Arch push to save SP for Fishing."
+        "note": "Optional later: skip during Lv55–60 Arch push to save SP for Fishing."
       }
     ]
   },
@@ -6547,7 +6547,7 @@
           "xp"
         ],
         "goalLabel": "Frag & XP Farm",
-        "stageRange": "Arch Lv 35\u201399",
+        "stageRange": "Arch Lv 35–99",
         "name": "Luck Setup (Frag & XP Farm)",
         "defaultForPhase": [
           "early_fragments",
@@ -6558,56 +6558,56 @@
           "Max Luck (25)",
           "Rest Strength"
         ],
-        "tip": "Highest fragments & XP/sec. Skip Agility when farming \u2014 longer runs reduce frags/sec."
+        "tip": "Highest fragments & XP/sec. Skip Agility when farming — longer runs reduce frags/sec."
       },
       {
         "id": "a0-agility-push",
         "ascension": 0,
         "goal": "push",
         "goalLabel": "Stage Push",
-        "stageRange": "Arch Lv 35\u201349",
+        "stageRange": "Arch Lv 35–49",
         "name": "Agility Setup (Early Stage Push)",
         "featured": true,
         "stats": [
           "Strength -> Next Dirt/Block Breakpoint (not 0 Str)",
           "Rest Agility"
         ],
-        "tip": "Don't leave Strength at 0 even once T1 Dirt (90\u2013100 HP) is 1-hit at base damage: put a few points into Strength to hit the next hits-to-kill breakpoint on T2 Dirt (270\u2013300 HP for 1-hit / 135\u2013150 for 2-hit) or T3 Dirt (810\u2013900 HP: 405\u2013450 for 2-hit / 270\u2013300 for 3-hit) and Common blocks \u2014 saving 1 Stamina per block pushes further than putting those points in Agility. Respec back to Luck Setup after pushing."
+        "tip": "Don't leave Strength at 0 even once T1 Dirt (90–100 HP) is 1-hit at base damage: put a few points into Strength to hit the next hits-to-kill breakpoint on T2 Dirt (270–300 HP for 1-hit / 135–150 for 2-hit) or T3 Dirt (810–900 HP: 405–450 for 2-hit / 270–300 for 3-hit) and Common blocks — saving 1 Stamina per block pushes further than putting those points in Agility. Respec back to Luck Setup after pushing."
       },
       {
         "id": "a0-start",
         "ascension": 0,
         "goal": "start",
         "goalLabel": "Early Start",
-        "stageRange": "Arch Lv 1\u201325",
+        "stageRange": "Arch Lv 1–25",
         "name": "Early Start (1-Hit Dirt)",
         "featured": false,
         "stats": [
           "Strength -> 90 Dmg",
           "Rest Agility"
         ],
-        "tip": "Hit 90\u2013100 Damage to 1-shot Tier 1 Dirt blocks, then move Strength to the next T2 Dirt breakpoint (135\u2013150 for 2-hit / 270\u2013300 for 1-hit) rather than dropping Strength to 0, putting leftover points in Agility to push stages."
+        "tip": "Hit 90–100 Damage to 1-shot Tier 1 Dirt blocks, then move Strength to the next T2 Dirt breakpoint (135–150 for 2-hit / 270–300 for 1-hit) rather than dropping Strength to 0, putting leftover points in Agility to push stages."
       },
       {
         "id": "a0-early-mid",
         "ascension": 0,
         "goal": "start",
         "goalLabel": "Early-Mid",
-        "stageRange": "Arch Lv 25\u201335",
+        "stageRange": "Arch Lv 25–35",
         "name": "Early-Mid Luck Transition",
         "featured": false,
         "stats": [
           "Max Luck (25)",
           "50/50 Strength & Agility"
         ],
-        "tip": "Once you reach Lv 25+, max Luck first while keeping 90\u2013100 damage to 1-hit dirt."
+        "tip": "Once you reach Lv 25+, max Luck first while keeping 90–100 damage to 1-hit dirt."
       },
       {
         "id": "a0-mod-luck-push",
         "ascension": 0,
         "goal": "push",
         "goalLabel": "Stage Push",
-        "stageRange": "Arch Lv 50\u201359",
+        "stageRange": "Arch Lv 50–59",
         "name": "Modified Luck (Mid Stage Push)",
         "featured": false,
         "stats": [
@@ -6621,7 +6621,7 @@
         "ascension": 0,
         "goal": "push",
         "goalLabel": "Stage Push",
-        "stageRange": "Arch Lv 60\u201399",
+        "stageRange": "Arch Lv 60–99",
         "name": "Pure Luck/Str (High Stage Push)",
         "featured": false,
         "stats": [
@@ -6662,7 +6662,7 @@
           "Max Perception",
           "Rest Str or Divinity"
         ],
-        "tip": "Maximizes frags/sec (avoid Agility \u2014 shorter runs farm faster; hits Stage 100+ for Divine frags). Put leftovers in Intellect for extra XP."
+        "tip": "Maximizes frags/sec (avoid Agility — shorter runs farm faster; hits Stage 100+ for Divine frags). Put leftovers in Intellect for extra XP."
       },
       {
         "id": "a1-max-stage",
@@ -6701,7 +6701,7 @@
         "ascension": 1,
         "goal": "start",
         "goalLabel": "Early Start",
-        "stageRange": "A1 Lv 1\u201365+",
+        "stageRange": "A1 Lv 1–65+",
         "name": "A1 Starting Out -> Lv 65+",
         "featured": false,
         "stats": [
@@ -6720,7 +6720,7 @@
           "xp"
         ],
         "goalLabel": "Frag Farm",
-        "stageRange": "A2 Stage 100\u2013150",
+        "stageRange": "A2 Stage 100–150",
         "name": "A2 Corruption Frag Farm",
         "defaultForPhase": [
           "ascension_2"
@@ -6732,7 +6732,7 @@
           "Max Perception",
           "Str 30 / Divinity"
         ],
-        "tip": "Corruption trades -2% Max Stamina/lv for +6% Damage & +1% All Mod Multis \u2014 shorter, higher-mult runs boost frags/sec."
+        "tip": "Corruption trades -2% Max Stamina/lv for +6% Damage & +1% All Mod Multis — shorter, higher-mult runs boost frags/sec."
       },
       {
         "id": "a2-stage-push",
@@ -6748,7 +6748,7 @@
           "Max Corruption",
           "Rest Strength"
         ],
-        "tip": "Push toward Tier 4 blocks (Stages 81\u2013150+) for Divine & Mythic fragments; trim Corruption if stamina ends runs too early."
+        "tip": "Push toward Tier 4 blocks (Stages 81–150+) for Divine & Mythic fragments; trim Corruption if stamina ends runs too early."
       }
     ]
   },
@@ -7218,7 +7218,7 @@
         "dock": 5,
         "maxRank": 3,
         "priorityRank": 3,
-        "effect": "T1: All Dock Ticks Reqs -10%, Super Shiny Multi +3x. T2: Unlock +1 Mining Drone (4th Drone \u2014 top priority!)."
+        "effect": "T1: All Dock Ticks Reqs -10%, Super Shiny Multi +3x. T2: Unlock +1 Mining Drone (4th Drone — top priority!)."
       },
       {
         "index": 6,
@@ -10443,7 +10443,7 @@
         "costGrowth": 1.25,
         "milestone": true,
         "valueWeight": 5.0,
-        "reason": "Top Tier 1 Notice goal \u2014 permanently removes the World 3 -30% game speed penalty."
+        "reason": "Top Tier 1 Notice goal — permanently removes the World 3 -30% game speed penalty."
       },
       {
         "index": 15,
@@ -10513,7 +10513,7 @@
         "costGrowth": 1.25,
         "milestone": true,
         "valueWeight": 5.0,
-        "reason": "Top Tier 2 Notice milestone \u2014 unlocks Midas Drone Enhancement (+0.5% All Star Multi/grade)."
+        "reason": "Top Tier 2 Notice milestone — unlocks Midas Drone Enhancement (+0.5% All Star Multi/grade)."
       },
       {
         "index": 20,
@@ -10759,7 +10759,7 @@
       {
         "id": "duck-pet-skin",
         "name": "Duck Pet Skin (Not A Duck)",
-        "category": "Armor \u2022 Gem",
+        "category": "Armor • Gem",
         "type": "armor_red",
         "step": 0.1,
         "costGems": 1200,
@@ -10770,7 +10770,7 @@
       {
         "id": "challenge-obelisk-armor",
         "name": "Challenge: Obelisk Armor",
-        "category": "Armor \u2022 Challenge",
+        "category": "Armor • Challenge",
         "type": "armor_red",
         "step": 0.12,
         "estHours": 4,
@@ -14437,7 +14437,7 @@
         "minObelisk": 15,
         "minWorld": 1,
         "requiresLabel": "OB 15",
-        "howToObtain": "Enter code CODE in Options \u2192 Redeem Code",
+        "howToObtain": "Enter code CODE in Options → Redeem Code",
         "stdOdds": "Guaranteed",
         "polyOdds": "Guaranteed",
         "effectStandard": "Item Duration 1.01x",
@@ -14452,7 +14452,7 @@
         "minObelisk": 15,
         "minWorld": 1,
         "requiresLabel": "OB 15",
-        "howToObtain": "Credits \u2192 tap Alex character",
+        "howToObtain": "Credits → tap Alex character",
         "stdOdds": "1/169",
         "polyOdds": "1/69",
         "effectStandard": "Pickaxe Damage 1.10x",
@@ -14527,7 +14527,7 @@
         "minObelisk": 15,
         "minWorld": 1,
         "requiresLabel": "OB 15",
-        "howToObtain": "Cloud Zone (F31\u201336), tap Relic Chest meter",
+        "howToObtain": "Cloud Zone (F31–36), tap Relic Chest meter",
         "stdOdds": "1/100",
         "polyOdds": "1/35",
         "effectStandard": "10x Contract Chance +0.10%",
@@ -14572,7 +14572,7 @@
         "minObelisk": 15,
         "minWorld": 1,
         "requiresLabel": "OB 15",
-        "howToObtain": "Atomic Zone (F37\u201342), tap the hat",
+        "howToObtain": "Atomic Zone (F37–42), tap the hat",
         "stdOdds": "1/100",
         "polyOdds": "1/50",
         "effectStandard": "Prestige Point Gain 1.10x",
@@ -14602,7 +14602,7 @@
         "minObelisk": 23,
         "minWorld": 1,
         "requiresLabel": "OB 23 (Stargazing)",
-        "howToObtain": "Stargazing \u2192 info icon \u2192 tap transparent rainbow star (bottom-right)",
+        "howToObtain": "Stargazing → info icon → tap transparent rainbow star (bottom-right)",
         "stdOdds": "1/50",
         "polyOdds": "1/50",
         "effectStandard": "Pet Quest Req -1%",
@@ -14662,7 +14662,7 @@
         "minObelisk": 42,
         "minWorld": 3,
         "requiresLabel": "World 3",
-        "howToObtain": "Jurassic Zone (F73\u201378), tap the Bone",
+        "howToObtain": "Jurassic Zone (F73–78), tap the Bone",
         "stdOdds": "1/100",
         "polyOdds": "1/50",
         "effectStandard": "Bomb Damage 1.05x",
@@ -14677,7 +14677,7 @@
         "minObelisk": 42,
         "minWorld": 3,
         "requiresLabel": "World 3",
-        "howToObtain": "Construct \u2192 select Statue of Craftsmanship & leave open",
+        "howToObtain": "Construct → select Statue of Craftsmanship & leave open",
         "stdOdds": "1/200 / 5s",
         "polyOdds": "1/200 / 5s",
         "effectStandard": "Coal Capacity 1.04x",
@@ -14692,7 +14692,7 @@
         "minObelisk": 64,
         "minWorld": 4,
         "requiresLabel": "World 4",
-        "howToObtain": "Wonderland Zone (F103\u2013108), tap Bunny",
+        "howToObtain": "Wonderland Zone (F103–108), tap Bunny",
         "stdOdds": "1/250",
         "polyOdds": "1/100",
         "effectStandard": "Rainbow Floor Multi +3%",
@@ -14717,5 +14717,264 @@
         "gildTier": "high"
       }
     ]
+  },
+  "arcanistCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "unlockObelisk": 70,
+    "floorRange": [
+      121,
+      132
+    ],
+    "requirements": [
+      {
+        "id": "bear-infernal",
+        "label": "Bear Drone Infernal Card (mandatory; ideally all Drone Infernals)",
+        "required": true
+      },
+      {
+        "id": "bh-18",
+        "label": "Black Hole Lv 18 (Hyperion Idol)",
+        "required": true,
+        "blackHoleLevel": 18
+      },
+      {
+        "id": "bh-19",
+        "label": "Black Hole Lv 19 (first Arcanist BH upgrade)",
+        "required": true,
+        "blackHoleLevel": 19
+      },
+      {
+        "id": "dc-13-16",
+        "label": "DC13 + DC16 completed (+5 Dwarf or +5 Butterfly from WQ19)",
+        "required": true
+      },
+      {
+        "id": "rhino-pet",
+        "label": "Rhino Pet unlocked (pet index 15)",
+        "required": true,
+        "petIndex": 15
+      }
+    ],
+    "manaPriorities": [
+      {
+        "id": "arcanist-mana-regen",
+        "label": "Arcanist Mana Regen",
+        "superStarIndex": 20,
+        "priority": "critical"
+      },
+      {
+        "id": "mana-capacity",
+        "label": "Mana Capacity upgrades",
+        "priority": "high"
+      }
+    ],
+    "spells": [
+      {
+        "id": "blue-giant",
+        "name": "Blue Giant",
+        "superStarIndex": 21,
+        "priority": "critical",
+        "role": "Headline late-endgame burst spell; pair with active buff/drone windows."
+      },
+      {
+        "id": "burst-multipliers",
+        "name": "High-value burst / multiplier spells",
+        "priority": "high",
+        "role": "Cast after mana pool fills during active combo windows."
+      },
+      {
+        "id": "filler-casts",
+        "name": "Low-impact filler casts",
+        "priority": "low",
+        "role": "Avoid spamming if they starve mana for Blue Giant / burst windows."
+      }
+    ],
+    "castRotation": [
+      "Pool mana near cap while passive buffs and drones spin up.",
+      "Trigger active drone, floor, and crit combo windows.",
+      "Cast priority burst spells starting with Blue Giant (SS[21]) once unlocked.",
+      "Rebuild mana during cooldowns or offline time instead of draining on filler casts."
+    ]
+  },
+  "droneCoalCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "postDio5Priority": [
+      {
+        "rank": 1,
+        "id": "coal-production",
+        "name": "Coal Production",
+        "note": "Top priority after Dionysus Idol Lv 5; speeds every downstream drone/generator goal."
+      },
+      {
+        "rank": 2,
+        "id": "drone-suit-upgrade-cap",
+        "name": "Drone Suit Upgrade Cap",
+        "note": "Unlocks higher suit upgrade ceilings."
+      },
+      {
+        "rank": 3,
+        "id": "fuel-duration",
+        "name": "Fuel Duration",
+        "note": "Extends active fuel uptime per run."
+      },
+      {
+        "rank": 4,
+        "id": "fuel-save-chance",
+        "name": "Fuel Save Chance",
+        "note": "Reduces effective fuel burn rate."
+      },
+      {
+        "rank": 5,
+        "id": "coal-capacity",
+        "name": "Coal Capacity (as needed)",
+        "note": "Only level as needed to prevent overnight/offline capping."
+      }
+    ],
+    "generatorMilestones": [
+      {
+        "level": 16,
+        "phase": "Mid-W3 (OB42-59)",
+        "gemCost": null,
+        "note": "Stabilizes mid-W3 coal income."
+      },
+      {
+        "level": 20,
+        "phase": "Late-W3 (OB42-59)",
+        "gemCost": null,
+        "note": "Parallel goal with W3 Stargazing and Arch completion."
+      },
+      {
+        "level": 24,
+        "phase": "OB60-65",
+        "gemCost": 62555,
+        "note": "Lv 22→24 segment (62,555 gems)."
+      },
+      {
+        "level": 28,
+        "phase": "OB60-65",
+        "gemCost": 458945,
+        "note": "Lv 24→28 segment (458,945 gems)."
+      },
+      {
+        "level": 29,
+        "phase": "OB60-65",
+        "gemCost": 284045,
+        "note": "Lv 29 single level (284,045 gems)."
+      },
+      {
+        "level": 30,
+        "phase": "OB60-65",
+        "gemCost": 426070,
+        "note": "Lv 30 single level (426,070 gems); Lv 22→30 total = 1,231,615 gems. Keep D2T2 Elixir active for 3x coal gen."
+      }
+    ],
+    "gen22To30TotalGems": 1231615
+  },
+  "blackHoleCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "unlockObelisk": 60,
+    "unlockSuperStarIndex": 12,
+    "milestones": [
+      {
+        "level": 7,
+        "reward": "+5 Orion / Draco",
+        "note": "First major star ceiling boost.",
+        "stars": [
+          "orion",
+          "draco"
+        ]
+      },
+      {
+        "level": 12,
+        "reward": "Mr. Nibbles Cap +2",
+        "note": "Breaks the 308/310 Butterfly Pet wall (alt: Storm Serpent D9T1)."
+      },
+      {
+        "level": 14,
+        "reward": "W4 Monument Recommended",
+        "note": "Recommended BH level before World 4 Monument (OB64)."
+      },
+      {
+        "level": 15,
+        "reward": "+40 Scorpio",
+        "note": "Large Scorpio star level jump.",
+        "stars": [
+          "scorpio"
+        ]
+      },
+      {
+        "level": 18,
+        "reward": "Hyperion Idol",
+        "note": "Unlocks/prepares Hyperion Idol (idol index 30) for OB70.",
+        "idolIndex": 30
+      },
+      {
+        "level": 19,
+        "reward": "First Arcanist BH Upgrade",
+        "note": "First Arcanist-specific Black Hole upgrade (OB70+)."
+      }
+    ]
+  },
+  "divineRelicsCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Progression_Guide",
+    "baseRateLabel": "1/25,000",
+    "baseRateDenominator": 25000,
+    "targetRateLabel": "1/12,000–15,000",
+    "targetRateRange": [
+      12000,
+      15000
+    ],
+    "recommendedChestsMin": 100000,
+    "recommendedChestsComfort": 200000,
+    "post10Priorities": [
+      {
+        "rank": 1,
+        "name": "Supernova Multipliers",
+        "priority": "critical",
+        "note": "Top post-10 Divine target for star scaling."
+      },
+      {
+        "rank": 2,
+        "name": "Rainbow Floor Multi +20%",
+        "priority": "high",
+        "note": "Strong ore/bar farming multiplier."
+      },
+      {
+        "rank": 3,
+        "name": "Fishing Ticks",
+        "priority": "high",
+        "note": "Accelerates fishing progression."
+      }
+    ],
+    "avoid": [
+      {
+        "name": "Rainbow Floor Chance +1%",
+        "note": "Keep as low as possible unless specifically grinding bars."
+      }
+    ]
+  },
+  "eventsGiftsCatalog": {
+    "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Events_Guide",
+    "reworkVersion": "V2.2.61",
+    "giftHoldObelisk": 60,
+    "giftHoldMultiplier": 20,
+    "giftHoldNote": "Gifts become 20x better at OB60 — hold them until OB60 whenever possible.",
+    "waveMilestones": [
+      {
+        "wave": 50,
+        "reward": "Miner + Lootbug Skins"
+      },
+      {
+        "wave": 100,
+        "reward": "Bag Skin + Corruption prestige (refunds 1,350 gems + Gifts)"
+      }
+    ],
+    "lowBudgetGems": {
+      "coinIncome": 495,
+      "fiveBoons": 1500,
+      "total": 1995,
+      "note": "Skip Auto-Refining on Run 1 (mandatory on Corrupted Run). First-run max = 1,333 Gem Bars (19,995 gems)."
+    },
+    "snowflakeOrder": "Golden Chance x4 → Golden Multi x1 → alternate to 8/5 → Rainbow Chance to 11/8/3 → Rainbow Multi to 11/8/5/2 (optional 15/10/10/7)."
   }
 }
