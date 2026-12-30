@@ -5651,11 +5651,16 @@
         const baseXp = baseSim.xpPerMin ? Number(baseSim.xpPerMin.mean) || 0 : 0;
         const asc = Math.max(0, Math.min(2, Number(cfg.ascension) || 0));
 
-        // 1) Next Skill Point (+1 to each unlocked base stat from optimized baseline)
+        // 1) Next Skill Point (+1 to each unlocked base stat below its effective cap)
+        const baseCaps = Array.isArray(bridge.BASE_STAT_CAPS) ? bridge.BASE_STAT_CAPS : [50, 50, 25, 25, 25, 10, 10];
+        const capBonus = (Number(cfg.upgradeLevels && cfg.upgradeLevels[45]) || 0) >= 1 ? 5 : 0;
         const statRows = [];
         for (let i = 0; i < 7; i += 1) {
-          if (i >= 5 && asc < 2) continue;
+          if (i === 5 && asc < 1) continue;
+          if (i === 6 && asc < 2) continue;
+          const cap = (Number(baseCaps[i]) || 0) + capBonus;
           const cur = Number(baseBestStats[i]) || 0;
+          if (cur >= cap) continue;
           const candStats = baseBestStats.slice(0, 7);
           candStats[i] = cur + 1;
           const sim = bridge.runArchSim({ ...baseCfg, baseStats: candStats });
