@@ -313,12 +313,16 @@
       header.appendChild(el('div', { className: 'card-title-group' }, [handle, titleEl]));
     }
 
+    const cardLabel = (ADVISOR_CARD_META[cardId] && ADVISOR_CARD_META[cardId].label) || '';
+    const moveUpLabel = cardLabel ? `Move ${cardLabel} card up` : 'Move card up';
+    const moveDownLabel = cardLabel ? `Move ${cardLabel} card down` : 'Move card down';
+
     const orderControls = el('div', { className: 'card-order-controls' }, [
       el('button', {
         type: 'button',
         className: 'card-order-btn',
-        title: 'Move card up',
-        'aria-label': 'Move card up',
+        title: moveUpLabel,
+        'aria-label': moveUpLabel,
         textContent: '↑',
         disabled: index === 0,
         onClick: (e) => {
@@ -330,8 +334,8 @@
       el('button', {
         type: 'button',
         className: 'card-order-btn',
-        title: 'Move card down',
-        'aria-label': 'Move card down',
+        title: moveDownLabel,
+        'aria-label': moveDownLabel,
         textContent: '↓',
         disabled: index === total - 1,
         onClick: (e) => {
@@ -8092,7 +8096,7 @@
                 const isDone = Boolean(r && (r.done || r.met || r.complete || r.completed));
                 const sub = asSub(r);
                 return el('li', { className: `domain-check-item ${isDone ? 'is-done' : ''}` }, [
-                  el('span', { className: `badge ${isDone ? 'badge-world' : 'badge-muted'}`, textContent: isDone ? '✓' : '•' }),
+                  el('span', { className: `badge ${isDone ? 'badge-world' : 'badge-muted'}`, 'aria-hidden': 'true', textContent: isDone ? '✓' : '•' }),
                   el('span', { textContent: sub ? `${asText(r)} — ${sub}` : asText(r) }),
                 ]);
               })
@@ -8101,11 +8105,11 @@
           el('details', { id: 'arcanist-spells-drawer', className: 'advisor-queue-details', open: arcUnlocked ? true : undefined }, [
             el('summary', { textContent: `Spells & Mana Priorities (${rawSpells.length})` }),
             el('div', { className: 'ranked-stars-table-wrap', style: 'margin-top:0.45rem;' }, [
-              el('table', { className: 'ranked-stars-table' }, [
+              el('table', { className: 'ranked-stars-table is-wrapping' }, [
                 el('thead', {}, [
                   el('tr', {}, [
-                    el('th', { textContent: 'Spell / Upgrade' }),
-                    el('th', { textContent: 'Priority / Note' }),
+                    el('th', { scope: 'col', textContent: 'Spell / Upgrade' }),
+                    el('th', { scope: 'col', textContent: 'Priority / Note' }),
                   ]),
                 ]),
                 el(
@@ -8278,12 +8282,12 @@
             bh.reason || (bhUnlocked ? `Currently at BH ${bhLevel}.` : 'Unlocks at OB 60+ or Super Star upgrade [12].')
           ),
           el('div', { className: 'ranked-stars-table-wrap' }, [
-            el('table', { className: 'ranked-stars-table' }, [
+            el('table', { className: 'ranked-stars-table is-wrapping' }, [
               el('thead', {}, [
                 el('tr', {}, [
-                  el('th', { textContent: 'Level' }),
-                  el('th', { textContent: 'Reward / Unlock' }),
-                  el('th', { textContent: 'Status' }),
+                  el('th', { scope: 'col', textContent: 'Level' }),
+                  el('th', { scope: 'col', textContent: 'Reward / Unlock' }),
+                  el('th', { scope: 'col', textContent: 'Status' }),
                 ]),
               ]),
               el(
@@ -8422,11 +8426,11 @@
         el('div', { className: 'advisor-subsection' }, [
           el('div', { className: 'advisor-subsection-header' }, [el('span', { textContent: 'Post-V2.2.61 Event Targets' })]),
           el('div', { className: 'ranked-stars-table-wrap' }, [
-            el('table', { className: 'ranked-stars-table' }, [
+            el('table', { className: 'ranked-stars-table is-wrapping' }, [
               el('thead', {}, [
                 el('tr', {}, [
-                  el('th', { textContent: 'Target' }),
-                  el('th', { textContent: 'Reward / Spend' }),
+                  el('th', { scope: 'col', textContent: 'Target' }),
+                  el('th', { scope: 'col', textContent: 'Reward / Spend' }),
                 ]),
               ]),
               el(
