@@ -5893,7 +5893,7 @@
         try {
           const ascTier = Math.max(0, Math.min(2, Number(cfg.ascension) || 0));
           const archLv = Math.max(0, Math.floor(Number(cfg.archLevel) || 0));
-          const maxFlrInput = Math.max(1, Math.floor(Number(cfg.maxFloor) || 100));
+          const maxFlrInput = Math.max(1, Math.floor(Number(cfg.currentMaxFloor || cfg.maxFloor) || 100));
           const a1StatPtBonus = ascTier >= 1 ? Math.max(0, Math.floor(Number(cfg.upgradeLevels && cfg.upgradeLevels[12]) || 0)) : 0;
           const baseCaps = Array.isArray(bridge.BASE_STAT_CAPS) ? bridge.BASE_STAT_CAPS : [50, 50, 25, 25, 25, 10, 10];
           const capBonus = (Number(cfg.upgradeLevels && cfg.upgradeLevels[45]) || 0) >= 1 ? 5 : 0;
@@ -5920,7 +5920,7 @@
           const baseProbe = bridge.runArchSim({
             ...cfg,
             archLevel: archLv,
-            maxFloor: maxFlrInput,
+            currentMaxFloor: maxFlrInput,
             optTotalPoints: statBudget,
             afkAutoTap: true,
             holdQuakeFullFloor: false,
@@ -5957,7 +5957,7 @@
             const runCfgBase = {
               ...cfg,
               archLevel: archLv,
-              maxFloor: maxFlrInput,
+              currentMaxFloor: maxFlrInput,
               optTotalPoints: statBudget,
               afkAutoTap: modeOpts.afkAutoTap,
               holdQuakeFullFloor: modeOpts.holdQuakeFullFloor,
@@ -6220,6 +6220,10 @@
                   max: '500',
                   className: 'arch-sim-input',
                   value: String(cfg.archLevel),
+                  onInput: (ev) => {
+                    cfg.archLevel = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                    persistCfg();
+                  },
                   onChange: (ev) => {
                     cfg.archLevel = Math.max(0, Math.floor(Number(ev.target.value) || 0));
                     persistCfg();
