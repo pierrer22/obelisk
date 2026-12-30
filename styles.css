@@ -5683,3 +5683,119 @@ body,
     padding: 0.75rem;
   }
 }
+
+/* New Domain Advisor Cards (Arcanist, Drones & Coal, Black Hole, Divine Relics, Events & Gifts) */
+.domain-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.4rem;
+}
+
+.domain-kv-item {
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+.domain-kv-label {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.domain-kv-val {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 0.1rem;
+  overflow-wrap: anywhere;
+}
+
+.domain-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.domain-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.domain-check-item.is-done {
+  color: var(--text-primary);
+}
+
+.domain-priority-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.38;
+}
+
+.domain-priority-list.is-ordered strong {
+  color: var(--text-primary);
+}
+
+.domain-note {
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+}
+
+.domain-milestone-done td {
+  opacity: 0.78;
+}
+
+.gift-hold-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.79rem;
+  line-height: 1.35;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  border-left: 3px solid #f59e0b;
+}
+
+.badge.domain-warn-pill {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  font-weight: 700;
+}
+
+[data-theme="light"] .gift-hold-banner {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+[data-theme="light"] .badge.domain-warn-pill {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+@media (max-width: 520px) {
+  .domain-kv-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

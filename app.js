@@ -2,7 +2,23 @@
   'use strict';
 
   const STORAGE_KEY = 'iom_checklist_v1';
-  const DEFAULT_ADVISOR_CARD_ORDER = ['gem', 'construct', 'skillTree', 'obelisk', 'bestFloor', 'contracts', 'challenges', 'stargazing', 'archaeology', 'fishing'];
+  const DEFAULT_ADVISOR_CARD_ORDER = [
+    'gem',
+    'construct',
+    'skillTree',
+    'obelisk',
+    'bestFloor',
+    'contracts',
+    'challenges',
+    'stargazing',
+    'archaeology',
+    'fishing',
+    'drones-coal',
+    'black-hole',
+    'arcanist',
+    'divine-relics',
+    'events-gifts',
+  ];
   const ADVISOR_CARD_META = {
     gem: { icon: '💎', label: 'Gem Spending' },
     construct: { icon: '🏗️', label: 'Construct' },
@@ -14,6 +30,11 @@
     stargazing: { icon: '🔭', label: 'Stargazing' },
     archaeology: { icon: '🏺', label: 'Archaeology' },
     fishing: { icon: '🎣', label: 'Fishing' },
+    'drones-coal': { icon: '🤖', label: 'Drones & Coal' },
+    'black-hole': { icon: '🕳️', label: 'Black Hole' },
+    arcanist: { icon: '🔮', label: 'Arcanist' },
+    'divine-relics': { icon: '✨', label: 'Divine Relics' },
+    'events-gifts': { icon: '🎁', label: 'Events & Gifts' },
   };
   const DEFAULT_LOOTBUG_BUYS = {
     ore2x: true,
@@ -7866,6 +7887,478 @@
         ]
       );
       cardMap.challenges = { el: card, isWide: false };
+    }
+
+    // Defensive context & evaluator caller for the 5 new guide/progression domains
+    const domainEvalCtx = {
+      obeliskLevel: Number(state.obeliskLevel) || 0,
+      world:
+        (recs && recs.saveMeta && recs.saveMeta.world) ||
+        (state.obeliskLevel >= 64 ? 4 : state.obeliskLevel >= 42 ? 3 : state.obeliskLevel >= 19 ? 2 : 1),
+      checkedSet: state.checkedSet,
+      exportStats: state.exportStats,
+      statsLower:
+        (state.exportStats && state.exportStats.snapshot && state.exportStats.snapshot.statsLower) ||
+        (state.exportStats && state.exportStats.statsLower) ||
+        (state.exportStats && state.exportStats.stats) ||
+        null,
+      manualState: state.manualState,
+      catalog: state.catalog,
+      data: state.data,
+    };
+    const safeEvalDomain = (recValue, fnName) => {
+      if (recValue && typeof recValue === 'object') return recValue;
+      const adv = typeof window !== 'undefined' ? window.IOMAdvisor : null;
+      if (adv && typeof adv[fnName] === 'function') {
+        try {
+          const out = adv[fnName](domainEvalCtx, state.catalog);
+          if (out && typeof out === 'object') return out;
+        } catch (_err) {
+          return null;
+        }
+      }
+      return null;
+    };
+    const renderKvGrid = (pairs) =>
+      el(
+        'div',
+        { className: 'domain-kv-grid' },
+        pairs.map((p) =>
+          el('div', { className: 'domain-kv-item' }, [
+            el('div', { className: 'domain-kv-label', textContent: p.label }),
+            el('div', { className: 'domain-kv-val', textContent: p.value }),
+          ])
+        )
+      );
+    const asText = (item) => {
+      if (typeof item === 'string') return item;
+      if (!item || typeof item !== 'object') return '';
+      return item.label || item.name || item.title || item.text || '';
+    };
+    const asSub = (item) => {
+      if (!item || typeof item !== 'object') return '';
+      return item.note || item.detail || item.description || item.effect || item.bonus || item.reason || '';
+    };
+
+    // 11. Arcanist
+    {
+      const arc = safeEvalDomain(recs.arcanist, 'evaluateArcanist') || {};
+      const arcOb = domainEvalCtx.obeliskLevel;
+      const arcUnlocked = typeof arc.unlocked === 'boolean' ? arc.unlocked : arcOb >= 70;
+      const unlockOb = arc.unlockObelisk || 70;
+      const rawReqs = Array.isArray(arc.readiness)
+        ? arc.readiness
+        : Array.isArray(arc.unlockChecklist)
+        ? arc.unlockChecklist
+        : Array.isArray(arc.requirements)
+        ? arc.requirements
+        : [
+            { label: 'Obelisk 70+', done: arcOb >= 70, detail: `Current: OB ${arcOb}` },
+            { label: 'Floors 121–132', done: false, detail: 'Bear Infernal + DC13 & DC16' },
+            { label: 'Black Hole 18 / 19', done: Number((domainEvalCtx.statsLower && domainEvalCtx.statsLower.black_hole_level) || 0) >= 18, detail: 'BH18 Hyperion Idol, BH19 first Arcanist BH upgrade' },
+            { label: 'Rhino Pet', done: false, detail: 'Required for push comfort' },
+          ];
+      const rawSpells = Array.isArray(arc.spells)
+        ? arc.spells
+        : Array.isArray(arc.spellPriorities)
+        ? arc.spellPriorities
+        : [
+            { name: 'Blue Giant', source: 'SS [21]', note: 'Top-priority Arcanist spell unlock' },
+            { name: 'Arcanist Mana Regen', source: 'SS [20]', note: 'Core sustain upgrade for spell uptime' },
+          ];
+      const rawMana = Array.isArray(arc.manaPriorities)
+        ? arc.manaPriorities
+        : Array.isArray(arc.manaUpgrades)
+        ? arc.manaUpgrades
+        : ['Arcanist Mana Regen (SS [20])', 'Mana Capacity & Regen scaling before maxing expensive spells'];
+      const rawRotation = Array.isArray(arc.castRotation)
+        ? arc.castRotation
+        : Array.isArray(arc.rotation)
+        ? arc.rotation
+        : typeof arc.rotationTip === 'string'
+        ? [arc.rotationTip]
+        : ['Keep Blue Giant on rotation during active pushes; align casts with Star / Bomb burst windows.'];
+
+      const nextAction = arc.nextAction || (arcUnlocked ? 'Prioritize Arcanist Mana Regen (SS [20]) and Blue Giant (SS [21]).' : `Push toward OB ${unlockOb} & Floors 121–132.`);
+      const card = el(
+        'article',
+        { id: 'advisor-card-arcanist', className: `advisor-card ${arcUnlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🔮 Arcanist' }),
+            el('span', {
+              className: `badge ${arcUnlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: arcUnlocked ? 'Unlocked' : `Locked (OB ${unlockOb})`,
+            }),
+          ]),
+          renderExplicitNextBox(
+            nextAction,
+            arc.cost || (arcUnlocked ? 'Super Stars / Mana' : `OB ${unlockOb}`),
+            arc.reason || 'OB70+ spellcasting system unlocked via Floors 121–132.'
+          ),
+          el('div', { className: 'advisor-subsection' }, [
+            el('div', { className: 'advisor-subsection-header' }, [
+              el('span', { textContent: 'Unlock Readiness Checklist' }),
+            ]),
+            el(
+              'ul',
+              { className: 'domain-checklist' },
+              rawReqs.map((r) => {
+                const isDone = Boolean(r && (r.done || r.met || r.complete || r.completed));
+                const sub = asSub(r);
+                return el('li', { className: `domain-check-item ${isDone ? 'is-done' : ''}` }, [
+                  el('span', { className: `badge ${isDone ? 'badge-world' : 'badge-muted'}`, textContent: isDone ? '✓' : '•' }),
+                  el('span', { textContent: sub ? `${asText(r)} — ${sub}` : asText(r) }),
+                ]);
+              })
+            ),
+          ]),
+          el('details', { id: 'arcanist-spells-drawer', className: 'advisor-queue-details', open: arcUnlocked ? true : undefined }, [
+            el('summary', { textContent: `Spells & Mana Priorities (${rawSpells.length})` }),
+            el('div', { className: 'ranked-stars-table-wrap', style: 'margin-top:0.45rem;' }, [
+              el('table', { className: 'ranked-stars-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Spell / Upgrade' }),
+                    el('th', { textContent: 'Priority / Note' }),
+                  ]),
+                ]),
+                el(
+                  'tbody',
+                  {},
+                  rawSpells.map((s) =>
+                    el('tr', {}, [
+                      el('td', {}, [
+                        el('strong', { textContent: asText(s) }),
+                        s && s.source ? el('span', { className: 'domain-note', textContent: ` (${s.source})` }) : null,
+                      ]),
+                      el('td', { textContent: asSub(s) || (s && s.priority ? String(s.priority) : 'High priority') }),
+                    ])
+                  )
+                ),
+              ]),
+            ]),
+            rawMana.length
+              ? el('div', { className: 'advisor-subsection', style: 'margin-top:0.5rem;' }, [
+                  el('div', { className: 'advisor-subsection-header' }, [el('span', { textContent: 'Mana Regen & Capacity' })]),
+                  el('ul', { className: 'domain-priority-list' }, rawMana.map((m) => el('li', { textContent: asText(m) + (asSub(m) ? ` — ${asSub(m)}` : '') }))),
+                ])
+              : null,
+          ]),
+          el('details', { id: 'arcanist-rotation-drawer', className: 'advisor-queue-details' }, [
+            el('summary', { textContent: 'Cast Rotation Tips' }),
+            el('ul', { className: 'domain-priority-list', style: 'margin-top:0.4rem;' }, rawRotation.map((tip) => el('li', { textContent: asText(tip) }))),
+          ]),
+        ]
+      );
+      cardMap.arcanist = { el: card, isWide: false };
+    }
+
+    // 12. Drones & Coal
+    {
+      const dc = safeEvalDomain(recs.dronesCoal, 'evaluateDronesAndCoal') || {};
+      const sLower = domainEvalCtx.statsLower || {};
+      const droneCount = dc.droneCount != null ? dc.droneCount : sLower.drone_count != null ? sLower.drone_count : null;
+      const genLevel = dc.generatorLevel != null ? dc.generatorLevel : sLower.coal_generator_level != null ? sLower.coal_generator_level : null;
+      const fueledList = Array.isArray(dc.fueledDrones)
+        ? dc.fueledDrones
+        : Object.keys(sLower)
+            .filter((k) => k.startsWith('is_drone_') && k.endsWith('_equipped_and_fueled') && sLower[k])
+            .map((k) => {
+              const key = k.replace('is_drone_', '').replace('_equipped_and_fueled', '');
+              const grade = sLower[`${key}_fuel_grade`];
+              return { name: key.charAt(0).toUpperCase() + key.slice(1), grade: grade != null ? grade : '?' };
+            });
+      const priorities = Array.isArray(dc.priorityOrder)
+        ? dc.priorityOrder
+        : Array.isArray(dc.priorities)
+        ? dc.priorities
+        : [
+            { name: 'Coal Production', note: 'Primary post-Dio-5 Drone tab bottleneck' },
+            { name: 'Drone Suit Upgrade Cap', note: 'Unlocks higher fuel grades & bonuses' },
+            { name: 'Fuel Duration', note: 'Extends fueled uptime per coal' },
+            { name: 'Fuel Save Chance', note: 'Reduces effective coal/gem burn' },
+            { name: 'Coal Capacity', note: 'Raise only as needed to hold upgrade costs' },
+          ];
+      const genMilestones = Array.isArray(dc.generatorMilestones)
+        ? dc.generatorMilestones
+        : Array.isArray(dc.milestones)
+        ? dc.milestones
+        : [
+            { level: 16, label: 'Lv 16', note: 'Key mid-game generator spike' },
+            { level: 20, label: 'Lv 20', note: 'Major coal scaling milestone' },
+            { level: 22, label: 'Lv 22 → 30', note: 'Long-term push toward late-game fuel sustain' },
+          ];
+
+      const card = el('article', { id: 'advisor-card-drones-coal', className: 'advisor-card' }, [
+        el('div', { className: 'advisor-card-header' }, [
+          el('h3', { className: 'advisor-card-title', textContent: '🤖 Drones & Coal' }),
+          el('span', {
+            className: 'badge badge-ob',
+            textContent: fueledList.length ? `${fueledList.length} fueled` : droneCount != null ? `${droneCount} slots` : 'Post-Dio-5',
+          }),
+        ]),
+        renderExplicitNextBox(
+          dc.nextAction || 'Coal Production > Suit Upgrade Cap > Fuel Duration > Fuel Save Chance',
+          dc.cost || 'Coal',
+          dc.reason || 'Add Coal Capacity only when capped below your next upgrade.'
+        ),
+        renderKvGrid([
+          { label: 'Drone Slots', value: droneCount != null ? String(droneCount) : '—' },
+          { label: 'Fueled Now', value: fueledList.length ? fueledList.map((d) => (d && typeof d === 'object' ? `${asText(d)} G${d.grade ?? '?'}` : asText(d))).join(', ') : 'None / No save' },
+          ...(genLevel != null ? [{ label: 'Generator Lv', value: String(genLevel) }] : []),
+        ]),
+        el('div', { className: 'advisor-subsection' }, [
+          el('div', { className: 'advisor-subsection-header' }, [el('span', { textContent: 'Drone Tab Priority Order' })]),
+          el(
+            'ol',
+            { className: 'domain-priority-list is-ordered' },
+            priorities.map((p) => {
+              const sub = asSub(p);
+              return el('li', {}, [
+                el('strong', { textContent: asText(p) }),
+                sub ? el('span', { className: 'domain-note', textContent: ` — ${sub}` }) : null,
+              ]);
+            })
+          ),
+        ]),
+        el('details', { id: 'drones-coal-milestones-drawer', className: 'advisor-queue-details' }, [
+          el('summary', { textContent: `Generator Milestones (${genMilestones.length})` }),
+          el(
+            'div',
+            { className: 'ranked-stars-table-wrap', style: 'margin-top:0.45rem;' },
+            [
+              el('table', { className: 'ranked-stars-table' }, [
+                el('thead', {}, [
+                  el('tr', {}, [
+                    el('th', { textContent: 'Level' }),
+                    el('th', { textContent: 'Milestone' }),
+                    el('th', { textContent: 'Status' }),
+                  ]),
+                ]),
+                el(
+                  'tbody',
+                  {},
+                  genMilestones.map((m) => {
+                    const mLv = Number(m && m.level);
+                    const reached = typeof (m && m.reached) === 'boolean' ? m.reached : genLevel != null && Number.isFinite(mLv) && genLevel >= mLv;
+                    return el('tr', { className: reached ? 'domain-milestone-done' : '' }, [
+                      el('td', {}, [el('span', { className: `badge ${reached ? 'badge-world' : 'badge-ob'}`, textContent: m.label || (Number.isFinite(mLv) ? `Lv ${mLv}` : '—') })]),
+                      el('td', { textContent: asSub(m) || asText(m) }),
+                      el('td', { textContent: reached ? 'Done' : 'Upcoming' }),
+                    ]);
+                  })
+                ),
+              ]),
+            ]
+          ),
+        ]),
+      ]);
+      cardMap['drones-coal'] = { el: card, isWide: false };
+    }
+
+    // 13. Black Hole
+    {
+      const bh = safeEvalDomain(recs.blackHole, 'evaluateBlackHole') || {};
+      const bhOb = domainEvalCtx.obeliskLevel;
+      const bhLevel = Number(bh.level != null ? bh.level : (domainEvalCtx.statsLower && domainEvalCtx.statsLower.black_hole_level) || 0);
+      const bhUnlocked = typeof bh.unlocked === 'boolean' ? bh.unlocked : bhOb >= 60 || bhLevel > 0;
+      const milestones = Array.isArray(bh.milestones)
+        ? bh.milestones
+        : [
+            { level: 7, label: 'BH7', note: '+5 Orion / Draco' },
+            { level: 12, label: 'BH12', note: 'Mr. Nibbles Cap +2 / Butterfly wall' },
+            { level: 14, label: 'BH14', note: 'W4 Monument recommendation' },
+            { level: 15, label: 'BH15', note: '+40 Scorpio' },
+            { level: 18, label: 'BH18', note: 'Hyperion Idol' },
+            { level: 19, label: 'BH19', note: 'First Arcanist BH upgrade' },
+          ];
+      const nextMs = bh.nextMilestone || milestones.find((m) => Number(m.level) > bhLevel) || null;
+      const nextMsLabel = nextMs ? `${nextMs.label || `BH${nextMs.level}`}: ${asSub(nextMs) || asText(nextMs)}` : 'All tracked BH milestones reached';
+
+      const card = el(
+        'article',
+        { id: 'advisor-card-black-hole', className: `advisor-card ${bhUnlocked ? '' : 'is-locked'}` },
+        [
+          el('div', { className: 'advisor-card-header' }, [
+            el('h3', { className: 'advisor-card-title', textContent: '🕳️ Black Hole' }),
+            el('span', {
+              className: `badge ${bhUnlocked ? 'badge-world' : 'badge-muted'}`,
+              textContent: bhUnlocked ? `BH ${bhLevel}` : 'Locked (OB 60 / SS [12])',
+            }),
+          ]),
+          renderExplicitNextBox(
+            bh.nextAction || nextMsLabel,
+            bh.cost || (nextMs ? `Target BH ${nextMs.level}` : 'Maxed'),
+            bh.reason || (bhUnlocked ? `Currently at BH ${bhLevel}.` : 'Unlocks at OB 60+ or Super Star upgrade [12].')
+          ),
+          el('div', { className: 'ranked-stars-table-wrap' }, [
+            el('table', { className: 'ranked-stars-table' }, [
+              el('thead', {}, [
+                el('tr', {}, [
+                  el('th', { textContent: 'Level' }),
+                  el('th', { textContent: 'Reward / Unlock' }),
+                  el('th', { textContent: 'Status' }),
+                ]),
+              ]),
+              el(
+                'tbody',
+                {},
+                milestones.map((m) => {
+                  const mLv = Number(m && m.level);
+                  const done = typeof (m && m.reached) === 'boolean' ? m.reached : bhLevel >= mLv;
+                  const isNext = nextMs && Number(nextMs.level) === mLv;
+                  return el('tr', { className: done ? 'domain-milestone-done' : isNext ? 'dock-row-recommended' : '' }, [
+                    el('td', {}, [el('span', { className: `badge ${done ? 'badge-world' : isNext ? 'badge-ob' : 'badge-muted'}`, textContent: m.label || `BH${mLv}` })]),
+                    el('td', { textContent: asSub(m) || asText(m) }),
+                    el('td', { textContent: done ? '✓ Done' : isNext ? 'Next' : `${Math.max(0, mLv - bhLevel)} lv` }),
+                  ]);
+                })
+              ),
+            ]),
+          ]),
+        ]
+      );
+      cardMap['black-hole'] = { el: card, isWide: false };
+    }
+
+    // 14. Divine Relics
+    {
+      const dr = safeEvalDomain(recs.divineRelics, 'evaluateDivineRelics') || {};
+      const baseRate = dr.baseRate || '1 / 25,000';
+      const targetRate = dr.targetRerollRate || dr.targetRate || '1 / 12k–15k';
+      const chestThreshold = dr.chestThreshold || '100k–200k+ chests';
+      const chestsOwned = dr.chestsOwned != null ? Number(dr.chestsOwned) : null;
+      const priorities = Array.isArray(dr.priorities)
+        ? dr.priorities
+        : [
+            { name: 'Supernova Multi', tier: 'High', note: 'Top post-10 Divine relic target' },
+            { name: 'Rainbow Floor Multi +20%', tier: 'High', note: 'Strong late-game floor value' },
+            { name: 'Fishing Ticks', tier: 'High', note: 'Scales fishing income & progress' },
+            { name: 'Rainbow Floor Chance +1%', tier: 'Low', note: 'Keep low priority vs multis' },
+          ];
+      const warningText = dr.warning || 'Keep Rainbow Floor Chance +1% low priority — reroll for multipliers & Fishing Ticks first.';
+
+      const card = el('article', { id: 'advisor-card-divine-relics', className: 'advisor-card' }, [
+        el('div', { className: 'advisor-card-header' }, [
+          el('h3', { className: 'advisor-card-title', textContent: '✨ Divine Relics' }),
+          el('span', {
+            className: 'badge badge-ob',
+            textContent: chestsOwned != null ? `${chestsOwned.toLocaleString('en-US')} chests` : targetRate,
+          }),
+        ]),
+        renderExplicitNextBox(
+          dr.nextAction || `Save ${chestThreshold}, then reroll toward ${targetRate}`,
+          dr.cost || chestThreshold,
+          dr.reason || `Base rate is ${baseRate}; bulk rerolls stabilize Divine relic odds.`
+        ),
+        renderKvGrid([
+          { label: 'Base Rate', value: baseRate },
+          { label: 'Target Reroll', value: targetRate },
+          { label: 'Chest Readiness', value: chestsOwned != null ? `${chestsOwned.toLocaleString('en-US')} / ${chestThreshold}` : chestThreshold },
+        ]),
+        el('div', { className: 'challenge-rule-box' }, [
+          el('strong', { textContent: 'Watchout: ' }),
+          el('span', { textContent: warningText }),
+        ]),
+        el('div', { className: 'advisor-subsection' }, [
+          el('div', { className: 'advisor-subsection-header' }, [el('span', { textContent: 'Post-10 Divine Priorities' })]),
+          el('div', { className: 'ranked-stars-table-wrap' }, [
+            el('table', { className: 'ranked-stars-table' }, [
+              el('thead', {}, [
+                el('tr', {}, [
+                  el('th', { textContent: 'Stat' }),
+                  el('th', { textContent: 'Priority' }),
+                  el('th', { textContent: 'Note' }),
+                ]),
+              ]),
+              el(
+                'tbody',
+                {},
+                priorities.map((p) => {
+                  const tier = (p && p.tier) || (/low/i.test(asText(p) + asSub(p)) ? 'Low' : 'High');
+                  const isLow = /low/i.test(tier);
+                  return el('tr', {}, [
+                    el('td', { textContent: asText(p) }),
+                    el('td', {}, [el('span', { className: `badge ${isLow ? 'badge-muted' : 'badge-world'}`, textContent: tier })]),
+                    el('td', { textContent: asSub(p) }),
+                  ]);
+                })
+              ),
+            ]),
+          ]),
+        ]),
+      ]);
+      cardMap['divine-relics'] = { el: card, isWide: false };
+    }
+
+    // 15. Events & Gifts
+    {
+      const eg = safeEvalDomain(recs.eventsGifts, 'evaluateEventsAndGifts') || {};
+      const egOb = domainEvalCtx.obeliskLevel;
+      const holdForOb60 = typeof eg.holdForOb60 === 'boolean' ? eg.holdForOb60 : egOb < 60;
+      const giftCount = eg.giftCount != null ? Number(eg.giftCount) : null;
+      const eventTargets = Array.isArray(eg.eventTargets)
+        ? eg.eventTargets
+        : Array.isArray(eg.targets)
+        ? eg.targets
+        : [
+            { name: 'Wave 50', note: 'Miner + Lootbug skins' },
+            { name: 'Wave 100', note: 'Bag skin + Corruption' },
+            { name: 'Low-Budget Gems', note: 'Coin Income (495) + 5 Boons (1,500)' },
+          ];
+
+      const holdBanner = holdForOb60
+        ? el('div', { className: 'gift-hold-banner', role: 'status' }, [
+            el('span', { className: 'badge domain-warn-pill', textContent: 'OB60 Gift Hold' }),
+            el('span', {
+              textContent: eg.giftHoldMessage || `Hold your Gifts until OB 60 (currently OB ${egOb}) — gifts become 20x better at OB60!`,
+            }),
+          ])
+        : el('div', { className: 'challenge-rule-box' }, [
+            el('strong', { textContent: 'Gift Status: ' }),
+            el('span', { textContent: 'OB 60+ reached — safe to open Gifts at full 20x value.' }),
+          ]);
+
+      const card = el('article', { id: 'advisor-card-events-gifts', className: 'advisor-card' }, [
+        el('div', { className: 'advisor-card-header' }, [
+          el('h3', { className: 'advisor-card-title', textContent: '🎁 Events & Gifts' }),
+          el('span', {
+            className: `badge ${holdForOb60 ? 'domain-warn-pill' : 'badge-world'}`,
+            textContent: holdForOb60 ? 'Hold until OB60' : 'Safe to Open',
+          }),
+        ]),
+        holdBanner,
+        renderKvGrid([
+          { label: 'Gifts Tracked', value: giftCount != null ? giftCount.toLocaleString('en-US') : 'No save key' },
+          { label: 'Current OB', value: `OB ${egOb}` },
+          { label: 'Post-V2.2.61 Gem Floor', value: '1,995 gems (495 + 1,500)' },
+        ]),
+        el('div', { className: 'advisor-subsection' }, [
+          el('div', { className: 'advisor-subsection-header' }, [el('span', { textContent: 'Post-V2.2.61 Event Targets' })]),
+          el('div', { className: 'ranked-stars-table-wrap' }, [
+            el('table', { className: 'ranked-stars-table' }, [
+              el('thead', {}, [
+                el('tr', {}, [
+                  el('th', { textContent: 'Target' }),
+                  el('th', { textContent: 'Reward / Spend' }),
+                ]),
+              ]),
+              el(
+                'tbody',
+                {},
+                eventTargets.map((t) =>
+                  el('tr', {}, [
+                    el('td', {}, [el('strong', { textContent: asText(t) })]),
+                    el('td', { textContent: asSub(t) }),
+                  ])
+                )
+              ),
+            ]),
+          ]),
+        ]),
+      ]);
+      cardMap['events-gifts'] = { el: card, isWide: false };
     }
 
     const order = normalizeAdvisorCardOrder(state.advisorCardOrder);
