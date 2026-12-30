@@ -5891,9 +5891,23 @@
         await new Promise((r) => setTimeout(r, 0));
 
         try {
-          const statBudget = Math.max(
-            Number(cfg.optTotalPoints) || 0,
-            cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0)
+          const ascTier = Math.max(0, Math.min(2, Number(cfg.ascension) || 0));
+          const archLv = Math.max(0, Math.floor(Number(cfg.archLevel) || 0));
+          const maxFlrInput = Math.max(1, Math.floor(Number(cfg.maxFloor) || 100));
+          const a1StatPtBonus = ascTier >= 1 ? Math.max(0, Math.floor(Number(cfg.upgradeLevels && cfg.upgradeLevels[12]) || 0)) : 0;
+          const baseCaps = Array.isArray(bridge.BASE_STAT_CAPS) ? bridge.BASE_STAT_CAPS : [50, 50, 25, 25, 25, 10, 10];
+          const capBonus = (Number(cfg.upgradeLevels && cfg.upgradeLevels[45]) || 0) >= 1 ? 5 : 0;
+          let maxPossiblePts = 0;
+          for (let ci = 0; ci < 7; ci += 1) {
+            if (ci === 5 && ascTier < 1) continue;
+            if (ci === 6 && ascTier < 2) continue;
+            maxPossiblePts += (Number(baseCaps[ci]) || 0) + capBonus;
+          }
+          const levelPts = archLv + a1StatPtBonus;
+          const currentSum = cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0);
+          const statBudget = Math.min(
+            maxPossiblePts,
+            Math.max(Number(cfg.optTotalPoints) || 0, levelPts, currentSum)
           );
           const SEARCH_OPT_RUNS = 100;
           const CONFIRM_RUNS = 800;
@@ -5905,6 +5919,9 @@
           // Step 0: Detect unlocked fragment types via baseline AFK sim
           const baseProbe = bridge.runArchSim({
             ...cfg,
+            archLevel: archLv,
+            maxFloor: maxFlrInput,
+            optTotalPoints: statBudget,
             afkAutoTap: true,
             holdQuakeFullFloor: false,
             runs: 400,
@@ -5939,6 +5956,9 @@
             let bestStats = cfg.baseStats.slice(0, 7);
             const runCfgBase = {
               ...cfg,
+              archLevel: archLv,
+              maxFloor: maxFlrInput,
+              optTotalPoints: statBudget,
               afkAutoTap: modeOpts.afkAutoTap,
               holdQuakeFullFloor: modeOpts.holdQuakeFullFloor,
               fragWeights: balancedWeights,
@@ -6038,6 +6058,9 @@
           const elapsedMs = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - tStart;
           state.archSimSimpleResults = {
             elapsedMs,
+            archLv,
+            maxFlrInput,
+            statBudget,
             unlockedLabels,
             balancedWeights,
             confirmRuns: CONFIRM_RUNS,
@@ -6072,7 +6095,7 @@
           ? el('div', { className: 'advisor-subbox-note', textContent: state.archSimSimpleStatus })
           : null,
         simpleRes
-          ? el('div', { className: 'advisor-subbox-note', textContent: `Unlocked rarities weighted: ${simpleRes.unlockedLabels.join(' · ')} · ${simpleRes.confirmRuns} confirm runs/round` })
+          ? el('div', { className: 'advisor-subbox-note', textContent: `Arch Lv ${simpleRes.archLv} · Max Floor ${simpleRes.maxFlrInput} · ${simpleRes.statBudget} pts assigned · Rarities: ${simpleRes.unlockedLabels.join(' · ')} · ${simpleRes.confirmRuns} confirm runs/round` })
           : null,
         simpleRes && Array.isArray(simpleRes.builds)
           ? el(
