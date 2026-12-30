@@ -7076,10 +7076,45 @@
       const extraBuilds =
         r.activeGoal === 'all' ? archBuilds.filter((b) => !b.featured && !b.isRecommended) : [];
 
+      const archLevelOverride =
+        (state.manualState &&
+          state.manualState.levelOverrides &&
+          Number(state.manualState.levelOverrides.archLevel)) ||
+        0;
+      const simArchLevel =
+        (state.archSimConfig && Number(state.archSimConfig.archLevel)) || 0;
+      const effectiveArchLevelInput =
+        archLevelOverride > 0 ? archLevelOverride : simArchLevel > 0 ? simArchLevel : '';
+
       const buildsSection = r.unlocked
         ? el('div', { className: 'arch-builds-section' }, [
             el('div', { className: 'arch-builds-header' }, [
               el('span', { textContent: 'Suggested Stat Builds' }),
+              el('label', { className: 'arch-lv-inline-label' }, [
+                el('span', { textContent: 'Arch Lv:' }),
+                el('input', {
+                  type: 'number',
+                  min: '0',
+                  max: '999',
+                  step: '1',
+                  placeholder: 'e.g. 50',
+                  className: 'arch-lv-inline-input',
+                  value: effectiveArchLevelInput === '' ? '' : String(effectiveArchLevelInput),
+                  title: 'Not in ExportStats JSON — enter your Archaeology level to highlight the matching stat build',
+                  onChange: (ev) => {
+                    const val = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                    if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') {
+                      state.manualState.levelOverrides = {};
+                    }
+                    state.manualState.levelOverrides.archLevel = val;
+                    if (state.archSimConfig && typeof state.archSimConfig === 'object' && val > 0) {
+                      state.archSimConfig.archLevel = val;
+                    }
+                    saveState();
+                    renderAll();
+                  },
+                }),
+              ]),
               el(
                 'div',
                 { className: 'mode-pills' },

@@ -5708,12 +5708,38 @@
       activeGoal = 'all';
     }
 
+    var archLo = (ctx.manualState && ctx.manualState.levelOverrides) || {};
+    var rawArchLv = toNum(archLo.archLevel, toNum(ctx.archLevel, 0));
+    var userArchLevel = rawArchLv > 0 ? Math.floor(rawArchLv) : 0;
     var recommendedBuild = null;
-    for (var ri = 0; ri < ascBuilds.length; ri++) {
-      var cand = ascBuilds[ri];
-      if (Array.isArray(cand.defaultForPhase) && cand.defaultForPhase.indexOf(currentPhase) !== -1) {
-        recommendedBuild = cand;
-        break;
+    if (userArchLevel > 0) {
+      if (activeAscension === 0) {
+        var targetId = userArchLevel >= 100
+          ? 'a0-cap-100'
+          : (userArchLevel >= 60
+              ? (activeGoal === 'farm' ? 'a0-luck-farm' : 'a0-high-push')
+              : (userArchLevel >= 50
+                  ? (activeGoal === 'farm' ? 'a0-luck-farm' : 'a0-mod-luck-push')
+                  : (userArchLevel >= 35
+                      ? (activeGoal === 'push' ? 'a0-agility-push' : 'a0-luck-farm')
+                      : (userArchLevel >= 25 ? 'a0-early-mid' : 'a0-start'))));
+        recommendedBuild = ascBuilds.find(function (b) { return b.id === targetId; }) || null;
+      } else if (activeAscension === 1) {
+        var a1Id = userArchLevel <= 65
+          ? 'a1-start'
+          : (activeGoal === 'xp' ? 'a1-xp-farm' : (activeGoal === 'push' ? 'a1-max-stage' : 'a1-frag-farm'));
+        recommendedBuild = ascBuilds.find(function (b) { return b.id === a1Id; }) || null;
+      } else if (activeAscension === 2) {
+        recommendedBuild = ascBuilds.find(function (b) { return b.id === (activeGoal === 'push' ? 'a2-stage-push' : 'a2-corruption-farm'); }) || null;
+      }
+    }
+    if (!recommendedBuild) {
+      for (var ri = 0; ri < ascBuilds.length; ri++) {
+        var cand = ascBuilds[ri];
+        if (Array.isArray(cand.defaultForPhase) && cand.defaultForPhase.indexOf(currentPhase) !== -1) {
+          recommendedBuild = cand;
+          break;
+        }
       }
     }
     if (!recommendedBuild) {
@@ -5863,6 +5889,7 @@
       },
       detectedAscension: detectedAscension,
       activeAscension: activeAscension,
+      userArchLevel: userArchLevel,
       activeGoal: activeGoal,
       availableGoals: availableGoals,
       recommendedBuild: recommendedBuild,
