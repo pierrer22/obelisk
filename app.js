@@ -5758,7 +5758,7 @@
             ]),
             el('div', { className: 'advisor-subbox-label', style: 'margin:0.35rem 0 0.25rem;', textContent: 'Next Skill Point (+1 Stat)' }),
             el('div', { className: 'arch-sim-table-wrap' }, [
-              el('table', { className: 'arch-sim-table' }, [
+              el('table', { className: 'arch-sim-table arch-nu-stat-table' }, [
                 el('thead', {}, [
                   el('tr', {}, [
                     el('th', { scope: 'col', textContent: 'Stat' }),
@@ -5808,23 +5808,25 @@
               ? el('div', { style: 'margin-top:0.55rem;' }, [
                   el('div', { className: 'advisor-subbox-label', style: 'margin-bottom:0.25rem;', textContent: 'Next Fragment Upgrade (Ranked by Gain / Frag)' }),
                   el('div', { className: 'arch-sim-table-wrap' }, [
-                    el('table', { className: 'arch-sim-table' }, [
+                    el('table', { className: 'arch-sim-table arch-nu-frag-table' }, [
                       el('thead', {}, [
                         el('tr', {}, [
                           el('th', { scope: 'col', textContent: 'Upgrade' }),
                           el('th', { scope: 'col', textContent: 'Cost' }),
-                          el('th', { scope: 'col', textContent: 'Δ Floor' }),
+                          el('th', { scope: 'col', textContent: 'Δ Flr' }),
                           el('th', { scope: 'col', textContent: 'Δ Frags/m' }),
-                          el('th', { scope: 'col', textContent: 'Gain / 1k Frags' }),
+                          el('th', { scope: 'col', textContent: '/ 1k' }),
                         ]),
                       ]),
                       el(
                         'tbody',
                         {},
-                        nuRes.fragRows.map((fr) =>
-                          el('tr', {}, [
+                        nuRes.fragRows.map((fr) => {
+                          const shortFragMap = { Common: 'Com', Rare: 'Rare', Epic: 'Epic', Legendary: 'Leg', Mythic: 'Myth', Divine: 'Div' };
+                          const shortFrag = shortFragMap[fr.fragType] || fr.fragType;
+                          return el('tr', {}, [
                             el('td', { textContent: `${fr.name} (${fr.currentLevel}/${fr.maxLevel})` }),
-                            el('td', { textContent: `${formatCompactNumber(fr.cost)} ${fr.fragType}` }),
+                            el('td', { textContent: `${formatCompactNumber(fr.cost)} ${shortFrag}`, title: `${fr.cost} ${fr.fragType}` }),
                             el('td', {
                               className: fr.floorDelta > 0.01 ? 'arch-sim-delta-pos' : fr.floorDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
                               textContent: `${fr.floorDelta >= 0 ? '+' : ''}${fmtSimNum(fr.floorDelta, 2)}`,
@@ -5836,8 +5838,8 @@
                             el('td', {
                               textContent: `${fr.gainPerFrag >= 0 ? '+' : ''}${fmtSimNum(fr.gainPerFrag * 1000, 4)}`,
                             }),
-                          ])
-                        )
+                          ]);
+                        })
                       ),
                     ]),
                   ]),
