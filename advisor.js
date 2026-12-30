@@ -6837,9 +6837,9 @@
 
     if (gemId === 't4-fishing-enhance') {
       var fishSteps = [
-        'Reach ~200k Fishing Gems & Motley School Lv 1–2 (Minnie DLC on)',
-        'Turn in as many Notices as possible FIRST',
-        'Dump gems into Token Multiplier (+5%/lvl stimulus) → Remove W3 -30% Debuff'
+        'Disable Minnie\'s DLC & invest ~200k gems via Let\'s Go Fishing sheet (ticks from lootbugs at 25–50k)',
+        'Polychrome D1 Guppy card once at 999% for Poseidon idol',
+        'Go for W3 Debuff removal notice (buy 5–9 lvls Token Multiplier if short on 3 D6 fish tokens)'
       ];
       return {
         domain: 'fishing',
@@ -6859,7 +6859,7 @@
       var archSteps = [
         {
           done: Boolean(owned['gem-fragment-gain']) || getArchUpgradeLevel(ctx.manualState, { id: 'gem-fragment-gain', maxLevel: 25 }) >= 25,
-          label: 'Fragment Gain & Loot Mod Chance (20,790 Gems)'
+          label: 'Fragment Gain & Loot Mod Chance (20,790 Gems) — THEN pause & rush Dio 5 (Lv 50 condition)!'
         },
         {
           done: Boolean(owned['gem-max-stamina']) || getArchUpgradeLevel(ctx.manualState, { id: 'gem-max-stamina', maxLevel: 50 }) >= 50,

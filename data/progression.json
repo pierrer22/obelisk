@@ -562,14 +562,17 @@
       "world": "World 2",
       "summary": "Execute the World 1 Platinize Statues loop (Floor 60 down to Floor 1) and launch Fishing (OB37) through Tier 1 Docks.",
       "focusNow": [
-        "Pre/Post Plat: Gild Void, W1, W2, Penguin, Axolotl, Leprechaun (+ Leprechaun Skin, optional Penguin Quest) & unlock Polychrome Power.",
-        "Run Plat Strat: Void + Chain + Elixir drones on Floor 60 → Floor 1; max BoP Ore & Transmuter Bar Multi on Hygiene Plat.",
-        "OB 37–42 Gem Sprint (W3 Unlock Path): Start Fishing (upgrades only — no gems/notices), enable Arch Seconds, fuel Bear+Frogger+Elixir, finish Minos Lv5 Gem Shop, Whale Quest/Skin → gild Whale/Duck/Lootbug → Leprechaun's Legacy → gild Freebie/Relic/Store → remaining Misc (skip Celio's Hat & Julk) → reset contracts & defeat OB 42.",
-        "If you defeat OB 42 early, skip briefly to the W3 Quick Dip (Build W3 Construct → 63,663 Jurassic Veins → Telescope Lv14 → Orion Star), then resume any unfinished OB 37–42 steps."
+        "HOLD GIFTS until OB60 — they become 20x better at OB60!",
+        "1. First Steps / Gem Income (🎣ob37-41): Follow gem income priority order + stargazing in same priority order (gild stars as you do them). Buy items in chest, pickaxe damage, and freebie cap now; save bomb capacity/damage for Step 3.",
+        "2. Arch till Dionysus 5 (🗿ob42-50): Block Bonker → Card Gilds → Axolotl quest → Gem Upgrades → Avada. Max Frag Gain FIRST, then pause arch gem upgrades & spend banked seconds to hit Dio 5 (if < Lv 50, spend seconds to Lv 50 putting epic frags into epic upgrades). Stop spending banked seconds after Dio 5.",
+        "3. Gilding All Cards: Remaining pet quests (except Happy-Bot, Leprechaun, Starfish); gild fishing & arch cards as received (don't spend seconds!); gild every other card except Celio's Hat & Julk; cheap/easy poly cards boost damage. Buy W3 for stars 13/14 when out of stars (farm star 14 on floors 65 or 69 only).",
+        "4–6. Finish Arch → Fishing (~200k) → OB60: Finish Arch gem upgrades & Dio 5 coal upgrades (except coal cap & drone exp) → Generator Lv 20 (idol req). Disable Minnie's DLC, lootbug fishing ticks at 25–50k, poly Guppy at 999% D1 (Poseidon idol), Token Multiplier 5–9 lvls if missing D6 tokens → W3 Debuff notice (~200k) → Auto Prestige + poly Happy-Bot / max Dwarf → OB60."
       ],
       "avoid": [
-        "Do not hoard bars for all 9 statues at once — upgrade each statue as soon as you can afford it.",
-        "Do not use the 'Slow' Poly Guppy method unless Poseidon Idol is already maxed."
+        "Do NOT open your gifts before OB60 — they become 20x better at OB60!",
+        "Do not buy further Arch gem upgrades after maxing Frag Gain until Dionysus 5 is done, and STOP using banked seconds after Dio 5 until Arch gem investment is finished.",
+        "Do not enable Minnie's DLC during early Fishing investment — keep gems on docks/fish gain, not notices.",
+        "Do not farm Star 14 outside floors 65 or 69, and skip Celio's Hat & Julk cards plus Happy-Bot, Leprechaun & Starfish pet quests."
       ],
       "items": [
         {
@@ -630,28 +633,28 @@
         },
         {
           "id": "ob37-42-gem-gain-sprint",
-          "title": "OB 37–42 Gem-Gain Sprint: Whale Quest/Skin, Gem Gilds & Leprechaun's Legacy",
+          "title": "1. First Steps / Gem Income (ob37-41), Store Cap & Stargazing",
           "category": "Gems",
           "priority": "critical",
           "obeliskRange": [
             37,
             41
           ],
-          "details": "Exact V1.5 order: (1) OB 37 setup — start Let's Go Fishing sheet (upgrades only), enable Arch Seconds, fuel Bear + Frogger + Elixir (Starburst when idle); (2) Finish Minos Lv5 + outstanding Gem Shop upgrades (pickaxe dmg, bomb dmg/cap, freebie cap, items in chest); (3) Whale Quest → Whale Skin → gild Whale, Duck, Lootbug; (4) Skill: Leprechaun's Legacy; (5) gild Freebie, Relic, Store → remaining Misc (skip Celio's Hat & Julk); (6) Reset contracts (Stargazing, Game Speed, Pickaxe Dmg) & push OB 42 to unlock W3.",
+          "details": "Do NOT open gifts (20x better at OB60). Follow the full 🎣ob37-41 gem income priority order while stargazing in the same priority order and gilding stars as you go. After Plat Hygiene unlocks more store gem upgrade cap, buy items in chest, pickaxe damage, and freebie cap now — buy bomb capacity/damage during Step 3 (Gilding All Cards).",
           "repeatable": false,
           "sourceTitle": "Post OB37 Plat Strat Checklist V1.5",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Gem_Spending_Guide"
         },
         {
           "id": "ob37-42-gild-remaining-cards-and-pets",
-          "title": "Gild Remaining Cards (Skip Celio's Hat & Julk) & Pet Skins/Quests",
+          "title": "3. Gild All Cards (Skip Celio's Hat & Julk) & Pet Quests",
           "category": "Cards",
           "priority": "recommended",
           "obeliskRange": [
             37,
             41
           ],
-          "details": "Comes AFTER pushing OB 42 (if OB 42 is reached early, jump briefly to the W3 Quick Dip first, then resume here). Gild remaining Ore, Bar, Bomb, Drone, Pet, Vein, Star, Arch, and Fishing cards. Buy remaining Pet Skins and Pet Quests (except Happy-Bot, Leprechaun, and Starfish).",
+          "details": "Buy all remaining pet quests except Happy-Bot, Leprechaun, and Starfish. Buy bomb capacity/damage store gem upgrades here. Gild all fishing and arch cards as received (do NOT spend banked seconds!). Gild every other card except Celio's Hat & Julk in any order — cheap/easy poly cards boost damage. When you run out of stars, buy W3 and unlock stars 13/14 (only farm star 14 on floors 65 or 69).",
           "repeatable": false,
           "sourceTitle": "Post OB37 Plat Strat Checklist V1.5",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Cards"
@@ -681,15 +684,17 @@
       "world": "World 3",
       "summary": "Enter World 3 prepared, remove the -30% speed debuff via Fishing Notices, run the 4 Lootbug trades, push Generator Lv 20, and unlock Tier 2 Fishing.",
       "focusNow": [
-        "OB42+ Quick W3 Dip: Gather 63,663 Jurassic Veins (Veinseeker + Bear w/ Chaos Totems) → Telescope Lv14 → Orion Star (W2 floors 65/69, avoid 67).",
-        "Buy all 4 Lootbug trades indefinitely: 10x Bomb Recharge, Relic Chests, Fishing Ticks (after 30–50k Fishing gems), Arch Banked Seconds.",
-        "Fishing Skill Interleaving & ~200k Notice Stimulus: Turn in notices BEFORE buying Token Multiplier → Remove W3 -30% Debuff → T1 Docks 1–5.",
-        "Push Gen Lv20 + Vydn Misc card + Dionysus Lv5, then push Hercules & Phoenix Stargazing and T2 Boat."
+        "HOLD GIFTS until OB60 (20x better at OB60).",
+        "2. Arch till Dionysus 5 (🗿ob42-50): Block Bonker → Card Gilds → Axolotl quest → Gem Upgrades → Avada. Max Frag Gain FIRST, pause arch gem upgrades, spend banked seconds to hit Dio 5 (if < Lv 50, spend seconds to Lv 50 & put epic frags into epic upgrades). Drone tab priority: Coal Production > Drone Suit Upgrade Cap > Fuel Duration > Fuel Save Chance (+ Coal Cap as needed). Stop spending seconds after Dio 5.",
+        "4. Finishing Arch: Finish remaining Arch gem upgrades & max coal upgrades unlocked by Dio 5 (except coal capacity & drone exp) → spend remaining banked seconds → push Generator to Lv 20 for idol requirement.",
+        "5. Starting Fishing Investment: Let's Go Fishing spreadsheet, disable Minnie's DLC, lootbug fishing ticks at 25–50k gems invested, poly Guppy at 999% D1 (Poseidon idol), Token Multiplier (5–9 lvls) if short on D6 tokens → W3 Debuff removal notice (~200k gems). Can do 1–3 W3 statues here.",
+        "6. Unlocking OB60: Progress W3 after debuff removal (new workshop upgrades + remaining statues), buy Auto Prestige, grab poly Happy-Bot card / max Dwarf if not done."
       ],
       "avoid": [
-        "Do not rush World 3 if early W3 resources take days — the global -30% speed debuff slows Freebies and bombs.",
-        "Do not buy 'Super Star Supergiant Chance' or 'All Star Multipliers' in W3 Stargazing (too expensive).",
-        "Do not farm Glacial Shellstealer (Dock 3) early — prioritize Rainbow Trout (D1), Dune's Eelworm (D2), Megalodon (D4), then Cthulhu (D6)."
+        "Do NOT open gifts before OB60 (20x better at OB60).",
+        "Do NOT turn on Minnie's DLC during early Fishing investment (keep gems on docks/fish gain, not notices).",
+        "Do NOT farm Star 14 outside floors 65 or 69.",
+        "Do NOT rush World 3 if early W3 resources take days — the global -30% speed debuff slows Freebies and bombs."
       ],
       "items": [
         {
@@ -736,14 +741,14 @@
         },
         {
           "id": "max-dionysus-idol-and-arch-upgrades",
-          "title": "Post-Plat Arch: Buy Arch Upgrades, then max Dionysus & Minos",
+          "title": "2 & 4. Arch till Dionysus 5 (Lv 50 condition) → Finish Arch & Gen 20",
           "category": "Archaeology",
           "priority": "high",
           "obeliskRange": [
             42,
             59
           ],
-          "details": "Save Arch seconds from Lootbugs while maxing Arch Gem Upgrades (~78,327 gems total: Fragment 20,790 → Stamina 39,320 → XP 18,217). At Lv55 (going for Dionysus Epic Idol, needs Void Drone 15 + Gen Lv20 + Vydn Misc card), switch build to max Luck + max Perception + rest Strength and grab Block Bonker. Once Dionysus Lv5 is maxed, switch to max Luck + 50/50 Str/Agi until Lv60 (do NOT buy Avada — save SP for Fishing). At Lv60, switch to max Luck / max Strength.",
+          "details": "Follow 🗿ob42-50: Block Bonker → Card Gilds → Axolotl quest → Gem Upgrades → Avada. Once Frag Gain is maxed, pause further arch gem upgrades and spend banked seconds to rush Dionysus 5. If not yet Arch Lv 50, spend seconds to hit Lv 50 and put all epic fragments into epic upgrades along the way. Drone tab priority while/after Dio 5: Coal Production > Drone Suit Upgrade Cap > Fuel Duration > Fuel Save Chance (+ Coal Capacity as needed). Stop spending banked seconds after Dio 5. In Step 4, finish remaining Arch gem upgrades & max Dio 5 coal upgrades (except coal capacity & drone exp), spend remaining seconds, then push Generator to Lv 20 for an idol requirement.",
           "repeatable": false,
           "sourceTitle": "Archaeology Guide",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Guides/Archaeology_Guide"
@@ -764,14 +769,14 @@
         },
         {
           "id": "fishing-gem-sprint-and-notice-stimulus",
-          "title": "Fishing Gem Sprint (30–50k → 200k), 7+3 Skill Interleaving & Notice Stimulus",
+          "title": "5. Fishing Investment (25–50k → 200k), Minnie Off, Poly Guppy & W3 Debuff",
           "category": "Fishing",
           "priority": "critical",
           "obeliskRange": [
             42,
             59
           ],
-          "details": "After Lv60 Arch, spend 30–50k gems on Fishing → enable Fishing Ticks from Lootbugs. Interleave skills: Let's Pick Up The Pace Lv1 → With This Fish Lv1–3 → Let's Pick Up The Pace Lv2–3 → Fishing With Friends Lv1 → Friendship Ended With T1 Lv1 → Fishing With Friends Lv2–3 → Motley School Lv1–2. At ~200k gems (Minnie DLC on), turn in notices FIRST then buy Token Multiplier (+5%/lvl stimulus) → Remove W3 Debuff → T1 Docks 1–5 → Friendship Ended Lv2–3 → Motley School Lv3 → Completionist Gatekeeper Lv1–3.",
+          "details": "Follow Let's Go Fishing spreadsheet for enhancements. At 25–50k gems invested, start buying fishing ticks from lootbugs. DISABLE Minnie's DLC so gems go to docks/fish gain, not notices. Once you hit 999% on D1 Guppy, polychrome the Guppy card for the Poseidon idol. Invest to ~200k gems, then go for the W3 Debuff removal notice (if hitting a 3 D6 fish requirement and missing tokens, buy Token Multiplier enhancement — 5–9 levels). Optionally do 1–3 W3 statues here. Step 6 (OB60): progress W3 with debuff removed, buy Auto Prestige, and grab poly Happy-Bot / max Dwarf if not already done.",
           "repeatable": false,
           "sourceTitle": "Post OB37 Plat Strat Checklist V1.5",
           "sourceUrl": "https://shminer.miraheze.org/wiki/Fishing"
