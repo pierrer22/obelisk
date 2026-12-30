@@ -5773,7 +5773,10 @@
                   {},
                   nuRes.statRows.map((sr) =>
                     el('tr', {}, [
-                      el('td', { textContent: `${sr.name} (${sr.current} → ${sr.current + 1})` }),
+                      el('td', {}, [
+                        `${sr.name} `,
+                        el('span', { className: 'arch-nu-lv-tag', textContent: `(${sr.current} → ${sr.current + 1})` }),
+                      ]),
                       el('td', {
                         className: sr.floorDelta > 0.01 ? 'arch-sim-delta-pos' : sr.floorDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
                         textContent: `${sr.floorDelta >= 0 ? '+' : ''}${fmtSimNum(sr.floorDelta, 2)}`,
@@ -5824,7 +5827,10 @@
                         nuRes.fragRows.map((fr) => {
                           const rarClass = `is-${String(fr.fragType || '').toLowerCase()}`;
                           return el('tr', {}, [
-                            el('td', { textContent: `${fr.name} (${fr.currentLevel}/${fr.maxLevel})` }),
+                            el('td', {}, [
+                              `${fr.name} `,
+                              el('span', { className: 'arch-nu-lv-tag', textContent: `(${fr.currentLevel}/${fr.maxLevel})` }),
+                            ]),
                             el('td', {}, [
                               el('span', {
                                 className: `arch-rarity-badge ${rarClass}`,

@@ -4984,7 +4984,12 @@ body,
 .arch-sim-table.arch-nu-frag-table th:nth-child(1),
 .arch-sim-table.arch-nu-frag-table td:nth-child(1) { width: 35%; }
 .arch-sim-table.arch-nu-frag-table th:nth-child(2),
-.arch-sim-table.arch-nu-frag-table td:nth-child(2) { width: 17%; }
+.arch-sim-table.arch-nu-frag-table td:nth-child(2) { width: 17%; text-align: center; }
+
+.arch-nu-lv-tag {
+  white-space: nowrap;
+  display: inline-block;
+}
 .arch-sim-table.arch-nu-frag-table th:nth-child(3),
 .arch-sim-table.arch-nu-frag-table td:nth-child(3) { width: 14%; }
 .arch-sim-table.arch-nu-frag-table th:nth-child(4),
