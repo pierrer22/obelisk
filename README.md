@@ -1,6 +1,6 @@
 # Idle Obelisk Miner — Progression Checklist
 
-**Live App:** [https://pierrer22.github.io/obelisk/](https://pierrer22.github.io/obelisk/)
+**Live App:** [https://pierrer22.github.io/obelisk/](https://pierrer22.github.io/obelisk/) | **Last Meta Sync:** `2026-12-30` (Post-Plat Dionysus 5 rush & Stargazing cap links)
 
 Interactive web checklist and standalone Markdown guide synthesized from the [Idle Obelisk Miner Wiki Guides](https://shminer.miraheze.org/wiki/Guides) (covering **OB 0 through OB 70+** across Worlds 1–4).
 
