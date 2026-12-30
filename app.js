@@ -5864,6 +5864,263 @@
           ])
         : null;
 
+      const handleRunSimpleSim = async () => {
+        if (state.archSimSimpleRunning) {
+          state.archSimSimpleStop = true;
+          return;
+        }
+        if (!bridge.isArchSimLoaded()) {
+          state.archSimStatus = 'loading';
+          renderAll();
+          const loaded = await bridge.loadArchSimWasm();
+          if (!loaded.ok) {
+            state.archSimStatus = 'error';
+            state.archSimError = loaded.error;
+            renderAll();
+            return;
+          }
+          state.archSimStatus = 'ready';
+          state.archSimError = null;
+        }
+
+        const tStart = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+        state.archSimSimpleRunning = true;
+        state.archSimSimpleStop = false;
+        state.archSimSimpleStatus = 'Measuring baseline & unlocked fragment types…';
+        renderAll();
+        await new Promise((r) => setTimeout(r, 0));
+
+        try {
+          const statBudget = Math.max(
+            Number(cfg.optTotalPoints) || 0,
+            cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0)
+          );
+          const SEARCH_OPT_RUNS = 100;
+          const CONFIRM_RUNS = 800;
+          const MAX_ROUNDS = 8;
+          const REQUIRED_STABLE = 2;
+          const CONFIRM_SEED = Number(cfg.seed) || 12345;
+          const RARITY_NAMES = ['Dirt', 'Com', 'Rare', 'Epic', 'Leg', 'Myth', 'Div'];
+
+          // Step 0: Detect unlocked fragment types via baseline AFK sim
+          const baseProbe = bridge.runArchSim({
+            ...cfg,
+            afkAutoTap: true,
+            holdQuakeFullFloor: false,
+            runs: 400,
+            seed: CONFIRM_SEED,
+          });
+          const fpmProbe = Array.isArray(baseProbe.fragPerMinMean) ? baseProbe.fragPerMinMean : [];
+          // Balanced weighting over actually reachable rarities (indices 1..6: Com..Div, skipping Dirt=0)
+          const rawWeights = [0, 0, 0, 0, 0, 0, 0];
+          const baseTierScale = [0, 0.2, 0.35, 0.55, 0.78, 1.0, 1.25];
+          const unlockedLabels = [];
+          for (let ri = 1; ri < 7; ri += 1) {
+            if ((Number(fpmProbe[ri]) || 0) > 0) {
+              rawWeights[ri] = baseTierScale[ri];
+              unlockedLabels.push(RARITY_NAMES[ri]);
+            }
+          }
+          // Fallback if nothing above Dirt dropped
+          if (unlockedLabels.length === 0) {
+            rawWeights[1] = 1;
+            unlockedLabels.push('Com');
+          }
+          const maxW = Math.max(...rawWeights, 1);
+          const balancedWeights = rawWeights.map((w) => Number((w / maxW).toFixed(2)));
+          const calcBalPer1k = (simObj) => {
+            const arr = (simObj && Array.isArray(simObj.fragPerMinMean)) ? simObj.fragPerMinMean : [];
+            let perMin = 0;
+            for (let i = 0; i < 7; i += 1) perMin += (Number(arr[i]) || 0) * balancedWeights[i];
+            return perMin * (1000 / 60);
+          };
+
+          const runIterativeOpt = async (label, modeOpts) => {
+            let bestStats = cfg.baseStats.slice(0, 7);
+            const runCfgBase = {
+              ...cfg,
+              afkAutoTap: modeOpts.afkAutoTap,
+              holdQuakeFullFloor: modeOpts.holdQuakeFullFloor,
+              fragWeights: balancedWeights,
+              optRequirePosSpeedDelta: modeOpts.requirePosSpeed,
+              optRunsPerEval: SEARCH_OPT_RUNS,
+              optRandomSeedPerEval: true,
+            };
+            let bestSim = bridge.runArchSim({
+              ...runCfgBase,
+              baseStats: bestStats,
+              runs: CONFIRM_RUNS,
+              seed: CONFIRM_SEED,
+            });
+            let bestScore = scoreSimForTarget(bestSim, modeOpts.target, balancedWeights, modeOpts.requirePosSpeed);
+            let stable = 0;
+            let rounds = 0;
+            let evals = 0;
+
+            while (rounds < MAX_ROUNDS && stable < REQUIRED_STABLE) {
+              if (state.archSimSimpleStop) break;
+              rounds += 1;
+              state.archSimSimpleStatus = `${label} — round ${rounds}/${MAX_ROUNDS} (stable ${stable}/${REQUIRED_STABLE})`;
+              renderAll();
+              await new Promise((r) => setTimeout(r, 0));
+
+              const optRes = bridge.optimizeArchStats(
+                { ...runCfgBase, baseStats: bestStats },
+                modeOpts.target,
+                statBudget
+              );
+              evals += Number(optRes.opt && optRes.opt.evaluations) || 0;
+              const candStats = (optRes.opt && optRes.opt.bestStats) ? optRes.opt.bestStats.slice(0, 7) : bestStats;
+              const same = candStats.every((v, idx) => v === bestStats[idx]);
+              const candSim = bridge.runArchSim({
+                ...runCfgBase,
+                baseStats: candStats,
+                runs: CONFIRM_RUNS,
+                seed: CONFIRM_SEED,
+              });
+              const candScore = scoreSimForTarget(candSim, modeOpts.target, balancedWeights, modeOpts.requirePosSpeed);
+              if (!same && candScore > bestScore * 1.0001) {
+                bestStats = candStats;
+                bestScore = candScore;
+                bestSim = candSim;
+                stable = 0;
+              } else {
+                stable += 1;
+              }
+            }
+
+            return {
+              key: modeOpts.key,
+              title: modeOpts.title,
+              modeBadge: modeOpts.modeBadge,
+              bestStats,
+              floor: bestSim.highestFloor ? Number(bestSim.highestFloor.mean) || 0 : 0,
+              fragsPer1k: calcBalPer1k(bestSim),
+              speedDelta: bestSim.speedPoolDeltaPerMin ? Number(bestSim.speedPoolDeltaPerMin.mean) || 0 : 0,
+              rounds,
+              evals,
+            };
+          };
+
+          const builds = [];
+          builds.push(await runIterativeOpt('1/3 Highest Floor', {
+            key: 'highest_floor',
+            title: 'Highest Floor',
+            modeBadge: 'Active Tap · Manual Quake',
+            target: 0,
+            afkAutoTap: false,
+            holdQuakeFullFloor: true,
+            requirePosSpeed: false,
+          }));
+          if (!state.archSimSimpleStop) {
+            builds.push(await runIterativeOpt('2/3 Balanced Frags/1k s', {
+              key: 'balanced_frags',
+              title: 'Frags / 1k s (Balanced)',
+              modeBadge: 'AFK Auto',
+              target: 15,
+              afkAutoTap: true,
+              holdQuakeFullFloor: false,
+              requirePosSpeed: false,
+            }));
+          }
+          if (!state.archSimSimpleStop) {
+            builds.push(await runIterativeOpt('3/3 Speed Sustain (Δ ≥ 0)', {
+              key: 'speed_sustain',
+              title: 'Frags / 1k s (Speed Δ ≥ 0)',
+              modeBadge: 'AFK Auto · Sustain',
+              target: 15,
+              afkAutoTap: true,
+              holdQuakeFullFloor: false,
+              requirePosSpeed: true,
+            }));
+          }
+
+          const elapsedMs = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - tStart;
+          state.archSimSimpleResults = {
+            elapsedMs,
+            unlockedLabels,
+            balancedWeights,
+            confirmRuns: CONFIRM_RUNS,
+            builds,
+          };
+          state.archSimSimpleStatus = state.archSimSimpleStop ? 'Stopped early' : `Done in ${(elapsedMs / 1000).toFixed(1)}s`;
+        } finally {
+          state.archSimSimpleRunning = false;
+          state.archSimSimpleStop = false;
+          renderAll();
+        }
+      };
+
+      const simpleRes = state.archSimSimpleResults;
+      const simpleSimCardEl = el('div', { className: 'arch-sim-simple-card' }, [
+        el('div', { className: 'arch-sim-simple-head' }, [
+          el('div', {}, [
+            el('div', { className: 'arch-sim-simple-title', textContent: 'Simple Run Simulation' }),
+            el('div', {
+              className: 'advisor-subbox-note',
+              textContent: 'Produces 3 converged builds: Highest Floor (active tap + manual quake), Balanced Frags/1k s (AFK auto), and Speed Δ ≥ 0 (AFK auto).',
+            }),
+          ]),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-sm arch-sim-btn-run',
+            textContent: state.archSimSimpleRunning ? '⏹ Stop' : '▶ Run Simulation',
+            onClick: handleRunSimpleSim,
+          }),
+        ]),
+        state.archSimSimpleStatus
+          ? el('div', { className: 'advisor-subbox-note', textContent: state.archSimSimpleStatus })
+          : null,
+        simpleRes
+          ? el('div', { className: 'advisor-subbox-note', textContent: `Unlocked rarities weighted: ${simpleRes.unlockedLabels.join(' · ')} · ${simpleRes.confirmRuns} confirm runs/round` })
+          : null,
+        simpleRes && Array.isArray(simpleRes.builds)
+          ? el(
+              'div',
+              { className: 'arch-sim-simple-grid' },
+              simpleRes.builds.map((b) =>
+                el('div', { className: 'arch-sim-simple-build' }, [
+                  el('div', { className: 'arch-sim-simple-build-head' }, [
+                    el('strong', { textContent: b.title }),
+                    el('span', { className: 'badge badge-muted', textContent: b.modeBadge }),
+                  ]),
+                  el('div', { className: 'arch-sim-simple-metrics' }, [
+                    el('span', {}, ['Floor: ', el('strong', { textContent: fmtSimNum(b.floor, 2) })]),
+                    el('span', {}, ['Frags/1k s: ', el('strong', { textContent: fmtSimNum(b.fragsPer1k, 2) })]),
+                    el('span', {
+                      className: b.speedDelta >= 0 ? 'arch-sim-delta-pos' : 'arch-sim-delta-neg',
+                      textContent: `Speed Δ: ${b.speedDelta >= 0 ? '+' : ''}${fmtSimNum(b.speedDelta, 2)}/m`,
+                    }),
+                  ]),
+                  el(
+                    'div',
+                    { className: 'arch-stat-pills' },
+                    bridge.STAT_NAMES.map((sn, idx) => {
+                      const val = Number(b.bestStats[idx]) || 0;
+                      if (idx >= 5 && val === 0) return null;
+                      return el('span', { className: 'arch-stat-pill', textContent: `${sn} ${val}` });
+                    })
+                  ),
+                  el('div', { className: 'arch-sim-simple-build-foot' }, [
+                    el('span', { className: 'advisor-subbox-note', textContent: `${b.rounds} rounds · ${b.evals} evals` }),
+                    el('button', {
+                      type: 'button',
+                      className: 'upgrade-check-btn',
+                      textContent: 'Apply Build',
+                      onClick: () => {
+                        for (let i = 0; i < 7; i += 1) cfg.baseStats[i] = b.bestStats[i];
+                        persistCfg();
+                        showToast(`Applied ${b.title} build.`);
+                        handleRunSim();
+                      },
+                    }),
+                  ]),
+                ])
+              )
+            )
+          : null,
+      ]);
+
       const isDrawerOpen = (key) =>
         Boolean(state.archSimOpenDrawers && state.archSimOpenDrawers[key]);
       const setDrawerOpen = (key, open) => {
@@ -5908,6 +6165,8 @@
             state.archSimError
               ? el('div', { className: 'arch-sim-error-box', textContent: state.archSimError })
               : null,
+
+            simpleSimCardEl,
 
             // Quick Controls
             el('div', { className: 'arch-sim-controls-grid' }, [
