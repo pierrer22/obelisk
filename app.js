@@ -3846,7 +3846,12 @@
                             ? el('span', { className: 'badge badge-muted', style: 'margin-left:0.35rem;', textContent: 'Locked' })
                             : null,
                         ]),
-                        el('td', { textContent: `${lnk.currentLevel}/${lnk.maxLevel}` }),
+                        el('td', {
+                          textContent:
+                            lnk.overrideType === 'petQuest'
+                              ? `Lv ${lnk.currentLevel}`
+                              : `${lnk.currentLevel}/${lnk.maxLevel}`,
+                        }),
                         el('td', {}, [
                           el('a', {
                             href: lnk.targetAnchor,
@@ -3862,21 +3867,35 @@
                           }),
                         ]),
                         el('td', {}, [
-                          lnk.currentLevel < lnk.maxLevel
-                            ? el('button', {
-                                type: 'button',
-                                className: 'upgrade-check-btn',
-                                title: `Mark ${lnk.name} Lv ${lnk.currentLevel + 1}`,
-                                textContent: '+1',
-                                onClick: () =>
-                                  setLevelOverride(
-                                    lnk.overrideType || 'starSuper',
-                                    lnk.index,
-                                    lnk.currentLevel + 1,
-                                    `${lnk.name} Lv ${lnk.currentLevel + 1}`
-                                  ),
+                          lnk.overrideType === 'petQuest'
+                            ? el('input', {
+                                type: 'number',
+                                min: '0',
+                                max: '99',
+                                step: '1',
+                                className: 'arch-lv-inline-input',
+                                value: String(lnk.currentLevel),
+                                title: `Set ${lnk.name} level (≥1 grants +12 Capricorn & Ophiuchus cap)`,
+                                onChange: (ev) => {
+                                  const val = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                                  setLevelOverride('petQuest', lnk.index, val, `${lnk.name} Lv ${val}`);
+                                },
                               })
-                            : el('span', { className: 'badge badge-done', textContent: 'Max' }),
+                            : lnk.currentLevel < lnk.maxLevel
+                              ? el('button', {
+                                  type: 'button',
+                                  className: 'upgrade-check-btn',
+                                  title: `Mark ${lnk.name} Lv ${lnk.currentLevel + 1}`,
+                                  textContent: '+1',
+                                  onClick: () =>
+                                    setLevelOverride(
+                                      lnk.overrideType || 'starSuper',
+                                      lnk.index,
+                                      lnk.currentLevel + 1,
+                                      `${lnk.name} Lv ${lnk.currentLevel + 1}`
+                                    ),
+                                })
+                              : el('span', { className: 'badge badge-done', textContent: 'Max' }),
                         ]),
                       ])
                     )

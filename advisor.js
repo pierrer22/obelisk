@@ -2188,16 +2188,16 @@
     }
     if (star.index === 9 || star.index === 12) {
       var petQuestArr = statsLower ? toArray(statsLower.pet_quest_array) : [];
-      var sfOwned = toNum(petQuestArr[10], 0) >= 1 ? 1 : 0;
+      var sfLv = Math.max(0, Math.floor(toNum(petQuestArr[10], 0)));
       sources.push({
         index: 10,
         id: 'starfish-quest-skin',
         name: 'Starfish Quest Skin',
-        currentLevel: sfOwned,
+        currentLevel: sfLv,
         maxLevel: 1,
         perLevel: 12,
         sourceType: 'petQuest',
-        label: 'Starfish Quest Skin (' + sfOwned + '/1, +12)'
+        label: 'Starfish Quest Skin (Lv ' + sfLv + ', +12 when ≥1)'
       });
     }
     return sources;
@@ -4344,7 +4344,10 @@
 
     var petQuestArrLink = ctx.statsLower ? toArray(ctx.statsLower.pet_quest_array) : [];
     var petQuestOv = sgLo.petQuest || {};
-    var starfishQuestCur = (ctx.statsLower ? toNum(petQuestArrLink[10], 0) : toNum(petQuestOv[10], 0)) >= 1 ? 1 : 0;
+    var starfishQuestCur = Math.max(
+      0,
+      Math.floor(ctx.statsLower ? toNum(petQuestArrLink[10], 0) : toNum(petQuestOv[10], 0))
+    );
     superStarCapLinks.push({
       index: 10,
       id: 'starfish-quest-skin',
