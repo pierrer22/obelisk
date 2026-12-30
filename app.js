@@ -5633,19 +5633,30 @@
           return sum;
         };
 
-        const baseCfg = { ...cfg, runs, seed };
+        const optTarget = Number(cfg.optTarget) || 15;
+        const optRuns = Math.min(Math.max(Number(cfg.optRunsPerEval) || 50, 30), 60);
+        const statBudget = Math.max(
+          Number(cfg.optTotalPoints) || 0,
+          cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0)
+        );
+        const optBaseCfg = { ...cfg, runs, seed, optRunsPerEval: optRuns, optRandomSeedPerEval: false };
+        const baseOpt = bridge.optimizeArchStats(optBaseCfg, optTarget, statBudget);
+        const baseBestStats = (baseOpt && baseOpt.opt && Array.isArray(baseOpt.opt.bestStats))
+          ? baseOpt.opt.bestStats.slice(0, 7)
+          : cfg.baseStats.slice(0, 7);
+        const baseCfg = { ...optBaseCfg, baseStats: baseBestStats };
         const baseSim = bridge.runArchSim(baseCfg);
         const baseFloor = baseSim.highestFloor ? Number(baseSim.highestFloor.mean) || 0 : 0;
         const baseBal = balScore(baseSim);
         const baseXp = baseSim.xpPerMin ? Number(baseSim.xpPerMin.mean) || 0 : 0;
         const asc = Math.max(0, Math.min(2, Number(cfg.ascension) || 0));
 
-        // 1) Next Skill Point (+1 to each unlocked base stat)
+        // 1) Next Skill Point (+1 to each unlocked base stat from optimized baseline)
         const statRows = [];
         for (let i = 0; i < 7; i += 1) {
           if (i >= 5 && asc < 2) continue;
-          const cur = Number(cfg.baseStats[i]) || 0;
-          const candStats = cfg.baseStats.slice(0, 7);
+          const cur = Number(baseBestStats[i]) || 0;
+          const candStats = baseBestStats.slice(0, 7);
           candStats[i] = cur + 1;
           const sim = bridge.runArchSim({ ...baseCfg, baseStats: candStats });
           const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
@@ -5699,7 +5710,13 @@
 
           const candUpgrades = Array.isArray(cfg.upgradeLevels) ? cfg.upgradeLevels.slice() : [];
           candUpgrades[def.row] = curLv + 1;
-          const sim = bridge.runArchSim({ ...baseCfg, upgradeLevels: candUpgrades });
+          // Re-optimize stats after applying the upgrade so results are normalized
+          const candOptCfg = { ...baseCfg, upgradeLevels: candUpgrades };
+          const candOpt = bridge.optimizeArchStats(candOptCfg, optTarget, statBudget);
+          const candBestStats = (candOpt && candOpt.opt && Array.isArray(candOpt.opt.bestStats))
+            ? candOpt.opt.bestStats.slice(0, 7)
+            : baseBestStats;
+          const sim = bridge.runArchSim({ ...candOptCfg, baseStats: candBestStats });
           const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
           const bal = balScore(sim);
           const balDelta = bal - baseBal;
@@ -5733,7 +5750,7 @@
       const nextUpgradesEl = nuRes
         ? el('div', { className: 'arch-sim-opt-box' }, [
             el('div', { className: 'arch-sim-opt-head' }, [
-              el('span', { textContent: '📊 Next Upgrade Strength (Paired Sim)' }),
+              el('span', { textContent: '📊 Next Upgrade Strength (Stat-Normalized)' }),
               el('span', {
                 className: 'advisor-subbox-note',
                 textContent: `${nuRes.runs} runs/cand · ${Number(nuRes.elapsedMs || 0).toFixed(0)} ms`,
