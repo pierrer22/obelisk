@@ -6401,26 +6401,26 @@
         });
       }
 
-      // Flag inefficient upgrades that either drain fish needed for the next Boat or have poor payback
+      // Goal: W3 Debuff Removal via Notices (Notice #15 / index 14) while locked.
+      // Only guard same-fish Boat conflicts when unlocking T1 docks (< 6), and flag genuinely slow payback upgrades.
+      var targetingW3Debuff = ctx.obeliskLevel >= 37 && toNum(noticesArr[14], 0) < 1;
       for (var fi = 0; fi < obefishRankedUpgrades.length; fi++) {
         var uItem = obefishRankedUpgrades[fi];
+        var needsT1Dock = targetingW3Debuff && maxDock < 6;
         var boatConflict = Boolean(
           fallbackBoatUpgrade &&
+          (needsT1Dock || !targetingW3Debuff) &&
           uItem.fishIndex === fallbackBoatUpgrade.fishIndex &&
           Number.isFinite(fallbackBoatUpgrade.estHours) &&
           uItem.paybackHours > fallbackBoatUpgrade.estHours
         );
-        var boatIsFasterAndHuge = Boolean(
-          fallbackBoatUpgrade &&
-          Number.isFinite(fallbackBoatUpgrade.estHours) &&
-          fallbackBoatUpgrade.estHours > 0 &&
-          uItem.paybackHours > Math.max(24, fallbackBoatUpgrade.estHours * 3)
-        );
-        var verySlowPayback = uItem.paybackHours > 72 && uItem.growthPct < 5;
+        var verySlowPayback =
+          (uItem.paybackHours > 72 && uItem.growthPct < 5) ||
+          (uItem.paybackHours > 48 && uItem.growthPct < 2);
         if (boatConflict) {
           uItem.isInefficient = true;
-          uItem.skipReason = 'Save for Boat';
-        } else if (verySlowPayback || boatIsFasterAndHuge) {
+          uItem.skipReason = needsT1Dock ? 'Save for T1 Dock' : 'Save for Boat';
+        } else if (verySlowPayback) {
           uItem.isInefficient = true;
           uItem.skipReason = 'Low ROI';
         }
@@ -6628,7 +6628,10 @@
         formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' on Dock ' + best.dock +
         ' (+' + best.growthPct.toFixed(1) + '%, ~' + best.estTimeLabel + ')';
       cost = formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' (~' + best.estTimeLabel + ')';
-      reason = 'Farm ' + best.fishName + ' on Dock ' + best.dock + ' for +' + best.growthPct.toFixed(1) + '% Fish/hr (best payback efficiency).';
+      reason = 'Farm ' + best.fishName + ' on Dock ' + best.dock + ' for +' + best.growthPct.toFixed(1) + '% Fish/hr ' +
+        (ctx.obeliskLevel >= 37 && toNum(noticesArr[14], 0) < 1
+          ? '(fastest payback toward W3 Debuff Removal Notice #15).'
+          : '(best payback efficiency).');
     } else if (fallbackBoatUpgrade) {
       nextAction = prefixAction('Upgrade', fallbackBoatUpgrade.name) + ' (' + fallbackBoatUpgrade.currentLevel + '/' + fallbackBoatUpgrade.maxLevel + ') — ' +
         formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName + ' on Dock ' + fallbackBoatUpgrade.dock +
