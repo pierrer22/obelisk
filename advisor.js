@@ -2151,6 +2151,44 @@
     return star.costRounding === 'floor' ? Math.floor(raw) : Math.floor(raw + 0.5);
   }
 
+  function getStarCapSuperStarSources(star, statsLower) {
+    var ss = statsLower ? toArray(statsLower.stars_super_star_upgrades_array) : [];
+    var sources = [
+      {
+        index: 5,
+        id: 'star-level-caps',
+        name: 'Star Level Caps',
+        currentLevel: toNum(ss[5], 0),
+        maxLevel: 2,
+        perLevel: 1,
+        label: 'Star Level Caps (' + toNum(ss[5], 0) + '/2, +1/lv)'
+      }
+    ];
+    if (star.index === 0 || star.index === 2 || star.index === 3) {
+      sources.push({
+        index: 6,
+        id: 'aries-gemini-cancer-cap',
+        name: 'Aries, Gemini, Cancer Cap',
+        currentLevel: toNum(ss[6], 0),
+        maxLevel: 3,
+        perLevel: 2,
+        label: 'Aries, Gemini, Cancer Cap (' + toNum(ss[6], 0) + '/3, +2/lv)'
+      });
+    }
+    if (star.index === 5 || star.index === 10 || star.index === 12) {
+      sources.push({
+        index: 7,
+        id: 'virgo-aqua-ophi-cap',
+        name: 'Virgo, Aqua, Ophi Cap',
+        currentLevel: toNum(ss[7], 0),
+        maxLevel: 3,
+        perLevel: 1,
+        label: 'Virgo, Aqua, Ophi Cap (' + toNum(ss[7], 0) + '/3, +1/lv)'
+      });
+    }
+    return sources;
+  }
+
   function estimateStarCap(star, currentLevel, statsLower, obeliskLevel) {
     var baseCap = toNum(star.baseCap, 20);
     var hasMaxCap = typeof star.maxCap === 'number' && Number.isFinite(star.maxCap);
@@ -2513,6 +2551,8 @@
         ? toNum(starLevels[star.index], 0)
         : Math.max(star.index < telescopeLv ? 1 : 0, toNum(starOv[star.index], 0));
       var capLv = estimateStarCap(star, curLv, ctx.statsLower, ctx.obeliskLevel);
+      var capSources = getStarCapSuperStarSources(star, ctx.statsLower);
+      var capSourcesTooltip = capSources.map(function (cs) { return 'SS: ' + cs.label; }).join(' • ');
       var rateInfo = computeStarRatePerHour(star, fStats);
       var impact = evaluateStarImpact(star, curLv, fStats);
       var impactPts = mode === 'gem_income'
@@ -2542,6 +2582,8 @@
           starName: star.name,
           currentLevel: 0,
           capLevel: capLv,
+          capSources: capSources,
+          capSourcesTooltip: capSourcesTooltip,
           isUpcoming: true,
           telescopeReq: telescopeReq,
           canDiscover: canDiscover,
@@ -2580,6 +2622,8 @@
         starName: star.name,
         currentLevel: curLv,
         capLevel: capLv,
+        capSources: capSources,
+        capSourcesTooltip: capSourcesTooltip,
         floors: floorNums,
         reachableCount: rateInfo.reachableCount,
         totalFloors: rateInfo.totalFloors,
@@ -2661,6 +2705,8 @@
       starIndex: top.index,
       currentLevel: top.currentLevel,
       capLevel: top.capLevel,
+      capSources: top.capSources,
+      capSourcesTooltip: top.capSourcesTooltip,
       floors: top.floors,
       nextCost: top.nextCost,
       estHours: top.estHours,
@@ -4247,6 +4293,40 @@
       });
     }
 
+    var ssCapSpecs = [
+      { index: 5, capTarget: 'All Stars Level Cap', bonusPerLevel: '+1/lv', targetAnchor: '#stargazing-next-star' },
+      { index: 6, capTarget: 'Aries, Gemini, Cancer Level Cap', bonusPerLevel: '+2/lv', targetAnchor: '#stargazing-next-star' },
+      { index: 7, capTarget: 'Virgo, Aquarius, Ophiuchus Level Cap', bonusPerLevel: '+1/lv', targetAnchor: '#stargazing-next-star' },
+      { index: 10, capTarget: 'Banked Freebies & Lootbugs Cap', bonusPerLevel: '+1/lv', targetAnchor: '#advisor-card-gem' },
+      { index: 11, capTarget: 'Elixir & Void Drone Grade Cap', bonusPerLevel: '+2/lv', targetAnchor: '#advisor-card-construct' }
+    ];
+    var superStarCapLinks = [];
+    for (var sci = 0; sci < ssCapSpecs.length; sci++) {
+      var spec = ssCapSpecs[sci];
+      var ssItem = null;
+      for (var si = 0; si < ssUpgrades.length; si++) {
+        if (ssUpgrades[si].index === spec.index) { ssItem = ssUpgrades[si]; break; }
+      }
+      if (!ssItem) continue;
+      var scCur = ctx.statsLower ? toNum(ssArr[spec.index], 0) : toNum(sgSsOv[spec.index], 0);
+      var scMax = toNum(ssItem.maxLevel, 1);
+      var scPrevReq = toNum(ssItem.unlockPrevLevel, 0);
+      var scPrevCur = spec.index > 0 ? (ctx.statsLower ? toNum(ssArr[spec.index - 1], 0) : toNum(sgSsOv[spec.index - 1], 0)) : 999;
+      var scUnlocked = telescopeLv >= toNum(ssItem.telescopeReq, 0) && scPrevCur >= scPrevReq;
+      superStarCapLinks.push({
+        index: spec.index,
+        id: ssItem.id,
+        name: ssItem.name,
+        currentLevel: scCur,
+        maxLevel: scMax,
+        bonusPerLevel: spec.bonusPerLevel,
+        capTarget: spec.capTarget,
+        targetAnchor: spec.targetAnchor,
+        unlocked: scUnlocked,
+        costNote: ssItem.costNote || 'Super Stars'
+      });
+    }
+
     return {
       unlocked: true,
       unlockObelisk: unlockObelisk,
@@ -4261,6 +4341,7 @@
       holdSuperStarsExplanation: holdSuperStarsExplanation,
       remainingVeinTotals: remainingVeinTotals,
       nextLevelCosts: nextLevelCosts,
+      superStarCapLinks: superStarCapLinks,
       veinUpgrades: veinUpgrades,
       cost: cost,
       reason: reason,

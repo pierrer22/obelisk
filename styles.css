@@ -1571,6 +1571,16 @@ select {
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
+.star-cap-link {
+  color: var(--accent, #7dd3fc);
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.star-cap-link:hover {
+  text-decoration: underline solid;
+}
+
 .ranked-stars-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border-subtle);

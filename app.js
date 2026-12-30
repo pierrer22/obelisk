@@ -3503,7 +3503,28 @@
                     const flStr = fls.length > 0 ? fls.map((f) => f.floor).join(', ') : '—';
                     return el('tr', {}, [
                       el('td', {}, el('strong', { textContent: row.starName })),
-                      el('td', { textContent: `${row.currentLevel}/${row.capLevel}` }),
+                      el('td', {}, [
+                        el('span', {
+                          textContent: `${row.currentLevel}/`,
+                        }),
+                        el('a', {
+                          href: '#stargazing-upgrades',
+                          className: 'star-cap-link',
+                          title: row.capSourcesTooltip
+                            ? `${row.capSourcesTooltip} — Click to jump to Stargazing Upgrades`
+                            : 'Click to jump to Stargazing Upgrades',
+                          textContent: String(row.capLevel),
+                          onClick: (e) => {
+                            e.preventDefault();
+                            const target = document.getElementById('stargazing-upgrades');
+                            if (target) {
+                              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                            const capDrawer = document.getElementById('stargazing-ss-cap-links');
+                            if (capDrawer) capDrawer.open = true;
+                          },
+                        }),
+                      ]),
                       el('td', { textContent: flStr }),
                       el('td', { textContent: formatCompactNumber(row.nextCost) }),
                       el('td', { textContent: row.estTimeLabel }),
@@ -3776,6 +3797,74 @@
             ])
           : null;
 
+      const ssCapLinks = Array.isArray(r.superStarCapLinks) ? r.superStarCapLinks : [];
+      const ssCapLinksDrawer =
+        r.unlocked && ssCapLinks.length > 0
+          ? el('details', { className: 'advisor-queue-details', id: 'stargazing-ss-cap-links' }, [
+              el('summary', {
+                textContent: `Cap-Raising Super Star Upgrades (${ssCapLinks.filter((l) => l.currentLevel >= l.maxLevel).length}/${ssCapLinks.length} maxed)`,
+              }),
+              el('div', { className: 'ranked-stars-table-wrap' }, [
+                el('table', { className: 'ranked-stars-table' }, [
+                  el('thead', {}, [
+                    el('tr', {}, [
+                      el('th', { textContent: 'Super Star Upgrade' }),
+                      el('th', { textContent: 'Lv' }),
+                      el('th', { textContent: 'Increases Cap' }),
+                      el('th', { textContent: '' }),
+                    ]),
+                  ]),
+                  el(
+                    'tbody',
+                    {},
+                    ssCapLinks.map((lnk) =>
+                      el('tr', {}, [
+                        el('td', {}, [
+                          el('strong', { textContent: lnk.name }),
+                          !lnk.unlocked && lnk.currentLevel < lnk.maxLevel
+                            ? el('span', { className: 'badge badge-muted', style: 'margin-left:0.35rem;', textContent: 'Locked' })
+                            : null,
+                        ]),
+                        el('td', { textContent: `${lnk.currentLevel}/${lnk.maxLevel}` }),
+                        el('td', {}, [
+                          el('a', {
+                            href: lnk.targetAnchor,
+                            className: 'star-cap-link',
+                            textContent: `${lnk.capTarget} (${lnk.bonusPerLevel})`,
+                            onClick: (e) => {
+                              const target = document.querySelector(lnk.targetAnchor);
+                              if (target) {
+                                e.preventDefault();
+                                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }
+                            },
+                          }),
+                        ]),
+                        el('td', {}, [
+                          lnk.currentLevel < lnk.maxLevel
+                            ? el('button', {
+                                type: 'button',
+                                className: 'upgrade-check-btn',
+                                title: `Mark ${lnk.name} Lv ${lnk.currentLevel + 1}`,
+                                textContent: '+1',
+                                onClick: () =>
+                                  setLevelOverride(
+                                    'starSuper',
+                                    lnk.index,
+                                    lnk.currentLevel + 1,
+                                    `${lnk.name} Lv ${lnk.currentLevel + 1}`
+                                  ),
+                              })
+                            : el('span', { className: 'badge badge-done', textContent: 'Max' }),
+                        ]),
+                      ])
+                    )
+                  ),
+                ]),
+              ]),
+            ])
+          : null;
+
       const upgradesSection = el('div', { className: 'advisor-subsection', id: 'stargazing-upgrades' }, [
         el('div', { className: 'advisor-subsection-header' }, [
           el('span', { textContent: '🔭 Stargazing Upgrades' }),
@@ -3810,6 +3899,7 @@
             ])
           : null,
         subGrid,
+        ssCapLinksDrawer,
         veinsNeededDrawer,
       ]);
 
