@@ -2188,16 +2188,21 @@
     }
     if (star.index === 9 || star.index === 12) {
       var petQuestArr = statsLower ? toArray(statsLower.pet_quest_array) : [];
-      var sfLv = Math.max(0, Math.floor(toNum(petQuestArr[10], 0)));
+      var sfOwned = toNum(petQuestArr[10], 0) >= 1;
+      var sfRank = sfOwned ? Math.max(0, Math.floor(toNum(petQuestArr[10], 1) - 1)) : 0;
+      var sfBonus = sfOwned ? (sfRank + 1) : 0;
       sources.push({
         index: 10,
         id: 'starfish-quest-skin',
         name: 'Starfish Quest Skin',
-        currentLevel: sfLv,
-        maxLevel: 1,
-        perLevel: 12,
+        currentLevel: sfRank,
+        skinOwned: sfOwned,
+        maxLevel: 11,
+        perLevel: 1,
         sourceType: 'petQuest',
-        label: 'Starfish Quest Skin (Lv ' + sfLv + ', +12 when ≥1)'
+        label: sfOwned
+          ? 'Starfish Quest Skin (Rank ' + sfRank + ', +' + sfBonus + ')'
+          : 'Starfish Quest Skin (Off, +0)'
       });
     }
     return sources;
@@ -2258,8 +2263,9 @@
     if (toNum(tributes[3], 0) >= 2 && star.index === 3) cap += 10;
     if (toNum(tributes[8], 0) >= 3 && star.index === 16) cap += 10;
 
-    // Starfish Quest Skin (pet_quest_array[10] >= 1 -> +12 Capricorn/Ophiuchus, or if skin set b owned)
-    if ((star.index === 9 || star.index === 12) && toNum(petQuest[10], 0) >= 1) cap += 12;
+    // Starfish Quest Skin (pet_quest_array[10] encodes owned+rank: 0 = unowned, 1+ = owned at rank = val - 1; bonus = rank + 1)
+    var sfQuestVal = Math.floor(toNum(petQuest[10], 0));
+    if ((star.index === 9 || star.index === 12) && sfQuestVal >= 1) cap += sfQuestVal;
 
     return Math.min(maxCap, Math.max(cap, currentLevel));
   }
@@ -4344,17 +4350,21 @@
 
     var petQuestArrLink = ctx.statsLower ? toArray(ctx.statsLower.pet_quest_array) : [];
     var petQuestOv = sgLo.petQuest || {};
-    var starfishQuestCur = Math.max(
+    var starfishRawVal = Math.max(
       0,
       Math.floor(ctx.statsLower ? toNum(petQuestArrLink[10], 0) : toNum(petQuestOv[10], 0))
     );
+    var starfishOwned = starfishRawVal >= 1;
+    var starfishRank = starfishOwned ? (starfishRawVal - 1) : 0;
     superStarCapLinks.push({
       index: 10,
       id: 'starfish-quest-skin',
       name: 'Starfish Quest Skin',
-      currentLevel: starfishQuestCur,
-      maxLevel: 1,
-      bonusPerLevel: '+12',
+      skinOwned: starfishOwned,
+      rank: starfishRank,
+      currentLevel: starfishRawVal,
+      maxLevel: 12,
+      bonusPerLevel: starfishOwned ? ('+' + (starfishRank + 1)) : 'rank + 1',
       capTarget: 'Capricorn & Ophiuchus Level Cap',
       targetAnchor: '#stargazing-next-star',
       unlocked: true,
@@ -7273,7 +7283,17 @@
     mergeArray('stars_star_level_array', lo.stars);
     mergeArray('stars_regular_upgrades_array', lo.starRegular);
     mergeArray('stars_super_star_upgrades_array', lo.starSuper);
-    mergeArray('pet_quest_array', lo.petQuest);
+    if (lo.petQuest && typeof lo.petQuest === 'object') {
+      var pqArr = toArray(s.pet_quest_array).slice();
+      var pqKeys = Object.keys(lo.petQuest);
+      for (var pqi = 0; pqi < pqKeys.length; pqi++) {
+        var pqIdx = Number(pqKeys[pqi]);
+        if (!Number.isInteger(pqIdx) || pqIdx < 0) continue;
+        while (pqArr.length <= pqIdx) pqArr.push(0);
+        pqArr[pqIdx] = Math.max(0, Math.floor(toNum(lo.petQuest[pqKeys[pqi]], 0)));
+      }
+      s.pet_quest_array = pqArr;
+    }
     mergeArray('fishing_upgrades_array', lo.fishingUpgrades);
     mergeArray('fishing_enhance_array', lo.fishingEnhances);
     mergeArray('fishing_notices_array', lo.fishingNotices);

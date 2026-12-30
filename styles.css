@@ -1587,6 +1587,43 @@ select {
   border-radius: var(--radius-sm);
 }
 
+.ss-cap-table-wrap {
+  overflow-x: hidden;
+}
+
+.ss-cap-table {
+  width: 100%;
+}
+
+.ss-cap-table th,
+.ss-cap-table td {
+  white-space: normal;
+  word-break: break-word;
+  padding: 0.34rem 0.38rem;
+  font-size: 0.76rem;
+  vertical-align: middle;
+}
+
+.ss-quest-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ss-quest-toggle-label,
+.ss-quest-rank-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.ss-quest-rank-label .arch-lv-inline-input {
+  width: 3.4rem;
+}
+
 .ranked-fishing-table-wrap {
   overflow-x: hidden;
 }

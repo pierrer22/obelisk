@@ -3825,8 +3825,8 @@
               el('summary', {
                 textContent: `Cap-Raising Super Star Upgrades (${ssCapLinks.filter((l) => l.currentLevel >= l.maxLevel).length}/${ssCapLinks.length} maxed)`,
               }),
-              el('div', { className: 'ranked-stars-table-wrap' }, [
-                el('table', { className: 'ranked-stars-table' }, [
+              el('div', { className: 'ranked-stars-table-wrap ss-cap-table-wrap' }, [
+                el('table', { className: 'ranked-stars-table ss-cap-table' }, [
                   el('thead', {}, [
                     el('tr', {}, [
                       el('th', { textContent: 'Cap Source' }),
@@ -3840,7 +3840,7 @@
                     {},
                     ssCapLinks.map((lnk) =>
                       el('tr', {}, [
-                        el('td', {}, [
+                        el('td', { className: 'ss-cap-name-cell' }, [
                           el('strong', { textContent: lnk.name }),
                           !lnk.unlocked && lnk.currentLevel < lnk.maxLevel
                             ? el('span', { className: 'badge badge-muted', style: 'margin-left:0.35rem;', textContent: 'Locked' })
@@ -3849,10 +3849,12 @@
                         el('td', {
                           textContent:
                             lnk.overrideType === 'petQuest'
-                              ? `Lv ${lnk.currentLevel}`
+                              ? lnk.skinOwned
+                                ? `R${lnk.rank}`
+                                : 'Off'
                               : `${lnk.currentLevel}/${lnk.maxLevel}`,
                         }),
-                        el('td', {}, [
+                        el('td', { className: 'ss-cap-target-cell' }, [
                           el('a', {
                             href: lnk.targetAnchor,
                             className: 'star-cap-link',
@@ -3866,21 +3868,50 @@
                             },
                           }),
                         ]),
-                        el('td', {}, [
+                        el('td', { className: 'ss-cap-action-cell' }, [
                           lnk.overrideType === 'petQuest'
-                            ? el('input', {
-                                type: 'number',
-                                min: '0',
-                                max: '99',
-                                step: '1',
-                                className: 'arch-lv-inline-input',
-                                value: String(lnk.currentLevel),
-                                title: `Set ${lnk.name} level (≥1 grants +12 Capricorn & Ophiuchus cap)`,
-                                onChange: (ev) => {
-                                  const val = Math.max(0, Math.floor(Number(ev.target.value) || 0));
-                                  setLevelOverride('petQuest', lnk.index, val, `${lnk.name} Lv ${val}`);
-                                },
-                              })
+                            ? el('div', { className: 'ss-quest-controls' }, [
+                                el('label', { className: 'ss-quest-toggle-label' }, [
+                                  el('input', {
+                                    type: 'checkbox',
+                                    checked: Boolean(lnk.skinOwned),
+                                    onChange: (ev) => {
+                                      const ownedNow = ev.target.checked;
+                                      const encoded = ownedNow ? (Math.max(0, lnk.rank || 0) + 1) : 0;
+                                      setLevelOverride(
+                                        'petQuest',
+                                        lnk.index,
+                                        encoded,
+                                        ownedNow ? `${lnk.name} ON (Rank ${Math.max(0, lnk.rank || 0)})` : `${lnk.name} OFF`
+                                      );
+                                    },
+                                  }),
+                                  el('span', { textContent: 'Skin' }),
+                                ]),
+                                lnk.skinOwned
+                                  ? el('label', { className: 'ss-quest-rank-label' }, [
+                                      el('span', { textContent: 'Rank' }),
+                                      el('input', {
+                                        type: 'number',
+                                        min: '0',
+                                        max: '99',
+                                        step: '1',
+                                        className: 'arch-lv-inline-input',
+                                        value: String(lnk.rank || 0),
+                                        title: 'Rank + 1 = level cap increase to Capricorn & Ophiuchus',
+                                        onChange: (ev) => {
+                                          const rankVal = Math.max(0, Math.floor(Number(ev.target.value) || 0));
+                                          setLevelOverride(
+                                            'petQuest',
+                                            lnk.index,
+                                            rankVal + 1,
+                                            `${lnk.name} Rank ${rankVal} (+${rankVal + 1} cap)`
+                                          );
+                                        },
+                                      }),
+                                    ])
+                                  : null,
+                              ])
                             : lnk.currentLevel < lnk.maxLevel
                               ? el('button', {
                                   type: 'button',
