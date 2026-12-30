@@ -6360,6 +6360,7 @@
               name: uMeta.name || (uIdx === 2 ? 'Upgrade Boat' : 'Upgrade Tier 2 Boat'),
               currentLevel: curLv,
               maxLevel: maxLv,
+              fishIndex: reqFish.index,
               fishName: reqFish.name,
               fishCost: costEntry.cost,
               dock: reqFish.dock,
@@ -6374,10 +6375,9 @@
 
         if (growth <= 0 || !Number.isFinite(estHours) || estHours <= 0) continue;
 
-        var growthPerHr = growth / estHours;
-        var lnT = Math.abs(Math.log(estHours));
-        var safeLnT = lnT < 0.05 ? 0.05 : lnT;
-        var roiScore = Math.abs(Math.pow(growthPerHr, 1.5) / safeLnT) * 100000;
+        // Monotonic Fish/hr efficiency: % gain per hour farmed (avoids the old |ln(1)| singularity)
+        var paybackHours = estHours / growth;
+        var roiScore = (growth / Math.max(estHours, 0.01)) * 100;
         if (!Number.isFinite(roiScore)) continue;
 
         obefishRankedUpgrades.push({
@@ -6393,12 +6393,43 @@
           dock: reqFish.dock,
           growthPct: growth * 100,
           estHours: estHours,
+          paybackHours: paybackHours,
           estTimeLabel: estTimeStr,
-          roiScore: roiScore
+          roiScore: roiScore,
+          isInefficient: false,
+          skipReason: null
         });
       }
 
-      obefishRankedUpgrades.sort(function (a, b) { return b.roiScore - a.roiScore; });
+      // Flag inefficient upgrades that either drain fish needed for the next Boat or have poor payback
+      for (var fi = 0; fi < obefishRankedUpgrades.length; fi++) {
+        var uItem = obefishRankedUpgrades[fi];
+        var boatConflict = Boolean(
+          fallbackBoatUpgrade &&
+          uItem.fishIndex === fallbackBoatUpgrade.fishIndex &&
+          Number.isFinite(fallbackBoatUpgrade.estHours) &&
+          uItem.paybackHours > fallbackBoatUpgrade.estHours
+        );
+        var boatIsFasterAndHuge = Boolean(
+          fallbackBoatUpgrade &&
+          Number.isFinite(fallbackBoatUpgrade.estHours) &&
+          fallbackBoatUpgrade.estHours > 0 &&
+          uItem.paybackHours > Math.max(24, fallbackBoatUpgrade.estHours * 3)
+        );
+        var verySlowPayback = uItem.paybackHours > 72 && uItem.growthPct < 5;
+        if (boatConflict) {
+          uItem.isInefficient = true;
+          uItem.skipReason = 'Save for Boat';
+        } else if (verySlowPayback || boatIsFasterAndHuge) {
+          uItem.isInefficient = true;
+          uItem.skipReason = 'Low ROI';
+        }
+      }
+
+      obefishRankedUpgrades.sort(function (a, b) {
+        if (a.isInefficient !== b.isInefficient) return a.isInefficient ? 1 : -1;
+        return b.roiScore - a.roiScore;
+      });
       obefishRankedUpgrades = obefishRankedUpgrades.slice(0, 5);
 
       // Rank unlocked non-maxed Gem Enhancements (0..14)
@@ -6500,7 +6531,10 @@
 
     // Legacy fallback / complementary fields
     var upgradesSorted = upgradesCatalog.slice().sort(function (a, b) { return toNum(a.priorityRank, 99) - toNum(b.priorityRank, 99); });
-    var topObeUpg = obefishRankedUpgrades.length > 0 ? obefishRankedUpgrades[0] : fallbackBoatUpgrade;
+    var efficientFishUpgrades = obefishRankedUpgrades.filter(function (u) { return !u.isInefficient; });
+    var topObeUpg = efficientFishUpgrades.length > 0
+      ? efficientFishUpgrades[0]
+      : (fallbackBoatUpgrade || (obefishRankedUpgrades.length > 0 ? obefishRankedUpgrades[0] : null));
     var nextUpgrade = null;
     if (topObeUpg) {
       nextUpgrade = {
@@ -6588,19 +6622,21 @@
     var nextAction;
     var cost;
     var reason;
-    if (obefishRankedUpgrades.length > 0) {
-      var best = obefishRankedUpgrades[0];
+    if (efficientFishUpgrades.length > 0) {
+      var best = efficientFishUpgrades[0];
       nextAction = prefixAction('Upgrade', best.name) + ' (' + best.currentLevel + '/' + best.maxLevel + ') — ' +
         formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' on Dock ' + best.dock +
         ' (+' + best.growthPct.toFixed(1) + '%, ~' + best.estTimeLabel + ')';
       cost = formatCompactNumber(best.fishCost) + ' ' + best.fishName + ' (~' + best.estTimeLabel + ')';
-      reason = 'Farm ' + best.fishName + ' on Dock ' + best.dock + ' for +' + best.growthPct.toFixed(1) + '% Fish/hr (Obefish #1 ROI).';
+      reason = 'Farm ' + best.fishName + ' on Dock ' + best.dock + ' for +' + best.growthPct.toFixed(1) + '% Fish/hr (best payback efficiency).';
     } else if (fallbackBoatUpgrade) {
       nextAction = prefixAction('Upgrade', fallbackBoatUpgrade.name) + ' (' + fallbackBoatUpgrade.currentLevel + '/' + fallbackBoatUpgrade.maxLevel + ') — ' +
         formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName + ' on Dock ' + fallbackBoatUpgrade.dock +
         ' (~' + fallbackBoatUpgrade.estTimeLabel + ')';
       cost = formatCompactNumber(fallbackBoatUpgrade.fishCost) + ' ' + fallbackBoatUpgrade.fishName;
-      reason = 'Unlock next Dock tier to access higher fish and upgrades.';
+      reason = obefishRankedUpgrades.length > 0
+        ? 'Remaining unlocked upgrades are low ROI or share Boat fish — save for the next Boat to unlock stronger docks.'
+        : 'Unlock next Dock tier to access higher fish and upgrades.';
     } else if (nextUpgrade) {
       nextAction = prefixAction('Upgrade', nextUpgrade.name) + ' (' + nextUpgrade.currentLevel + '/' + nextUpgrade.maxLevel + ')';
       cost = nextUpgrade.costNote;
@@ -6795,8 +6831,8 @@
         reason: 'Polychrome Guppy for Poseidon +166% Drone Fishing Power (Slow Method).',
         nextBoatNote: nextBoatNote
       };
-    } else if (obefishRankedUpgrades.length > 0) {
-      var topU = obefishRankedUpgrades[0];
+    } else if (efficientFishUpgrades.length > 0) {
+      var topU = efficientFishUpgrades[0];
       bestDock = {
         dock: topU.dock,
         name: (docks[topU.dock - 1] && docks[topU.dock - 1].name) || ('Dock ' + topU.dock),

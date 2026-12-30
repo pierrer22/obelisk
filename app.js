@@ -7610,23 +7610,33 @@
       const rankedUpgradesTable =
         r.unlocked && rankedUpgrades.length > 0
           ? el('div', { className: 'ranked-stars-table-wrap ranked-fishing-table-wrap' }, [
-              el('table', { className: 'ranked-stars-table ranked-fishing-table' }, [
+              el('table', { className: 'ranked-stars-table ranked-fishing-table is-wrapping' }, [
                 el('thead', {}, [
                   el('tr', {}, [
-                    el('th', { textContent: 'Upgrade' }),
-                    el('th', { textContent: 'Cost / Dock' }),
-                    el('th', { textContent: 'Owned' }),
-                    el('th', { textContent: 'Gain / ETA' }),
-                    el('th', { textContent: '' }),
+                    el('th', { scope: 'col', textContent: 'Upgrade' }),
+                    el('th', { scope: 'col', textContent: 'Cost / Dock' }),
+                    el('th', { scope: 'col', textContent: 'Owned' }),
+                    el('th', { scope: 'col', textContent: 'Gain / ETA' }),
+                    el('th', { scope: 'col', textContent: '' }),
                   ]),
                 ]),
                 el(
                   'tbody',
                   {},
                   rankedUpgrades.map((row) =>
-                    el('tr', {}, [
+                    el('tr', { className: row.isInefficient ? 'is-dimmed-row' : '' }, [
                       el('td', { className: 'fish-upg-cell' }, [
                         el('strong', { textContent: row.name }),
+                        row.skipReason
+                          ? el('span', {
+                              className: 'badge badge-current',
+                              style: 'margin-left:0.35rem;',
+                              textContent: row.skipReason,
+                              title: row.skipReason === 'Save for Boat'
+                                ? 'Shares fish with the next Boat upgrade and pays back slower than unlocking the Boat'
+                                : 'Slow payback vs. farming for the next Boat/dock',
+                            })
+                          : null,
                         el('div', { className: 'advisor-subbox-note', textContent: `Lv ${row.currentLevel}/${row.maxLevel}` }),
                       ]),
                       el('td', { className: 'fish-upg-cell' }, [
@@ -7647,7 +7657,11 @@
                           },
                         }),
                       ]),
-                      el('td', {}, [
+                      el('td', {
+                        title: Number.isFinite(row.paybackHours)
+                          ? `Payback: ~${row.paybackHours.toFixed(1)}h of fishing`
+                          : '',
+                      }, [
                         el('div', { textContent: `+${Number(row.growthPct || 0).toFixed(1)}%` }),
                         el('div', { className: 'advisor-subbox-note', textContent: row.estTimeLabel || '—' }),
                       ]),

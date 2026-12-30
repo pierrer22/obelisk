@@ -1685,6 +1685,10 @@ select {
   border-bottom: none;
 }
 
+.ranked-stars-table tr.is-dimmed-row {
+  opacity: 0.62;
+}
+
 .ranked-stars-table.is-wrapping th,
 .ranked-stars-table.is-wrapping td {
   white-space: normal;
