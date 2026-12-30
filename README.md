@@ -1,6 +1,6 @@
 # Idle Obelisk Miner — Progression Checklist
 
-**Live App:** [https://pierrer22.github.io/obelisk/](https://pierrer22.github.io/obelisk/) | **Last Meta Sync:** `2026-12-30` (Post-Plat Dionysus 5 rush & Stargazing cap links)
+**Live App:** [https://pierrer22.github.io/obelisk/](https://pierrer22.github.io/obelisk/) | **Last Meta Sync:** `2026-12-30` (Post-Plat Dio 5 rush, Stargazing cap links, Arcanist, Drones/Coal, Black Hole, Divine Relics, Events/Gifts)
 
 Interactive web checklist and standalone Markdown guide synthesized from the [Idle Obelisk Miner Wiki Guides](https://shminer.miraheze.org/wiki/Guides) (covering **OB 0 through OB 70+** across Worlds 1–4).
 
@@ -39,13 +39,18 @@ You can import your in-game **ExportStats** JSON (from the in-game Settings -> E
    - **Stargazing** (Combined section: **Best Star to Farm** with live clear-speed & marginal impact scoring across all 23 stars plus an **Upcoming Stars** table with projected scores and 1-click **Unlock** that dynamically updates the active ranking, plus **Stargazing Upgrades** covering 16 Regular Upgrades with exact Vein totals + Super Star hold amounts and 22 Super Star Upgrades)
    - **Archaeology** (Level-by-level individual upgrade order across Ascension 0–2 with exact per-level Fragment/Gem costs, per-currency & `All Frags` / `Gems` filters, 1-click `✓ Lv k` check-off and level stepper, Suggested Stat Point Builds with goal filters, next best upgrade & idol per fragment rarity, all 37 Idols, and a quick-open link to the dedicated **Arch Simulator** tab with offline Rust/WASM combat sim, live 24-slot snake playback, 4-phase stat optimizer, Weighted Fragments objective, all 28 external bonus rows, 95% CIs, and zero CDN/CORS requirements)
    - **Fishing** (Best Dock to Farm + unlocked dock comparison, all 23 Tier 1 & Tier 2 Notice Upgrades, 11 Docks, 18 Upgrades, 15 Enhancements, 11 Tributes, Poseidon Idol criteria, and `obefish` V2.0.6 fish/cost tables)
+   - **Arcanist (OB70+)** (unlock readiness checklist, spells incl. Blue Giant, mana regen/capacity upgrades, cast rotation)
+   - **Drones & Coal** (post-Dio-5 Drone tab priority, Generator milestones Lv 16 / 20 / 22→30, live fueled drone grades)
+   - **Black Hole (OB60+)** (level-by-level milestone tracker for BH7/12/14/15/18/19)
+   - **Divine Relics** (base `1/25,000` vs target `1/12k–15k` reroll readiness & post-10 Divine priorities)
+   - **Events & Gifts** (persistent OB60 Gift Hold reminder + Post-V2.2.61 Wave 50/100 budget boon guide)
 
 ## Using `PROGRESSION_CHECKLIST.md`
 
 [PROGRESSION_CHECKLIST.md](PROGRESSION_CHECKLIST.md) is a standalone GitHub-flavored Markdown version of the full checklist:
 - Use the **Quick-Jump Table of Contents** at the top to jump straight to your current Obelisk range.
 - Each phase lists **Focus Now** priorities, **Avoid / Common Traps** warnings, and `- [ ]` checklist items tagged with `[Category | OB Range]` and source wiki links.
-- Check the **Strategy Reference Appendix** at the bottom for condensed summaries of all 13 guides (Progression, Gem Spending, Cards & Secret Misc Cards, Platinize Statues, Cherry Bomb, Grainbow, Full & DerSucher Archaeology, Events post-V2.2.61, PC Play, ExportStats, Post-OB37 Plat Strat Roadmap, and Let's Go Fishing Dock 1–3 Cadence & Notice Token Trick).
+- Check the **Strategy Reference Appendix** at the bottom for condensed summaries of all 17 guides (Progression, Gem Spending, Cards & Secret Misc Cards, Platinize Statues, Cherry Bomb, Grainbow, Full & DerSucher Archaeology, Events post-V2.2.61 + OB60 Gift Hold, PC Play, ExportStats, Post-OB37 Plat Strat Roadmap, Let's Go Fishing, Arcanist, Drone & Coal, Black Hole, and Divine Relic Reroll).
 
 ## Rebuilding Outputs
 
