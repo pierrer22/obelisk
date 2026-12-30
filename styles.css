@@ -1588,27 +1588,46 @@ select {
 }
 
 .ss-cap-table-wrap {
-  overflow-x: hidden;
+  overflow-x: auto;
+  max-width: 100%;
 }
 
-.ss-cap-table {
+.ranked-stars-table.ss-cap-table {
   width: 100%;
+  table-layout: fixed;
 }
 
-.ss-cap-table th,
-.ss-cap-table td {
+.ranked-stars-table.ss-cap-table th,
+.ranked-stars-table.ss-cap-table td {
   white-space: normal;
+  overflow-wrap: anywhere;
   word-break: break-word;
-  padding: 0.34rem 0.38rem;
-  font-size: 0.76rem;
+  padding: 0.34rem 0.36rem;
+  font-size: 0.74rem;
+  line-height: 1.28;
   vertical-align: middle;
+}
+
+.ranked-stars-table.ss-cap-table th:nth-child(1),
+.ranked-stars-table.ss-cap-table td:nth-child(1) { width: 29%; }
+.ranked-stars-table.ss-cap-table th:nth-child(2),
+.ranked-stars-table.ss-cap-table td:nth-child(2) { width: 12%; white-space: nowrap; }
+.ranked-stars-table.ss-cap-table th:nth-child(3),
+.ranked-stars-table.ss-cap-table td:nth-child(3) { width: 37%; }
+.ranked-stars-table.ss-cap-table th:nth-child(4),
+.ranked-stars-table.ss-cap-table td:nth-child(4) { width: 22%; }
+
+.ranked-stars-table.ss-cap-table .star-cap-link {
+  display: inline;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ss-quest-controls {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
 }
 
 .ss-quest-toggle-label,
@@ -1616,12 +1635,13 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   white-space: nowrap;
 }
 
 .ss-quest-rank-label .arch-lv-inline-input {
-  width: 3.4rem;
+  width: 3.1rem;
+  padding: 0.1rem 0.25rem;
 }
 
 .ranked-fishing-table-wrap {
