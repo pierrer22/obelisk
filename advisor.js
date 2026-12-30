@@ -7481,6 +7481,459 @@
     return s;
   }
 
+  /* ------------------------------------------------------------------------ */
+  /* Domain 7–11: Arcanist, Drones & Coal, Black Hole, Divine Relics, Events  */
+  /* ------------------------------------------------------------------------ */
+
+  function normalizeEvalCtx(ctx) {
+    var raw = (ctx && typeof ctx === 'object') ? ctx : {};
+    var statsLower = raw.statsLower || extractStatsLower(raw.exportStats || raw) || null;
+    var obeliskLevel = toNum(
+      raw.obeliskLevel,
+      statsLower ? toNum(statsLower.obelisk_level, 0) : 0
+    );
+    var world = toNum(
+      raw.world,
+      statsLower
+        ? toNum(statsLower.worlds_unlocked, inferWorldFromObelisk(obeliskLevel))
+        : inferWorldFromObelisk(obeliskLevel)
+    );
+    return {
+      obeliskLevel: obeliskLevel,
+      world: world,
+      statsLower: statsLower
+    };
+  }
+
+  function readFirstNumericKey(statsLower, keys) {
+    if (!statsLower) return { value: null, key: null };
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (Object.prototype.hasOwnProperty.call(statsLower, k) && statsLower[k] !== null && statsLower[k] !== undefined) {
+        var n = toNum(statsLower[k], NaN);
+        if (Number.isFinite(n)) {
+          return { value: n, key: k };
+        }
+      }
+    }
+    return { value: null, key: null };
+  }
+
+  function evaluateArcanist(ctx, catalog) {
+    var nctx = normalizeEvalCtx(ctx);
+    var ob = nctx.obeliskLevel;
+    var s = nctx.statsLower;
+    var cat = (catalog && catalog.arcanist) ? catalog.arcanist : null;
+    var ssArr = s ? toArray(s.stars_super_star_upgrades_array) : [];
+    var petArr = s ? toArray(s.pet_array) : [];
+    var bhLevel = s ? toNum(s.black_hole_level, 0) : 0;
+    var currentFloor = s ? toNum(s.current_floor, 0) : 0;
+    var ssManaRegen = toNum(ssArr[20], 0);
+    var ssBlueGiant = toNum(ssArr[21], 0);
+    var rhinoOwned = s ? toNum(petArr[15], 0) > 0 : false;
+    var unlocked = ob >= 70;
+    var status = unlocked ? 'unlocked' : ((ob >= 55 || bhLevel >= 12) ? 'preparing' : 'locked');
+
+    var readinessChecklist = [
+      {
+        id: 'ob70',
+        label: 'Obelisk Level 70',
+        current: ob,
+        target: 70,
+        ready: ob >= 70,
+        detail: ob >= 70 ? 'Arcanist unlocked.' : 'Need OB ' + (70 - ob) + ' more levels.'
+      },
+      {
+        id: 'bh18',
+        label: 'Black Hole Lv 18–19',
+        current: bhLevel,
+        target: 18,
+        ready: bhLevel >= 18,
+        detail: 'BH18 unlocks Hyperion Idol; BH19 unlocks the first Arcanist BH upgrade.'
+      },
+      {
+        id: 'rhino',
+        label: 'Rhino Pet',
+        current: rhinoOwned ? toNum(petArr[15], 1) : 0,
+        target: 1,
+        ready: s ? rhinoOwned : null,
+        detail: 'Key pet for late W4 push through Floors 121–132.'
+      },
+      {
+        id: 'floors121_132',
+        label: 'Floors 121–132 Push',
+        current: s ? currentFloor : null,
+        target: 132,
+        ready: s ? currentFloor >= 121 : null,
+        detail: 'Target range for Arcanist progression (with DC13 + DC16).'
+      },
+      {
+        id: 'bearInfernal',
+        label: 'Bear Infernal Note',
+        current: null,
+        target: null,
+        ready: null,
+        detail: 'Ensure Bomb Bear drone is Infernal-ready for the W4 floor push.'
+      },
+      {
+        id: 'dc13_dc16',
+        label: 'DC13 + DC16 Setup',
+        current: null,
+        target: null,
+        ready: null,
+        detail: 'Pair DC13 + DC16 drone cards during the Floors 121–132 push.'
+      }
+    ];
+
+    var spellPriorities = (cat && Array.isArray(cat.spells) && cat.spells.length > 0)
+      ? cat.spells.slice()
+      : [
+          {
+            rank: 1,
+            name: 'Blue Giant',
+            source: 'Super Star Upgrade [21]',
+            priority: 'Core',
+            unlocked: ssBlueGiant > 0,
+            note: ssBlueGiant > 0
+              ? 'Unlocked (SS [21] Lv ' + ssBlueGiant + '). Prioritize in rotation for burst scaling.'
+              : 'Unlock via stars_super_star_upgrades_array[21] (Unlock Spell: Blue Giant).'
+          },
+          {
+            rank: 2,
+            name: 'Mana Regen & Efficiency Spells',
+            source: 'Arcanist Spellbook',
+            priority: 'High',
+            unlocked: unlocked,
+            note: 'Sustain continuous uptime before chasing lower-frequency situational casts.'
+          },
+          {
+            rank: 3,
+            name: 'Economy / Push Buff Spells',
+            source: 'Arcanist Spellbook',
+            priority: 'Medium',
+            unlocked: unlocked,
+            note: 'Pair with active floor pushes (Floors 121–132) and idol/star windows.'
+          }
+        ];
+
+    var manaUpgrades = [
+      {
+        id: 'ss-20-arcanist-mana-regen',
+        name: 'Arcanist Mana Regen (SS [20])',
+        key: 'stars_super_star_upgrades_array[20]',
+        currentLevel: s ? ssManaRegen : null,
+        priority: 'Top',
+        note: 'Primary mana regen bottleneck; level early once available.'
+      },
+      {
+        id: 'arcanist-mana-cap',
+        name: 'Arcanist Mana Cap Upgrades',
+        key: 'arcanist',
+        currentLevel: null,
+        priority: 'High',
+        note: 'Raise mana cap to prevent capping overnight and fit full spell rotations.'
+      },
+      {
+        id: 'arcanist-bh19',
+        name: 'BH19 Arcanist Upgrade',
+        key: 'black_hole_level',
+        currentLevel: s ? bhLevel : null,
+        priority: 'Milestone',
+        note: bhLevel >= 19
+          ? 'Unlocked at BH19+.'
+          : 'Unlocks at Black Hole Lv 19 (currently BH ' + bhLevel + ').'
+      }
+    ];
+
+    var castRotationTips = (cat && Array.isArray(cat.castRotationTips) && cat.castRotationTips.length > 0)
+      ? cat.castRotationTips.slice()
+      : [
+          'Lead with core buff spells before firing Blue Giant so multipliers stack.',
+          'Avoid overflowing mana cap: queue high-value casts when regen pushes above 80% cap.',
+          'Sync active casts with Floors 121–132 pushes, Bear Infernal, and Rhino pet active.'
+        ];
+
+    return {
+      unlocked: unlocked,
+      obeliskLevel: ob,
+      unlockObelisk: 70,
+      status: status,
+      hasExportStats: Boolean(s),
+      blackHoleLevel: bhLevel,
+      ssArcanistManaRegenLevel: ssManaRegen,
+      ssBlueGiantLevel: ssBlueGiant,
+      blueGiantUnlocked: ssBlueGiant > 0,
+      readinessChecklist: readinessChecklist,
+      spellPriorities: spellPriorities,
+      manaUpgrades: manaUpgrades,
+      castRotationTips: castRotationTips,
+      summary: unlocked
+        ? 'Arcanist unlocked (OB ' + ob + '). Prioritize SS [20] Mana Regen (Lv ' + ssManaRegen + ') and Blue Giant (SS [21]).'
+        : 'Arcanist unlocks at OB70 (currently OB ' + ob + '). Prep BH18/19, Rhino pet, Bear Infernal, and Floors 121–132.'
+    };
+  }
+
+  function evaluateDronesAndCoal(ctx, catalog) {
+    var nctx = normalizeEvalCtx(ctx);
+    var ob = nctx.obeliskLevel;
+    var s = nctx.statsLower;
+    var cat = (catalog && catalog.dronesAndCoal) ? catalog.dronesAndCoal : null;
+    var genFound = readFirstNumericKey(s, ['coal_generator_level', 'generator_level', 'coal_gen_level']);
+    var generatorLevel = genFound.value;
+
+    var priorityOrder = (cat && Array.isArray(cat.priorityOrder) && cat.priorityOrder.length > 0)
+      ? cat.priorityOrder.slice()
+      : [
+          { rank: 1, name: 'Coal Production', priority: 'Highest', note: 'Core post-Dio-5 bottleneck — fuels faster generator progression.' },
+          { rank: 2, name: 'Drone Suit Upgrade Cap', priority: 'High', note: 'Raises max drone suit level and grade ceilings.' },
+          { rank: 3, name: 'Fuel Duration', priority: 'Medium', note: 'Extends uptime per fuel charge across active drones.' },
+          { rank: 4, name: 'Fuel Save Chance', priority: 'Medium', note: 'Cuts effective gem/fuel burn per refill.' },
+          { rank: 5, name: 'Coal Capacity', priority: 'As Needed', note: 'Bump only when hitting cap between check-ins or overnight.' }
+        ];
+
+    var milestoneDefs = [
+      { level: 16, label: 'Generator Lv 16', note: 'Early post-Dio-5 efficiency checkpoint.' },
+      { level: 20, label: 'Generator Lv 20', note: 'Mid-tier coal scaling threshold.' },
+      { level: 22, label: 'Generator Lv 22 → 30', note: 'Late-game generator push toward Lv 30 cap.' },
+      { level: 30, label: 'Generator Lv 30', note: 'Major late-game generator milestone.' }
+    ];
+    var generatorMilestones = milestoneDefs.map(function (m) {
+      return {
+        level: m.level,
+        label: m.label,
+        note: m.note,
+        reached: generatorLevel !== null ? generatorLevel >= m.level : null
+      };
+    });
+
+    var ownedArr = s ? toArray(s.drones_suit_owned_array) : [];
+    var suitLvArr = s ? toArray(s.drones_suit_level_array) : [];
+    var droneSlots = s
+      ? Math.max(1, toNum(s.drone_count, 1))
+      : (ob >= 26 ? 3 : (ob >= 8 ? 2 : 1));
+    var drones = [];
+    var fueledDrones = [];
+
+    for (var i = 0; i < DRONE_FUEL_PARAMS.length; i++) {
+      var dp = DRONE_FUEL_PARAMS[i];
+      var owned = s ? toNum(ownedArr[i], 0) > 0 : ob >= dp.minOb;
+      var fueled = s ? Boolean(s['is_drone_' + dp.key + '_equipped_and_fueled']) : false;
+      var grade = s ? toNum(s[dp.key + '_fuel_grade'], 0) : null;
+      var suitLevel = s ? toNum(suitLvArr[i], 0) : null;
+      var entry = {
+        key: dp.key,
+        label: dp.label,
+        index: i,
+        owned: owned,
+        fueled: fueled,
+        grade: grade,
+        suitLevel: suitLevel
+      };
+      drones.push(entry);
+      if (fueled) fueledDrones.push(entry);
+    }
+
+    var fuelStats = {
+      fuelDurationMulti: s ? toNum(s.coal_fuel_duration_multi, null) : null,
+      fuelSaveChancePct: s ? toNum(s.coal_fuel_save_chance, null) : null,
+      coalCapacity: readFirstNumericKey(s, ['coal_capacity', 'coal_cap']).value
+    };
+
+    var coalUnlocked = ob >= 18 || Boolean(s && (toNum(s.coal_fuel_duration_multi, 0) > 0 || toNum(s.coal_fuel_save_chance, 0) > 0));
+
+    return {
+      unlocked: ob >= 1,
+      coalUnlocked: coalUnlocked,
+      obeliskLevel: ob,
+      hasExportStats: Boolean(s),
+      droneSlots: droneSlots,
+      fueledCount: fueledDrones.length,
+      generatorLevel: generatorLevel,
+      priorityOrder: priorityOrder,
+      generatorMilestones: generatorMilestones,
+      fuelStats: fuelStats,
+      drones: drones,
+      fueledDrones: fueledDrones,
+      summary: s
+        ? fueledDrones.length + '/' + droneSlots + ' drone slot(s) fueled. Priority: Coal Production > Drone Suit Cap > Fuel Duration > Fuel Save.'
+        : 'Priority: Coal Production > Drone Suit Cap > Fuel Duration > Fuel Save (+ Coal Capacity as needed). Generator: Lv 16 → 20 → 22–30.'
+    };
+  }
+
+  function evaluateBlackHole(ctx, catalog) {
+    var nctx = normalizeEvalCtx(ctx);
+    var ob = nctx.obeliskLevel;
+    var s = nctx.statsLower;
+    var cat = (catalog && catalog.blackHole) ? catalog.blackHole : null;
+    var bhLevel = s ? toNum(s.black_hole_level, 0) : 0;
+    var ssArr = s ? toArray(s.stars_super_star_upgrades_array) : [];
+    var ss12 = toNum(ssArr[12], 0);
+    var unlocked = ob >= 60 || ss12 > 0 || bhLevel > 0;
+
+    var baseMilestones = (cat && Array.isArray(cat.milestones) && cat.milestones.length > 0)
+      ? cat.milestones
+      : [
+          { level: 7, label: 'BH7', reward: '+5 Orion / Draco', note: 'Early star cap bump for Orion and Draco.' },
+          { level: 12, label: 'BH12', reward: 'Mr. Nibbles Cap +2', note: 'Helps break through the Butterfly wall.' },
+          { level: 14, label: 'BH14', reward: 'W4 Monument rec', note: 'Recommended level before pushing W4 Monuments.' },
+          { level: 15, label: 'BH15', reward: '+40 Scorpio', note: 'Large Scorpio level cap expansion.' },
+          { level: 18, label: 'BH18', reward: 'Hyperion Idol', note: 'Unlocks Hyperion Idol.' },
+          { level: 19, label: 'BH19', reward: 'First Arcanist BH upgrade', note: 'Unlocks the first Arcanist Black Hole upgrade.' }
+        ];
+
+    var nextMilestone = null;
+    var milestones = baseMilestones.map(function (m) {
+      var reached = bhLevel >= m.level;
+      var remaining = reached ? 0 : (m.level - bhLevel);
+      var isNext = false;
+      if (!reached && !nextMilestone) {
+        isNext = true;
+      }
+      var item = {
+        level: m.level,
+        label: m.label || ('BH' + m.level),
+        reward: m.reward || '',
+        note: m.note || '',
+        reached: reached,
+        isNext: isNext,
+        remainingLevels: remaining
+      };
+      if (isNext) {
+        nextMilestone = item;
+      }
+      return item;
+    });
+
+    var status = !unlocked ? 'locked' : (nextMilestone ? 'active' : 'maxed_tracked');
+
+    return {
+      unlocked: unlocked,
+      obeliskLevel: ob,
+      blackHoleLevel: bhLevel,
+      ssUnlockLevel: ss12,
+      status: status,
+      hasExportStats: Boolean(s),
+      nextMilestone: nextMilestone,
+      milestones: milestones,
+      summary: !unlocked
+        ? 'Black Hole unlocks at OB60 or SS [12] > 0 (currently OB ' + ob + ', BH ' + bhLevel + ').'
+        : (nextMilestone
+          ? 'BH ' + bhLevel + ' active. Next: ' + nextMilestone.label + ' (' + nextMilestone.reward + ', ' + nextMilestone.remainingLevels + ' lv away).'
+          : 'BH ' + bhLevel + ' — all tracked milestones through BH19 reached.')
+    };
+  }
+
+  function evaluateDivineRelics(ctx, catalog) {
+    var nctx = normalizeEvalCtx(ctx);
+    var ob = nctx.obeliskLevel;
+    var s = nctx.statsLower;
+    var cat = (catalog && catalog.divineRelics) ? catalog.divineRelics : null;
+
+    var chestFound = readFirstNumericKey(s, ['relic_chests', 'relic_chest_count', 'relic_chests_owned', 'relic_chests_opened']);
+    var divineFound = readFirstNumericKey(s, ['divine_relics', 'divine_relic_count', 'divine_relics_count', 'divine_relics_found']);
+    var relicChests = chestFound.value;
+    var divineRelicsFound = divineFound.value;
+
+    var readinessMin = 100000;
+    var readinessIdeal = 200000;
+    var readinessStatus = 'unknown';
+    if (relicChests !== null) {
+      if (relicChests >= readinessIdeal) readinessStatus = 'ready_ideal';
+      else if (relicChests >= readinessMin) readinessStatus = 'ready_min';
+      else readinessStatus = 'saving';
+    }
+
+    var priorities = (cat && Array.isArray(cat.priorities) && cat.priorities.length > 0)
+      ? cat.priorities.slice()
+      : [
+          { rank: 1, name: 'Supernova Multi', priority: 'High', isWarning: false, note: 'Top post-10 Divine relic target for star scaling.' },
+          { rank: 2, name: 'Rainbow Floor Multi +20%', priority: 'High', isWarning: false, note: 'Strong economy and floor multiplier.' },
+          { rank: 3, name: 'Fishing Ticks', priority: 'High', isWarning: false, note: 'High-value progression speed boost.' },
+          { rank: 4, name: 'Rainbow Floor Chance +1%', priority: 'Keep Low', isWarning: true, note: 'Warning: keep low so rerolls stay focused on high-impact Multis and Fishing Ticks.' }
+        ];
+
+    var warnings = [
+      'Keep Rainbow Floor Chance +1% low — avoid over-investing at the expense of Supernova Multi, Rainbow Floor Multi +20%, and Fishing Ticks.'
+    ];
+
+    return {
+      unlocked: ob >= 20 || (relicChests !== null && relicChests > 0) || (divineRelicsFound !== null && divineRelicsFound > 0),
+      obeliskLevel: ob,
+      hasExportStats: Boolean(s),
+      baseRate: '1/25,000',
+      targetRerollRate: '1/12k–15k',
+      chestThreshold: '100k–200k+',
+      chestReadinessMin: readinessMin,
+      chestReadinessIdeal: readinessIdeal,
+      relicChests: relicChests,
+      divineRelicsFound: divineRelicsFound,
+      readinessStatus: readinessStatus,
+      priorities: priorities,
+      warnings: warnings,
+      summary: 'Base 1/25,000 · Target reroll 1/12k–15k · Save 100k–200k+ chests before heavy rerolling.'
+    };
+  }
+
+  function evaluateEventsAndGifts(ctx, catalog) {
+    var nctx = normalizeEvalCtx(ctx);
+    var ob = nctx.obeliskLevel;
+    var s = nctx.statsLower;
+    var cat = (catalog && catalog.eventsAndGifts) ? catalog.eventsAndGifts : null;
+
+    var holdForOb60 = ob < 60;
+    var giftFound = readFirstNumericKey(s, ['gifts', 'gift_count', 'presents', 'present_count', 'unopened_gifts']);
+
+    var eventTargets = (cat && Array.isArray(cat.eventTargets) && cat.eventTargets.length > 0)
+      ? cat.eventTargets.slice()
+      : [
+          {
+            id: 'wave-50',
+            target: 'Wave 50',
+            reward: 'Miner + Lootbug skins',
+            budgetNote: 'Mid-tier cosmetic/stat checkpoint',
+            priority: 'Target'
+          },
+          {
+            id: 'wave-100',
+            target: 'Wave 100',
+            reward: 'Bag skin + Corruption',
+            budgetNote: 'Major post-V2.2.61 event finish',
+            priority: 'Milestone'
+          },
+          {
+            id: 'coin-income',
+            target: 'Coin Income',
+            reward: '495 gems',
+            budgetNote: 'Core low-budget gem spend',
+            priority: 'Low-Budget'
+          },
+          {
+            id: 'five-boons',
+            target: '5 Boons',
+            reward: '1,500 gems',
+            budgetNote: 'Best-value low-budget boon unlock',
+            priority: 'Low-Budget'
+          }
+        ];
+
+    return {
+      obeliskLevel: ob,
+      hasExportStats: Boolean(s),
+      holdForOb60: holdForOb60,
+      giftHoldAlert: holdForOb60
+        ? 'Gifts become 20x better at OB60!'
+        : 'OB60 reached — safe to open held gifts.',
+      giftCount: giftFound.value,
+      giftKeyFound: giftFound.key,
+      patchNote: 'Post-V2.2.61',
+      totalLowBudgetGems: 1995,
+      eventTargets: eventTargets,
+      summary: holdForOb60
+        ? 'HOLD GIFTS: Gifts become 20x better at OB60! (currently OB ' + ob + '). Events: Wave 50/100, Coin Income (495) + 5 Boons (1,500).'
+        : 'OB60+ reached (safe to open gifts). Events: Wave 50/100, Coin Income (495) + 5 Boons (1,500).'
+    };
+  }
+
   function computeRecommendations(input, progressionData, catalog) {
     var opts = input || {};
     var rawStatsLower = extractStatsLower(opts.exportStats);
@@ -7533,6 +7986,11 @@
     var archaeology = buildArchaeologyRecommendation(ctx, catalog);
     var fishing = buildFishingRecommendation(ctx, catalog);
     var challenges = buildChallengesRecommendation(ctx);
+    var arcanist = evaluateArcanist(ctx, catalog);
+    var dronesCoal = evaluateDronesAndCoal(ctx, catalog);
+    var blackHole = evaluateBlackHole(ctx, catalog);
+    var divineRelics = evaluateDivineRelics(ctx, catalog);
+    var eventsGifts = evaluateEventsAndGifts(ctx, catalog);
 
     var headlineNextStep = selectHeadlineNextStep(ctx, {
       gem: gem,
@@ -7593,7 +8051,12 @@
       obelisk: obelisk,
       archaeology: archaeology,
       fishing: fishing,
-      challenges: challenges
+      challenges: challenges,
+      arcanist: arcanist,
+      dronesCoal: dronesCoal,
+      blackHole: blackHole,
+      divineRelics: divineRelics,
+      eventsGifts: eventsGifts
     };
   }
 
@@ -7723,7 +8186,12 @@
   var IOMAdvisor = {
     parseImportJson: parseImportJson,
     computeRecommendations: computeRecommendations,
-    getSampleExportStats: getSampleExportStats
+    getSampleExportStats: getSampleExportStats,
+    evaluateArcanist: evaluateArcanist,
+    evaluateDronesAndCoal: evaluateDronesAndCoal,
+    evaluateBlackHole: evaluateBlackHole,
+    evaluateDivineRelics: evaluateDivineRelics,
+    evaluateEventsAndGifts: evaluateEventsAndGifts
   };
 
   if (typeof window !== 'undefined') {
