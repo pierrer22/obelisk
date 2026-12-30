@@ -3829,7 +3829,7 @@
                 el('table', { className: 'ranked-stars-table' }, [
                   el('thead', {}, [
                     el('tr', {}, [
-                      el('th', { textContent: 'Super Star Upgrade' }),
+                      el('th', { textContent: 'Cap Source' }),
                       el('th', { textContent: 'Lv' }),
                       el('th', { textContent: 'Increases Cap' }),
                       el('th', { textContent: '' }),
@@ -3870,7 +3870,7 @@
                                 textContent: '+1',
                                 onClick: () =>
                                   setLevelOverride(
-                                    'starSuper',
+                                    lnk.overrideType || 'starSuper',
                                     lnk.index,
                                     lnk.currentLevel + 1,
                                     `${lnk.name} Lv ${lnk.currentLevel + 1}`

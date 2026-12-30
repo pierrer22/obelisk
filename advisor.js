@@ -2186,6 +2186,20 @@
         label: 'Virgo, Aqua, Ophi Cap (' + toNum(ss[7], 0) + '/3, +1/lv)'
       });
     }
+    if (star.index === 9 || star.index === 12) {
+      var petQuestArr = statsLower ? toArray(statsLower.pet_quest_array) : [];
+      var sfOwned = toNum(petQuestArr[10], 0) >= 1 ? 1 : 0;
+      sources.push({
+        index: 10,
+        id: 'starfish-quest-skin',
+        name: 'Starfish Quest Skin',
+        currentLevel: sfOwned,
+        maxLevel: 1,
+        perLevel: 12,
+        sourceType: 'petQuest',
+        label: 'Starfish Quest Skin (' + sfOwned + '/1, +12)'
+      });
+    }
     return sources;
   }
 
@@ -4323,9 +4337,27 @@
         capTarget: spec.capTarget,
         targetAnchor: spec.targetAnchor,
         unlocked: scUnlocked,
+        overrideType: 'starSuper',
         costNote: ssItem.costNote || 'Super Stars'
       });
     }
+
+    var petQuestArrLink = ctx.statsLower ? toArray(ctx.statsLower.pet_quest_array) : [];
+    var petQuestOv = sgLo.petQuest || {};
+    var starfishQuestCur = (ctx.statsLower ? toNum(petQuestArrLink[10], 0) : toNum(petQuestOv[10], 0)) >= 1 ? 1 : 0;
+    superStarCapLinks.push({
+      index: 10,
+      id: 'starfish-quest-skin',
+      name: 'Starfish Quest Skin',
+      currentLevel: starfishQuestCur,
+      maxLevel: 1,
+      bonusPerLevel: '+12',
+      capTarget: 'Capricorn & Ophiuchus Level Cap',
+      targetAnchor: '#stargazing-next-star',
+      unlocked: true,
+      overrideType: 'petQuest',
+      costNote: 'Pet Quest Skin'
+    });
 
     return {
       unlocked: true,
@@ -7238,6 +7270,7 @@
     mergeArray('stars_star_level_array', lo.stars);
     mergeArray('stars_regular_upgrades_array', lo.starRegular);
     mergeArray('stars_super_star_upgrades_array', lo.starSuper);
+    mergeArray('pet_quest_array', lo.petQuest);
     mergeArray('fishing_upgrades_array', lo.fishingUpgrades);
     mergeArray('fishing_enhance_array', lo.fishingEnhances);
     mergeArray('fishing_notices_array', lo.fishingNotices);
