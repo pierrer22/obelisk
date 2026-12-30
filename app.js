@@ -5690,16 +5690,16 @@
           if (def.group === 'gem') continue;
           if (Number(def.minAsc || 0) > asc) continue;
           if (Number(def.minFloor || 0) > Math.ceil(baseFloor) + 2) continue;
-          const curLv = Number(cfg.upgrades && cfg.upgrades[def.row]) || 0;
+          const curLv = Number(cfg.upgradeLevels && cfg.upgradeLevels[def.row]) || 0;
           if (curLv >= def.max) continue;
           const uMeta = catById[def.catalogId];
           if (!uMeta || uMeta.currency !== 'fragments') continue;
           const nextCost = calcNextFragCost(uMeta, curLv + 1, asc);
           if (nextCost <= 0) continue;
 
-          const candUpgrades = Array.isArray(cfg.upgrades) ? cfg.upgrades.slice() : [];
+          const candUpgrades = Array.isArray(cfg.upgradeLevels) ? cfg.upgradeLevels.slice() : [];
           candUpgrades[def.row] = curLv + 1;
-          const sim = bridge.runArchSim({ ...baseCfg, upgrades: candUpgrades });
+          const sim = bridge.runArchSim({ ...baseCfg, upgradeLevels: candUpgrades });
           const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
           const bal = balScore(sim);
           const balDelta = bal - baseBal;
