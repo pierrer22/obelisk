@@ -5623,7 +5623,7 @@
           state.archSimError = null;
         }
         const tStart = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
-        const runs = Math.min(Math.max(Number(cfg.runs) || 200, 100), 250);
+        const runs = Math.max(Number(cfg.runs) || 0, 800);
         const seed = Number(cfg.seed) || 12345;
         const BAL_W = [0, 0, 0, 0.5, 0.75, 1.0, 0];
         const balScore = (s) => {
@@ -5634,7 +5634,7 @@
         };
 
         const optTarget = Number(cfg.optTarget) || 15;
-        const optRuns = Math.min(Math.max(Number(cfg.optRunsPerEval) || 50, 30), 60);
+        const optRuns = Math.max(Number(cfg.optRunsPerEval) || 0, 120);
         const statBudget = Math.max(
           Number(cfg.optTotalPoints) || 0,
           cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0)
