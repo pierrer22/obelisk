@@ -5455,20 +5455,20 @@
                         ? 'Fragment / Card EV (unowned only)'
                         : 'Fragment / Card EV',
                     }),
-                    el('th', { textContent: 'Mean / min' }),
-                    el('th', { textContent: 'p50 / min' }),
+                    el('th', { textContent: 'Mean / 1k s' }),
+                    el('th', { textContent: 'p50 / 1k s' }),
                   ]),
                 ]),
                 el('tbody', {}, [
                   ...bridge.FRAG_NAMES.map((fname, idx) =>
                     el('tr', {}, [
                       el('td', { textContent: `${fname} Frags` }),
-                      el('td', { textContent: fmtSimNum(simRes.fragPerMinMean[idx], 3) }),
-                      el('td', { textContent: fmtSimNum(simRes.fragPerMinP50[idx], 3) }),
+                      el('td', { textContent: fmtSimNum(simRes.fragPerMinMean[idx] * (1000 / 60), 2) }),
+                      el('td', { textContent: fmtSimNum(simRes.fragPerMinP50[idx] * (1000 / 60), 2) }),
                     ])
                   ),
                   el('tr', {}, [
-                    el('td', { textContent: 'Card EV — Base' }),
+                    el('td', { textContent: 'Card EV — Base (/min)' }),
                     el('td', { textContent: fmtSimNum(simRes.cardEv.basePerMin, 4) }),
                     el('td', { textContent: '—' }),
                   ]),
@@ -5497,7 +5497,7 @@
               for (let fi = 0; fi < BAL_FRAG_WEIGHTS.length; fi += 1) {
                 total += (Number(arr[fi]) || 0) * BAL_FRAG_WEIGHTS[fi];
               }
-              return total;
+              return total * (1000 / 60);
             };
             const baseFlr = optRes.baselineSim && optRes.baselineSim.highestFloor ? Number(optRes.baselineSim.highestFloor.mean) || 0 : 0;
             const bestFlr = optRes.sim && optRes.sim.highestFloor ? Number(optRes.sim.highestFloor.mean) || 0 : 0;
@@ -5528,7 +5528,7 @@
                     }),
                   ]),
                   el('span', {}, [
-                    'Frags/min (Balanced): ',
+                    'Frags/1k s (Balanced): ',
                     el('strong', { textContent: `${fmtSimNum(baseBalF, 2)} → ${fmtSimNum(bestBalF, 2)}` }),
                     ' ',
                     el('span', {
@@ -5560,7 +5560,7 @@
             optRes.opt.target === 15
               ? el('div', {
                   className: 'advisor-subbox-note',
-                  textContent: `Weighted Frags/min: ${fmtSimNum(optRes.opt.baselineScore, 3)} → ${fmtSimNum(optRes.opt.bestScore, 3)}`,
+                  textContent: `Weighted Frags/1k s: ${fmtSimNum(optRes.opt.baselineScore * (1000 / 60), 2)} → ${fmtSimNum(optRes.opt.bestScore * (1000 / 60), 2)}`,
                 })
               : null,
             el('div', { className: 'arch-sim-table-wrap' }, [
@@ -5638,7 +5638,7 @@
           const arr = (s && Array.isArray(s.fragPerMinMean)) ? s.fragPerMinMean : [];
           let sum = 0;
           for (let i = 0; i < BAL_W.length; i += 1) sum += (Number(arr[i]) || 0) * BAL_W[i];
-          return sum;
+          return sum * (1000 / 60);
         };
 
         const optTarget = Number(cfg.optTarget) || 15;
@@ -5776,7 +5776,7 @@
                   el('tr', {}, [
                     el('th', { scope: 'col', textContent: 'Stat' }),
                     el('th', { scope: 'col', textContent: 'Δ Floor' }),
-                    el('th', { scope: 'col', textContent: 'Δ Frags/m (Bal)' }),
+                    el('th', { scope: 'col', textContent: 'Δ Frags/1k (Bal)' }),
                     el('th', { scope: 'col', textContent: 'Δ XP/m' }),
                     el('th', { scope: 'col', textContent: '' }),
                   ]),
@@ -5830,7 +5830,7 @@
                           el('th', { scope: 'col', textContent: 'Upgrade' }),
                           el('th', { scope: 'col', textContent: 'Cost' }),
                           el('th', { scope: 'col', textContent: 'Δ Flr' }),
-                          el('th', { scope: 'col', textContent: 'Δ Frags/m' }),
+                          el('th', { scope: 'col', textContent: 'Δ Frags/1k' }),
                           el('th', { scope: 'col', textContent: '/ 1k' }),
                         ]),
                       ]),
@@ -6369,7 +6369,7 @@
                   const rarityIndices = [1, 2, 3, 4, 5, 6]; // Common..Divine (Dirt=0 always drops 0 frags)
                   return el('div', { className: 'arch-sim-stats-box arch-sim-weights-box' }, [
                     el('div', { className: 'arch-sim-stats-head' }, [
-                      el('span', { textContent: 'Fragment Weights (Score = Σ weight × Frags/min)' }),
+                      el('span', { textContent: 'Fragment Weights (Score = Σ weight × Frags/1k s)' }),
                     ]),
                     el(
                       'div',
