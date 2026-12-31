@@ -5600,7 +5600,11 @@
                   }
                   persistCfg();
                   showToast('Applied optimized base stats.');
-                  handleRunSim();
+                  if (state.archSimNextUpgrades) {
+                    handleModelNextUpgrades();
+                  } else {
+                    handleRunSim();
+                  }
                 },
               }),
               el('button', {
@@ -5745,8 +5749,16 @@
         }
         fragRows.sort((a, b) => b.gainPerFrag - a.gainPerFrag);
 
+        const cfgSig = JSON.stringify({
+          s: cfg.baseStats.slice(0, 7),
+          lv: Number(cfg.archLevel) || 0,
+          flr: Number(cfg.currentMaxFloor) || 0,
+          asc: Number(cfg.ascension) || 0,
+          u: Array.isArray(cfg.upgradeLevels) ? cfg.upgradeLevels : [],
+        });
         const elapsedMs = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - tStart;
         state.archSimNextUpgrades = {
+          cfgSignature: cfgSig,
           runs,
           elapsedMs,
           baseFloor,
@@ -5758,6 +5770,14 @@
       };
 
       const nuRes = state.archSimNextUpgrades;
+      const curCfgSig = JSON.stringify({
+        s: cfg.baseStats.slice(0, 7),
+        lv: Number(cfg.archLevel) || 0,
+        flr: Number(cfg.currentMaxFloor) || 0,
+        asc: Number(cfg.ascension) || 0,
+        u: Array.isArray(cfg.upgradeLevels) ? cfg.upgradeLevels : [],
+      });
+      const nuStale = Boolean(nuRes && nuRes.cfgSignature && nuRes.cfgSignature !== curCfgSig);
       const nextUpgradesEl = nuRes
         ? el('div', { className: 'arch-sim-opt-box' }, [
             el('div', { className: 'arch-sim-opt-head' }, [
@@ -5767,6 +5787,17 @@
                 textContent: `${nuRes.runs} runs/cand · ${Number(nuRes.elapsedMs || 0).toFixed(0)} ms`,
               }),
             ]),
+            nuStale
+              ? el('div', { className: 'hold-warning-badge', style: 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;' }, [
+                  el('span', { textContent: '⚠ Stats changed — baseline outdated' }),
+                  el('button', {
+                    type: 'button',
+                    className: 'upgrade-check-btn',
+                    textContent: '↻ Recalc',
+                    onClick: handleModelNextUpgrades,
+                  }),
+                ])
+              : null,
             el('div', { className: 'advisor-subbox-label', style: 'margin:0.35rem 0 0.25rem;', textContent: 'Next Skill Point (+1 Stat)' }),
             el('div', { className: 'arch-sim-table-wrap' }, [
               el('table', { className: 'arch-sim-table arch-nu-stat-table' }, [
@@ -6140,7 +6171,11 @@
                         for (let i = 0; i < 7; i += 1) cfg.baseStats[i] = b.bestStats[i];
                         persistCfg();
                         showToast(`Applied ${b.title} build.`);
-                        handleRunSim();
+                        if (state.archSimNextUpgrades) {
+                          handleModelNextUpgrades();
+                        } else {
+                          handleRunSim();
+                        }
                       },
                     }),
                   ]),
