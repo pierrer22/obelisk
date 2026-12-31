@@ -5490,26 +5490,22 @@
 
       const optResultsEl = optRes
         ? (() => {
-            const BAL_FRAG_WEIGHTS = [0, 0, 0, 0.5, 0.75, 1.0, 0];
-            const calcBalFrags = (simObj) => {
-              const arr = (simObj && Array.isArray(simObj.fragPerMinMean)) ? simObj.fragPerMinMean : [];
-              let total = 0;
-              for (let fi = 0; fi < BAL_FRAG_WEIGHTS.length; fi += 1) {
-                total += (Number(arr[fi]) || 0) * BAL_FRAG_WEIGHTS[fi];
-              }
-              return total * (1000 / 60);
-            };
+            const targetId = Number(optRes.opt.target);
+            const targetLabel = (bridge.OPT_TARGETS.find((t) => t.id === targetId) || {}).label || 'Objective';
+            const isFragTarget = (targetId >= 4 && targetId <= 10) || targetId === 15;
+            const scale = isFragTarget ? (1000 / 60) : 1;
             const baseFlr = optRes.baselineSim && optRes.baselineSim.highestFloor ? Number(optRes.baselineSim.highestFloor.mean) || 0 : 0;
             const bestFlr = optRes.sim && optRes.sim.highestFloor ? Number(optRes.sim.highestFloor.mean) || 0 : 0;
             const flrDelta = bestFlr - baseFlr;
-            const baseBalF = calcBalFrags(optRes.baselineSim);
-            const bestBalF = calcBalFrags(optRes.sim);
-            const balFDelta = bestBalF - baseBalF;
-            const balFPct = baseBalF > 0 ? (balFDelta / baseBalF) * 100 : 0;
+            const baseObj = (Number(optRes.opt.baselineScore) || 0) * scale;
+            const bestObj = (Number(optRes.opt.bestScore) || 0) * scale;
+            const objDelta = bestObj - baseObj;
+            const objPct = Math.abs(baseObj) > 1e-9 ? (objDelta / Math.abs(baseObj)) * 100 : (bestObj > 0 ? 100 : 0);
+            const objDecimals = isFragTarget ? 2 : (targetId === 0 ? 2 : 3);
             return el('div', { className: 'arch-sim-opt-box' }, [
             el('div', { className: 'arch-sim-opt-head' }, [
               el('span', {
-                textContent: `⚡ Optimized (${(bridge.OPT_TARGETS.find((t) => t.id === optRes.opt.target) || {}).label || 'Objective'})`,
+                textContent: `⚡ Optimized (${targetLabel})`,
               }),
               el('span', {
                 className: optRes.opt.improvementPct > 0 ? 'arch-sim-delta-pos' : 'arch-sim-delta-zero',
@@ -5518,22 +5514,24 @@
             ]),
             optRes.baselineSim && optRes.sim
               ? el('div', { className: 'advisor-subbox-note', style: 'display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.2rem;' }, [
+                  targetId !== 0
+                    ? el('span', {}, [
+                        'Highest Floor: ',
+                        el('strong', { textContent: `${fmtSimNum(baseFlr, 1)} → ${fmtSimNum(bestFlr, 1)}` }),
+                        ' ',
+                        el('span', {
+                          className: flrDelta > 0.01 ? 'arch-sim-delta-pos' : flrDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                          textContent: `(${flrDelta >= 0 ? '+' : ''}${fmtSimNum(flrDelta, 2)})`,
+                        }),
+                      ])
+                    : null,
                   el('span', {}, [
-                    'Highest Floor: ',
-                    el('strong', { textContent: `${fmtSimNum(baseFlr, 1)} → ${fmtSimNum(bestFlr, 1)}` }),
+                    `${targetLabel}: `,
+                    el('strong', { textContent: `${fmtSimNum(baseObj, objDecimals)} → ${fmtSimNum(bestObj, objDecimals)}` }),
                     ' ',
                     el('span', {
-                      className: flrDelta > 0.01 ? 'arch-sim-delta-pos' : flrDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
-                      textContent: `(${flrDelta >= 0 ? '+' : ''}${fmtSimNum(flrDelta, 2)})`,
-                    }),
-                  ]),
-                  el('span', {}, [
-                    'Frags/1k s (Balanced): ',
-                    el('strong', { textContent: `${fmtSimNum(baseBalF, 2)} → ${fmtSimNum(bestBalF, 2)}` }),
-                    ' ',
-                    el('span', {
-                      className: balFDelta > 0.001 ? 'arch-sim-delta-pos' : balFDelta < -0.001 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
-                      textContent: `(${balFDelta >= 0 ? '+' : ''}${fmtSimNum(balFDelta, 2)}, ${balFPct >= 0 ? '+' : ''}${fmtSimNum(balFPct, 1)}%)`,
+                      className: objDelta > 0.001 ? 'arch-sim-delta-pos' : objDelta < -0.001 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                      textContent: `(${objDelta >= 0 ? '+' : ''}${fmtSimNum(objDelta, objDecimals)}, ${objPct >= 0 ? '+' : ''}${fmtSimNum(objPct, 1)}%)`,
                     }),
                   ]),
                 ])
