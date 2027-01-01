@@ -5650,10 +5650,8 @@
           cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0)
         );
         const optBaseCfg = { ...cfg, runs, seed, optRunsPerEval: optRuns, optRandomSeedPerEval: false };
-        const baseOpt = bridge.optimizeArchStats(optBaseCfg, optTarget, statBudget);
-        const baseBestStats = (baseOpt && baseOpt.opt && Array.isArray(baseOpt.opt.bestStats))
-          ? baseOpt.opt.bestStats.slice(0, 7)
-          : cfg.baseStats.slice(0, 7);
+        // Always baseline against the user's ACTUAL current build so rows match the displayed stats & +1 buttons
+        const baseBestStats = cfg.baseStats.slice(0, 7);
         const baseCfg = { ...optBaseCfg, baseStats: baseBestStats };
         const baseSim = bridge.runArchSim(baseCfg);
         const baseFloor = baseSim.highestFloor ? Number(baseSim.highestFloor.mean) || 0 : 0;
@@ -5725,13 +5723,15 @@
 
           const candUpgrades = Array.isArray(cfg.upgradeLevels) ? cfg.upgradeLevels.slice() : [];
           candUpgrades[def.row] = curLv + 1;
-          // Re-optimize stats after applying the upgrade so results are normalized
+          // Re-optimize stats after applying the upgrade, keeping the better of current vs re-optimized stats
           const candOptCfg = { ...baseCfg, upgradeLevels: candUpgrades };
+          const curSim = bridge.runArchSim({ ...candOptCfg, baseStats: baseBestStats });
           const candOpt = bridge.optimizeArchStats(candOptCfg, optTarget, statBudget);
           const candBestStats = (candOpt && candOpt.opt && Array.isArray(candOpt.opt.bestStats))
             ? candOpt.opt.bestStats.slice(0, 7)
             : baseBestStats;
-          const sim = bridge.runArchSim({ ...candOptCfg, baseStats: candBestStats });
+          const optSim = bridge.runArchSim({ ...candOptCfg, baseStats: candBestStats });
+          const sim = balScore(optSim) >= balScore(curSim) ? optSim : curSim;
           const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
           const bal = balScore(sim);
           const balDelta = bal - baseBal;
