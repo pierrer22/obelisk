@@ -9242,9 +9242,21 @@
     });
   }
 
+  function getDetailsDrawerKey(detailsEl) {
+    if (detailsEl.id) return `id:${detailsEl.id}`;
+    const card = detailsEl.closest('[id]');
+    const summary = detailsEl.querySelector(':scope > summary');
+    const summaryText = summary ? summary.textContent.replace(/\(\s*\d+[^)]*\)/g, '').trim() : '';
+    return `sum:${card ? card.id : 'root'}::${summaryText}`;
+  }
+
   function renderAll() {
     const prevScrollX = window.scrollX;
     const prevScrollY = window.scrollY;
+    const openDrawerKeys = new Set();
+    document.querySelectorAll('details[open]').forEach((d) => {
+      openDrawerKeys.add(getDetailsDrawerKey(d));
+    });
     const recs = computeAdvisorRecs();
     renderSaveStatusBar(recs);
     renderDoThisNext(recs);
@@ -9254,6 +9266,13 @@
     renderMobileSidebarCards();
     renderChecklistTab();
     renderGuidesTab();
+    if (openDrawerKeys.size > 0) {
+      document.querySelectorAll('details').forEach((d) => {
+        if (openDrawerKeys.has(getDetailsDrawerKey(d))) {
+          d.open = true;
+        }
+      });
+    }
     if (prevScrollY > 0 || prevScrollX > 0) {
       window.scrollTo({ left: prevScrollX, top: prevScrollY, behavior: 'instant' });
       requestAnimationFrame(() => {
