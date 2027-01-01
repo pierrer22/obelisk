@@ -8315,34 +8315,39 @@
           : null;
 
       const topGemEnh = r.unlocked && rankedEnhances.length > 0 ? rankedEnhances[0] : null;
+      const topGemCost = topGemEnh ? Number(topGemEnh.gemCost || 0) : 0;
+      const topGemPer1k = (topGemEnh && topGemCost > 0)
+        ? ` • +${((Number(topGemEnh.growthPct || 0) / topGemCost) * 1000).toFixed(2)}%/1k gems`
+        : '';
       const topGemPriorityBox = topGemEnh
         ? el('div', {
-            className: 'arch-sim-simple-card',
-            style: 'margin:0.35rem 0;padding:0.5rem 0.65rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;',
+            className: 'advisor-subbox',
+            style: 'margin:0.35rem 0;',
           }, [
-            el('div', {}, [
+            el('div', { className: 'subbox-header-row' }, [
               el('div', { className: 'advisor-subbox-label', textContent: '💎 #1 Fishing Gem Priority (Obefish ROI)' }),
-              el('div', { style: 'font-size:0.86rem;font-weight:700;' }, [
-                `[${topGemEnh.kind === 'skill' ? 'Skill' : 'Enhance'}] ${topGemEnh.name} (${topGemEnh.currentLevel}/${topGemEnh.maxLevel})`,
-              ]),
-              el('div', {
-                className: 'advisor-subbox-note',
-                textContent: `${Math.round(Number(topGemEnh.gemCost || 0)).toLocaleString('en-US')} Gems • +${Number(topGemEnh.growthPct || 0).toFixed(1)}% Fish/hr`,
+              el('button', {
+                type: 'button',
+                className: 'upgrade-check-btn',
+                textContent: '✓ +1 Lv',
+                onClick: () =>
+                  topGemEnh.kind === 'skill'
+                    ? markSkillOwned(topGemEnh.id, topGemEnh.currentLevel + 1, topGemEnh.name, topGemEnh.spCost || 0)
+                    : setLevelOverride(
+                        'fishingEnhances',
+                        typeof topGemEnh.index === 'number' ? topGemEnh.index : topGemEnh.id,
+                        topGemEnh.currentLevel + 1,
+                        `${topGemEnh.name} Lv ${topGemEnh.currentLevel + 1}`
+                      ),
               }),
             ]),
-            el('button', {
-              type: 'button',
-              className: 'upgrade-check-btn',
-              textContent: '✓ +1 Lv',
-              onClick: () =>
-                topGemEnh.kind === 'skill'
-                  ? markSkillOwned(topGemEnh.id, topGemEnh.currentLevel + 1, topGemEnh.name, topGemEnh.spCost || 0)
-                  : setLevelOverride(
-                      'fishingEnhances',
-                      typeof topGemEnh.index === 'number' ? topGemEnh.index : topGemEnh.id,
-                      topGemEnh.currentLevel + 1,
-                      `${topGemEnh.name} Lv ${topGemEnh.currentLevel + 1}`
-                    ),
+            el('div', {
+              className: 'advisor-subbox-title',
+              textContent: `[${topGemEnh.kind === 'skill' ? 'Skill' : 'Enhance'}] ${topGemEnh.name} (${topGemEnh.currentLevel}/${topGemEnh.maxLevel})`,
+            }),
+            el('div', {
+              className: 'advisor-subbox-note',
+              textContent: `${Math.round(topGemCost).toLocaleString('en-US')} Gems • +${Number(topGemEnh.growthPct || 0).toFixed(1)}% Fish/hr${topGemPer1k}`,
             }),
           ])
         : null;
@@ -8364,7 +8369,11 @@
                       : item.kind === 'skill' && item.spNeeded < item.spCost
                         ? `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems (${item.spNeeded}/${item.spCost} SP left)`
                         : `${Math.round(Number(item.gemCost || 0)).toLocaleString('en-US')} Gems`;
-                  const growthStr = `+${Number(item.growthPct || 0).toFixed(1)}% Fish/hr`;
+                  const rawGemCost = Number(item.gemCost || 0);
+                  const per1kStr = rawGemCost > 0
+                    ? ` (+${((Number(item.growthPct || 0) / rawGemCost) * 1000).toFixed(2)}%/1k)`
+                    : '';
+                  const growthStr = `+${Number(item.growthPct || 0).toFixed(1)}% Fish/hr${per1kStr}`;
                   return el('li', { style: 'display:flex;align-items:center;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;' }, [
                     el('span', {}, [
                       el('strong', { textContent: `[${kindLabel}] ${item.name} (${item.currentLevel}/${item.maxLevel})` }),
