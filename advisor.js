@@ -6015,7 +6015,7 @@
     var ssChanceRaw = 0.01 * upg[15] + 0.01 * ST_CG * legCount;
     var AI20 = Math.min(1, Math.max(0, ssChanceRaw + liveCal.ssChanceExtra));
 
-    var ssMultiRaw = 3 + 0.15 * enh[12];
+    var ssMultiRaw = 3 + 0.15 * enh[12] + (liveCal.hasAbyssT1 ? 3 : 0);
     var AI22 = ssMultiRaw * liveCal.ssMultiScale;
 
     var tickSecRaw = 60 - 0.5 * upg[3] - 0.5 * enh[3] - 2 * ST_LPU - liveCal.tickRedExtra;
@@ -6038,10 +6038,20 @@
     function getDockTicks(dockNum) {
       var idx = Math.max(0, Math.min(dockTicks.length - 1, dockNum - 1));
       var baseT = toNum(dockTicks[idx], 5);
-      if (dockNum === 6) return Math.max(1, baseT - 2 * ST_MS);
-      if (dockNum >= 7) return Math.max(1, baseT - enh[10] - ST_MS);
-      return Math.max(1, baseT);
+      var rawT = baseT;
+      if (dockNum === 6) rawT = baseT - 2 * ST_MS;
+      else if (dockNum >= 7) rawT = baseT - enh[10] - ST_MS;
+      if (liveCal.hasAbyssT1) rawT = Math.floor(rawT * 0.9);
+      return Math.max(1, rawT);
     }
+
+    var dockCardSum = 0;
+    var dockStartIdx = (selectedDock - 1) * 4;
+    for (var dc = dockStartIdx; dc < dockStartIdx + 4; dc++) {
+      dockCardSum += toNum(cardArr[dc], 0);
+    }
+    var polyMulti = 4 + 0.08 * upg[16] + 0.1 * enh[14];
+    var polyGrowthFactor = dockCardSum >= 12 ? polyMulti : 1;
 
     var rawAJ34 = (AI3 + AI5 * AI7 * AI9) * (selectedDock >= 7 ? AI11 : 1);
     var AJ34 = (typeof targetPowerRating === 'number' && targetPowerRating > 0)
@@ -6049,13 +6059,13 @@
       : rawAJ34;
     var AK34 = AI14 * ((1 - AI16) + AI16 * (1 - AI20) * AI18 + AI16 * AI20 * AI18 * AI22);
     var AL34 = (AI25 / tickMulti) * getDockTicks(selectedDock);
-    var AI34 = (AJ34 * AK34) / Math.max(1e-6, AL34);
+    var AI34 = (AJ34 * AK34 * polyGrowthFactor) / Math.max(1e-6, AL34);
 
     return {
       AI3: AI3, AI5: AI5, AI7: AI7, AI9: AI9, AI11: AI11,
       AI14: AI14, AI16: AI16, AI18: AI18, AI20: AI20, AI22: AI22,
       AI25: AI25, tickMulti: tickMulti, AI34: AI34, AK34: AK34,
-      getDockTicks: getDockTicks
+      polyMulti: polyMulti, getDockTicks: getDockTicks
     };
   }
 
@@ -6075,9 +6085,12 @@
       tickDiv: 1,
       p2Extra: 0,
       p3Extra: 0,
-      p5: 0
+      p5: 0,
+      hasAbyssT1: false
     };
     if (!statsLower) return cal;
+
+    cal.hasAbyssT1 = toNum(toArray(statsLower.fishing_legendary_tribute_levels_array)[5], 0) >= 2;
 
     var ST_FWF = toNum(baseSkills[42], 0);
     var ST_LPU = toNum(baseSkills[44], 0);
@@ -6124,7 +6137,7 @@
       cal.ssChanceExtra = Math.max(0, statsLower.fishing_super_shiny_chance / 100 - rawSSC);
     }
     var liveSSM = toNum(statsLower.fishing_super_shiny_multi, 0);
-    var rawSSM = 3 + 0.15 * baseEnh[12];
+    var rawSSM = 3 + 0.15 * baseEnh[12] + (cal.hasAbyssT1 ? 3 : 0);
     if (liveSSM > 0 && rawSSM > 0) cal.ssMultiScale = liveSSM / rawSSM;
 
     var uptimeArr = toArray(statsLower.lootbug_and_elixir_uptime_array);
