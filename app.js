@@ -8314,11 +8314,44 @@
             ])
           : null;
 
+      const topGemEnh = r.unlocked && rankedEnhances.length > 0 ? rankedEnhances[0] : null;
+      const topGemPriorityBox = topGemEnh
+        ? el('div', {
+            className: 'arch-sim-simple-card',
+            style: 'margin:0.35rem 0;padding:0.5rem 0.65rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;',
+          }, [
+            el('div', {}, [
+              el('div', { className: 'advisor-subbox-label', textContent: '💎 #1 Fishing Gem Priority (Obefish ROI)' }),
+              el('div', { style: 'font-size:0.86rem;font-weight:700;' }, [
+                `[${topGemEnh.kind === 'skill' ? 'Skill' : 'Enhance'}] ${topGemEnh.name} (${topGemEnh.currentLevel}/${topGemEnh.maxLevel})`,
+              ]),
+              el('div', {
+                className: 'advisor-subbox-note',
+                textContent: `${Math.round(Number(topGemEnh.gemCost || 0)).toLocaleString('en-US')} Gems • +${Number(topGemEnh.growthPct || 0).toFixed(1)}% Fish/hr`,
+              }),
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'upgrade-check-btn',
+              textContent: '✓ +1 Lv',
+              onClick: () =>
+                topGemEnh.kind === 'skill'
+                  ? markSkillOwned(topGemEnh.id, topGemEnh.currentLevel + 1, topGemEnh.name, topGemEnh.spCost || 0)
+                  : setLevelOverride(
+                      'fishingEnhances',
+                      typeof topGemEnh.index === 'number' ? topGemEnh.index : topGemEnh.id,
+                      topGemEnh.currentLevel + 1,
+                      `${topGemEnh.name} Lv ${topGemEnh.currentLevel + 1}`
+                    ),
+            }),
+          ])
+        : null;
+
       const rankedEnhancesDetails =
         r.unlocked && rankedEnhances.length > 0
-          ? el('details', { className: 'advisor-queue-details obefish-enhances-details' }, [
+          ? el('details', { className: 'advisor-queue-details obefish-enhances-details', open: true }, [
               el('summary', {
-                textContent: `Top ${rankedEnhances.length} Fishing Gem Enhancements / Skills (Obefish Gem ROI)`,
+                textContent: `💎 Top ${rankedEnhances.length} Fishing Gem Enhancements / Skills (Obefish Gem ROI)`,
               }),
               el(
                 'ul',
@@ -8476,6 +8509,8 @@
             }),
           ]),
           renderExplicitNextBox(r.nextAction, r.cost, r.reason),
+          topGemPriorityBox,
+          rankedEnhancesDetails,
           hasAnyLevelOverride(['fishingUpgrades', 'fishingEnhances', 'fishingNotices'])
             ? el('div', { className: 'advisor-card-actions' }, [
                 el('button', {
@@ -8494,7 +8529,6 @@
           subGrid,
           rankedUpgradesTable,
           dockComparisonDetails,
-          rankedEnhancesDetails,
           ...renderAdvisorQueueAndFooter(r),
         ]
       );
