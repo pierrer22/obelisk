@@ -530,6 +530,7 @@
       ? Math.max(1, toNum(s.drone_count, 1))
       : (ctx.obeliskLevel >= 26 ? 3 : (ctx.obeliskLevel >= 8 ? 2 : 1));
     var ownedDronesArr = ctx.statsLower ? toArray(s.drones_suit_owned_array) : [];
+    var suitLevelsArr = ctx.statsLower ? toArray(s.drones_suit_level_array) : [];
     var fuelSave = Math.max(0, Math.min(0.9, toNum(s.coal_fuel_save_chance, 20) / 100));
     var effGemPerFuel = 5 * (1 - fuelSave);
     var fuelGemsHr = 0;
@@ -566,7 +567,8 @@
         fueledDroneCount++;
         fuelGemsHr += perHrCost;
       }
-      droneStateByKey[dp.key] = { fueled: fueled, grade: grade, dur: dur, realDurSec: realDurSec, perHrCost: perHrCost };
+      var suitLevel = Math.max(0, Math.floor(toNum(suitLevelsArr[di], 0)));
+      droneStateByKey[dp.key] = { fueled: fueled, grade: grade, suitLevel: suitLevel, dur: dur, realDurSec: realDurSec, perHrCost: perHrCost };
       if (owned) {
         droneOptions.push({
           key: dp.key,
@@ -574,6 +576,7 @@
           index: di,
           fueled: fueled,
           grade: grade,
+          suitLevel: suitLevel,
           durationSec: Math.round(dur),
           realDurationSec: Math.round(realDurSec),
           fuelGemsPerDay: Math.round(perHrCost * 24),
@@ -701,8 +704,8 @@
     }
     spendLootbugs = lootbugOptions.some(function (o) { return o.enabled; });
 
-    // Sustained 10x Bomb Recharge uptime (Lootbugs + fueled Elixir Drone; 2x Game Speed assumed always on)
-    var elixirLv = toNum(toArray(s.drones_suit_level_array)[6], 10);
+    // Sustained 10x Bomb Recharge uptime (Lootbugs + fueled Elixir Drone [index 4]; 2x Game Speed assumed always on)
+    var elixirLv = toNum(toArray(s.drones_suit_level_array)[4], 10);
     var elixirInterval = Math.max(60, 360 - 15 * elixirLv);
     var elixirBuffCount = ctx.obeliskLevel >= 37 ? 10 : 9;
     var elixirCrit = Math.max(0, Math.min(1, toNum(s.elixir_crit_chance, 0) / 100));
@@ -2913,6 +2916,7 @@
 
     // Void Portal stats (with ownership fallback if Void Drone wasn't equipped at export)
     var ownedDronesArr = ctx.statsLower ? toArray(s.drones_suit_owned_array) : [];
+    var suitLevelsArr = ctx.statsLower ? toArray(s.drones_suit_level_array) : [];
     var droneLvsArr = ctx.statsLower ? toArray(s.drones_suit_level_array) : [];
     var voidOwned = ctx.statsLower
       ? (toNum(ownedDronesArr[7], 0) > 0 || Boolean(s.is_drone_void_equipped))
