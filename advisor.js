@@ -6484,6 +6484,7 @@
 
         obefishRankedEnhances.push({
           kind: 'enhance',
+          index: eIdx,
           id: (enhancesByIdx[eIdx] && enhancesByIdx[eIdx].id) || ('enh-' + eIdx),
           name: eSpec.name || (enhancesByIdx[eIdx] && enhancesByIdx[eIdx].name) || ('Enhance #' + eIdx),
           currentLevel: eCur,

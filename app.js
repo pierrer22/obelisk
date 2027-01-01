@@ -8346,7 +8346,7 @@
                           ? markSkillOwned(item.id, item.currentLevel + 1, item.name, item.spCost || 0)
                           : setLevelOverride(
                               'fishingEnhances',
-                              item.id,
+                              typeof item.index === 'number' ? item.index : item.id,
                               item.currentLevel + 1,
                               `${item.name} Lv ${item.currentLevel + 1}`
                             ),
