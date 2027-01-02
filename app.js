@@ -5189,14 +5189,15 @@
           case 14: return Number(simOut.cardEv && simOut.cardEv.totalPerMin) || 0;
           case 15: return calcWeightedFragPerMin(simOut, fragWeights);
           case 16: {
+            // Scale-invariant geometric mean of weighted fragments and XP/min
+            // (matches optimizer.rs; strictly transitive, no moving baseline oscillation)
             const frag = calcWeightedFragPerMin(simOut, fragWeights);
             const xp = Number(simOut.xpPerMin && simOut.xpPerMin.mean) || 0;
-            if (allRoundRef) {
-              const fn = allRoundRef.frag > 1e-12 ? frag / allRoundRef.frag : (frag > 0 ? 1 : 0);
-              const xn = allRoundRef.xp > 1e-12 ? xp / allRoundRef.xp : (xp > 0 ? 1 : 0);
-              return 0.5 * fn + 0.5 * xn;
+            const raw = frag > 0 && xp > 0 ? Math.sqrt(frag * xp) : 0;
+            if (allRoundRef && allRoundRef.geom > 1e-12) {
+              return raw / allRoundRef.geom;
             }
-            return 0.5 * frag + 0.5 * xp;
+            return raw;
           }
           default: return 0;
         }
@@ -5255,10 +5256,11 @@
           };
           const baseConfirm = bridge.runArchSim(baseCfg);
           const allRoundRef = target === 16
-            ? {
-                frag: calcWeightedFragPerMin(baseConfirm, cfg.fragWeights),
-                xp: Number(baseConfirm.xpPerMin && baseConfirm.xpPerMin.mean) || 0,
-              }
+            ? (() => {
+                const f = calcWeightedFragPerMin(baseConfirm, cfg.fragWeights);
+                const x = Number(baseConfirm.xpPerMin && baseConfirm.xpPerMin.mean) || 0;
+                return { frag: f, xp: x, geom: f > 0 && x > 0 ? Math.sqrt(f * x) : 0 };
+              })()
             : null;
           const baselineScore = scoreSimForTarget(baseConfirm, target, cfg.fragWeights, requirePosSpeed, allRoundRef);
 
@@ -5637,7 +5639,7 @@
                   const ax = Number(optRes.sim.xpPerMin && optRes.sim.xpPerMin.mean) || 0;
                   return el('div', {
                     className: 'advisor-subbox-note',
-                    textContent: `Weighted Frags/1k s: ${fmtSimNum(bf, 2)} → ${fmtSimNum(af, 2)} · XP/min: ${fmtSimNum(bx, 1)} → ${fmtSimNum(ax, 1)} (50/50 normalized)`,
+                    textContent: `Weighted Frags/1k s: ${fmtSimNum(bf, 2)} → ${fmtSimNum(af, 2)} · XP/min: ${fmtSimNum(bx, 1)} → ${fmtSimNum(ax, 1)} (geometric mean)`,
                   });
                 })()
               : null,

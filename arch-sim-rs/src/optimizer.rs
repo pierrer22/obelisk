@@ -41,8 +41,16 @@ pub fn score_result(res: &MonteCarloResult, target: u8, frag_weights: &[f64; NUM
         14 => res.card_base_ev_per_min + res.card_poly_ev_per_min + res.card_inf_ev_per_min,
         15 => weighted_frag_score(res, frag_weights),
         16 => {
-            // Standalone fallback (when no baseline ref is supplied)
-            0.5 * weighted_frag_score(res, frag_weights) + 0.5 * res.xp_per_min.mean
+            // Scale-invariant geometric mean of weighted fragments and XP/min.
+            // Strictly transitive and baseline-free, avoiding oscillation between
+            // high-Frag (Perception) and high-XP (Intellect) builds across rounds.
+            let frag = weighted_frag_score(res, frag_weights);
+            let xp = res.xp_per_min.mean;
+            if frag > 0.0 && xp > 0.0 {
+                (frag * xp).sqrt()
+            } else {
+                0.0
+            }
         }
         _ => res.highest_floor.mean,
     }
@@ -65,26 +73,17 @@ pub fn score_with_constraints(
     }
 }
 
-/// Variant supporting baseline-normalized scoring for Objective 16 (`All-Round: Weighted Frags + XP`).
+/// Variant supporting constraint checking across all objectives.
 #[inline]
 pub fn score_with_constraints_ref(
     res: &MonteCarloResult,
     target: u8,
     frag_weights: &[f64; NUM_RARITIES],
     require_pos_speed: bool,
-    all_round_ref: Option<(f64, f64)>,
+    _all_round_ref: Option<(f64, f64)>,
 ) -> f64 {
     if require_pos_speed && res.speed_pool_delta_per_min.mean < 0.0 {
         return -1e9 + res.speed_pool_delta_per_min.mean * 1e3;
-    }
-    if target == 16 {
-        if let Some((base_frag, base_xp)) = all_round_ref {
-            let frag = weighted_frag_score(res, frag_weights);
-            let xp = res.xp_per_min.mean;
-            let f_norm = if base_frag > 1e-12 { frag / base_frag } else if frag > 0.0 { 1.0 } else { 0.0 };
-            let x_norm = if base_xp > 1e-12 { xp / base_xp } else if xp > 0.0 { 1.0 } else { 0.0 };
-            return 0.5 * f_norm + 0.5 * x_norm;
-        }
     }
     score_result(res, target, frag_weights)
 }
