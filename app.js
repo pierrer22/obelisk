@@ -5850,15 +5850,15 @@
 
           const candUpgrades = Array.isArray(cfg.upgradeLevels) ? cfg.upgradeLevels.slice() : [];
           candUpgrades[def.row] = curLv + 1;
-          // Re-optimize stats after applying the upgrade, keeping the better of current vs re-optimized stats
+          // Re-optimize stats AFTER applying the upgrade (including any new stat point/cap)
           const candOptCfg = { ...baseCfg, upgradeLevels: candUpgrades };
-          const curSim = bridge.runArchSim({ ...candOptCfg, baseStats: baseBestStats });
-          const candOpt = bridge.optimizeArchStats(candOptCfg, optTarget, statBudget);
-          const candBestStats = (candOpt && candOpt.opt && Array.isArray(candOpt.opt.bestStats))
+          const candStatBudget = computeArchStatBudget(candOptCfg);
+          const candOpt = bridge.optimizeArchStats(candOptCfg, optTarget, candStatBudget);
+          const hasCandOptStats = Boolean(candOpt && candOpt.opt && Array.isArray(candOpt.opt.bestStats));
+          const candBestStats = hasCandOptStats
             ? candOpt.opt.bestStats.slice(0, 7)
             : baseBestStats;
-          const optSim = bridge.runArchSim({ ...candOptCfg, baseStats: candBestStats });
-          const sim = nuObjScore(optSim) >= nuObjScore(curSim) ? optSim : curSim;
+          const sim = bridge.runArchSim({ ...candOptCfg, baseStats: candBestStats });
           const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
           const bal = balScore(sim);
           const balDelta = bal - baseBal;
@@ -5875,6 +5875,8 @@
             objDelta: obj - baseObj,
             objPct: toObjPct(obj),
             gainPerFrag: balDelta / nextCost,
+            bestStats: candBestStats,
+            statBudget: candStatBudget,
           });
         }
         fragRows.sort((a, b) => b.gainPerFrag - a.gainPerFrag);
@@ -6013,7 +6015,11 @@
                         nuRes.fragRows.map((fr) => {
                           const rarClass = `is-${String(fr.fragType || '').toLowerCase()}`;
                           return el('tr', {}, [
-                            el('td', {}, [
+                            el('td', {
+                              title: Array.isArray(fr.bestStats)
+                                ? `After upgrade + optimized stats (${fr.statBudget || sumStats7(fr.bestStats)} pts): ${fr.bestStats.map((v, idx) => `${bridge.STAT_NAMES[idx]} ${v}`).join(' · ')}`
+                                : undefined,
+                            }, [
                               `${fr.name} `,
                               el('span', { className: 'arch-nu-lv-tag', textContent: `(${fr.currentLevel}/${fr.maxLevel})` }),
                             ]),
