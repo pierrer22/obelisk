@@ -16,6 +16,18 @@ pub struct OptResult {
 }
 
 #[inline]
+pub fn weighted_frag_score(res: &MonteCarloResult, frag_weights: &[f64; NUM_RARITIES]) -> f64 {
+    let mut sum = 0.0;
+    for r in 0..NUM_RARITIES {
+        let w = frag_weights[r];
+        if w.is_finite() && w > 0.0 {
+            sum += res.frag_per_min_mean[r] * w;
+        }
+    }
+    sum
+}
+
+#[inline]
 pub fn score_result(res: &MonteCarloResult, target: u8, frag_weights: &[f64; NUM_RARITIES]) -> f64 {
     match target {
         0 => res.highest_floor.mean,
@@ -27,15 +39,10 @@ pub fn score_result(res: &MonteCarloResult, target: u8, frag_weights: &[f64; NUM
         12 => res.card_poly_ev_per_min,
         13 => res.card_inf_ev_per_min,
         14 => res.card_base_ev_per_min + res.card_poly_ev_per_min + res.card_inf_ev_per_min,
-        15 => {
-            let mut sum = 0.0;
-            for r in 0..NUM_RARITIES {
-                let w = frag_weights[r];
-                if w.is_finite() && w > 0.0 {
-                    sum += res.frag_per_min_mean[r] * w;
-                }
-            }
-            sum
+        15 => weighted_frag_score(res, frag_weights),
+        16 => {
+            // Standalone fallback (when no baseline ref is supplied)
+            0.5 * weighted_frag_score(res, frag_weights) + 0.5 * res.xp_per_min.mean
         }
         _ => res.highest_floor.mean,
     }
@@ -56,6 +63,30 @@ pub fn score_with_constraints(
     } else {
         score_result(res, target, frag_weights)
     }
+}
+
+/// Variant supporting baseline-normalized scoring for Objective 16 (`All-Round: Weighted Frags + XP`).
+#[inline]
+pub fn score_with_constraints_ref(
+    res: &MonteCarloResult,
+    target: u8,
+    frag_weights: &[f64; NUM_RARITIES],
+    require_pos_speed: bool,
+    all_round_ref: Option<(f64, f64)>,
+) -> f64 {
+    if require_pos_speed && res.speed_pool_delta_per_min.mean < 0.0 {
+        return -1e9 + res.speed_pool_delta_per_min.mean * 1e3;
+    }
+    if target == 16 {
+        if let Some((base_frag, base_xp)) = all_round_ref {
+            let frag = weighted_frag_score(res, frag_weights);
+            let xp = res.xp_per_min.mean;
+            let f_norm = if base_frag > 1e-12 { frag / base_frag } else if frag > 0.0 { 1.0 } else { 0.0 };
+            let x_norm = if base_xp > 1e-12 { xp / base_xp } else if xp > 0.0 { 1.0 } else { 0.0 };
+            return 0.5 * f_norm + 0.5 * x_norm;
+        }
+    }
+    score_result(res, target, frag_weights)
 }
 
 fn clamp_initial_stats(
@@ -201,12 +232,23 @@ pub fn optimize_stats(
     let random_per_eval = base_input.opt_random_seed_per_eval;
     let require_pos_speed = base_input.opt_require_pos_speed_delta;
     let mut evals = 0u32;
+    let baseline_stats = clamp_initial_stats(&base_input.base_stats, &mins, &maxs, total_points);
+    let mut base_p = base_input.clone();
+    base_p.base_stats = baseline_stats;
+    evals += 1;
+    let base_mc = run_monte_carlo(&base_p, eval_runs, eval_seed, max_floor_cap, max_iterations);
+    let all_round_ref = if target == 16 {
+        Some((weighted_frag_score(&base_mc, &frag_weights), base_mc.xp_per_min.mean))
+    } else {
+        None
+    };
+
     let eval_with_seed = |cand: [u32; NUM_STATS], run_seed: u64, counter: &mut u32| -> f64 {
         let mut p = base_input.clone();
         p.base_stats = cand;
         *counter += 1;
         let mc = run_monte_carlo(&p, eval_runs, run_seed, max_floor_cap, max_iterations);
-        score_with_constraints(&mc, target, &frag_weights, require_pos_speed)
+        score_with_constraints_ref(&mc, target, &frag_weights, require_pos_speed, all_round_ref)
     };
     let eval = |cand: [u32; NUM_STATS], counter: &mut u32| -> f64 {
         let run_seed = if random_per_eval {
@@ -217,8 +259,7 @@ pub fn optimize_stats(
         eval_with_seed(cand, run_seed, counter)
     };
 
-    let baseline_stats = clamp_initial_stats(&base_input.base_stats, &mins, &maxs, total_points);
-    let baseline_score = eval(baseline_stats, &mut evals);
+    let baseline_score = score_with_constraints_ref(&base_mc, target, &frag_weights, require_pos_speed, all_round_ref);
     let mut best_stats = baseline_stats;
     let mut best_score = baseline_score;
 

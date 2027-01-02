@@ -62,6 +62,7 @@
     { id: 13, key: 'card_inf_ev', label: 'Card EV — Infernal' },
     { id: 14, key: 'card_total_ev', label: 'Card EV — Total' },
     { id: 15, key: 'weighted_frags', label: 'Weighted Fragments (Custom)' },
+    { id: 16, key: 'all_round', label: 'All-Round (Weighted Frags + XP)' },
   ];
 
   const FRAG_WEIGHT_PRESETS = [
@@ -640,7 +641,7 @@
     base.optRandomSeedPerEval = raw.optRandomSeedPerEval !== false;
     base.cardEvUnownedOnly = Boolean(raw.cardEvUnownedOnly);
     base.optRequirePosSpeedDelta = Boolean(raw.optRequirePosSpeedDelta);
-    base.optTarget = Math.max(0, Math.min(15, Math.floor(Number(raw.optTarget) || 0)));
+    base.optTarget = Math.max(0, Math.min(16, Math.floor(Number(raw.optTarget) || 0)));
     base.optRunsPerEval = Math.max(1, Math.min(255, Math.floor(Number(raw.optRunsPerEval) || 100)));
     base.archAbilityInfernalBonus = Number.isFinite(Number(raw.archAbilityInfernalBonus))
       ? Math.max(0, Number(raw.archAbilityInfernalBonus))
@@ -929,7 +930,7 @@
     view.setUint8(3, cfg.afkAutoTap ? 1 : 0);
     view.setUint8(4, cfg.gmQuirksEnabled ? 1 : 0);
     view.setUint8(5, cfg.fixedSkillTickOrder ? 1 : 0);
-    view.setUint8(6, Math.max(0, Math.min(15, Math.floor(Number(cfg.optTarget) || 0))));
+    view.setUint8(6, Math.max(0, Math.min(16, Math.floor(Number(cfg.optTarget) || 0))));
     view.setUint8(7, Math.max(0, Math.min(255, Math.floor(Number(cfg.optRunsPerEval) || 0))));
 
     view.setUint32(8, Math.max(0, Math.floor(Number(cfg.archLevel) || 0)), true);
@@ -1205,7 +1206,7 @@
     ensureLoadedSync();
     const cfg = normalizeConfig(rawCfg);
     if (target !== undefined && target !== null) {
-      cfg.optTarget = Math.max(0, Math.min(15, Math.floor(Number(target) || 0)));
+      cfg.optTarget = Math.max(0, Math.min(16, Math.floor(Number(target) || 0)));
     }
     if (budgetPts !== undefined && budgetPts !== null && Number(budgetPts) > 0) {
       cfg.optTotalPoints = Math.floor(Number(budgetPts));

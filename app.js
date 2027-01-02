@@ -5158,7 +5158,19 @@
         ]);
       };
 
-      const scoreSimForTarget = (simOut, target, fragWeights, requirePosSpeed) => {
+      const calcWeightedFragPerMin = (simOut, fragWeights) => {
+        const ws = Array.isArray(fragWeights) ? fragWeights : [];
+        let sum = 0;
+        for (let i = 0; i < 7; i += 1) {
+          const w = Number(ws[i]);
+          if (Number.isFinite(w) && w > 0) {
+            sum += (Number(simOut && simOut.fragPerMinMean && simOut.fragPerMinMean[i]) || 0) * w;
+          }
+        }
+        return Number.isFinite(sum) ? sum : 0;
+      };
+
+      const scoreSimForTarget = (simOut, target, fragWeights, requirePosSpeed, allRoundRef) => {
         if (!simOut) return 0;
         if (requirePosSpeed) {
           const spd = Number(simOut.speedPoolDeltaPerMin && simOut.speedPoolDeltaPerMin.mean) || 0;
@@ -5175,16 +5187,16 @@
           case 12: return Number(simOut.cardEv && simOut.cardEv.polyPerMin) || 0;
           case 13: return Number(simOut.cardEv && simOut.cardEv.infPerMin) || 0;
           case 14: return Number(simOut.cardEv && simOut.cardEv.totalPerMin) || 0;
-          case 15: {
-            const ws = Array.isArray(fragWeights) ? fragWeights : [];
-            let sum = 0;
-            for (let i = 0; i < 7; i += 1) {
-              const w = Number(ws[i]);
-              if (Number.isFinite(w) && w > 0) {
-                sum += (Number(simOut.fragPerMinMean && simOut.fragPerMinMean[i]) || 0) * w;
-              }
+          case 15: return calcWeightedFragPerMin(simOut, fragWeights);
+          case 16: {
+            const frag = calcWeightedFragPerMin(simOut, fragWeights);
+            const xp = Number(simOut.xpPerMin && simOut.xpPerMin.mean) || 0;
+            if (allRoundRef) {
+              const fn = allRoundRef.frag > 1e-12 ? frag / allRoundRef.frag : (frag > 0 ? 1 : 0);
+              const xn = allRoundRef.xp > 1e-12 ? xp / allRoundRef.xp : (xp > 0 ? 1 : 0);
+              return 0.5 * fn + 0.5 * xn;
             }
-            return Number.isFinite(sum) ? sum : 0;
+            return 0.5 * frag + 0.5 * xp;
           }
           default: return 0;
         }
@@ -5242,7 +5254,13 @@
             runs: confirmRuns,
           };
           const baseConfirm = bridge.runArchSim(baseCfg);
-          const baselineScore = scoreSimForTarget(baseConfirm, target, cfg.fragWeights, requirePosSpeed);
+          const allRoundRef = target === 16
+            ? {
+                frag: calcWeightedFragPerMin(baseConfirm, cfg.fragWeights),
+                xp: Number(baseConfirm.xpPerMin && baseConfirm.xpPerMin.mean) || 0,
+              }
+            : null;
+          const baselineScore = scoreSimForTarget(baseConfirm, target, cfg.fragWeights, requirePosSpeed, allRoundRef);
 
           const statBudget = computeArchStatBudget(cfg);
           let globalBestStats = cfg.baseStats.slice(0, 7);
@@ -5280,7 +5298,7 @@
                 : Number(cfg.seed) || 0,
             };
             const candSim = bridge.runArchSim(confCfg);
-            const candScore = scoreSimForTarget(candSim, target, cfg.fragWeights, requirePosSpeed);
+            const candScore = scoreSimForTarget(candSim, target, cfg.fragWeights, requirePosSpeed, allRoundRef);
 
             const fillsUnspent = sumStats7(globalBestStats) < statBudget && sumStats7(candStats) > sumStats7(globalBestStats);
             const improved = !sameStats && (fillsUnspent || candScore > globalBestScore * 1.0001);
@@ -5611,6 +5629,17 @@
                   className: 'advisor-subbox-note',
                   textContent: `Weighted Frags/1k s: ${fmtSimNum(optRes.opt.baselineScore * (1000 / 60), 2)} → ${fmtSimNum(optRes.opt.bestScore * (1000 / 60), 2)}`,
                 })
+              : optRes.opt.target === 16 && optRes.baselineSim && optRes.sim
+              ? (() => {
+                  const bf = calcWeightedFragPerMin(optRes.baselineSim, cfg.fragWeights) * (1000 / 60);
+                  const af = calcWeightedFragPerMin(optRes.sim, cfg.fragWeights) * (1000 / 60);
+                  const bx = Number(optRes.baselineSim.xpPerMin && optRes.baselineSim.xpPerMin.mean) || 0;
+                  const ax = Number(optRes.sim.xpPerMin && optRes.sim.xpPerMin.mean) || 0;
+                  return el('div', {
+                    className: 'advisor-subbox-note',
+                    textContent: `Weighted Frags/1k s: ${fmtSimNum(bf, 2)} → ${fmtSimNum(af, 2)} · XP/min: ${fmtSimNum(bx, 1)} → ${fmtSimNum(ax, 1)} (50/50 normalized)`,
+                  });
+                })()
               : null,
             el('div', { className: 'arch-sim-table-wrap' }, [
               el('table', { className: 'arch-sim-table' }, [
@@ -6459,8 +6488,8 @@
               ]),
             ]),
 
-            // Weighted Fragments inline panel (only when Objective == 15)
-            Number(cfg.optTarget) === 15
+            // Weighted Fragments inline panel (when Objective == 15 or 16)
+            (Number(cfg.optTarget) === 15 || Number(cfg.optTarget) === 16)
               ? (() => {
                   if (!Array.isArray(cfg.fragWeights)) {
                     cfg.fragWeights = [0, 0, 0, 0.15, 0.35, 1.0, 0];
