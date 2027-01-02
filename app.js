@@ -5696,11 +5696,7 @@
                   }
                   persistCfg();
                   showToast('Applied optimized base stats.');
-                  if (state.archSimNextUpgrades) {
-                    handleModelNextUpgrades();
-                  } else {
-                    handleRunSim();
-                  }
+                  handleRunSim();
                 },
               }),
               el('button', {
@@ -5987,7 +5983,7 @@
                             cfg.baseStats[sr.index] = (Number(cfg.baseStats[sr.index]) || 0) + 1;
                             persistCfg();
                             showToast(`Added +1 ${sr.name}`);
-                            handleModelNextUpgrades();
+                            renderAll();
                           },
                         }),
                       ]),
@@ -6325,11 +6321,7 @@
                         for (let i = 0; i < 7; i += 1) cfg.baseStats[i] = b.bestStats[i];
                         persistCfg();
                         showToast(`Applied ${b.title} build.`);
-                        if (state.archSimNextUpgrades) {
-                          handleModelNextUpgrades();
-                        } else {
-                          handleRunSim();
-                        }
+                        handleRunSim();
                       },
                     }),
                   ]),
