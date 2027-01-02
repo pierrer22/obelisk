@@ -5863,6 +5863,7 @@
           const bal = balScore(sim);
           const balDelta = bal - baseBal;
           const obj = nuObjScore(sim);
+          const objPct = toObjPct(obj);
           fragRows.push({
             row: def.row,
             name: def.name,
@@ -5873,13 +5874,14 @@
             floorDelta: flr - baseFloor,
             balDelta,
             objDelta: obj - baseObj,
-            objPct: toObjPct(obj),
+            objPct,
+            objPctPer1k: (objPct / nextCost) * 1000,
             gainPerFrag: balDelta / nextCost,
             bestStats: candBestStats,
             statBudget: candStatBudget,
           });
         }
-        fragRows.sort((a, b) => b.gainPerFrag - a.gainPerFrag);
+        fragRows.sort((a, b) => (b.objPctPer1k - a.objPctPer1k) || (b.gainPerFrag - a.gainPerFrag));
 
         const cfgSig = JSON.stringify({
           s: cfg.baseStats.slice(0, 7),
@@ -5996,7 +5998,7 @@
             ]),
             nuRes.fragRows.length > 0
               ? el('div', { style: 'margin-top:0.55rem;' }, [
-                  el('div', { className: 'advisor-subbox-label', style: 'margin-bottom:0.25rem;', textContent: 'Next Fragment Upgrade (Ranked by Gain / Frag)' }),
+                  el('div', { className: 'advisor-subbox-label', style: 'margin-bottom:0.25rem;', textContent: 'Next Fragment Upgrade (Ranked by Δ Obj% / 1k Frags)' }),
                   el('div', { className: 'arch-sim-table-wrap' }, [
                     el('table', { className: 'arch-sim-table arch-nu-frag-table' }, [
                       el('thead', {}, [
@@ -6006,7 +6008,7 @@
                           el('th', { scope: 'col', textContent: 'Δ Obj' }),
                           el('th', { scope: 'col', textContent: 'Δ Flr' }),
                           el('th', { scope: 'col', textContent: 'Δ Frags/1k' }),
-                          el('th', { scope: 'col', textContent: '/ 1k' }),
+                          el('th', { scope: 'col', textContent: 'Obj%/1k' }),
                         ]),
                       ]),
                       el(
@@ -6043,7 +6045,9 @@
                               textContent: `${fr.balDelta >= 0 ? '+' : ''}${fmtSimNum(fr.balDelta, 3)}`,
                             }),
                             el('td', {
-                              textContent: `${fr.gainPerFrag >= 0 ? '+' : ''}${fmtSimNum(fr.gainPerFrag * 1000, 4)}`,
+                              className: (Number(fr.objPctPer1k) || 0) > 0.001 ? 'arch-sim-delta-pos' : (Number(fr.objPctPer1k) || 0) < -0.001 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                              title: `Bal Frags/1k per 1k cost: ${fr.gainPerFrag >= 0 ? '+' : ''}${fmtSimNum(fr.gainPerFrag * 1000, 4)}`,
+                              textContent: `${(Number(fr.objPctPer1k) || 0) >= 0 ? '+' : ''}${fmtSimNum(Number(fr.objPctPer1k) || 0, 3)}%`,
                             }),
                           ]);
                         })
