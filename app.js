@@ -1697,6 +1697,20 @@
     } else {
       delete state.manualState.ownedArchUpgrades[id];
     }
+    // Keep Arch Simulator upgrade levels in sync with checklist changes
+    const archBridge = window.IOMArchSimBridge;
+    if (archBridge && Array.isArray(archBridge.INTERNAL_UPGRADE_DEFS) && state.archSimCfg && Array.isArray(state.archSimCfg.upgradeLevels)) {
+      let simChanged = false;
+      for (const def of archBridge.INTERNAL_UPGRADE_DEFS) {
+        if (def.catalogId === id && state.archSimCfg.upgradeLevels[def.row] !== clamped) {
+          state.archSimCfg.upgradeLevels[def.row] = clamped;
+          simChanged = true;
+        }
+      }
+      if (simChanged && typeof archBridge.saveArchSimConfig === 'function') {
+        archBridge.saveArchSimConfig(state.archSimCfg);
+      }
+    }
     saveState();
     renderAll();
     showToast(`${label || id} → Lv ${clamped}/${maxLv}`, true);
@@ -7185,7 +7199,17 @@
                                 checked: curVal > 0,
                                 ariaLabel: up.name,
                                 onChange: (ev) => {
-                                  cfg.upgradeLevels[up.row] = ev.target.checked ? 1 : 0;
+                                  const v = ev.target.checked ? 1 : 0;
+                                  cfg.upgradeLevels[up.row] = v;
+                                  if (up.catalogId) {
+                                    if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') state.manualState.levelOverrides = {};
+                                    if (!state.manualState.levelOverrides.archUpgrades || typeof state.manualState.levelOverrides.archUpgrades !== 'object') state.manualState.levelOverrides.archUpgrades = {};
+                                    if (!state.manualState.ownedArchUpgrades || typeof state.manualState.ownedArchUpgrades !== 'object') state.manualState.ownedArchUpgrades = {};
+                                    state.manualState.levelOverrides.archUpgrades[up.catalogId] = v;
+                                    if (v >= up.max) state.manualState.ownedArchUpgrades[up.catalogId] = true;
+                                    else delete state.manualState.ownedArchUpgrades[up.catalogId];
+                                    saveState();
+                                  }
                                   persistCfg();
                                   renderAll();
                                 },
@@ -7206,6 +7230,15 @@
                                     Math.min(up.max, Math.floor(Number(ev.target.value) || 0))
                                   );
                                   cfg.upgradeLevels[up.row] = v;
+                                  if (up.catalogId) {
+                                    if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') state.manualState.levelOverrides = {};
+                                    if (!state.manualState.levelOverrides.archUpgrades || typeof state.manualState.levelOverrides.archUpgrades !== 'object') state.manualState.levelOverrides.archUpgrades = {};
+                                    if (!state.manualState.ownedArchUpgrades || typeof state.manualState.ownedArchUpgrades !== 'object') state.manualState.ownedArchUpgrades = {};
+                                    state.manualState.levelOverrides.archUpgrades[up.catalogId] = v;
+                                    if (v >= up.max) state.manualState.ownedArchUpgrades[up.catalogId] = true;
+                                    else delete state.manualState.ownedArchUpgrades[up.catalogId];
+                                    saveState();
+                                  }
                                   persistCfg();
                                   renderAll();
                                 },
@@ -7223,6 +7256,14 @@
                                     title: `Set ${up.name} to Lv ${up.max}`,
                                     onClick: () => {
                                       cfg.upgradeLevels[up.row] = up.max;
+                                      if (up.catalogId) {
+                                        if (!state.manualState.levelOverrides || typeof state.manualState.levelOverrides !== 'object') state.manualState.levelOverrides = {};
+                                        if (!state.manualState.levelOverrides.archUpgrades || typeof state.manualState.levelOverrides.archUpgrades !== 'object') state.manualState.levelOverrides.archUpgrades = {};
+                                        if (!state.manualState.ownedArchUpgrades || typeof state.manualState.ownedArchUpgrades !== 'object') state.manualState.ownedArchUpgrades = {};
+                                        state.manualState.levelOverrides.archUpgrades[up.catalogId] = up.max;
+                                        state.manualState.ownedArchUpgrades[up.catalogId] = true;
+                                        saveState();
+                                      }
                                       persistCfg();
                                       renderAll();
                                     },
