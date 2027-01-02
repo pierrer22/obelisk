@@ -1698,7 +1698,7 @@
       delete state.manualState.ownedArchUpgrades[id];
     }
     // Keep Arch Simulator upgrade levels in sync with checklist changes
-    const archBridge = window.IOMArchSimBridge;
+    const archBridge = window.IOM_ARCH_SIM;
     if (archBridge && Array.isArray(archBridge.INTERNAL_UPGRADE_DEFS) && state.archSimCfg && Array.isArray(state.archSimCfg.upgradeLevels)) {
       let simChanged = false;
       for (const def of archBridge.INTERNAL_UPGRADE_DEFS) {
