@@ -5747,6 +5747,8 @@
         };
 
         const optTarget = Number(cfg.optTarget) || 15;
+        const optTargetLabel = (bridge.OPT_TARGETS.find((t) => t.id === optTarget) || {}).label || 'Objective';
+        const nuRequirePosSpeed = Boolean(cfg.optRequirePosSpeedDelta);
         const optRuns = Math.max(Number(cfg.optRunsPerEval) || 0, 120);
         const statBudget = computeArchStatBudget(cfg);
         const optBaseCfg = { ...cfg, runs, seed, optRunsPerEval: optRuns, optRandomSeedPerEval: false };
@@ -5757,6 +5759,16 @@
         const baseFloor = baseSim.highestFloor ? Number(baseSim.highestFloor.mean) || 0 : 0;
         const baseBal = balScore(baseSim);
         const baseXp = baseSim.xpPerMin ? Number(baseSim.xpPerMin.mean) || 0 : 0;
+        const nuAllRoundRef = optTarget === 16
+          ? (() => {
+              const f = calcWeightedFragPerMin(baseSim, cfg.fragWeights);
+              const x = Number(baseSim.xpPerMin && baseSim.xpPerMin.mean) || 0;
+              return { frag: f, xp: x, geom: f > 0 && x > 0 ? Math.sqrt(f * x) : 0 };
+            })()
+          : null;
+        const nuObjScore = (s) => scoreSimForTarget(s, optTarget, cfg.fragWeights, nuRequirePosSpeed, nuAllRoundRef);
+        const baseObj = nuObjScore(baseSim);
+        const toObjPct = (val) => (Math.abs(baseObj) > 1e-9 ? ((val - baseObj) / Math.abs(baseObj)) * 100 : (val > 0 ? 100 : 0));
         const asc = Math.max(0, Math.min(2, Number(cfg.ascension) || 0));
 
         // 1) Next Skill Point (+1 to each unlocked base stat below its effective cap)
@@ -5775,6 +5787,7 @@
           const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
           const bal = balScore(sim);
           const xp = sim.xpPerMin ? Number(sim.xpPerMin.mean) || 0 : 0;
+          const obj = nuObjScore(sim);
           statRows.push({
             index: i,
             name: bridge.STAT_FULL_NAMES[i] || bridge.STAT_NAMES[i],
@@ -5782,9 +5795,11 @@
             floorDelta: flr - baseFloor,
             balDelta: bal - baseBal,
             xpDelta: xp - baseXp,
+            objDelta: obj - baseObj,
+            objPct: toObjPct(obj),
           });
         }
-        statRows.sort((a, b) => (b.balDelta - a.balDelta) || (b.floorDelta - a.floorDelta));
+        statRows.sort((a, b) => (b.objPct - a.objPct) || (b.balDelta - a.balDelta) || (b.floorDelta - a.floorDelta));
 
         // 2) Next Fragment Upgrade (ranked by increase per fragment)
         const catUpgs = (window.IOM_ADVISOR_CATALOG && window.IOM_ADVISOR_CATALOG.archaeology && Array.isArray(window.IOM_ADVISOR_CATALOG.archaeology.upgrades))
@@ -5843,10 +5858,11 @@
             ? candOpt.opt.bestStats.slice(0, 7)
             : baseBestStats;
           const optSim = bridge.runArchSim({ ...candOptCfg, baseStats: candBestStats });
-          const sim = balScore(optSim) >= balScore(curSim) ? optSim : curSim;
+          const sim = nuObjScore(optSim) >= nuObjScore(curSim) ? optSim : curSim;
           const flr = sim.highestFloor ? Number(sim.highestFloor.mean) || 0 : 0;
           const bal = balScore(sim);
           const balDelta = bal - baseBal;
+          const obj = nuObjScore(sim);
           fragRows.push({
             row: def.row,
             name: def.name,
@@ -5856,6 +5872,8 @@
             cost: nextCost,
             floorDelta: flr - baseFloor,
             balDelta,
+            objDelta: obj - baseObj,
+            objPct: toObjPct(obj),
             gainPerFrag: balDelta / nextCost,
           });
         }
@@ -5871,6 +5889,8 @@
         const elapsedMs = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - tStart;
         state.archSimNextUpgrades = {
           cfgSignature: cfgSig,
+          optTarget,
+          optTargetLabel,
           runs,
           elapsedMs,
           baseFloor,
@@ -5896,7 +5916,7 @@
       const nextUpgradesEl = nuRes
         ? el('div', { className: 'arch-sim-opt-box' }, [
             el('div', { className: 'arch-sim-opt-head' }, [
-              el('span', { textContent: '📊 Next Upgrade Strength (Stat-Normalized)' }),
+              el('span', { textContent: `📊 Next Upgrade Strength (${nuRes.optTargetLabel || 'Stat-Normalized'})` }),
               el('span', {
                 className: 'advisor-subbox-note',
                 textContent: `${nuRes.runs} runs/cand · ${Number(nuRes.elapsedMs || 0).toFixed(0)} ms`,
@@ -5922,6 +5942,7 @@
                 el('thead', {}, [
                   el('tr', {}, [
                     el('th', { scope: 'col', textContent: 'Stat' }),
+                    el('th', { scope: 'col', textContent: 'Δ Obj' }),
                     el('th', { scope: 'col', textContent: 'Δ Floor' }),
                     el('th', { scope: 'col', textContent: 'Δ Frags/1k (Bal)' }),
                     el('th', { scope: 'col', textContent: 'Δ XP/m' }),
@@ -5937,6 +5958,10 @@
                         `${sr.name} `,
                         el('span', { className: 'arch-nu-lv-tag', textContent: `(${sr.current} → ${sr.current + 1})` }),
                       ]),
+                      el('td', {
+                        className: (Number(sr.objPct) || 0) > 0.01 ? 'arch-sim-delta-pos' : (Number(sr.objPct) || 0) < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                        textContent: `${(Number(sr.objPct) || 0) >= 0 ? '+' : ''}${fmtSimNum(Number(sr.objPct) || 0, 2)}%`,
+                      }),
                       el('td', {
                         className: sr.floorDelta > 0.01 ? 'arch-sim-delta-pos' : sr.floorDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
                         textContent: `${sr.floorDelta >= 0 ? '+' : ''}${fmtSimNum(sr.floorDelta, 2)}`,
@@ -5976,6 +6001,7 @@
                         el('tr', {}, [
                           el('th', { scope: 'col', textContent: 'Upgrade' }),
                           el('th', { scope: 'col', textContent: 'Cost' }),
+                          el('th', { scope: 'col', textContent: 'Δ Obj' }),
                           el('th', { scope: 'col', textContent: 'Δ Flr' }),
                           el('th', { scope: 'col', textContent: 'Δ Frags/1k' }),
                           el('th', { scope: 'col', textContent: '/ 1k' }),
@@ -5998,6 +6024,10 @@
                                 title: `${fr.cost} ${fr.fragType}`,
                               }),
                             ]),
+                            el('td', {
+                              className: (Number(fr.objPct) || 0) > 0.01 ? 'arch-sim-delta-pos' : (Number(fr.objPct) || 0) < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
+                              textContent: `${(Number(fr.objPct) || 0) >= 0 ? '+' : ''}${fmtSimNum(Number(fr.objPct) || 0, 2)}%`,
+                            }),
                             el('td', {
                               className: fr.floorDelta > 0.01 ? 'arch-sim-delta-pos' : fr.floorDelta < -0.01 ? 'arch-sim-delta-neg' : 'arch-sim-delta-zero',
                               textContent: `${fr.floorDelta >= 0 ? '+' : ''}${fmtSimNum(fr.floorDelta, 2)}`,
