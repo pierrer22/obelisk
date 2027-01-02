@@ -5111,6 +5111,28 @@
         }
       };
 
+      const computeArchStatBudget = (c) => {
+        const ascTier = Math.max(0, Math.min(2, Number(c.ascension) || 0));
+        const archLv = Math.max(0, Math.floor(Number(c.archLevel) || 0));
+        const a1StatPtBonus = ascTier >= 1 ? Math.max(0, Math.floor(Number(c.upgradeLevels && c.upgradeLevels[12]) || 0)) : 0;
+        const baseCaps = Array.isArray(bridge.BASE_STAT_CAPS) ? bridge.BASE_STAT_CAPS : [50, 50, 25, 25, 25, 10, 10];
+        const capBonus = (Number(c.upgradeLevels && c.upgradeLevels[45]) || 0) >= 1 ? 5 : 0;
+        let maxPossiblePts = 0;
+        for (let ci = 0; ci < 7; ci += 1) {
+          if (ci === 5 && ascTier < 1) continue;
+          if (ci === 6 && ascTier < 2) continue;
+          maxPossiblePts += (Number(baseCaps[ci]) || 0) + capBonus;
+        }
+        const levelPts = archLv + a1StatPtBonus;
+        const currentSum = (Array.isArray(c.baseStats) ? c.baseStats : []).slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        return Math.min(
+          maxPossiblePts,
+          Math.max(Number(c.optTotalPoints) || 0, levelPts, currentSum)
+        );
+      };
+
+      const sumStats7 = (arr) => (Array.isArray(arr) ? arr : []).slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0);
+
       const scoreSimForTarget = (simOut, target, fragWeights, requirePosSpeed) => {
         if (!simOut) return 0;
         if (requirePosSpeed) {
@@ -5196,6 +5218,7 @@
           const baseConfirm = bridge.runArchSim(baseCfg);
           const baselineScore = scoreSimForTarget(baseConfirm, target, cfg.fragWeights, requirePosSpeed);
 
+          const statBudget = computeArchStatBudget(cfg);
           let globalBestStats = cfg.baseStats.slice(0, 7);
           let globalBestScore = baselineScore;
           let globalBestSim = baseConfirm;
@@ -5212,8 +5235,9 @@
             const roundCfg = {
               ...cfg,
               baseStats: globalBestStats.slice(0, 7),
+              optTotalPoints: statBudget,
             };
-            const res = bridge.optimizeArchStats(roundCfg, target, cfg.optTotalPoints || 0);
+            const res = bridge.optimizeArchStats(roundCfg, target, statBudget);
             totalEvals += Number(res.opt.evaluations) || 0;
             maxPhase = Math.max(maxPhase, Number(res.opt.phaseReached) || 0);
 
@@ -5232,7 +5256,8 @@
             const candSim = bridge.runArchSim(confCfg);
             const candScore = scoreSimForTarget(candSim, target, cfg.fragWeights, requirePosSpeed);
 
-            const improved = !sameStats && candScore > globalBestScore * 1.0001;
+            const fillsUnspent = sumStats7(globalBestStats) < statBudget && sumStats7(candStats) > sumStats7(globalBestStats);
+            const improved = !sameStats && (fillsUnspent || candScore > globalBestScore * 1.0001);
             if (improved) {
               globalBestStats = candStats;
               globalBestScore = candScore;
@@ -5645,10 +5670,7 @@
 
         const optTarget = Number(cfg.optTarget) || 15;
         const optRuns = Math.max(Number(cfg.optRunsPerEval) || 0, 120);
-        const statBudget = Math.max(
-          Number(cfg.optTotalPoints) || 0,
-          cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0)
-        );
+        const statBudget = computeArchStatBudget(cfg);
         const optBaseCfg = { ...cfg, runs, seed, optRunsPerEval: optRuns, optRandomSeedPerEval: false };
         // Always baseline against the user's ACTUAL current build so rows match the displayed stats & +1 buttons
         const baseBestStats = cfg.baseStats.slice(0, 7);
@@ -5928,24 +5950,9 @@
         await new Promise((r) => setTimeout(r, 0));
 
         try {
-          const ascTier = Math.max(0, Math.min(2, Number(cfg.ascension) || 0));
           const archLv = Math.max(0, Math.floor(Number(cfg.archLevel) || 0));
           const maxFlrInput = Math.max(1, Math.floor(Number(cfg.currentMaxFloor || cfg.maxFloor) || 100));
-          const a1StatPtBonus = ascTier >= 1 ? Math.max(0, Math.floor(Number(cfg.upgradeLevels && cfg.upgradeLevels[12]) || 0)) : 0;
-          const baseCaps = Array.isArray(bridge.BASE_STAT_CAPS) ? bridge.BASE_STAT_CAPS : [50, 50, 25, 25, 25, 10, 10];
-          const capBonus = (Number(cfg.upgradeLevels && cfg.upgradeLevels[45]) || 0) >= 1 ? 5 : 0;
-          let maxPossiblePts = 0;
-          for (let ci = 0; ci < 7; ci += 1) {
-            if (ci === 5 && ascTier < 1) continue;
-            if (ci === 6 && ascTier < 2) continue;
-            maxPossiblePts += (Number(baseCaps[ci]) || 0) + capBonus;
-          }
-          const levelPts = archLv + a1StatPtBonus;
-          const currentSum = cfg.baseStats.slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0);
-          const statBudget = Math.min(
-            maxPossiblePts,
-            Math.max(Number(cfg.optTotalPoints) || 0, levelPts, currentSum)
-          );
+          const statBudget = computeArchStatBudget(cfg);
           const SEARCH_OPT_RUNS = 100;
           const CONFIRM_RUNS = 800;
           const MAX_ROUNDS = 8;
@@ -6036,7 +6043,8 @@
                 seed: CONFIRM_SEED,
               });
               const candScore = scoreSimForTarget(candSim, modeOpts.target, balancedWeights, modeOpts.requirePosSpeed);
-              if (!same && candScore > bestScore * 1.0001) {
+              const fillsUnspent = sumStats7(bestStats) < statBudget && sumStats7(candStats) > sumStats7(bestStats);
+              if (!same && (fillsUnspent || candScore > bestScore * 1.0001)) {
                 bestStats = candStats;
                 bestScore = candScore;
                 bestSim = candSim;
