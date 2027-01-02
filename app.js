@@ -5690,8 +5690,8 @@
               el('button', {
                 type: 'button',
                 className: 'btn btn-secondary btn-sm',
-                textContent: '▶ Re-simulate',
-                onClick: handleRunSim,
+                textContent: state.archSimOptRunning ? '⏹ Stop Optimizing' : '▶ Re-simulate',
+                onClick: state.archSimOptRunning ? handleStopOptimize : handleOptimize,
               }),
             ]),
           ]);
