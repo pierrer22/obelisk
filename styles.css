@@ -6014,3 +6014,64 @@ body,
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Arch Sim loading / progress bars */
+.arch-sim-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-top: 0.35rem;
+}
+
+.arch-sim-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.arch-sim-progress-pct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.arch-sim-progress-track {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.arch-sim-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-blue, #3b82f6), var(--accent-emerald, #10b981));
+  transition: width 0.2s ease;
+}
+
+.arch-sim-progress-fill.is-active {
+  background-size: 200% 100%;
+  background-image: linear-gradient(
+    90deg,
+    var(--accent-blue, #3b82f6) 0%,
+    var(--accent-emerald, #10b981) 50%,
+    var(--accent-blue, #3b82f6) 100%
+  );
+  animation: arch-sim-progress-shimmer 1.6s linear infinite;
+}
+
+.arch-sim-progress-fill.is-done {
+  background: var(--accent-emerald, #10b981);
+}
+
+@keyframes arch-sim-progress-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

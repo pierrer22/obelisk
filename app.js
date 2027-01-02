@@ -163,6 +163,11 @@
     archSimOptRunning: false,
     archSimOptStopRequested: false,
     archSimOptStatus: '',
+    archSimOptProgress: 0,
+    archSimSimpleProgress: 0,
+    archSimNextRunning: false,
+    archSimNextStatus: '',
+    archSimNextProgress: 0,
     archSimTrace: null,
     archSimStatus: 'idle',
     archSimError: null,
@@ -5133,6 +5138,26 @@
 
       const sumStats7 = (arr) => (Array.isArray(arr) ? arr : []).slice(0, 7).reduce((acc, v) => acc + (Number(v) || 0), 0);
 
+      const renderArchProgressBar = (label, pctRaw, isActive) => {
+        if (!label && !isActive) return null;
+        const pct = Math.max(0, Math.min(100, Math.round(Number(pctRaw) || 0)));
+        const isDone = !isActive && pct >= 100;
+        return el('div', { className: 'arch-sim-progress-wrap', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, [
+          el('div', { className: 'arch-sim-progress-meta' }, [
+            el('span', { textContent: label || (isActive ? 'Working…' : '') }),
+            pct > 0 || isActive
+              ? el('span', { className: 'arch-sim-progress-pct', textContent: `${pct}%` })
+              : null,
+          ]),
+          el('div', { className: 'arch-sim-progress-track' }, [
+            el('div', {
+              className: `arch-sim-progress-fill${isActive ? ' is-active' : isDone ? ' is-done' : ''}`,
+              style: `width:${isActive ? Math.max(4, pct) : pct}%`,
+            }),
+          ]),
+        ]);
+      };
+
       const scoreSimForTarget = (simOut, target, fragWeights, requirePosSpeed) => {
         if (!simOut) return 0;
         if (requirePosSpeed) {
@@ -5198,6 +5223,7 @@
         state.archSimOptRunning = true;
         state.archSimOptStopRequested = false;
         state.archSimOptStatus = 'Starting convergence search…';
+        state.archSimOptProgress = 4;
         state.archSimError = null;
         persistCfg();
         renderAll();
@@ -5294,6 +5320,9 @@
             state.archSimResult = { ...globalBestSim, elapsedMs: totalMs };
             state.archSimOptStatus =
               `Iterating round ${round}… · stable ${stableRounds}/${REQUIRED_STABLE} · ${totalEvals} evals · best ${fmtSimNum(globalBestScore, 2)} (${impPct >= 0 ? '+' : ''}${fmtSimNum(impPct, 2)}%)`;
+            const stabilityFrac = REQUIRED_STABLE > 0 ? Math.min(1, stableRounds / REQUIRED_STABLE) : 0;
+            const roundFrac = Math.min(1, round / MAX_ROUNDS);
+            state.archSimOptProgress = Math.min(98, Math.round(Math.max(roundFrac * 85, stabilityFrac * 95, 8)));
 
             if (stableRounds >= REQUIRED_STABLE) {
               stopReason = 'converged';
@@ -5325,9 +5354,11 @@
               : stopReason === 'stopped'
               ? `⏹ Stopped after ${round} round${round === 1 ? '' : 's'} (kept best found)`
               : `Reached ${MAX_ROUNDS} rounds · ${totalEvals} evals (kept best found)`;
+          state.archSimOptProgress = stopReason === 'stopped' ? state.archSimOptProgress : 100;
         } catch (err) {
           state.archSimError = err instanceof Error ? err.message : String(err);
           state.archSimOptStatus = '';
+          state.archSimOptProgress = 0;
         } finally {
           state.archSimOptRunning = false;
           state.archSimOptStopRequested = false;
@@ -5565,12 +5596,7 @@
               className: 'advisor-subbox-note',
               textContent: `${optRes.opt.evaluations} evals · ${optRes.optRunsPerEval || cfg.optRunsPerEval || 100} runs/eval · ${optRes.rounds || 1} round${(optRes.rounds || 1) === 1 ? '' : 's'} · ${optRes.opt.phaseReached || 0} phases · ${Number(optRes.elapsedMs || 0).toFixed(1)} ms${optRes.randomSeed ? ' · fresh random seeds' : ''}`,
             }),
-            state.archSimOptStatus
-              ? el('div', {
-                  className: 'advisor-subbox-note',
-                  textContent: state.archSimOptStatus,
-                })
-              : null,
+            renderArchProgressBar(state.archSimOptStatus, state.archSimOptProgress, state.archSimOptRunning),
             cfg.optRequirePosSpeedDelta && optRes.sim && optRes.sim.speedPoolDeltaPerMin
               ? el('div', {
                   className: `advisor-subbox-note ${optRes.sim.speedPoolDeltaPerMin.mean >= 0 ? 'arch-sim-delta-pos' : 'arch-sim-delta-neg'}`,
@@ -5657,6 +5683,13 @@
           state.archSimStatus = 'ready';
           state.archSimError = null;
         }
+        if (state.archSimNextRunning) return;
+        state.archSimNextRunning = true;
+        state.archSimNextStatus = 'Evaluating baseline & +1 stat candidates…';
+        state.archSimNextProgress = 5;
+        renderAll();
+        await new Promise((res) => setTimeout(res, 0));
+
         const tStart = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
         const runs = Math.max(Number(cfg.runs) || 0, 800);
         const seed = Number(cfg.seed) || 12345;
@@ -5731,17 +5764,29 @@
           return 0;
         };
 
-        const fragRows = [];
-        for (const def of (bridge.INTERNAL_UPGRADE_DEFS || [])) {
-          if (def.group === 'gem') continue;
-          if (Number(def.minAsc || 0) > asc) continue;
-          if (Number(def.minFloor || 0) > Math.ceil(baseFloor) + 2) continue;
+        const fragDefs = (bridge.INTERNAL_UPGRADE_DEFS || []).filter((def) => {
+          if (def.group === 'gem') return false;
+          if (Number(def.minAsc || 0) > asc) return false;
+          if (Number(def.minFloor || 0) > Math.ceil(baseFloor) + 2) return false;
           const curLv = Number(cfg.upgradeLevels && cfg.upgradeLevels[def.row]) || 0;
-          if (curLv >= def.max) continue;
+          if (curLv >= def.max) return false;
           const uMeta = catById[def.catalogId];
-          if (!uMeta || uMeta.currency !== 'fragments') continue;
+          if (!uMeta || uMeta.currency !== 'fragments') return false;
+          return calcNextFragCost(uMeta, curLv + 1, asc) > 0;
+        });
+
+        const fragRows = [];
+        const totalFragDefs = fragDefs.length;
+        for (let fdi = 0; fdi < totalFragDefs; fdi += 1) {
+          const def = fragDefs[fdi];
+          const curLv = Number(cfg.upgradeLevels && cfg.upgradeLevels[def.row]) || 0;
+          const uMeta = catById[def.catalogId];
           const nextCost = calcNextFragCost(uMeta, curLv + 1, asc);
-          if (nextCost <= 0) continue;
+
+          state.archSimNextStatus = `Modeling fragment upgrade ${fdi + 1}/${totalFragDefs}: ${def.name}…`;
+          state.archSimNextProgress = Math.round(15 + (fdi / Math.max(1, totalFragDefs)) * 83);
+          renderAll();
+          await new Promise((res) => setTimeout(res, 0));
 
           const candUpgrades = Array.isArray(cfg.upgradeLevels) ? cfg.upgradeLevels.slice() : [];
           candUpgrades[def.row] = curLv + 1;
@@ -5788,6 +5833,9 @@
           statRows,
           fragRows: fragRows.slice(0, 12),
         };
+        state.archSimNextRunning = false;
+        state.archSimNextProgress = 100;
+        state.archSimNextStatus = `✓ Modeled ${fragRows.length} upgrade${fragRows.length === 1 ? '' : 's'} in ${(elapsedMs / 1000).toFixed(1)}s`;
         renderAll();
       };
 
@@ -5809,6 +5857,9 @@
                 textContent: `${nuRes.runs} runs/cand · ${Number(nuRes.elapsedMs || 0).toFixed(0)} ms`,
               }),
             ]),
+            state.archSimNextRunning || state.archSimNextStatus
+              ? renderArchProgressBar(state.archSimNextStatus, state.archSimNextProgress, state.archSimNextRunning)
+              : null,
             nuStale
               ? el('div', { className: 'hold-warning-badge', style: 'display:flex;align-items:center;justify-content:space-between;gap:0.5rem;' }, [
                   el('span', { textContent: '⚠ Stats changed — baseline outdated' }),
@@ -5942,10 +5993,18 @@
           state.archSimError = null;
         }
 
+        if (state.archSimNextRunning) return;
+        state.archSimNextRunning = true;
+        state.archSimNextStatus = 'Evaluating baseline & +1 stat candidates…';
+        state.archSimNextProgress = 5;
+        renderAll();
+        await new Promise((res) => setTimeout(res, 0));
+
         const tStart = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
         state.archSimSimpleRunning = true;
         state.archSimSimpleStop = false;
         state.archSimSimpleStatus = 'Measuring baseline & unlocked fragment types…';
+        state.archSimSimpleProgress = 5;
         renderAll();
         await new Promise((r) => setTimeout(r, 0));
 
@@ -5996,7 +6055,7 @@
             return perMin * (1000 / 60);
           };
 
-          const runIterativeOpt = async (label, modeOpts) => {
+          const runIterativeOpt = async (label, buildIdx, modeOpts) => {
             let bestStats = cfg.baseStats.slice(0, 7);
             const runCfgBase = {
               ...cfg,
@@ -6025,6 +6084,9 @@
               if (state.archSimSimpleStop) break;
               rounds += 1;
               state.archSimSimpleStatus = `${label} — round ${rounds}/${MAX_ROUNDS} (stable ${stable}/${REQUIRED_STABLE})`;
+              const bStart = 10 + buildIdx * 30;
+              const innerFrac = Math.min(0.95, Math.max(rounds / MAX_ROUNDS, stable / REQUIRED_STABLE));
+              state.archSimSimpleProgress = Math.round(bStart + innerFrac * 28);
               renderAll();
               await new Promise((r) => setTimeout(r, 0));
 
@@ -6068,7 +6130,7 @@
           };
 
           const builds = [];
-          builds.push(await runIterativeOpt('1/3 Highest Floor', {
+          builds.push(await runIterativeOpt('1/3 Highest Floor', 0, {
             key: 'highest_floor',
             title: 'Highest Floor',
             modeBadge: 'Active Tap · Manual Quake',
@@ -6078,7 +6140,7 @@
             requirePosSpeed: false,
           }));
           if (!state.archSimSimpleStop) {
-            builds.push(await runIterativeOpt('2/3 Balanced Frags/1k s', {
+            builds.push(await runIterativeOpt('2/3 Balanced Frags/1k s', 1, {
               key: 'balanced_frags',
               title: 'Frags / 1k s (Balanced)',
               modeBadge: 'AFK Auto',
@@ -6089,7 +6151,7 @@
             }));
           }
           if (!state.archSimSimpleStop) {
-            builds.push(await runIterativeOpt('3/3 Speed Sustain (Δ ≥ 0)', {
+            builds.push(await runIterativeOpt('3/3 Speed Sustain (Δ ≥ 0)', 2, {
               key: 'speed_sustain',
               title: 'Frags / 1k s (Speed Δ ≥ 0)',
               modeBadge: 'AFK Auto · Sustain',
@@ -6111,7 +6173,8 @@
             confirmRuns: CONFIRM_RUNS,
             builds,
           };
-          state.archSimSimpleStatus = state.archSimSimpleStop ? 'Stopped early' : `Done in ${(elapsedMs / 1000).toFixed(1)}s`;
+          state.archSimSimpleStatus = state.archSimSimpleStop ? 'Stopped early' : `✓ Done in ${(elapsedMs / 1000).toFixed(1)}s`;
+          if (!state.archSimSimpleStop) state.archSimSimpleProgress = 100;
         } finally {
           state.archSimSimpleRunning = false;
           state.archSimSimpleStop = false;
@@ -6136,9 +6199,7 @@
             onClick: handleRunSimpleSim,
           }),
         ]),
-        state.archSimSimpleStatus
-          ? el('div', { className: 'advisor-subbox-note', textContent: state.archSimSimpleStatus })
-          : null,
+        renderArchProgressBar(state.archSimSimpleStatus, state.archSimSimpleProgress, state.archSimSimpleRunning),
         simpleRes
           ? el('div', { className: 'advisor-subbox-note', textContent: `Arch Lv ${simpleRes.archLv} · Max Floor ${simpleRes.maxFlrInput} · ${simpleRes.statBudget} pts assigned · Rarities: ${simpleRes.unlockedLabels.join(' · ')} · ${simpleRes.confirmRuns} confirm runs/round` })
           : null,
@@ -6503,7 +6564,8 @@
               el('button', {
                 type: 'button',
                 className: 'btn btn-secondary btn-sm',
-                textContent: '📊 Model Next Upgrades',
+                textContent: state.archSimNextRunning ? '⏳ Modeling…' : '📊 Model Next Upgrades',
+                disabled: state.archSimNextRunning ? true : undefined,
                 onClick: handleModelNextUpgrades,
               }),
               el('button', {
@@ -6525,6 +6587,12 @@
                 onClick: handleImportCfg,
               }),
             ]),
+            state.archSimOptRunning && !optRes
+              ? renderArchProgressBar(state.archSimOptStatus, state.archSimOptProgress, true)
+              : null,
+            state.archSimNextRunning || (state.archSimNextStatus && !nuRes)
+              ? renderArchProgressBar(state.archSimNextStatus, state.archSimNextProgress, state.archSimNextRunning)
+              : null,
 
             // Results
             optResultsEl,
